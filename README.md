@@ -93,9 +93,12 @@ manuscript/                          kitabın kaynağı, Leanpub düzeninde
   006-bolum-001-...md                Bölüm 1
   ...
   129-ek-a-...md … 140-ek-l-...md    ekler
-resim/kapak.jpg                      kapak (2550×3300)
+resim/kapak.jpg, kapak.png          kapak (2550×3300)
 araclar/birlestir.py                 bölümleri tek dosyada birleştirir, isteğe bağlı PDF
 araclar/pdf/baslik.tex               PDF biçimlendirmesi
+BAKIM.md                             kilitli kararlar (terim politikası, yapı), yapılmış denetimler
+YOL_HARITASI.md                      bilinen hatalar ve sıradaki işler
+LEANPUB.md                           Leanpub sayfasının künyesi (başlık, açıklama, etiketler)
 ```
 
 **Dosya adındaki ilk sayı sırayı belirler**, ardından gelen metin yalnızca okuyana

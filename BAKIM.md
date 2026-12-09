@@ -1,0 +1,48 @@
+# Bakım ve yazım kuralları
+
+Kitap üzerinde çalışırken uyulacak kilitli kararlar ve daha önce yapılmış denetimler. Eylül 2026'daki devir notundan aktarıldı.
+
+## Kilitlenmiş kararlar — bunlar yeniden tartışılmasın
+
+**Terim politikası: karma.** Kavramın yerleşik Türkçesi varsa Türkçe,
+terim bir araç/aşama/dosya adıysa İngilizce.
+
+- Türkçe: yazmaç, buyruk, boru hattı, ardışıl, kombinasyonel, tampon,
+  kısıt, toplayıcı, kod çözücü, çoklayıcı, kesme, bellek, önbellek,
+  sayaç, saat, gecikme, taşma, çekirdek, veriyolu, sentez, doğrulama
+- İngilizce: netlist, floorplan, placement, routing, testbench, latch,
+  flip-flop, setup/hold, throughput, slack, clock skew
+- `komut` = terminal komutu, `buyruk` = işlemci buyruğu (ayrım bilinçli)
+- `işaret` = mark / işaretli sayı. **Asla `sinyal` yapılmayacak** —
+  186 kullanımın hiçbiri "signal" değil, ölçüldü
+- FPGA eki İngilizce okunuşa göre: FPGA'in, FPGA'de, FPGA'i, FPGA'den
+- Tam sözlük: Ek B
+
+**Yapı.** Bölüm numaraları sürekli (1–112). Ders numaraları başlıklardan
+kaldırıldı, Ek A'da tablo hâlinde. Kaynak kitapların iç "Kısım"
+bölünmeleri yok; onlara yapılan atıflar bölüm aralığına çevrildi.
+
+## Tamamlanan denetimler — tekrar yapılmasına gerek yok
+
+- 2.026 çapraz referansın tamamı kendi kısım aralığında (otomatik denetimli)
+- 386 Türkçe ekin tamamı doğru (Bölüm N'de/da/te/ta)
+- 124 iç bağlantı çalışıyor, kırık yok
+- PDF'te sıfır eksik karakter
+- Ek C: 62 kayıt, kaynağına göre 4 gruba ayrılmış
+- Olgusal düzeltmeler: Kilby 1958, DRAM tazeleme, RV32I sürüm ayrımı,
+  C veri tipleri, MicroBlaze, FPGA sabit donanım
+
+## Yol boyunca öğrenilen tuzaklar
+
+- Zincirleme regex: `####→###→##→#` sırayla çalışınca hepsini `#` yapar
+- Çift offset: aralık kuralı sonra tekil kural aynı sayıyı iki kez kaydırır
+- Tanım parantezleri: `Yazmaç (register)` → İngilizce yarısı da çevrilir
+- "Bölüm" sütunu her zaman bölüm demek değil — bölme tablosunda *quotient*
+- Tablo satırları arasına giren boş satır markdown tablosunu böler
+- Türkçe ek, son okunan sayıya göre: `Bölüm 59.5'te` → "beş" → `'te`
+
+## PDF derleme notları
+
+- Biçimlendirme `araclar/pdf/baslik.tex` dosyasında; `araclar/birlestir.py --pdf` onu kullanır.
+- Leanpub kaynağında emoji metne çevrilmiştir (📺→**Video:**, 🖥→**Ekran:**, 📁→**Dosya:**); yeni metinde de bu biçim kullanılır.
+- pandoc hatası bir boru hattında yutulabilir: çıkış kodunu ayrıca kontrol et, yoksa eski PDF yerinde kalır.
