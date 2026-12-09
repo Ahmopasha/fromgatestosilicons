@@ -1,0 +1,71 @@
+Bu depoda iki ayrı lisans kullanılır. Ayrıca kitabın dayandığı ders içeriği
+ayrı bir katmandır ve bu depodaki lisanslardan hiçbirine tabi değildir.
+
+----------------------------------------------------------------------
+0. Altta yatan ders içeriği
+----------------------------------------------------------------------
+
+Kitabın dayandığı ders anlatımı, slaytlar, depo kodu ve ders materyalleri
+Mehmet Burak Aykenar'a aittir:
+
+  - Mantıksal Devre Tasarımı (Logic Design)
+  - VHDL ile FPGA Programlama Dersleri
+  - Bilgisayar Mimarisi Dersleri (Computer Architecture)
+  - ZYNQ SoC HW/SW Tasarımı
+  - Çip Tasarımı Dersleri
+
+Bu materyal bu kitapta yalnızca kendisinin verdiği izin çerçevesinde
+kullanılır. İzin bu kitaba verilmiştir; üçüncü kişilere aynı materyali
+kullanma hakkı doğurmaz.
+
+----------------------------------------------------------------------
+1. Kitap metni (derleme)
+----------------------------------------------------------------------
+
+Kapsam: manuscript/ ve resim/ klasörleri ve bunlardan derlenen bütün
+çıktılar (KAPIDAN_SILIKONA.md, PDF).
+
+Telif hakkı (c) 2026 Ahmet Kandemir Pehlivanlı.
+İçerik, Mehmet Burak Aykenar'ın ders serilerine dayanır ve kendisinin
+izniyle derlenmiştir.
+
+Derlemenin kendisi (bölüm düzeni, yazılan açıklamalar, doğrulama
+kayıtları, tablolar, ekler ve bu kitap için yazılmış kodlar) Creative
+Commons Atıf-GayriTicari-AynıLisanslaPaylaş 4.0 Uluslararası Lisansı
+(CC BY-NC-SA 4.0) ile lisanslanmıştır.
+
+  - Atıf: Eseri paylaşırken hem bu kitabı hem asıl kaynağı (Mehmet Burak
+    Aykenar'ın ders serilerini) ve lisansı belirtmelisiniz.
+  - GayriTicari: Eseri ticari amaçla kullanamazsınız.
+  - AynıLisanslaPaylaş: Türev çalışmanızı aynı lisansla paylaşmalısınız.
+
+Lisansın tam metni:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.tr
+
+----------------------------------------------------------------------
+2. Derleme araçları
+----------------------------------------------------------------------
+
+Kapsam: araclar/ klasörü ve .github/ klasörü.
+
+MIT License
+
+Copyright (c) 2026 Ahmet Kandemir Pehlivanlı
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

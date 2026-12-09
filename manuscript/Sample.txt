@@ -1,0 +1,4 @@
+002-onsoz.md
+003-bu-kitap-nasil-okunur.md
+006-bolum-001-sayi-sistemleri-ve-taban-aritmetigi.md
+007-bolum-002-tumleyen-ve-isaretli-sayi-gosterimi.md
