@@ -271,7 +271,7 @@ güvenmek yerine sıfırlama devresi kurulur.
 | I — Mantıksal Devre | Verilog | Kaynak ders Verilog kullanıyor |
 | II — VHDL ile FPGA | VHDL | Kaynak ders VHDL kullanıyor |
 | III — Bilgisayar Mimarisi | Verilog | Bölüm 93–96 ile aynı çizgide |
-| IV — ZYNQ SoC | VHDL + C | Özel IP VHDL, sürücü C |
+| IV — Zynq SoC | VHDL + C | Özel IP VHDL, sürücü C |
 | V — Çip Tasarımı | Verilog | OpenLane akışının girdisi |
 
 Pratik sonuç: **FPGA tarafında iki dil de yaşıyor, ASIC tarafında ağırlık

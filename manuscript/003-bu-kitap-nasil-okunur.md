@@ -13,7 +13,7 @@ nasıl dönüştüğünü görürsün. Kısım V'i atlayabilirsin.
 
 **İşlemci mimarisi çalışıyorsan.** Kısım III (Bölüm 42–73) çekirdek.
 Öncesinde Kısım I'den Bölüm 6–13'ü (Verilog temelleri) okumadıysan
-Bölüm 49'da zorlanırsın. Sonrasında Kısım IV'ten Bölüm 74–79 ZYNQ'un
+Bölüm 49'da zorlanırsın. Sonrasında Kısım IV'ten Bölüm 74–79 Zynq'un
 gerçek bir ARM çekirdeğinde aynı kavramların nasıl göründüğünü anlatır.
 
 **Çip tasarımına gelmişsen.** Kısım V (Bölüm 93–112) doğrudan

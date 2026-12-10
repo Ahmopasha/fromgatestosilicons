@@ -16,7 +16,14 @@ Mehmet Burak Aykenar'a aittir:
 
 Bu materyal bu kitapta yalnızca kendisinin verdiği izin çerçevesinde
 kullanılır. İzin bu kitaba verilmiştir; üçüncü kişilere aynı materyali
-kullanma hakkı doğurmaz.
+kullanma hakkı doğurmaz. Kaynak depolarda yer alan üçüncü taraf dosyalar
+kendi sahiplerinin lisanslarına tabidir; bu kitaba verilen izin onları
+kapsamaz.
+
+Kaynaktan doğrudan alınan malzeme (kaynak depolardan aynen alınan kod
+blokları, slaytlardan olduğu gibi alınan şekiller, sınav soruları ve
+çözümleri, doğrudan alıntılar) bu depodaki lisansların kapsamı dışındadır
+ve kendi koşullarına tabidir.
 
 ----------------------------------------------------------------------
 1. Kitap metni (derleme)
@@ -30,9 +37,12 @@ Telif hakkı (c) 2026 Ahmet Kandemir Pehlivanlı.
 izniyle derlenmiştir.
 
 Derlemenin kendisi (bölüm düzeni, yazılan açıklamalar, doğrulama
-kayıtları, tablolar, ekler ve bu kitap için yazılmış kodlar) Creative
-Commons Atıf-GayriTicari-AynıLisanslaPaylaş 4.0 Uluslararası Lisansı
-(CC BY-NC-SA 4.0) ile lisanslanmıştır.
+kayıtları ve bu kitap için hazırlanan tablolar ve ekler; 2. bölümdeki
+MIT kapsamındaki kodlar hariç) Creative Commons
+Atıf-GayriTicari-AynıLisanslaPaylaş 4.0 Uluslararası Lisansı
+(CC BY-NC-SA 4.0) ile lisanslanmıştır. Mehmet Burak Aykenar'ın izni,
+derlemenin bu lisansla paylaşılmasını açıkça kapsar. Kaynak koddan
+çevrilen ya da uyarlanan kodlar (Ek D'dekiler dahil) bu lisansa tabidir.
 
   - Atıf: Eseri paylaşırken hem bu kitabı hem asıl kaynağı (Mehmet Burak
     Aykenar'ın ders serilerini) ve lisansı belirtmelisiniz.
@@ -43,10 +53,12 @@ Lisansın tam metni:
 https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.tr
 
 ----------------------------------------------------------------------
-2. Derleme araçları
+2. Kod (derleme araçları ve kitap için yazılmış kodlar)
 ----------------------------------------------------------------------
 
-Kapsam: araclar/ klasörü ve .github/ klasörü.
+Kapsam: araclar/ ve .github/ klasörleri ile kitapta "bu kitap için
+yazıldı" diye işaretlenen kodlar (Ek G'de toplanır). Kaynak koddan
+çevrilen ya da uyarlanan kodlar bu kapsama girmez.
 
 MIT License
 

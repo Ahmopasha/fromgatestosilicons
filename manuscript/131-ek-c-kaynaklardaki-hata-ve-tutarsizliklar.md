@@ -9,7 +9,7 @@ Bulguların kaynak dağılımı:
 | Kısım | Konu | Yapılı kayıt |
 |---|---|---|
 | III | Bilgisayar Mimarisi | 12 |
-| IV | ZYNQ SoC | 12 |
+| IV | Zynq SoC | 12 |
 | V | Çip Tasarımı | 38 |
 | — | **Toplam** | **62** |
 

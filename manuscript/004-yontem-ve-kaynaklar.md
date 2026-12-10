@@ -509,7 +509,7 @@ kontrolü.
 
 ## 0.2 Doğrulama seviyeleri
 
-Bu kitabın önceki üçünden en büyük farkı burada. ZYNQ tasarımının önemli
+Bu kitabın önceki üçünden en büyük farkı burada. Zynq tasarımının önemli
 bir kısmı Vivado'nun grafik arayüzünde, IP Integrator tuvalinde yapılıyor —
 kart olmadan koşturulamaz, hatta çoğu zaman açılamaz. Bu yüzden her
 bölümün sonunda o bölümün hangi seviyede doğrulandığı açıkça yazıyor:

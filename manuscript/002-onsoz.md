@@ -3,16 +3,13 @@
 Bu kitap beş ayrı ders serisinden derlendi. Beşi de Mehmet Burak
 Aykenar'ın YouTube'da yayımladığı, toplam 132 videoluk dört yıla yayılmış
 bir anlatının parçaları: mantıksal devre tasarımı, VHDL ile FPGA
-programlama, bilgisayar mimarisi, ZYNQ üzerinde donanım/yazılım tasarımı
+programlama, bilgisayar mimarisi, Zynq üzerinde donanım/yazılım tasarımı
 ve açık kaynak araçlarla çip tasarımı.
 
 Serileri tek tek izlerken fark ettiğim şey şuydu: beşi aslında tek bir
-hikâyeyi anlatıyor. Bir mantık kapısıyla başlıyorsun, sonunda kendi
-tasarımını silikona gönderiyorsun. Ama bu hikâye beş ayrı oynatma
-listesine dağılmış hâlde, kimse onu baştan sona bir bütün olarak
-görmüyor. Videolar da doğaları gereği kronolojik: hoca haftalık ders
-işliyor, sen ise altı ay sonra "Karnaugh haritası nasıldı" diye
-dönüyorsun ve hangi videonun 34. dakikasında olduğunu bilmiyorsun.
+hikâyeyi anlatıyor. Bir mantık kapısıyla başlıyorsun, sonunda kendi tasarımının yerleşimini (GDSII) çıkarıyorsun.
+Ama bu hikâye beş ayrı oynatma listesine dağılmış hâlde; onu baştan sona bir bütün olarak görmek zor.
+Videolar da ders sırasını izliyor: konular dersin akışı içinde işleniyor, sen ise altı ay sonra "Karnaugh haritası nasıldı" diye dönüyorsun ve hangi videonun 34. dakikasında olduğunu bilmiyorsun.
 
 Kitap bu iki sorunu çözmek için var. Bölümler **konu eksenine göre**
 dizildi, video sırasına göre değil. Beş seri, kapıdan silikona giden tek
@@ -20,74 +17,66 @@ bir yol olacak şekilde beş kısma yerleştirildi.
 
 ## Bu kitabın eklediği şey
 
-Bir ders anlatımını yazıya dökmek tek başına pek değer üretmez. Bu kitabın
-iddiası şurada:
+Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 
-**Teknik iddialar, kaynakların izin verdiği ölçüde bağımsız olarak doğrulandı.** Ekranda geçen her kod parçası, mümkün olan her
-yerde bulunup çalıştırıldı. Depolar klonlandı, kaynak dosyalar okundu,
-testbench'ler koşturuldu, sayılar yeniden ölçüldü. Doğrulanamayan şeyler
-uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Her iddianın
-hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan
-işaretlerle gösteriliyor.
+**Teknik iddialar, kaynakların izin verdiği ölçüde bağımsız olarak doğrulandı.** Ekranda geçen kod parçaları, mümkün olan her yerde bulunup çalıştırıldı. Depolar klonlandı, kaynak dosyalar okundu,
+testbench'ler koşturuldu, sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Doğrulanamayan şeyler
+uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
-**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında,
-slaytlarda, depo kodunda, hatta üretici dokümanlarında — toplam 62 hata ve
-tutarsızlık bulundu. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
-listelendi. Bu bir eleştiri listesi değil; dört yıla yayılmış, çoğu tek
-kişi tarafından hazırlanmış bir ders külliyatında bu kadar az hata
-çıkması dikkate değer. Liste, materyali kullanacak bir sonraki kişi için
-var.
+**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üretici dokümanlarında bu sürüm itibarıyla toplam 62 hata ve tutarsızlık bulundu. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
+listelendi.
+Bu bir eleştiri listesi değil; materyali kullanacak bir sonraki kişi için var.
 
-**Kısımlar birbirine bağlandı.** Beş seri ayrı ayrı izlendiğinde
-görünmeyen bağlar var. Kısım I'de öğrendiğin statik zamanlama analizi,
-Kısım V'te OpenSTA çıktısı olarak geri geliyor. Kısım III'te tasarladığın
-işlemcinin boru hattı, Kısım IV'te ZYNQ'un içindeki gerçek ARM
-çekirdeğinde karşına çıkıyor. Bu bağlar metin içinde açıkça kuruldu.
+**Kısımlar tek bir sıraya yerleştirildi.** Beş seri ayrı ayrı izlendiğinde görünmeyen bağlar, kısımlar sırayla okunduğunda ortaya çıkıyor. Bölüm 17'de Vivado'da yaptığın zamanlama analizi, Kısım V'te OpenSTA raporlarında yeniden karşına çıkıyor.
 
 **İki dil arasında köprü kuruldu.** Kaynak seriler bir yerde Verilog, bir
-yerde VHDL kullanıyor. Ek D aynı devreyi iki dilde yan yana veriyor ve
-ikisinin de aynı sonucu ürettiğini simülasyonla gösteriyor.
+yerde VHDL kullanıyor.
+Ek D aynı devreyi iki dilde yan yana veriyor ve oradaki test girdileri için ikisinin de aynı çıktıları ürettiğini simülasyonla gösteriyor.
 
 ## Bu kitabın olmadığı şey
 
-Bu kitap videoların yerine geçmez. Hocanın tahtada bir şeyi çizerken
-kurduğu sezgiyi, bir hatayı canlı ayıklarken gösterdiği refleksi yazıya
-dökmek mümkün değil. Kitap bir **referans**tır: yanında açık durur,
-aradığını bulursun, videoya geri dönmen gerekiyorsa Ek A sana hangi
-videoya gideceğini söyler.
+Bu kitap videoların yerine geçmez. Hocanın tahtada bir şeyi çizerken kurduğu sezgiyi, bir hatayı canlı ayıklarken gösterdiği refleksi bu kitap ancak kısmen aktarabiliyor.
+Bununla birlikte bölümler baştan sona sırayla okunabilecek biçimde dizildi; kitap aynı zamanda bir **başvuru kaynağı** olarak da kullanılabilir: yanında açık durur, aradığını bulursun, videoya geri dönmen gerekiyorsa Ek A sana hangi videoya gideceğini söyler.
 
-Bir ders kitabı da değil. Alıştırma yok, sınav sorusu yok — kaynak
-serilerdeki sınavlar dışında.
+Alıştırma yok; kaynak serilerdeki sınavlar ilgili bölümlerde çözümleriyle veriliyor.
 
 ## Kaynak, izin ve emek
 
 Buradaki teknik içeriğin tamamı Mehmet Burak Aykenar'ın emeğine
-dayanıyor. Bu kitap onun anlattıklarını düzenleyen, doğrulayan ve
-birbirine bağlayan bağımsız bir derlemedir.
+dayanıyor. Bu kitap onun anlattıklarını düzenleyen ve doğrulayan bağımsız bir derlemedir.
 
-**Bu kitap, ders serilerinin sahibi Mehmet Burak Aykenar'ın açık izniyle
-yayımlanmaktadır.** İzin Eylül 2026'da, kitabın tamamı ve kaynak
-materyalde bulunan tutarsızlıkların listesi kendisine gösterildikten
-sonra verilmiştir. Kitap ücretsizdir ve hiçbir gelir elde edilmemektedir.
+**Kitap, hocanın verdiği yayın izniyle yayımlanıyor ve düzeltmelerle güncellenmeye devam ediyor.**
+İzin, ders serilerinin sahibi Mehmet Burak Aykenar tarafından Eylül 2026'da, kitabın o tarihteki tamamı ve kaynak materyalde bulunan hata ve tutarsızlıkların listesi kendisine gösterildikten sonra açıkça verilmiştir.
+Kitap ücretsizdir ve hiçbir gelir elde edilmemektedir.
 
 Doğrulama, düzenleme, kod koşturma ve bu metnin yazımı sırasında yapılmış
-her hata bana aittir. Düzeltmeler memnuniyetle karşılanır.
+her hata bana aittir.
+Düzeltmeler memnuniyetle karşılanır; bunları GitHub deposunun Issues sayfasına iletebilirsin: [github.com/Ahmopasha/fromgatestosilicons/issues](https://github.com/Ahmopasha/fromgatestosilicons/issues).
 
 ## Kullanım ve lisans
 
-İki ayrı katman var ve ayrı ayrı ele alınmaları gerekiyor.
+Bu kitaptaki malzeme iki katmanda ele alınıyor: altta yatan ders içeriği ve bu derlemenin kendisi. Derlemenin içinde metin ile bu kitap için sıfırdan yazılmış kodlar ayrı lisanslarla paylaşılıyor.
 
-**Altta yatan ders içeriği** — anlatım, slaytlar, depo kodu ve ders
-materyalleri — Mehmet Burak Aykenar'a aittir. Bu kitap onları yalnızca
+**Altta yatan ders içeriği** — anlatım, slaytlar, depolardaki kendi kodu ve ders materyalleri — Mehmet Burak Aykenar'a aittir. Bu kitap onları yalnızca
 yukarıda anılan izin çerçevesinde kullanır. Bu izin bu kitaba verilmiştir;
 üçüncü kişilere aynı materyali kullanma hakkı doğurmaz.
+Depolarda yer alan üçüncü taraf dosyalar kendi sahiplerinin lisanslarına tabidir; bu kitaba verilen izin onları kapsamaz.
 
 **Bu derlemenin kendisi** — bölüm düzeni, yazılan açıklamalar,
-doğrulama kayıtları, tablolar, ekler ve bu kitap için yazılmış kodlar —
-Creative Commons BY-NC-SA 4.0 ile paylaşılmaktadır. Yani kaynak
-göstererek çoğaltabilir ve türev çalışma üretebilirsin; ticari
-kullanım kapsam dışıdır ve türev çalışma aynı lisansla paylaşılmalıdır.
+doğrulama kayıtları ve bu kitap için hazırlanan tablolar ve ekler (kitapta "bu kitap için yazıldı" diye işaretlenen kodlar ve kitabın deposundaki `araclar/` klasörü hariç) —
+[Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ile paylaşılmaktadır.
+Mehmet Burak Aykenar'ın izni, derlemenin bu lisansla paylaşılmasını açıkça kapsar.
+Yani bu derlemeyi ticari olmayan amaçlarla çoğaltabilir, paylaşabilir (yeniden dağıtabilir) ve uyarlayabilirsin. Paylaşırken kaynak göstermen, lisansa bağlantı vermen ve değişiklik yaptıysan bunu belirtmen gerekir. Ticari amaçla kullanamazsın. Uyarlamanı paylaşırsan aynı lisansla (ya da lisansın izin verdiği uyumlu bir lisansla) paylaşman gerekir.
 
-Kaynak gösterirken hem bu kitabı hem de asıl kaynağı anmak gerekir.
+Bu kitap için sıfırdan yazılmış kodlar ise [MIT lisansı](https://opensource.org/license/mit) ile paylaşılmaktadır; MIT yalnızca `araclar/` klasöründeki kodları ve kitapta "bu kitap için yazıldı" diye işaretlenen kodları kapsar.
+Kitap için yazılan kodlar Ek G'de (Bu kitap için yazılan yardımcı kodlar) toplanıyor.
+Bu kodları serbestçe kullanabilirsin; tek koşul, kodun tamamını ya da önemli bir bölümünü içeren her kopyaya lisansın telif ve izin bildirimini eklemendir.
+Lisans metni ve telif bildirimi kitabın GitHub deposundaki ([github.com/Ahmopasha/fromgatestosilicons](https://github.com/Ahmopasha/fromgatestosilicons)) `LICENSE` dosyasındadır.
+Kaynak koddan çevrilen ya da uyarlanan kodlar (Ek D'dekiler dahil) MIT kapsamında değildir; bunlar derlemenin CC BY-NC-SA 4.0 lisansına tabidir.
+
+Kaynaktan doğrudan alınan malzeme — örneğin kaynak depolardan aynen alınan kod blokları, slaytlardan olduğu gibi alınan şekiller, sınav soruları ve çözümleri (Bölüm 18, 23 ve 62) ve doğrudan alıntılar — bu lisansların kapsamı dışındadır ve kendi koşullarına tabidir; kaynağın kendi lisansının ya da yasal alıntı hakkının izin vermediği kullanımlar için hak sahibinden ayrı izin gerekir.
+Kodların kitapta nasıl işaretlendiği Yöntem ve Kaynaklar bölümünde açıklanıyor: kaynak depolardan alınan kod bloklarında dosya adı belirtilir, kitap için yazılmış kodlar (örneğin test kodları) "bu kitap için yazıldı" diye işaretlenir.
+
+Bu derlemeden yararlanıp kaynak gösterirken hem bu kitabı hem de dayandığı ders serilerini an.
 
 ---
