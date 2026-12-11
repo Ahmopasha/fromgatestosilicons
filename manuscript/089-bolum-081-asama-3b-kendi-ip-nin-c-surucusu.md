@@ -280,5 +280,3 @@ görmüştük; Ders 8 bunu sistematikleştirecek.
 - **81.8** — Karşılaştırma tablosu bana ait; VHDL satır sayıları depodan,
   FF/LUT sayıları videodan ve RTL sayımından.
 - **81.9** — ○ Videoya özgü.
-
----

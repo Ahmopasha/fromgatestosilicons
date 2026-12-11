@@ -67,7 +67,7 @@ tasarım, ayrılan alanın çok altında kalıyor.
 
 Hocanın 10 mm² hakkındaki değerlendirmesi ○ makul: 32 bit RISC-V
 çekirdek, çarpanlar ve IoT hızlandırıcıları rahat sığar; Linux
-koşturacak 64 bit uygulama işlemcisi 130 nm'de sığmaz. Karşılaştırma
+çalıştıracak 64 bit uygulama işlemcisi 130 nm'de sığmaz. Karşılaştırma
 için Bölüm 99.3'te ölçtüğüm `picorv32` 87.285 µm² hücre alanı
 kaplıyordu — %50 dolulukla ~0,17 mm², yani kullanıcı alanının %1,7'si.
 Yani onlarca picorv32 sığar.
@@ -231,5 +231,3 @@ kütüphanesi üzerinden yapıldı.
 Üretilemeyen: sertleştirilmiş I2C makrosunun gerçek boyutu, hold
 ihlali raporu ve KLayout'taki yerleşim görüntüsü. Videodaki 300 × 300 µm
 makro boyutu ○ olarak kalıyor.
-
----

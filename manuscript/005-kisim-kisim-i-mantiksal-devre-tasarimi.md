@@ -3,5 +3,3 @@
 *Kapı seviyesinden Verilog ve zamanlama analizine*
 
 **Bölüm 1–23**
-
----

@@ -275,5 +275,3 @@ değil.
 - **Kod durumu:** Bu bölümdeki bütün kodlamalar RISC-V GNU
   assembler'ı ile üretilip doğrulandı ✔. Depoda bu bölüme ait ayrı
   bir dosya yok; assembly örnekleri Bölüm 59'da başlıyor.
-
----

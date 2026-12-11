@@ -12,7 +12,7 @@ ghdl -a --std=08 dosya.vhd
 # Elaborate (bağlama)
 ghdl -e --std=08 tepe_birim_adi
 
-# Koşturma; kendiliğinden bitmeyen testbench'ler için süre sınırı şart
+# Çalıştırma; kendiliğinden bitmeyen testbench'ler için süre sınırı şart
 ghdl -r --std=08 tb_adi --stop-time=100ns
 
 # Sentez kipi: RTL'den çıkarsanan donanımı gösterir
@@ -107,5 +107,3 @@ curl -O $B/gpio/src/xgpio_l.h
 Derlemek için Xilinx BSP başlıklarının yerine asgari saplamalar gerekir
 (`xil_types.h`, `xil_io.h`, `xstatus.h`, `xil_assert.h`,
 `xparameters.h`). Bu kitapta kullanılan saplamalar Ek I.2'de.
-
----

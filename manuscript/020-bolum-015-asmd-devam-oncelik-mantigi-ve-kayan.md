@@ -106,5 +106,3 @@ yazılan testbench ile uçtan uca çalıştırıldı, öncelik-ezme davranışı
 Gray kod yorumu doğrudan kaynak koddan. Gemini'nin "3 yazmaç/`/3`"
 tarifi ile kodun "4 terim/`>>2`" olması arasındaki fark açıkça
 belirtildi — muhtemelen slayt/repo revizyon farkı.*
-
----

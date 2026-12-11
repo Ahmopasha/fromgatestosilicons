@@ -24,5 +24,3 @@ Konunun tamamı **Bölüm 110**'de işleniyor: Caravel mimarisi, kullanıcı
 alanının gerçek boyutu ve — en önemlisi — efabless'in Mart 2025'te
 kapanmış olması. Yukarıdaki rakamlar 2022 tarihli videolara ait ve
 bugün geçerli değil.
-
----

@@ -110,5 +110,3 @@ motivasyonu ve "günümüzde hâlâ kullanılıyor mu" değerlendirmesi tamamen
 videoya özgü, slaytta yok. Bu bölümle Hafta 2 tamamlandı — sınav
 formatı/pratiği notları (hocanın "sınavda böyle sorarım" uyarıları)
 kalıcı referans değeri taşımadığı için alınmadı.*
-
----

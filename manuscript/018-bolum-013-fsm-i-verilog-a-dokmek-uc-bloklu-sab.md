@@ -157,5 +157,3 @@ tercih olarak bu kitap için yazıldı, artık gerçek örnekle birlikte iki
 farklı stili karşılaştırma imkânı da doğdu. One-hot'un Vivado
 tarafından "sessizce tercih edilmesi" ve canlı kod hatası videoya özgü,
 doğrulanamadı.*
-
----

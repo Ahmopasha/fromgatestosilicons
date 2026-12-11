@@ -268,5 +268,3 @@ derslerinde bu değer görünür hale gelecek.
   uyarısı benim eklediğim mühendislik notu.
 - **77.7** — ○ Videoya özgü (fragman ve plan). Karşılaştırma tablosundaki
   değerlendirme bana ait.
-
----

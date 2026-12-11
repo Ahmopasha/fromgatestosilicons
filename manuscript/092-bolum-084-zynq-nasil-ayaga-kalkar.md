@@ -197,5 +197,3 @@ dosyada (`BOOT.BIN`) toplanır. Ders 11'de yapılacak iş budur.
   Bölüm 85'e bırakıldı.
 - **84.7** — Videoda kısmen var (JTAG'in geliştirme aracı olduğu), üç
   maddelik "neyi gizledi" listesi bana ait.
-
----

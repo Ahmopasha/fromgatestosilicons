@@ -97,5 +97,3 @@ kodla örtüşmüyor — kod add/sub/xor/and/or kullanıyor, çarpma yok; iki
 ders boyunca tutarlı bir fark olduğu için muhtemelen slaytta ayrı,
 daha ağır bir örnek de vardı. Çok aşamalı boru hattına ayırma notu videoya
 özgü.*
-
----

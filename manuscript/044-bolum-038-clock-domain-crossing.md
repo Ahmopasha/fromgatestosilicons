@@ -50,5 +50,3 @@ Peş peşe üç flip-flop. Asenkron gelen sinyal birinciye girdiğinde metastabi
 `attribute ASYNC_REG` satırı sentez aracına "bu flip-flop'lar senkronizatör, bunları birbirinden ayırma, yan yana yerleştir" diyor. GHDL bunu yok sayar (sentez yapmadığı için zararsız), Vivado ciddiye alır.
 
 `sync_ff'left` yazımına dikkat: vektörün en soldaki indisini veriyor. `c_ff_number` değişse de kod bozulmuyor. Ders 6'daki `(others => '0')` ile aynı felsefe — genişlikten bağımsız yaz.
-
----

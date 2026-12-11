@@ -35,9 +35,9 @@ Ders 4'te bu ikinci satırı yorum içinde görüp "sadece simülasyonda anlaml�
 constant C_FILE_NAME_RD : string := "C:\Users\ayken\OneDrive\Documents\...\sin_noisy.txt";
 ```
 
-Hocanın kendi bilgisayarının Windows yolu. Kendi yoluna çevirmen gerekiyor — ya da daha iyisi, göreli yol kullan (`"sin_noisy.txt"`), böylece dosya nerede koşturuyorsan orada aranır.
+Hocanın kendi bilgisayarının Windows yolu. Kendi yoluna çevirmen gerekiyor — ya da daha iyisi, göreli yol kullan (`"sin_noisy.txt"`), böylece dosya nerede çalıştırıyorsan orada aranır.
 
-**Ayrıca `FIR_LP_50_TAP.vhd` repoda yok.** Sadece iki testbench var, çünkü tasarım yarışma katılımcısının koduydu. Yani bu dersi orijinal haliyle koşturamazsın. Aşağıya kendi çalışan örneğimi yazdım.
+**Ayrıca `FIR_LP_50_TAP.vhd` repoda yok.** Sadece iki testbench var, çünkü tasarım yarışma katılımcısının koduydu. Yani bu dersi orijinal haliyle çalıştıramazsın. Aşağıya kendi çalışan örneğimi yazdım.
 
 ### Çalışan şablon
 
@@ -139,7 +139,7 @@ end sim;
 12345678
 ```
 
-Koştur:
+Çalıştır:
 
 ```bash
 ghdl -a --std=08 dbl.vhd tb_dbl.vhd
@@ -313,5 +313,3 @@ Tam olarak bu dersin anlattığı yapı: tek dönüş değeri, içeride sadece `
 ### Alıştırma
 
 Ders 14'ün `bcd_to_sevenseg.vhd` dosyasını al, içindeki `case` bloğunu bir package fonksiyonuna taşı, `top.vhd`'yi buna göre sadeleştir ve GHDL'de derle. Kod satır sayısının ne kadar düştüğünü say.
-
----

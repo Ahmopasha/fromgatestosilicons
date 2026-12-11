@@ -6,7 +6,7 @@ yazıyor, IP de o veriyi bayt bayt seri hatta yolluyor.
 
 Bu bölüm kitabın en çok doğrulanmış bölümü. Depoda hem tasarımın tamamı
 hem de hocanın kendi UVVM testbench'i var; ikisini birleştirip bu ortamda
-koşturdum — **ve bir hata buldum.**
+çalıştırdım — **ve bir hata buldum.**
 
 > **Ad notu.** Video özeti IP'yi `uart_axi_full` diye anıyor, depodaki ad
 > `uart_axifull`. Bölüm 80'dekine benzer küçük bir sapma; depo esas alındı.
@@ -305,12 +305,10 @@ Ders 10 bunu ayrıntılandıracak.
   Ayrıntı Ek I.4'te.
 - **83.7** — **✔ Kodla doğrulandı.** Testbench
   `apis_anatolia/website/axifull_uvvm/tb_axifull.vhd`, değiştirilmeden
-  koşturuldu (yalnızca mesajları görünür kılmak için bir kopyada
+  çalıştırıldı (yalnızca mesajları görünür kılmak için bir kopyada
   `disable_log_msg` yoruma alındı). Sayımlar koşum çıktısından. Baud
   hesabı bağımsız yapıldı; generic değerleri
   `uart_axifull_v1_0_S01_AXI.vhd`'den.
 - **83.8** — ○ Videoya özgü (adresler) + ◐ Belgeden doğrulandı (GP0
   penceresine düştükleri DS190 Tablo 6 ile).
 - **83.9** — ○ Videoya özgü.
-
----

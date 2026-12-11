@@ -165,5 +165,3 @@ test:
 > demiyorum, ama videoda `runs/` altında `openlane_test` adlı bir klasör
 > görülüyorsa tasarım `spm`'dir. Videoyu tekrar açma imkânın olursa bu
 > tek satırlık teyit kitaptaki bir ○'yu ✔'e çevirir.
-
----

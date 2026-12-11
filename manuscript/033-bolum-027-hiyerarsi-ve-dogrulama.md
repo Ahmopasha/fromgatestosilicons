@@ -251,7 +251,7 @@ Hoca bu derste testbench dışında iki şey daha söylüyor; ikisi de kodda yok
 
 Sentez yapmadığın için kullanım oranını göremeyeceksin, ama kural aklında dursun.
 
-### Kartsız koşturma
+### Kartsız çalıştırma
 
 ```bash
 cd ders6
@@ -265,5 +265,3 @@ gtkwave tb_top.ghw
 Dosya sırası önemli: alt modüller üst modüllerden **önce** analiz edilmeli. `ghdl -r` çalıştığında konsolda "SIM DONE" mesajını ve `failure` seviyesinde bir assertion görmen normaldir — testbench'in kendini böyle sonlandırıyor.
 
 GTKWave'de `SW`, `BTNL`, `LED` sinyallerini ekle. `LED(7 downto 0)`'ın `SW(7:0) + SW(15:8) + BTNL` olup olmadığını birkaç noktada elle doğrula.
-
----

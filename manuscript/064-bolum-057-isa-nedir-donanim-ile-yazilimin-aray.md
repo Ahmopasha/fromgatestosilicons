@@ -284,5 +284,3 @@ Bu, Bölüm 42.6'daki TEKNOFEST anlatısının bir dönem sonraki hâli.
 - Bu bölümde kod yok.
 - **Kapsam notu.** `lecture07.pdf` s.21-27 buyruk tiplerine ve
   kodlamaya geçiyor; bunlar Bölüm 58'in konusudur.
-
----

@@ -29,5 +29,3 @@ MicroBlaze, Nexys4'teki Artix-7'nin yaklaşık **%3'ünü** kullanıyor (1919 LU
 İşlemci ile çevre birimleri arasındaki iletişim **AXI** veri yolu üzerinden yürür. AXI Interconnect adı verilen bir blok ortada durur, işlemci ile AXI UARTLite, AXI GPIO gibi birimleri bağlar. Her birimin bir bellek adresi olur; C kodunda o adrese yazmak, donanımdaki o porta sinyal göndermek demektir.
 
 AXI, Xilinx ekosisteminin en önemli standardı ve Ders 33'teki soru bankasında da geçiyor.
-
----

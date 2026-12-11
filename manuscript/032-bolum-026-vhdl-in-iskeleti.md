@@ -287,5 +287,3 @@ Bunları bilerek listeliyorum, çünkü kopyalayıp kendi kodunda kullanırsan s
 s4 <= input1_i(1) and input1_i(2) xor input2_i;
 s4 <= input1_i(1) or  input1_i(2) xnor input2_i;  -- NOT multiple driven net
 ```
-
----

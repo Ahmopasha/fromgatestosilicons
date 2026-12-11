@@ -54,5 +54,3 @@ olması.
 > "en doğru yöntem" değil, "o an denenen yöntem" olabilir. Böyle yerleri
 > ○ işaretiyle ve mümkün olduğunca OpenLane belgelerindeki varsayılanla
 > karşılaştırarak vereceğim.
-
----

@@ -431,5 +431,3 @@ mantığıyla açıklayacağız.
   kat / proje baştan imkânsızdı" analizi bu kitabın eklemesidir —
   slayt bu adımı atmıyor.
 - Bu bölümde de kod yok.
-
----

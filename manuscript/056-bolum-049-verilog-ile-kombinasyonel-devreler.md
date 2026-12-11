@@ -2,7 +2,7 @@
 
 Kitabın ilk yedi bölümünde tek satır kod çalıştırılmadı. Bu bölümle
 birlikte deponun `verilog/week3` klasörü devreye giriyor ve buradan
-sonra her iddia derlenip koşturuluyor.
+sonra her iddia derlenip çalıştırılıyor.
 
 Hoca dersin girişinde ilk üç haftayı özetleyip artık soyut mimariden
 mantık kapıları seviyesine indiklerini söylüyor. Kitap açısından da
@@ -76,7 +76,7 @@ assign f2_o = w4 | w5 | w6;
 şemadaki bir düğüme, her `assign` bir kapıya denk geliyor. Birincisi
 aynı devreyi tek satırda tarif ediyor.
 
-**Doğrulama.** Sekiz girişin tamamı için iki modül koşturulup
+**Doğrulama.** Sekiz girişin tamamı için iki modül çalıştırılıp
 karşılaştırıldı:
 
 ```
@@ -550,6 +550,4 @@ duymaz (bkz. Yöntem ve Kaynaklar bölümü).
   **hocanın sözlü anlatımından**; slaytta kod var, gerekçe yok.
 - **49.8** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - **Kod durumu:** `week3` klasöründeki dokuz dosyanın tamamı ve
-  `week4/ripple_carry_adder.v` derlendi ve koşturuldu; hepsi ✔.
-
----
+  `week4/ripple_carry_adder.v` derlendi ve çalıştırıldı; hepsi ✔.

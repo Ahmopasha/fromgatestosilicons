@@ -48,7 +48,7 @@ Ders 18'deki UART alıcısının yarım bit numarasını hatırla — orada orta
 
 Son satır önemli: **her slave cihaz için ayrı bir seçim pini gerekiyor.** On sensör bağlayacaksan on pin harcarsın. I2C'nin çözdüğü problem tam bu.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders25
@@ -103,7 +103,7 @@ Datasheet'ten okunan iki değer:
 
 `ADXL362.vhd` bu komutları SPI master'a besleyen durum makinesi. Kodu okurken yazmaç haritasını PDF'ten takip et — hangi adresten ne okuduğu ancak öyle anlam kazanıyor.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders26
@@ -228,7 +228,7 @@ Hoca indirdiği kodda yazarın `inout` portlarını içeride okuyabilmek için `
 
 Doğrusu Ders 10'da anlattığım kalıp: içeride bir sinyal tut, sonunda çıkışa ata.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders27
@@ -299,5 +299,3 @@ Ders 8'de bahsettiğim configuration modlarının pratiği bu. `.bit` dosyası J
 İki `.xdc` dosyasının farkı flash okuma hızı: `fast` ve `slow`. Hızlı boot için kısıt dosyasında SPI saat frekansını yükseltiyorsun, bunun karşılığında sinyal bütünlüğü riski artıyor.
 
 Klasördeki `ug470_7Series_Config.pdf` ve `xapp586-spi-flash.pdf` Xilinx'in resmi belgeleri. Bir gün kart alırsan bu iki PDF ilk okuyacakların arasında olacak.
-
----

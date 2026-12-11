@@ -13,7 +13,7 @@ tasarlayacağız.
 > V ve VI boyunca **çalıştırılabilir kod yok**; anlatım slaytlar ve
 > video üzerine kuruludur. Bu, kitabın doğrulama düzeyinin
 > değiştiği anlamına geliyor: buradaki iddialar derlenip
-> koşturulamıyor, yalnızca kaynaklarla karşılaştırılabiliyor.
+> çalıştırılamıyor, yalnızca kaynaklarla karşılaştırılabiliyor.
 
 ## 63.1 Hedef ve kapsam
 
@@ -432,5 +432,3 @@ uzantısı.
 - **63.7** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - **Kod durumu:** Bu bölüm ve Bölüm 63–67'nin tamamı için depoda kod
   **yok** (—). Doğrulama slayt ve video karşılaştırmasıyla sınırlıdır.
-
----

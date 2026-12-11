@@ -181,5 +181,3 @@ ve üçlü karşılaştırma tabloları bu kitap için yazılıp test edildi —
 priority encoder'ın repoda ya da slaytta karşılığı yok, sadece Ders 10'un
 sözlü anlattığı if-else önceliği ilkesine dayanıyor. IEEE standardı
 alıntısı ve Carry Look-Ahead notu tamamen videoya özgü, doğrulanamadı.*
-
----

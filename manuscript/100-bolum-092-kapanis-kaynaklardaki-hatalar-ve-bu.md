@@ -124,7 +124,7 @@ iddialar **yalnızca videoya dayanıyor** ve bu ortamda sınanamadı:
 
 Buna karşılık, kart gerektirmeyen her şey doğrulandı.
 
-## 92.5 Bu kitapta fiilen ne koşturuldu?
+## 92.5 Bu kitapta fiilen ne çalıştırıldı?
 
 | Ne | Nerede |
 |---|---|
@@ -217,5 +217,3 @@ her satır ilgili bölüme atıf veriyor ve orada kendi kaynak notunu
 taşıyor. Doğrulama seviyesi dağılımı, kaynak notlarındaki 137 maddenin
 programatik olarak sayılmasıyla elde edildi. Yeni bir iddia
 içermiyor.
-
----

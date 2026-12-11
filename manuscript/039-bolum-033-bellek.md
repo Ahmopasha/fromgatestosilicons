@@ -115,7 +115,7 @@ Bu, Ders 30'daki setup denklemi ile Ders 15'teki "registered output" kuralının
 
 **`if ... generate` yapısına dikkat.** Ders 6'daki `for ... generate` döngü açıyordu; bu ise **koşullu** generate: şart sağlanan blok donanıma dahil edilir, öteki hiç üretilmez. Çalışma zamanında bir `if` değil, derleme zamanında bir seçim.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders20
@@ -222,5 +222,3 @@ Ders 17'de söylediğini burada tekrarlıyor:
 > İlk aşamada kart almanıza kesinlikle gerek yok. Vivado veya Intel Quartus gibi devasa araçlar ücretsiz; simülasyon ve testbench yazarak FPGA'in %90'ı bedavaya öğrenilebilir.
 
 Serinin sahibi bunu iki ayrı derste söylüyor. Kartsız yolun geçerli bir yol olduğuna dair daha net bir onay olmaz.
-
----

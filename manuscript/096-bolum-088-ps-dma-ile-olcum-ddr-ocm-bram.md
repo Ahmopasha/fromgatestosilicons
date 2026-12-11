@@ -308,5 +308,3 @@ Karşılaştırma noktası da belli: bu bölümdeki 449 MB/s.
   kullanılmadıkları). Linker'ın neden daha güvenli olduğu açıklaması
   benim eklemem.
 - **88.7** — ○ Videoya özgü + ✔ Bölüm 76.3'teki Tcl taramasından.
-
----

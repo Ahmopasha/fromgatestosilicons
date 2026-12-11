@@ -413,5 +413,3 @@ alanlar, yalnızca yazmaçlar üzerinde ALU işlemi — hepsi bu ortak
   buyruğu için etkin yollar renklendirilmiş). Bu şekiller yukarıdaki
   anlatımı görselleştiriyor, yeni bilgi eklemiyor.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

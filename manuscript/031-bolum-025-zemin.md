@@ -70,5 +70,3 @@ Kartın yok, o yüzden bu ders sana donanım tanıtımı olarak değil, **doküm
 ### Hocanın kariyer tavsiyesi
 
 "FPGA kodluyorum" diyen birinin en az bir kez elektronik kart tasarlayıp (Altium, Proteus vb.) ürettirmiş olmasını şiddetle tavsiye ediyor. Gerekçesi somut: profesyonel hayatta elinde hazır Digilent kartı olmayacak, firmanın özel ürettiği kart olacak. Kodu yazarken çipin hangi bacağının nereye, hangi dirençle, hangi voltaj seviyesinde bağlandığını şematikten okuman gerekecek.
-
----

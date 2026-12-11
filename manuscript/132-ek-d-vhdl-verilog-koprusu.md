@@ -183,7 +183,7 @@ tipliliği burada bir güvenlik ağı sağlıyor.
 
 ## D.4 Doğrulama
 
-Dört dosya da bu kitap için yazıldı ve koşturuldu.
+Dört dosya da bu kitap için yazıldı ve çalıştırıldı.
 
 ```bash
 # VHDL

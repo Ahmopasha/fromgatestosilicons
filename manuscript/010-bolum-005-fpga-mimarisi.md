@@ -71,5 +71,3 @@ değil, ama kazanımı LUT'un giriş sayısını aşan büyük fonksiyonlarda or
 **ASIC'te ise bu ayrım yok** — orada her kapı gerçekten fiziksel alan
 kaplar, dolayısıyla Bölüm 3–4'ün tüm motivasyonu ASIC hedefinde birebir
 geçerliliğini koruyor.
-
----

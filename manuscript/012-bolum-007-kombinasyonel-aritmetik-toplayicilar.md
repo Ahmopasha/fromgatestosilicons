@@ -196,5 +196,3 @@ Tüm modüller Icarus Verilog ile derlenip çalıştırıldı. Dalga formu
 üretimi ve implicit-wire testleri bu kitap için ayrıca yapıldı — repoda
 ya da slaytta yoktu. Zamanlama raporundaki %70/%30 oranı ve "doğrulama
 mühendisi" sektör notu tamamen videoya özgü, doğrulanamadı.*
-
----

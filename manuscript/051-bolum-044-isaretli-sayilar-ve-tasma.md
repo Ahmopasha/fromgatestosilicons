@@ -192,5 +192,3 @@ olmasının bedelinin *hassasiyet* olduğunu orada göreceğiz.
 - **44.4** — s.4 alt yarısı.
 - Hoca bu hesapları videoda slayt üzerine tablet kalemiyle elle
   yapıyor. Kod, simülatör veya dalga formu yok.
-
----

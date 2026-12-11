@@ -106,5 +106,3 @@ taramasıyla kanıtlandı. Timing Failure'ın kendisi (−0.244 ns slack,
 Vivado raporu) doğrulanamadı — sentez aracı yok. Çamaşırhane
 benzetmesi, latency uyarısı ve VHDL-kökenli best-practice notu videoya
 özgü. `pipeline_shared.v`/`pipeline_solved.v` bilerek açılmadı.*
-
----

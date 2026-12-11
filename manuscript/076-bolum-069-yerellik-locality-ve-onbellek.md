@@ -167,5 +167,3 @@ alıyor.
 - **69.4** — s.11. Altı soru slayttan birebir alınmıştır.
 - **Kod durumu:** Depoda kod **yok** (—). Slayttaki C kodu yalnızca
   gösterim amaçlı; derste derlenmiyor veya ölçülmüyor.
-
----

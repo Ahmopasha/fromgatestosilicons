@@ -95,7 +95,7 @@ göre** düzenlenmiştir. Hoca aynı konuyu birkaç videoya yayabiliyor ya
 da bir videoda iki konuya birden değinebiliyor; kitap bunları
 toparlayıp konu bütünlüğü kuruyor.
 
-Kitapta geçen her kod iddiası **derlenip koşturularak** doğrulandı.
+Kitapta geçen her kod iddiası **derlenip çalıştırılarak** doğrulandı.
 Doğrulanamayan, yalnızca videodaki sözlü anlatıma dayanan bilgiler
 "videoya özgü, doğrulanamadı" notuyla açıkça işaretlenir. Slayt, kod ve
 video birbiriyle çelişirse — ki bu ders boyunca birkaç kez oluyor —
@@ -226,7 +226,7 @@ sudo apt install iverilog gtkwave
 
 Doğrulandı: **Icarus Verilog 12.0 (stable)**.
 
-Derleme ve koşturma iki adım:
+Derleme ve çalıştırma iki adım:
 
 ```bash
 iverilog -g2005 -o cikti.out tasarim.v testbench.v
@@ -287,7 +287,7 @@ görürsünüz. Bölüm 61'de bunun neden öğretici olduğu ayrıntılı işlen
 
 ### 0.5.3 Buyruk kümesi simülatörü
 
-Hoca 3. hafta slaytlarında RISC-V kodu koşturmanın dört yolunu sıralıyor:
+Hoca 3. hafta slaytlarında RISC-V kodu çalıştırmanın dört yolunu sıralıyor:
 (1) RISC-V çekirdekli bir geliştirme kartı alıp JTAG/GDB ile debug etmek,
 (2) QEMU gibi bir donanım emülatörü, (3) bir buyruk kümesi simülatörü,
 (4) doğrudan RISC-V ana makine kullanmak.
@@ -419,7 +419,7 @@ assemble edildi. Sonuçlar:
 | `week4/register.v` | ✖ | Port `rstn`, kod `rst` diyor — Bölüm 50.4 |
 | `week5/*.v` (CLA, çarpıcılar) | ✔ | Üç ayrı konfigürasyon test edildi — Bölüm 53-13 |
 | `week6/filter_fixed.v`, `filter_da.v`, `filter_tb.v` | ✔ | MATLAB testbench'i PASSED — Bölüm 55 |
-| `week6/fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; Ek A.1'deki `fp_addsub_model.v` ile koşturulabilir — Bölüm 56 |
+| `week6/fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; Ek A.1'deki `fp_addsub_model.v` ile çalıştırılabilir — Bölüm 56 |
 
 **Assembly:**
 
@@ -511,12 +511,12 @@ kontrolü.
 
 Bu kitabın önceki üçünden en büyük farkı burada. Zynq tasarımının önemli
 bir kısmı Vivado'nun grafik arayüzünde, IP Integrator tuvalinde yapılıyor —
-kart olmadan koşturulamaz, hatta çoğu zaman açılamaz. Bu yüzden her
+kart olmadan çalıştırılamaz, hatta çoğu zaman açılamaz. Bu yüzden her
 bölümün sonunda o bölümün hangi seviyede doğrulandığı açıkça yazıyor:
 
 | İşaret | Anlamı |
 |---|---|
-| **✔ Kodla doğrulandı** | Kaynak dosya derlendi/koşturuldu, çıktı kontrol edildi |
+| **✔ Kodla doğrulandı** | Kaynak dosya derlendi/çalıştırıldı, çıktı kontrol edildi |
 | **◐ Betikten doğrulandı** | Vivado açılmadı, ama block design `.tcl` dosyasından satır satır okundu: IP listesi, bağlantılar, adresler kesin |
 | **◐ Belgeden doğrulandı** | Üreticinin veri sayfası/kullanım kılavuzuyla karşılaştırıldı |
 | **○ Videoya özgü** | Yalnızca video anlatımına dayanıyor, bağımsız kaynak yok |
@@ -530,7 +530,7 @@ bulunur. Önemli olan, okuyucunun hangisini okuduğunu bilmesi.
 Fiziksel ZedBoard yok. Dolayısıyla:
 
 - **Yapılabiliyor:** VHDL kaynaklarını derlemek ve simüle etmek, testbench
-  koşturmak, block design'ı Tcl'den belgelemek, adres haritalarını
+  çalıştırmak, block design'ı Tcl'den belgelemek, adres haritalarını
   çıkarmak, C kodunu mantıksal olarak incelemek.
 - **Yapılamıyor:** Bitstream üretmek, sentez/yerleştirme raporları görmek,
   ILA ile gerçek dalga formu yakalamak, kart üzerinde ölçüm almak,
@@ -633,5 +633,3 @@ kolay olsun.
 > ChipFoundry'ye geçti. Ders 14–16'daki teknik içerik geçerliliğini
 > koruyor; ama üretim hizmeti, fiyatlar ve shuttle takvimi artık
 > geçerli değil.
-
----

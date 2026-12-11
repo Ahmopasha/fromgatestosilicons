@@ -301,14 +301,14 @@ bekleme — çalıştırılabilir kılmak için bu kitap için **davranışsal b
 yerine-koyma (stand-in) modeli** yazıldı: `fp_addsub_model.v`. Model,
 AXI-Stream el sıkışmasını ve IEEE-754 single precision toplama/
 çıkarmasını taklit ediyor; dört çevrimlik bir boru hattı içeriyor.
-Modülün tam kaynak kodu **Ek G.1'dedir**; şöyle koşturulur:
+Modülün tam kaynak kodu **Ek G.1'dedir**; şöyle çalıştırılır:
 
 ```bash
 iverilog -g2005 -o fpu.out week6/fpu.v week6/tb_fpu.v fp_addsub_model.v
 ./fpu.out
 ```
 
-Deponun kendi testbench'i (`tb_fpu.v`) bu modelle koşturuldu.
+Deponun kendi testbench'i (`tb_fpu.v`) bu modelle çalıştırıldı.
 Testbench'in kullandığı iki değer dikkat çekici: `32'h40fc0000` ve
 `32'h3e400000` — yani **7.875 ve 0.1875**, slayt 21'deki çözümlü
 toplama örneğinin tam olarak kendisi.
@@ -335,7 +335,7 @@ Hoca bu derste Piazza üzerinden bir ödev duyuruyor. İçeriği:
 
 1. Kendi bilgisayarlarına Vivado kurmak,
 2. Floating-Point IP'sini kullanarak bir toplama devresi oluşturmak,
-3. Hocanın vereceği testbench kodunu koşturmak,
+3. Hocanın vereceği testbench kodunu çalıştırmak,
 4. OBS Studio gibi bir ekran yazmaçla simülasyonu çalıştırdıklarını
    gösteren bir video çekip göndermek.
 
@@ -373,6 +373,4 @@ kurup çalıştırmak, sonucu kanıtlamak.
   aynı olduğu bu kitapta saptandı.
 - **56.6** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - **Kod durumu:** `week6/fpu.v` ◐ — depoda olduğu gibi derlenmez;
-  yalnızca bu kitap için yazılan yerine-koyma modeliyle koşturulabildi.
-
----
+  yalnızca bu kitap için yazılan yerine-koyma modeliyle çalıştırılabildi.

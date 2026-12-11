@@ -127,7 +127,7 @@ Klasik bir **rising edge detector**. `load_next` bir çevrim gecikmiş `load_i`.
 
 Neden gerekli: `load_i` birden fazla çevrim boyunca 1 kalabilir. Bu kalıp olmasaydı polinom her çevrimde yeniden yüklenirdi. Bu iki satırlık kalıbı UART ve SPI modüllerinde de göreceksin.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders24
@@ -139,5 +139,3 @@ gtkwave l.ghw
 ```
 
 **Alıştırma:** Polinomu kasten boz (`poly_i`'ye rastgele bir değer ver) ve `number_o`'nun kaç adımda tekrar etmeye başladığını dalga formundan say. Hocanın 31 adımda gösterdiği şeyi kendi gözünle doğrula.
-
----

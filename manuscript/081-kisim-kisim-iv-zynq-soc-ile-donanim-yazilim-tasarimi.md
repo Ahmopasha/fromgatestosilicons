@@ -3,5 +3,3 @@
 *İşlemciden bütün bir sisteme*
 
 **Bölüm 74–92**
-
----

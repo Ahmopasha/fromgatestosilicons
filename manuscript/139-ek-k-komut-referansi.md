@@ -83,5 +83,3 @@ runs/<tag>/
 ├── tmp/cts/<tasarım>.resized.*         ← saat tamponlu netlist burada
 └── results/signoff/<tasarım>.gds       ← NİHAİ ÇIKTI
 ```
-
----

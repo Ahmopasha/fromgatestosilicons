@@ -143,5 +143,3 @@ Pratik değeri şu: dosya adlarındaki sayılar **çalışma sırasını** verir
 Bir akış ortada çöktüğünde en büyük indeksli dosya, çökmeden hemen önce
 çalışan adımdır. Sayaç ayrıca `runs/<tag>/config.tcl` içine de yazılır,
 böylece `-interactive` kipinde akışa kaldığı yerden devam edilebilir.
-
----

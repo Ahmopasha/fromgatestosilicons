@@ -207,5 +207,3 @@ içeriği slaytta yok, tamamen videoya özgü, harici bir ADC datasheet'i
 üzerinden anlatılmış). Her iki dersin de lojistik/motivasyon içeriği
 (Piazza, ders puanlaması, felsefi tarihçe vb.) kalıcı referans değeri
 taşımadığı için kitaba alınmadı.*
-
----

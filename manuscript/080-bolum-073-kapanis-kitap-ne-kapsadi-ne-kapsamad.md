@@ -19,7 +19,7 @@ Kitap kapıdan başlayıp işlemciye çıktı:
 | **VII** (31-32) | SoC, eğilimler, kapanış | Slayt + video |
 
 Bölüm 48–52, III ve IV'te deponun `verilog/` ve `assembly/` klasörleri
-kullanıldı; her modül derlendi, her program koşturuldu. Bölüm 63–67 ve
+kullanıldı; her modül derlendi, her program çalıştırıldı. Bölüm 63–67 ve
 VI'da depoda kod yok, dolayısıyla doğrulama slayt ve video
 karşılaştırmasıyla ve bağımsız hesapla sınırlı kaldı.
 
@@ -76,7 +76,7 @@ hocanın koyduğu sınır: tasarım tamamen bare-metal.
 
 **Depoda karşılığı olmayanlar.** İşlemci tasarımının (Bölüm 63–67) ve
 bellek sisteminin (Bölüm 68–71) Verilog gerçeklenmesi. Bu bölümlerdeki
-hiçbir iddia bu ortamda derlenip koşturulamadı.
+hiçbir iddia bu ortamda derlenip çalıştırılamadı.
 
 **Doğrulanamayanlar.** Vivado sentez ve zamanlama raporları
 (Bölüm 53.3, 54.3, 56.4), MATLAB kaynak tahminleri (Bölüm 55.4) ve
@@ -97,7 +97,7 @@ depoda tanımı var.
 Slaytlarda ve videolarda bulunmayan, bu kitapta üretilen başlıca
 katkılar:
 
-- Deponun bütün Verilog ve assembly kodunun derlenip koşturulması ve
+- Deponun bütün Verilog ve assembly kodunun derlenip çalıştırılması ve
   yukarıdaki hata listesi
 - `add_sub.v`'nin üç konfigürasyonunda `cout` sözleşmesinin ters
   olduğunun saptanması (Bölüm 53.4)
@@ -139,5 +139,3 @@ Bölüm 42.2'deki katman yığını, kitabın hem başlığı hem sonucu.
   videolarda karşılığı yoktur.
 - Hata listesindeki bütün maddeler ilgili bölümlerde ayrıntılı
   belgelenmiştir ve her biri bağımsız olarak doğrulanmıştır.
-
----

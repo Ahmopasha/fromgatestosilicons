@@ -44,7 +44,7 @@ korur. Buradaki ince nokta, `else` dalının olmamasıdır — `en_i` sıfırken
 istenmeyen bir latch üretirdi; burada zaten flip-flop istiyoruz,
 sorun yok.
 
-**Doğrulama.** N=4 için sayaç koşturuldu:
+**Doğrulama.** N=4 için sayaç çalıştırıldı:
 
 ```
   çevrim | count
@@ -225,7 +225,7 @@ kayboluyor. Diyagram mı koda göre, kod mu diyagrama göre
 düzeltilmeli, ders bunu söylemiyor. Bu kitap ikisini de olduğu gibi
 kaydediyor ve tutarsızlığı işaretliyor.
 
-### İkisini yan yana koşturmak
+### İkisini yan yana çalıştırmak
 
 Aynı X dizisi iki makineye birden verildi:
 
@@ -281,7 +281,7 @@ diğer seriye gönderiyor.
 - **10.1-10.2** — `lecture04.pdf` s.8 (görsel olarak okundu). Her iki
   kod da depodaki dosyalarla aynıdır; tek fark slayttaki kullanılmayan
   `reg [N-1:0] count;` satırıdır. Sayaç ve kaydırmalı yazmaç
-  simülasyonları bu ortamda koşturuldu; slaytta ve videoda dalga formu
+  simülasyonları bu ortamda çalıştırıldı; slaytta ve videoda dalga formu
   yok. Nonblocking atama zorunluluğu vurgusu **hocanın sözlü
   anlatımından**; kaydırma örneğiyle gerekçelendirmesi bu kitaba aittir.
 - **51.3** — s.9-12. Moore/Mealy blok şemaları s.9'da, durum
@@ -289,10 +289,8 @@ diğer seriye gönderiyor.
   depodaki `fsm_moore.v` ve `fsm_mealy.v` ile birebir aynıdır.
   Diyagram-kod tutarsızlığı (S0 → S1 geçişinde Y) slaydın yüksek
   çözünürlüklü okunmasıyla saptandı ve simülasyonla doğrulandı.
-  İki makinenin karşılaştırmalı koşturulması ve kayıtlı Moore çıkışına
+  İki makinenin karşılaştırmalı çalıştırılması ve kayıtlı Moore çıkışına
   dair not bu kitaba aittir.
 - **Kod durumu:** `week4/counter.v`, `shreg.v`, `fsm_moore.v`,
   `fsm_mealy.v` — dördü de `-Wall` ile uyarısız derlendi ve
-  koşturuldu ✔.
-
----
+  çalıştırıldı ✔.

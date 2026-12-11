@@ -123,5 +123,3 @@ etrafında bir ekosistem büyütür.
   anlatımından**; slaytta yalnızca grafik var.
 - **45.4** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - Bu bölümde de kod yok.
-
----

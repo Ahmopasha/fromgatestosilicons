@@ -264,7 +264,3 @@ haftalar sonra başladığı düşünülürse bağlam anlaşılır oluyor.
 - **42.7** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - Bu bölümde kod yok; dersin ilk videosunda Verilog, assembly,
   simülatör ya da dalga formu gösterimi bulunmuyor.
-
-
-
----

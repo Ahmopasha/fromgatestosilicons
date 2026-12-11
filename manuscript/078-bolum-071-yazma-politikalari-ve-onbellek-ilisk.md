@@ -221,5 +221,3 @@ bu: `75 mod 64` ile `adresin 5-10. bitleri` aynı sonucu veriyor.
 - **71.4** — s.4. Soru ve her iki çözüm yolu slayttadır; ikisi de
   doğrulandı.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

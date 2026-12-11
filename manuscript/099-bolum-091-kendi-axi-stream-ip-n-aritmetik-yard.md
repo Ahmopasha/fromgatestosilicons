@@ -6,7 +6,7 @@ taşıyan değil, **veriyi işleyen** bir IP.
 
 Depoda tasarımın tamamı var: `ders17/axis_coprocessor_v1_0.vhd`
 (236 satır) ve `ders17/axis_coprocessor_v1_0_S00_AXI.vhd` (394 satır).
-İkisini de derledim ve **kendi testbench'imle koşturdum.**
+İkisini de derledim ve **kendi testbench'imle çalıştırdım.**
 
 ## 91.1 Fikir: yardımcı işlemci
 
@@ -134,9 +134,9 @@ flip-flop kullanmaya zorlamak için koymuştu ve GHDL'in sentez kipiyle
 bunu doğrulamıştım. Burada gerekçe gerçek: **IP sınırlarında yazmaç,
 tasarımı birleştirilebilir kılar.**
 
-## 91.5 Doğrulama: üç işlemin koşturulması
+## 91.5 Doğrulama: üç işlemin çalıştırılması
 
-Depodaki IP'yi değiştirmeden bir testbench yazıp koşturdum. AXI-Lite
+Depodaki IP'yi değiştirmeden bir testbench yazıp çalıştırdım. AXI-Lite
 üzerinden `slv_reg0`'a işlem kodu yazılıyor, stream'den operandlar
 sürülüyor, çıkış okunuyor.
 
@@ -257,7 +257,7 @@ AXI-Stream testbench'i. Hoca videonun sonunda bir sonraki derste bu
 IP'nin ModelSim ve UVVM ile doğrulanacağını söylüyor — yani dosya,
 çekilmemiş bir dersin hazırlığı.
 
-Bu testbench'i koşturmayı denedim. Bölüm 82.9 ve 83.7'de hocanın diğer
+Bu testbench'i çalıştırmayı denedim. Bölüm 82.9 ve 83.7'de hocanın diğer
 iki UVVM testbench'ini başarıyla çalıştırmıştım; bu üçüncüsü
 **çalışmıyor** ve sebebi tamamlanmamış olması:
 
@@ -295,7 +295,7 @@ planladığı doğrulama yapılmadı; IP'nin çalıştığı yine de gösterildi
   doğrulandı (`P_TDATA` process'i kaynakta). Zamanlama gerekçesi ve
   Bölüm 77.2 ile kurulan karşılaştırma bana ait.
 - **91.5** — **✔ Kodla doğrulandı.** Testbench bu ortamda yazıldı,
-  depodaki IP değiştirilmeden koşturuldu; çıktı gerçek koşum
+  depodaki IP değiştirilmeden çalıştırıldı; çıktı gerçek koşum
   çıktısıdır. Kod ve komutlar Ek I.5'te.
 - **91.6** — **✔ Simülasyonla bulundu.** İşaretli/işaretsiz karma
   davranış bu kitabın tespiti; videoda ve kaynak yorumlarında geçmiyor.
@@ -309,5 +309,3 @@ planladığı doğrulama yapılmadı; IP'nin çalıştığı yine de gösterildi
   video içerdiği bu çalışmanın başında doğrudan kontrol edildi.
   `ders18` testbench'inin üç eksiği GHDL'in derleme hatalarından
   çıkarıldı. Testbench bilinçli olarak tamamlanmadı.
-
----

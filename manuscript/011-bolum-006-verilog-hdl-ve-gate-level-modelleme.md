@@ -115,5 +115,3 @@ tarihleri slayttan alındı. Huawei/ihracat kontrolü bağlamı ve "yazılım
 vs donanım" felsefesi tamamen videoya özgü, slaytta yok. `ornek1-3.v`
 Icarus Verilog ile derlenip bu kitap için yazılan bir testbench üzerinden
 simüle edildi, sıfır hata.*
-
----

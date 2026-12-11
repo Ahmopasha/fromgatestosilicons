@@ -199,5 +199,3 @@ tekrarlıyor.
   bu kitabın düzenlemesidir.
 - **72.5** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

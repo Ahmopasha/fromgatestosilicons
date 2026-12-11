@@ -150,7 +150,7 @@ veriyor. Bunların hepsinin deponun `assembly/week8` klasöründe
 çalıştırılabilir karşılığı var — hoca slayt örneklerini başlangıç
 değerleriyle tamamlayıp dosyaya dönüştürmüş.
 
-Beşi de bu ortamda assemble edilip koşturuldu.
+Beşi de bu ortamda assemble edilip çalıştırıldı.
 
 ### Aritmetik — `add.asm`
 
@@ -196,7 +196,7 @@ Offset hesabı Bölüm 58.3'ün doğrudan uygulaması: `int` 4 bayt
 olduğuna göre `my_array[8]` taban adresten `8 × 4 = 32` bayt,
 `my_array[12]` ise `12 × 4 = 48` bayt ötede.
 
-Koşturma sonucu (taban adres `0x100`, `h = 50`, `my_array[8] = 40`):
+Çalıştırma sonucu (taban adres `0x100`, `h = 50`, `my_array[8] = 40`):
 
 ```
   s1(x9)=90   s5(x21)=50   s6(x22)=256
@@ -268,7 +268,7 @@ zaman `x0`'a eşit olduğuna göre dallanma her zaman alınır. Bu,
 Bölüm 60'ta göreceğiz ki bunun standart sözde-buyruk hâli `j Exit`
 ve o da `jal x0, Exit`'e açılıyor.
 
-`a=2, b=2` ile koşturulduğunda:
+`a=2, b=2` ile çalıştırıldığında:
 
 ```
   s5(x21)=70     c = 40 + 30
@@ -372,7 +372,7 @@ Error: illegal operands `sw x9,48,(x22)'
 Bu hata **depoya da geçmiş**: `week8/lw_sw.asm` satır 12'de aynı
 fazladan virgül duruyor. Yani dosya slayttan kopyalanırken hata da
 birlikte taşınmış ve fark edilmemiş. Doğrusu `sw x9,48(x22)`;
-düzeltilince program yorumundaki işi tam yapıyor (yukarıdaki koşturma
+düzeltilince program yorumundaki işi tam yapıyor (yukarıdaki çalıştırma
 o düzeltilmiş hâlle yapıldı).
 
 **İkincisi: `slri x20,x20,3`.** Kaydırma slaydında böyle bir buyruk
@@ -445,7 +445,7 @@ anlatılıyor.
 - **59.4** — s.9-14. Beş C kodu ve derlenmiş karşılıkları slayttadır.
   Depodaki `week8/*.asm` dosyaları bu örneklerin başlangıç değerleri
   eklenmiş hâlidir. **Beş programın tamamı bu ortamda assemble edilip
-  RV32I yorumlayıcısıyla koşturuldu** (bkz. Ek G.2); bütün sonuçlar
+  RV32I yorumlayıcısıyla çalıştırıldı** (bkz. Ek G.2); bütün sonuçlar
   ayrıca elle doğrulandı. Derleyicinin koşulu ters çevirmesi ve
   `beq x0,x0` gözlemleri bu kitaba aittir. `srl`/`sra` ayrımı
   **hocanın sözlü anlatımından**.
@@ -455,5 +455,3 @@ anlatılıyor.
 - **Kod durumu:** `week8/add.asm`, `branch.asm`, `shift.asm`,
   `logical.asm` ✔ — assemble oluyor ve doğru sonuç veriyor.
   `week8/lw_sw.asm` ✖ — düzeltmesi 59.5'te.
-
----

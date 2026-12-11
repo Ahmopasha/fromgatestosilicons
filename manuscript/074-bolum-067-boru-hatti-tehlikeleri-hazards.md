@@ -450,5 +450,3 @@ tablodaki CPI'ı 1'in altına indirme çabasıdır.
   `FORWARDING UNIT`, `HAZARD DETECTION UNIT`) yalnızca şekillerden
   oluşuyor ve yukarıdaki anlatımı görselleştiriyor.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

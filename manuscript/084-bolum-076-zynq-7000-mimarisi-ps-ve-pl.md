@@ -297,5 +297,3 @@ yedinci derslerden **sonra** geldiği de böylece anlaşılıyor.
   karşılaştırması DS891'den.
 - **76.9** — ○ Videoya özgü. Ders numarası eşleştirmesi hocanın kendi
   ders başlıklarından.
-
----

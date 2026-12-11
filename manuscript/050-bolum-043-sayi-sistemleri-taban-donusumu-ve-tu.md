@@ -293,5 +293,3 @@ diyerek bitiriyor.
   bağlantılar (Bölüm 53, 22) bu kitabın kendi düzenlemesidir.
 - Bu bölümde de kod yok. Hoca ikinci videoda da Verilog, assembly,
   simülatör veya dalga formu göstermiyor.
-
----

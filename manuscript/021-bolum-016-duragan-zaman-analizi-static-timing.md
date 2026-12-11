@@ -101,5 +101,3 @@ slayttan birebir alındı (bu derste kod yok, doğrulama simülasyonla
 değil kaynak metinle yapıldı). "9. Hafta: STA" syllabus satırı, bu
 dersin doğru sırada olduğunu bağımsız olarak doğruladı. Kariyer notu,
 ışık-hızı benzetmesi ve metastabilite deneyimi videoya özgü.*
-
----

@@ -133,5 +133,3 @@ birebir doğrulandı). Kasa kontrolcüsü (18.3) repoda/slaytta yok — Soru
 doğrulandı; diğer üç sınav sorusunun kesin sayısal detayları slayda
 özgü olduğu için tekrar üretilmedi. Değerlendirme felsefesi ve
 HDD/SSD'nin zorlu-ortam kullanımı videoya özgü.*
-
----

@@ -288,5 +288,3 @@ Bölüm 75.4'teki 512 MB kapasite orada tekrar gündeme gelecek.
 - **85.9** — ○ Videoya özgü (sonuç) + kitabın önceki doğrulanmış
   bulgularının birleştirilmesi.
 - **85.10** — ○ Videoya özgü.
-
----

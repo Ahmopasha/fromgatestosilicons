@@ -213,5 +213,3 @@ Bölüm 69.3'te sözü edilen benchmark analizlerinin işidir.
   blok boyutu ödünleşimi bu kitabın eklemesidir. "16 kB için 22 kB
   SRAM" vurgusu **hocanın sözlü anlatımından**.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

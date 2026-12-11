@@ -184,7 +184,7 @@ Yorumu şu: komponent iyi olsa bile %3-5 hata profesyonel sistemde kabul edileme
 
 Bu, simülasyonun *gösteremeyeceği* türden bir bilgi. Testbench'te gürültüyü sen üretiyorsun, yani filtre çalışıyor mu onu görürsün; gerçek dünyada gürültünün ne sıklıkta olduğunu göremezsin. Kartsız çalışmanın gerçek kaybı burada — devrenin doğruluğunda değil, fiziksel dünyanın istatistiğinde.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders12
@@ -330,7 +330,7 @@ onlar_o  <= onlar;
 
 ### Alıştırma
 
-`bcd_incrementor` için testbench yaz. `increment_i`'yi sürekli 1 yapıp yeterince çevrim koştur, sonra dalga formunda `onlar` ve `birler`'in 59'dan 00'a döndüğünü doğrula. Sonra `c_onlarlim`'i 9 yapıp 99'dan döndüğünü gör. Bu, generic'in gücünü elinle hissetmenin en kısa yolu.
+`bcd_incrementor` için testbench yaz. `increment_i`'yi sürekli 1 yapıp yeterince çevrim çalıştır, sonra dalga formunda `onlar` ve `birler`'in 59'dan 00'a döndüğünü doğrula. Sonra `c_onlarlim`'i 9 yapıp 99'dan döndüğünü gör. Bu, generic'in gücünü elinle hissetmenin en kısa yolu.
 
 ---
 
@@ -399,7 +399,7 @@ Ders 4'te konuştuğumuz şeyin canlı örneği. `c_timerlim` bir `integer`, `du
 
 Bu koddaki `pwm_o` zaten `rising_edge` içinde atandığı için registered. Hoca Vivado'nun RTL şemasını açıp registered olan ve olmayan versiyonların farkını gösteriyor: birinde çıkışta LUT var, ötekinde flip-flop. **Sen bu şemayı göremeyeceksin**, ama kuralı uygula — `process (clk)` içinde atadığın her çıkış zaten registered'dır.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders15
@@ -412,5 +412,3 @@ gtkwave p.ghw
 `--stop-time` bayrağına dikkat: bu testbench kendini `assert failure` ile sonlandırmıyor, sonsuza kadar koşar. Simülasyonu sen durdurmalısın.
 
 GTKWave'de `pwm_o` ve `duty_cycle_i`'yi yan yana koy. Görmen gereken: duty cycle arttıkça `pwm_o`'nun 1'de geçirdiği sürenin oranla uzaması. Periyot sabit kalıyor, sadece doluluk değişiyor — PWM'in tanımı bu.
-
----

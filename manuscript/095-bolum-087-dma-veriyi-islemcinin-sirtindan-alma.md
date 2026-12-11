@@ -208,5 +208,3 @@ sistem başarımı olarak değil.
   sayı olarak aktarılmadı. Argümanın kitabın kendi bulgularıyla
   desteklenmesi benim değerlendirmem.
 - **87.8** — ○ Videoya özgü + ✔ Bölüm 86.4'teki linker script bulgusu.
-
----

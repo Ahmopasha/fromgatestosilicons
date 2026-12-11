@@ -177,5 +177,3 @@ iddiaları Icarus Verilog simülasyonuyla doğrulandı. Gemini'nin
 çelişki değil — slaytta ikisi de ayrı ayrı gösterilmiş, repo sadece
 birini saklamış. `week5`'teki `reg4.v`, `reg8.v`, `reg_param.v`,
 `add_sub_8bit_sync.v` sonraki derslere ait, bilerek dahil edilmedi.*
-
----

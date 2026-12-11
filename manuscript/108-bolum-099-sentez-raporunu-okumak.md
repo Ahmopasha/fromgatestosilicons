@@ -152,5 +152,3 @@ akışından farklı. Şartnamede OpenROAD altındaki akış isteniyorsa doğru
 depoyu klonlamak gerekiyor.
 
 Bu ayrım Ders 15–16'da tekrar karşımıza çıkacak; Caravel tarafı Bölüm 110–112'de ayrıca işlenecek.
-
----

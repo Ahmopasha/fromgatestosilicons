@@ -122,7 +122,7 @@ tx_o              <= shreg(0);
 
 ### Canlı bulunan iki hata
 
-Hoca testbench'i koşturunca dalga formunda verinin 1 bit kaymış çıktığını ve sayacın sıfırlanmadığını görüyor. İki hata:
+Hoca testbench'i çalıştırınca dalga formunda verinin 1 bit kaymış çıktığını ve sayacın sıfırlanmadığını görüyor. İki hata:
 
 1. **Döndürme yönü ters** — sağa döndürmesi gerekirken sola döndürmüş
 2. **Sayaç sıfırlama satırı unutulmuş**
@@ -136,7 +136,7 @@ Hoca testbench'i koşturunca dalga formunda verinin 1 bit kaymış çıktığın
 
 Bu, çalışmayan sola döndürme versiyonu. Hoca silmemiş. Yanlış ve doğru versiyonu yan yana görmek öğretici — ikisi de "mantıklı" görünüyor, biri çalışıyor.
 
-**Alıştırma:** Doğru satırları yorumlayıp yanlış olanları aç, simülasyonu koştur, dalga formunda `tx_o`'yu incele. Hatanın nasıl göründüğünü kendi gözünle görmek, hocanın anlattığını dinlemekten daha kalıcı.
+**Alıştırma:** Doğru satırları yorumlayıp yanlış olanları aç, simülasyonu çalıştır, dalga formunda `tx_o`'yu incele. Hatanın nasıl göründüğünü kendi gözünle görmek, hocanın anlattığını dinlemekten daha kalıcı.
 
 ### `rising_edge` yine unutulmuş
 
@@ -168,7 +168,7 @@ Baud rate simülasyon için 10 MHz'e çıkarılmış. Gerçek 115200'de bir bit 
 
 Ders 10'da anlattığım generic ezme kalıbının ta kendisi, ama bu sefer saat frekansı yerine baud rate ezilmiş. Hoca kendisi de yapıyor. Simülasyonda zaman pahalı; mantığı test etmek için gerçek hızlara gerek yok.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders17
@@ -259,7 +259,7 @@ Sentez aracı bu aralığa bakıp bit genişliğini belirliyor. `range` yazmasay
 
 Üçüncüsü ciddi ve serinin ilerisinde düzeltiliyor: `ders32/top.vhd` içindeki `uart_rx` bir `synchronizer` modülüyle birlikte kullanılıyor. Ders 32'ye geldiğinde bu bağlantıyı hatırla.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders18
@@ -274,5 +274,3 @@ Test ettim, çalışıyor.
 **Alıştırma — ikisini birleştir.** Ders 17'nin `uart_tx`'i ile Ders 18'in `uart_rx`'ini aynı testbench'te yan yana koy, `tx_o`'yu doğrudan `rx_i`'ye bağla. Gönderdiğin baytın karşı tarafta aynen çıkması gerekiyor. `assert dout_o = gonderilen` ile otomatik doğrula.
 
 Bu, kart olmadan yapabileceğin en tatmin edici deney: iki modülün gerçekten konuştuğunu kendi kurduğun döngüde görüyorsun. Ayrıca Ders 45'te öğrendiğin dosyadan okuma tekniğini buraya uygularsan, yüzlerce baytı tek seferde test edebilirsin.
-
----

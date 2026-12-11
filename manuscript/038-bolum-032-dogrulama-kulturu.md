@@ -55,5 +55,3 @@ Bu ikili tam olarak senin çalışma biçimini tarif ediyor. Kartın olmadığı
 Bir devrenin karta gömülüp "çalışmadı" demesi sana hiçbir bilgi vermez. Nerede? Hangi çevrimde? Hangi sinyal yanlış? Kart bunu söylemez, dalga formu söyler. Hoca 21. derste kör kalıyor, 22. derste simülasyona dönünce görüyor.
 
 Ders 12, 15, 17, 18, 20, 24, 25, 26, 27, 34, 36, 37, 38 ve 45'te hazır testbench var. Bunlar senin için "bonus dosya" değil, dersin asıl gövdesi.
-
----

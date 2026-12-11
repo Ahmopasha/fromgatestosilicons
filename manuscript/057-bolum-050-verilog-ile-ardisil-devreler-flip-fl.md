@@ -121,7 +121,7 @@ eder.
 
 Senkron ve asenkron reset arasındaki fark, ancak reset saat kenarları
 *arasında* verildiğinde ortaya çıkar. Bu kitap için iki flip-flop
-yan yana koşturuldu; 50 MHz saat, yükselen kenarlar 10, 30, 50 ns'de:
+yan yana çalıştırıldı; 50 MHz saat, yükselen kenarlar 10, 30, 50 ns'de:
 
 ```
    zaman   clk rst | senkron  asenkron
@@ -251,7 +251,7 @@ sorunsuz derleniyor; hata yalnızca `register.v`'de.
   okundu.
 - **50.3** — s.7 (görsel olarak okundu). Dört reset varyantının
   tamamı slayttadır. Tablo bu kitabın düzenlemesidir. Senkron/asenkron
-  fark gösterimi bu kitap için yazılıp bu ortamda koşturuldu; slaytta
+  fark gösterimi bu kitap için yazılıp bu ortamda çalıştırıldı; slaytta
   ve videoda dalga formu yok. `_n` eki ve yorum satırı disiplini
   **hocanın sözlü anlatımından**.
 - **50.4** — s.7 (yazmaç kodu) ve `week4/register.v`. Üç sürümün
@@ -264,5 +264,3 @@ sorunsuz derleniyor; hata yalnızca `register.v`'de.
 - **Kod durumu:** `week4/dff.v` ✔, `week4/register.v` ✖ (düzeltmesi
   yukarıda), `week4/counter.v` ve `shreg.v` ✔ (Bölüm 51'de
   işlendi).
-
----

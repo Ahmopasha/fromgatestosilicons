@@ -144,5 +144,3 @@ motivasyonu tamamen videoya özgü. `week6/fsm_mealy_1always.v`,
 `fsm_mealy_3always.v`, `fsm_mealy_param.v` repoda zaten var ama Ders
 13'te henüz kodlanmıyor (ders "sayaç"ta kalıyor, FSM hâlâ kâğıt
 üzerinde) — bilerek bu bölüme dahil edilmedi.*
-
----

@@ -20,7 +20,7 @@ işlemcim daha iyi" diyor. Bu iddiaların bağımsız, ortak bir standarda
 oturtulması gerekiyordu; benchmark'lar bunun için icat edildi.
 
 **Akademik taraf.** "Yeni bir işlemci mimarisi geliştirdim" diyen
-birinin bu iddiayı ispatlamasının tek yolu, standart testleri koşturup
+birinin bu iddiayı ispatlamasının tek yolu, standart testleri çalıştırıp
 sonucu daha önce yayımlanmış çalışmalarla kıyaslamaktır. Ortak bir
 ölçüt olmadan karşılaştırma yapılamaz.
 
@@ -109,7 +109,7 @@ Slaytlarda üç bağlantı veriliyor:
 
 Videoda hoca bu depoların içindeki C kodlarını slayt üzerinden
 gösteriyor ve zamanlayıcı başlatma/durdurma (start timer / stop timer)
-mantığını sözlü olarak yorumluyor. Kod yazmıyor, koşturmuyor.
+mantığını sözlü olarak yorumluyor. Kod yazmıyor, çalıştırmıyor.
 
 ---
 
@@ -128,5 +128,3 @@ mantığını sözlü olarak yorumluyor. Kod yazmıyor, koşturmuyor.
   Yöntem ve Kaynaklar bölümü bağlantısı bu kitabın yorumudur.
 - Bu bölümde de kod yok; slayttaki C parçacıkları gösteriliyor ama
   yazılmıyor veya çalıştırılmıyor.
-
----

@@ -37,7 +37,7 @@ begin
 end Behavioral;
 ```
 
-**`tb_ders3.vhd`** — iki sürümü yan yana koşturan testbench
+**`tb_ders3.vhd`** — iki sürümü yan yana çalıştıran testbench
 
 ```vhdl
 library IEEE;
@@ -80,7 +80,7 @@ begin
 end sim;
 ```
 
-Koşturma:
+Çalıştırma:
 
 ```bash
 ghdl -a --std=08 ders3_top.vhd ders3_comb.vhd tb_ders3.vhd
@@ -88,7 +88,7 @@ ghdl -e --std=08 tb_ders3
 ghdl -r --std=08 tb_ders3 --stop-time=100ns
 ```
 
-## B.2 Bölüm 79 — AXI GPIO sürücüsünün masaüstünde koşturulması
+## B.2 Bölüm 79 — AXI GPIO sürücüsünün masaüstünde çalıştırılması
 
 > Amaç, Xilinx'in **gerçek** sürücüsünün hangi adrese ne yazdığını
 > görmek. `xgpio.c` ve başlıkları Xilinx'in kendi deposundan alındı;
@@ -140,7 +140,7 @@ for (int t = 0; t < 3; t++) {
 }
 ```
 
-Derleme ve koşturma:
+Derleme ve çalıştırma:
 
 ```bash
 gcc -std=c11 -Wall -I. -o ders5 main.c xgpio.c
@@ -201,7 +201,7 @@ Bayt yazma sınaması için `axi_yaz` yordamına bir `strb` parametresi
 eklendi (varsayılan `"1111"`); Bölüm 81.3'teki beşinci test bunu
 kullanıyor.
 
-Koşturma:
+Çalıştırma:
 
 ```bash
 ghdl -a --std=08 mba_ledsw_v1_0_S00_AXI.vhd mba_ledsw_v1_0.vhd tb_mba_ledsw.vhd
@@ -225,7 +225,7 @@ ghdl -r --std=08 tb_mba_ledsw --stop-time=5us
 > için eşdeğeri elle kuruldu (`BaseAddress`, `IsReady`, `IsDual`).
 > Doğrulanan şey başlatma değil, **yazmaç erişim davranışıdır**.
 
-## B.4 Bölüm 83 — AXI4-Full IP'nin GHDL altında koşturulması
+## B.4 Bölüm 83 — AXI4-Full IP'nin GHDL altında çalıştırılması
 
 > Tasarım depodan (`zynq-soc-hw-sw-design/ders9/`), testbench hocanın
 > diğer deposundan (`apis_anatolia/website/axifull_uvvm/tb_axifull.vhd`).
@@ -267,7 +267,7 @@ done
 > **`bitvis_vip_uart/`** klasöründedir. UVVM ağacında ikisi de var ve
 > birincisinde bu dosya bulunmuyor.
 
-**Derleme ve koşturma:**
+**Derleme ve çalıştırma:**
 
 ```bash
 OPTS="--std=08 -frelaxed"
@@ -351,6 +351,6 @@ surumle(-2, 3);             -- isaretsiz: 0x00000002FFFFFFFA (bkz. 18.6)
 Ek H ve Ek I yazıldı.
 
 Depodaki kodun tamamı derlendi; hocanın AXI-Lite ve AXI4-Full UVVM
-testbench'leri koşturuldu, custom IP'ler için ayrıca bu ortamda üç
+testbench'leri çalıştırıldı, custom IP'ler için ayrıca bu ortamda üç
 testbench yazıldı. Kaynaklarda bulunan sekiz uyuşmazlık ve üç kod
 sorunu Bölüm 92'de toplu olarak listelendi.

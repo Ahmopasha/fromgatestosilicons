@@ -240,7 +240,7 @@ check_value(led_o, x"3C", ERROR, "");
 
 Sabitler dosyanın başında: `c_reg0_addr = x"0"`, `c_reg1_addr = x"4"`.
 
-**Bu testbench'i bu ortamda koşturdum.** UVVM'i kaynaktan GHDL ile
+**Bu testbench'i bu ortamda çalıştırdım.** UVVM'i kaynaktan GHDL ile
 derledim (yöntem Ek H'da), hocanın dosyalarını hiç değiştirmeden
 çalıştırdım. Çıktı:
 
@@ -303,10 +303,8 @@ somutlaşacak.
 - **82.9** — **✔ Kodla doğrulandı.** Videoda gösterilen testbench
   `apis_anatolia/website/axilite_uvvm/tb_axilite.vhd` olarak bulundu; IP
   dosyalarının `ders6/` ile birebir aynı olduğu `diff` ile teyit edildi.
-  UVVM kaynaktan derlendi ve testbench değiştirilmeden koşturuldu;
+  UVVM kaynaktan derlendi ve testbench değiştirilmeden çalıştırıldı;
   yukarıdaki çıktı gerçektir. (Yalnızca mesajları görünür kılmak için
   bir kopyada `disable_log_msg(ALL_MESSAGES)` satırı yoruma alındı;
   tasarım ve sınama mantığına dokunulmadı.)
 - **82.10** — ○ Videoya özgü. Satır sayısı depodan.
-
----

@@ -255,5 +255,3 @@ olarak bu tür bir kaynak. Serinin son üç dersi bu boşluğu dolduruyor.
 - **89.6** — Karşılaştırma tablosu bana ait; satırlar önceki
   bölümlerin doğrulanmış bulgularından.
 - **89.7** — ○ Videoya özgü + ✔ Bölüm 82.6'daki port sayımından.
-
----

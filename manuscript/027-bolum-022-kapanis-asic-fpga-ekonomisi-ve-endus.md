@@ -90,5 +90,3 @@ Mentor) ve tam syllabus slayttan birebir alındı. IDM/Fabless/Foundry
 tanımları ve "%99 fabless'te çalışıyor" istatistiği videoya özgü,
 genel olarak bilinen sektör yapısıyla tutarlı ama slaytta metin olarak
 doğrulanamadı.*
-
----

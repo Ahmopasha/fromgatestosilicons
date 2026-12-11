@@ -294,5 +294,3 @@ ayrı bölümler.
   gerçek bir örneği `ders14/system_wrapper.xsa` olarak depoda mevcut.
 - **78.9** — ○ Videoya özgü. Hocanın sektörel gözlemi; araç zincirinin
   yapısıyla tutarlılığı benim değerlendirmem.
-
----

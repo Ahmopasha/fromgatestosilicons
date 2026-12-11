@@ -91,5 +91,3 @@ tamamen videoya özgü. `hafta06.pdf`'te bu bölümden hemen sonra gelen
 "FSM Devre Analizi" (A_next/B_next/y formülleriyle somut örnek) kasıtlı
 olarak bu bölüme alınmadı — Ders 12'nin kendisi de bunun "bir sonraki
 ders" olduğunu söylüyor.*
-
----

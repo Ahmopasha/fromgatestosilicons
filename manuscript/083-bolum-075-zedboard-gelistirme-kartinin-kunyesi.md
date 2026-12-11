@@ -187,5 +187,3 @@ teslimatın nasıl yapılacağını anlatıyor.
   EVAL-AD7960FMCZ kullanıcı kılavuzu (160 pinli FMC konektörü). ZedBoard
   uyumluluğu Analog Devices'ın no-OS sürücü belgelerinden. Son paragraftaki
   veri hızı hesabı bana ait, videoda yok.
-
----

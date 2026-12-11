@@ -9,7 +9,7 @@ başkasının kodunun içindeydi — Bölüm 78'de Interconnect'in, Bölüm 79'd
 
 **Bu bölüm depodaki gerçek kod üzerinden yazıldı.** `ders6/` klasöründe
 iki dosya var ve ikisi de GHDL 4.1.0 ile derlendi, ayrıca bu ortamda
-yazdığım bir AXI4-Lite testbench ile koşturuldu.
+yazdığım bir AXI4-Lite testbench ile çalıştırıldı.
 
 > **Ad uyuşmazlığı.** Video özeti IP'nin adını `led_switch` /
 > `led_switch_v1_0` olarak veriyor; depodaki dosyalar
@@ -205,7 +205,7 @@ kodundaki okuma çöp değer döndürürdü.
 
 Yukarıdaki iddiaları sınamak için bu ortamda bir AXI4-Lite master
 testbench yazdım — `Xil_Out32` ve `Xil_In32`'nin veriyolu üzerindeki
-karşılığını üreten iki yordam. Depodaki IP değiştirilmeden koşturuldu.
+karşılığını üreten iki yordam. Depodaki IP değiştirilmeden çalıştırıldı.
 
 Koşum çıktısı:
 
@@ -351,7 +351,7 @@ karşılığı, testbench'in ürettiği AXI işlemleridir.
   kaynakta görülebiliyor. Çoklu sürücü kuralı ve üst bitlerin
   sıfırlanma gerekçesi benim eklediğim açıklama.
 - **80.7** — **✔ Kodla doğrulandı.** Testbench bu ortamda yazıldı,
-  depodaki IP değiştirilmeden koşturuldu; çıktı gerçek koşum
+  depodaki IP değiştirilmeden çalıştırıldı; çıktı gerçek koşum
   çıktısıdır. Kod ve komutlar Ek I.3'te.
 - **80.8** — **Video özeti ile depo çelişiyor; depo esas alındı ve
   çelişki simülasyonla çözüldü.** Özetin iddiası test edildi ve
@@ -362,6 +362,4 @@ karşılığı, testbench'in ürettiği AXI işlemleridir.
 - **80.10** — ○ Videoya özgü. Sonucun ne olacağına dair değerlendirme
   bana ait.
 - **80.11** — ○ Videoya özgü. `Xil_In32`/`Xil_Out32`'nin `xgpio.c`
-  altında da kullanıldığı Bölüm 79.3'te koşturularak görülmüştü.
-
----
+  altında da kullanıldığı Bölüm 79.3'te çalıştırılarak görülmüştü.

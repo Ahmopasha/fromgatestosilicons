@@ -57,5 +57,3 @@ commit'e sabitliyor. Yani Ders 1'de kurulan PDK, `google/skywater-pdk`
 deposunun `f70d8ca46961` commit'inin `efabless/open_pdks` `41c0908b4713`
 ile işlenmiş hali. Kurulumu yapan `make pdk` hedefi bu commit'leri
 `dependencies/tool.py` üzerinden okuyor (Bölüm 97.4).
-
----

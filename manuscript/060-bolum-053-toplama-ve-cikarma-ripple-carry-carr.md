@@ -141,7 +141,7 @@ karşılaştırıldı:
 Üçü de birebir aynı sonucu veriyor.
 
 Slayttaki Vivado dalga formunda üç test vektörü var; aynı üçü bu
-ortamda da koşturuldu:
+ortamda da çalıştırıldı:
 
 ```
   CLA  156 + 233 + 0 = {cout=0, s=389}    RCA = {0, 389}
@@ -389,6 +389,4 @@ açıklıyor.
 - **53.5** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - **Kod durumu:** `week5` klasöründeki CLA hiyerarşisi (`cla1`–`cla32`,
   `prop_gen`), `ripple_carry_adder.v` ve `add_sub.v`'nin üç
-  konfigürasyonu derlendi ve koşturuldu ✔.
-
----
+  konfigürasyonu derlendi ve çalıştırıldı ✔.

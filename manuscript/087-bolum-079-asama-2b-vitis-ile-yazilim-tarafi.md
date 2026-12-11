@@ -85,7 +85,7 @@ while (1) {
 Bu dört çağrının donanımda ne yaptığını **fiilen doğruladım.** Xilinx'in
 resmî sürücü kaynağını (`Xilinx/embeddedsw` deposundan `xgpio.c`,
 `xgpio.h`, `xgpio_l.h`) indirip, gerçek donanım yerine sahte bir yazmaç
-bloğuna bağlayarak derledim ve koşturdum. Sürücünün kendisi Xilinx'in
+bloğuna bağlayarak derledim ve çalıştırdım. Sürücünün kendisi Xilinx'in
 kodu; yalnızca altındaki bellek erişimi saplandı.
 
 Koşum çıktısı:
@@ -259,7 +259,7 @@ satırdı.
   Elle adres yazmanın sakıncası benim eklediğim değerlendirme.
 - **79.3** — **✔ Kodla doğrulandı.** Xilinx'in resmî sürücü kaynağı
   (`Xilinx/embeddedsw`, `XilinxProcessorIPLib/drivers/gpio/src`)
-  indirildi, sahte bir yazmaç bloğuna karşı derlendi ve koşturuldu;
+  indirildi, sahte bir yazmaç bloğuna karşı derlendi ve çalıştırıldı;
   yukarıdaki çıktı gerçek koşum çıktısıdır. Ofsetler ve
   `XGPIO_CHAN_OFFSET = 8` sürücü kaynağından okundu, PG144 ile örtüştü.
   Kod ve komutlar Ek I.2'de.
@@ -279,5 +279,3 @@ satırdı.
   önceki bölümlerin doğrulanmış bulgularından geliyor.
 - **79.7** — ○ Videoya özgü (sonraki ders duyurusu). Satır sayıları
   depodan.
-
----

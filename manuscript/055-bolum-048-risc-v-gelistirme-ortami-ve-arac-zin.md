@@ -2,7 +2,7 @@
 
 Bu noktaya kadar her şey kâğıt üzerindeydi. Bu bölümde ders ilk kez
 "peki bunu nasıl çalıştıracağız" sorusunu soruyor ve RISC-V kodunu
-gerçekten koşturmanın yollarını sıralıyor.
+gerçekten çalıştırmanın yollarını sıralıyor.
 
 > **Yöntem ve Kaynaklar bölümü ile ilişkisi.** Yöntem ve Kaynaklar bölümündeki 0.5–0.6, bu kitabın kendi doğrulama
 > ortamını kurup 3. hafta ödevini çözdü. Bu bölüm ise **dersin
@@ -56,7 +56,7 @@ yazıyor. Yani Ripes yalnızca buyruk yürütmüyor, hangi mikromimariyi
 simüle ettiğini de söylüyor. Bölüm 63-66'te tek çevrimli, çok
 çevrimli ve boru hatlı işlemcileri işlerken Ripes'in bu özelliği
 doğrudan işimize yarayacak: aynı programı farklı mikromimarilerde
-koşturup CPI farkını görebiliyoruz.
+çalıştırıp CPI farkını görebiliyoruz.
 
 Ekran görüntüsünde ayrıca kaynak assembly, disassemble edilmiş makine
 kodu ve 32 yazmacın anlık değerleri yan yana duruyor — Bölüm 57–62'de
@@ -228,5 +228,3 @@ RISC ve CISC tartışmasıyla birlikte ayrıntılı işlenecek.
 - Bu bölümde canlı kod yazımı yok; hoca slayt üzerindeki terminal
   ekran görüntülerinden anlatıyor. Komutların bu ortamda gerçekten
   çalıştırılmış hâli Yöntem ve Kaynaklar bölümündedir.
-
----

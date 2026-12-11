@@ -92,5 +92,3 @@ Dört kez ×2 = 2⁴ = 16'yla çarpım; sonuç da tam olarak öyle davranıyor.
 Verilog'da bu ileride `<<` (sola kaydırma) ve `>>` (sağa kaydırma)
 operatörleriyle donanımsal karşılığını bulacak — `x << 1` işlemi x'i
 2 ile çarpar, `x >> 1` işlemi x'i 2'ye böler (taşan/eksilen bit atılır).
-
----

@@ -201,5 +201,3 @@ wait until SCL = 'H';                -- '1' yazarsan asla gerçekleşmez
 | `'X'` | Birden fazla sürücü çakışıyor — multiple driven net |
 | `'Z'` | Yüksek empedans — `inout` hatlarında normal |
 | `'H'` / `'L'` | Zayıf 1 / zayıf 0 — pull-up/pull-down |
-
----

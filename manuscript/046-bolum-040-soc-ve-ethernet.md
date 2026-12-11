@@ -90,5 +90,3 @@ Serinin son teknik dersi. MicroBlaze üstünde lwIP ile PC ve FPGA arasında TCP
 Tamamen kapalı: MicroBlaze + Vitis + kart + ağ bağlantısı.
 
 *(Not: bu dersin video özeti elimizde yok, yukarıdaki bilgi Ders 47'nin kapanışındaki tarifden çıkarıldı.)*
-
----

@@ -5,7 +5,7 @@
 ```bash
 ghdl -a --std=08 -fsynopsys tasarim.vhd tb_tasarim.vhd   # analiz
 ghdl -e --std=08 -fsynopsys tb_tasarim                   # elaborate
-ghdl -r --std=08 -fsynopsys tb_tasarim --wave=w.ghw      # koştur
+ghdl -r --std=08 -fsynopsys tb_tasarim --wave=w.ghw      # çalıştır
 gtkwave w.ghw
 ```
 
@@ -64,5 +64,3 @@ Kitap boyunca çıkanların toplu listesi. Vivado hepsini kabul ediyor, GHDL etm
 | `ders27/i2c_master.vhd` | 27 | `case` seçimi statik değil | `if/elsif`'e çevir |
 
 Geri kalan ~80 dosya GHDL'de sorunsuz.
-
----

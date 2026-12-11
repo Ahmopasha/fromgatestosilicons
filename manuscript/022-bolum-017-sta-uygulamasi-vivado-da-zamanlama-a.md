@@ -64,5 +64,3 @@ görünümü, kritik yol dökümü) tamamen videoya özgü ve doğrulanamaz —
 elimde sentez/yerleştirme aracı yok. `create_clock` satırı Bölüm 16.6'nın sözdizimiyle tutarlı. İki ödev sorusunun kesin sayısal
 detayları slayda özgü olduğu için uydurulmadı, sadece yöntemleri
 önceki bölümlere bağlanarak özetlendi.*
-
----

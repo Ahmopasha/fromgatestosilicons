@@ -14,7 +14,7 @@ Deponun `week6/fpu.v` dosyası, Vivado IP Catalog'un ürettiği
 `fpu.v` olduğu gibi derlenmez (bkz. Bölüm 56.5). Aşağıdaki modül,
 gerçek IP'nin yerine geçerek AXI-Stream el sıkışmasını ve IEEE-754
 single precision toplama/çıkarma işlemini taklit eder ve deponun
-kendi testbench'inin (`week6/tb_fpu.v`) koşturulmasına imkân verir.
+kendi testbench'inin (`week6/tb_fpu.v`) çalıştırılmasına imkân verir.
 
 Çalıştırma:
 
@@ -152,7 +152,7 @@ endmodule
 ## A.2 `rv32i.py` — RV32I yorumlayıcısı
 
 Depodaki `assembly/` klasöründeki programlar RARS, Ripes ya da Venus
-gibi bir simülatörde koşturulmak üzere yazılmıştır (bkz. Bölüm 48.1).
+gibi bir simülatörde çalıştırılmak üzere yazılmıştır (bkz. Bölüm 48.1).
 Bu kitabın doğrulama ortamında grafik arayüzlü bir simülatör
 bulunmadığı için, programların yazmaç ve bellek etkilerini adım adım
 izleyebilmek üzere küçük bir RV32I yorumlayıcısı yazıldı. Kitapta

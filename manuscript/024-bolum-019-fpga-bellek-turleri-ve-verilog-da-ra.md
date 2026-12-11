@@ -123,5 +123,3 @@ Templates'in içeriği, OpenRAM GDSII görüntüleri ve $readmemh için
 kullanılan örnek dosya videoya özgü/GUI'ye özgü, doğrulanamadı. 19.7
 kısmen çıkarım — video "neden" sorusunu tartışıyor ama tam gerekçeyi
 kelime kelime vermiyor.*
-
----

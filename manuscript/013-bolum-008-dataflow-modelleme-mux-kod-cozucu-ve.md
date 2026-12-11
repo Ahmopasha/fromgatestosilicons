@@ -136,5 +136,3 @@ Mux'ın etimolojik/tarihsel kökeni ve operatör-sentezlenebilirlik tablosu
 tamamen videoya özgü. `add_sub_8bit.v` ve `_behav` uzantılı dosyalar
 week4'te zaten mevcut ama hafta04.pdf'te "Behavioral Modeling" başlığı
 altında, yani Ders 10'a ait — bilerek bu bölüme dahil edilmedi.*
-
----

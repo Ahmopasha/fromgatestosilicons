@@ -8,7 +8,7 @@ kapsıyor. Hoca dokuzuncu haftanın dersini bütünüyle bu sınavın
 Bu bölüm sınavı, kitabın hangi bölümlerine karşılık geldiğini
 göstererek işliyor. Sınavın çözüm anahtarı depoda mevcut; buradaki
 bütün sayısal sonuçlar **bağımsız olarak yeniden hesaplanmış**, iki
-assembly sorusu da yorumlayıcıda koşturulmuştur.
+assembly sorusu da yorumlayıcıda çalıştırılmıştır.
 
 Puan dağılımı: 15 + 20 + 20 + 15 + 30 = 100.
 
@@ -86,7 +86,7 @@ end:
     nop
 ```
 
-Koşturuldu:
+Çalıştırıldı:
 
 ```
 t0(x5)=3   t1(x6)=3   a4(x14)=6
@@ -101,7 +101,7 @@ atla, sağlanmazsa sıradaki satırdan devam et ve sonunda `j end` ile
 kullanımları — ikincisi aslında `mv a4, t4` demek (Bölüm 60.3).
 
 Hoca bu kodu videoda Venus simülatörüne yapıştırıp adım adım
-koşturuyor ve yazmaç içeriklerini canlı gösteriyor.
+çalıştırıyor ve yazmaç içeriklerini canlı gösteriyor.
 
 ## 62.3 Soru 3 — Kavramsal sorular (20 puan)
 
@@ -231,7 +231,7 @@ initializations:
 Offset'ler Bölüm 58.3'ün kuralıyla: 32 bit = 4 bayt, dolayısıyla
 elemanlar 0, 4, 8 baytlık aralıklarla.
 
-Program koşturuldu:
+Program çalıştırıldı:
 
 ```
 t0(x5)=10   t1(x6)=4   t2(x7)=7
@@ -286,7 +286,7 @@ sayısı; farklı olan yalnızca mikromimarinin ürettiği CPI ve frekans.
   11 ns kritik yol, CPI 2.6 / 2.0, 1.04 ms / 0.667 ms, 1.56 oranı ve
   çevrim sayıları.
 - **62.2 ve 62.5** — `midterm/midterm_q_2.asm` ve `midterm_q_5.asm`
-  bu ortamda assemble edilip RV32I yorumlayıcısıyla koşturuldu
+  bu ortamda assemble edilip RV32I yorumlayıcısıyla çalıştırıldı
   (bkz. Ek G.2); sonuçlar `e = 6` ve `mem[0x110] = 10` olarak
   doğrulandı.
 - **Çözüm anahtarındaki üç dizgi hatası** (135.13 açılımının sırası,
@@ -296,5 +296,3 @@ sayısı; farklı olan yalnızca mikromimarinin ürettiği CPI ve frekans.
   gözlemi bu kitabın eklemesidir.
 - **62.7** — **Videoya özgü**; hocanın sözlü ayrımı.
 - **Kod durumu:** `midterm/midterm_q_2.asm` ✔, `midterm_q_5.asm` ✔.
-
----

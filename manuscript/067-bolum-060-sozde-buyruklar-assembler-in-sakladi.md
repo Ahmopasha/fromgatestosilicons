@@ -185,5 +185,3 @@ karşılıkları yok.
   üretilmiştir (Venus bu ortamda yok).
 - **Kod durumu:** Bu bölümdeki bütün açılımlar assembler ile
   doğrulandı ✔.
-
----

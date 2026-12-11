@@ -175,5 +175,3 @@ PDK'dan:
 | `EXTRA_SPEFS` | Makronun parazitikleri (min/nom/max) |
 | `MACRO_PLACEMENT_CFG` | Yerleşim koordinatları |
 | `FP_PDN_MACRO_HOOKS` | Makronun güç bağlantıları |
-
----

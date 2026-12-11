@@ -261,5 +261,3 @@ yüksek olacağı Bölüm 67'nin konusu.
 - **66.6** — Üç mimarinin karşılaştırma tablosu bu kitabın
   düzenlemesidir.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

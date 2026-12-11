@@ -104,5 +104,3 @@ göreceğiz.
 **Hocanın notu:** mühendislik hesaplamalarında donanım/veri tipi
 genişliğinin işin büyüklüğüne göre bilinçli seçilmesi gerektiği özellikle
 vurgulanıyor — yanlış seçim, fark edilmesi zor sessiz hatalara yol açar.
-
----

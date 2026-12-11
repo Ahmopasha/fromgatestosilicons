@@ -167,7 +167,7 @@ port map ( clk => clk, sw => sw, counter => counter );
 
 Artık "2 saniye" 2000 tik demek, göz açıp kapayıncaya kadar biter ve mantığın doğruluğunu birebir aynı şekilde görürsün. Ders 5'teki `c_is_sim : boolean := false` generic'inin varlık sebebi tam olarak buydu.
 
-Testbench'e saat üretmen de gerekiyor, seride hazır yok. Aşağıdaki dosyayı yazdım ve GHDL 4.1 ile koşturup doğruladım:
+Testbench'e saat üretmen de gerekiyor, seride hazır yok. Aşağıdaki dosyayı yazdım ve GHDL 4.1 ile çalıştırıp doğruladım:
 
 ```vhdl
 library IEEE;
@@ -215,7 +215,7 @@ end process;
 end sim;
 ```
 
-Koştur:
+Çalıştır:
 
 ```bash
 ghdl -a --std=08 -fsynopsys top.vhd tb_top10.vhd
@@ -232,5 +232,3 @@ Beklenen çıktı: `counter simdi = 8`.
 `conv_integer` fonksiyonu `std_logic_unsigned` paketinden geliyor — Ders 4'te konuştuğumuz Synopsys paketlerinden. `numeric_std` kullansaydın `to_integer(unsigned(counter))` yazacaktın.
 
 **Bu kalıbı ezberle** — saat üretimi + generic ezme + assert ile doğrulama. Ders 12'den sonraki her simülasyonda üçüne de ihtiyacın olacak.
-
----

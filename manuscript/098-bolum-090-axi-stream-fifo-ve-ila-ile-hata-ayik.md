@@ -210,7 +210,7 @@ seçiliyor.
 
 Ve `ders18/` klasöründe o IP'nin UVVM testbench'i duruyor. Bölüm 82.9 ve
 83.7'de hocanın AXI-Lite ve AXI4-Full testbench'lerini bu ortamda
-koşturmuştum; sıra AXI-Stream'de.
+çalıştırmıştım; sıra AXI-Stream'de.
 
 ---
 
@@ -241,5 +241,3 @@ koşturmuştum; sıra AXI-Stream'de.
   doğrulama pratiğinden.
 - **90.7** — ○ Videoya özgü + ✔ Bölüm 82.7'deki port sayımı ve depo
   içeriği.
-
----

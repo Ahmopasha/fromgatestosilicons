@@ -100,5 +100,3 @@ dışında.
 - **74.4** — ○ Videoya özgü. Hoca bare-metal ve Linux seçeneklerinin
   ikisinden de söz ediyor; serinin bare-metal ilerlediği tespiti depodaki
   C dosyalarına dayanıyor (◐).
-
----

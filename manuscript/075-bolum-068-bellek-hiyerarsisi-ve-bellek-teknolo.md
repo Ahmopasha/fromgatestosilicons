@@ -199,5 +199,3 @@ mühendislik değil, aynı zamanda pazar ve politika meselesi.
   boyutlandırma hesabıyla devam ediyor. Bölüm 69-70 o video özeti
   geldiğinde yazılacaktır.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

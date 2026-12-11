@@ -3,5 +3,3 @@
 *Sistemden silikona: RTL2GDS*
 
 **Bölüm 93–112**
-
----

@@ -1,7 +1,7 @@
 # Bölüm 86 — Linker Script ve Bellek Haritası
 
 Bu derste yeni kod yazılmıyor; Xilinx'in hazır test şablonları
-koşturulup **kodun bellekte nereye yerleştiği** inceleniyor. Konu kuru
+çalıştırılıp **kodun bellekte nereye yerleştiği** inceleniyor. Konu kuru
 görünüyor ama Ders 14 ve 15'teki başarım karşılaştırmalarının bütün
 altyapısı burada kuruluyor.
 
@@ -229,5 +229,3 @@ için geçerli olacak, mutlak başarım olarak değil.
   gerekçesi benim eklediğim açıklama.
 - **86.7** — ✔ Dosyadan doğrulandı (linker script'teki özel bölümler) +
   Bölüm 76.5'teki önbellek uyarısının tekrarı.
-
----

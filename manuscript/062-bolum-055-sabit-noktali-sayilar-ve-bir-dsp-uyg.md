@@ -253,12 +253,12 @@ takılmıyor.
 ### İkisi gerçekten aynı sonucu mu veriyor?
 
 Bu soruyu slayt ve video cevaplamıyor. Bu kitap için ikisi de
-koşturuldu.
+çalıştırıldı.
 
 **Birincisi, MATLAB'ın ürettiği kendi kendini denetleyen testbench.**
 `filter_tb.v` 6755 satırlık, dürtü/basamak/rampa/çırp/gürültü
 uyarımları içeren ve beklenen çıkışları gömülü olarak taşıyan bir
-dosya. `filter_fixed` ile koşturuldu:
+dosya. `filter_fixed` ile çalıştırıldı:
 
 ```
 **************TEST COMPLETED (PASSED)**************
@@ -325,10 +325,8 @@ olduğunu anlatıyor. Bu, Bölüm 56'ya giriş niteliğinde.
   tahminleri **bu ortamda doğrulanamamıştır** (MATLAB ve Vivado yok).
   17 katsayının depodaki Verilog sabitleriyle birebir eşleştiği,
   simetri ve DC kazancı bu kitapta hesaplandı. MATLAB testbench'inin
-  koşturulması ve iki mimarinin bit düzeyinde karşılaştırılması bu
+  çalıştırılması ve iki mimarinin bit düzeyinde karşılaştırılması bu
   ortamda yapıldı; ikinci deney tamamen bu kitaba özgüdür.
 - **55.5** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - **Kod durumu:** `week6/filter_fixed.v`, `filter_da.v` ve
-  `filter_tb.v` derlendi ve koşturuldu ✔.
-
----
+  `filter_tb.v` derlendi ve çalıştırıldı ✔.

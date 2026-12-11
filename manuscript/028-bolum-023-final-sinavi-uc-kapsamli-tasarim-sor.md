@@ -163,5 +163,3 @@ alındı — Soru 2'nin "PWM" değil pozisyon/hız problemi olması (23.1),
 ve asenkron reset örneğinin Soru 3 değil Soru 2'ye ait olması (23.4).
 Video slaytsız, canlı kodlama formatında olduğu için (hocanın kendi
 kapanış notu) bu tür kaymalar diğer derslere göre daha olası.*
-
----

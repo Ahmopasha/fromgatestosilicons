@@ -168,7 +168,7 @@ Hocanın önemli bir uyarısı: Vivado sentezden sonra otomatik olarak zamanlama
 
 Hedef frekansı girmezsen devrenin ne kadar hızlı çalışabildiğini asla öğrenemezsin. `ders34/constr.xdc` bu satırı içeriyor.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders34
@@ -332,7 +332,7 @@ Yani devre kalıcı seviyeyi karşı tarafta tekrar darbeye çeviriyor. Göndere
 
 `attribute ASYNC_REG` yine burada, aynı sebeple.
 
-### Koştur
+### Çalıştır
 
 ```bash
 cd ders37
@@ -342,7 +342,7 @@ ghdl -r --std=08 -fsynopsys tb_cdc_flag --wave=c.ghw --stop-time=20us
 gtkwave c.ghw
 ```
 
-`tb_clks.vhd` ayrı bir testbench: 100 MHz ve 133 MHz saatleri yan yana koyup kenarlarının nasıl kaydığını gösteriyor. Kısa ama öğretici, onu da koştur.
+`tb_clks.vhd` ayrı bir testbench: 100 MHz ve 133 MHz saatleri yan yana koyup kenarlarının nasıl kaydığını gösteriyor. Kısa ama öğretici, onu da çalıştır.
 
 GTKWave'de `flaga_i`, `flaga_toggle`, `shreg` ve `flagb_o`'yu alt alta koy. Darbenin toggle'a, toggle'ın tekrar darbeye dönüşmesini izle.
 
@@ -378,5 +378,3 @@ Oysa sen zaten taşımaya çalışmıyorsun; senkronizatör tam olarak bunun iç
 Çözüm Ders 39'da: `set_false_path` veya `set_max_delay -datapath_only` ile araca "bu yolu farklı analiz et" demek. O bölümü BÖLÜM 14'te yazdım.
 
 **Buradaki asıl ders şu:** araç doğru devreye yanlış hata verebiliyor. Timing raporunu okumayı bilmek, kod yazmayı bilmek kadar mesleki bir beceri.
-
----

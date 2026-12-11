@@ -39,5 +39,3 @@ Neredeyse her ders klasöründe bir `Nexys-4-DDR-Master.xdc` var. Bu **kısıt**
 Hoca Ders 3'te bu dosyanın gerekliliğini kasten hata alarak gösteriyor: XDC olmadan Generate Bitstream çalıştırınca **"Unspecified I/O Standard"** hatası geliyor. Sebep şu: sentez ve implementation XDC olmadan sorunsuz tamamlanır, çünkü mantığı kurmak için pin bilgisi gerekmez. Ama bitstream fiziksel bir çipe yüklenecek bir dosyadır ve hangi bacağın ne olduğunu bilmeden üretilemez. Yani **XDC'siz sentez yapabilirsin, bitstream üretemezsin.** Kartsız çalışırken zaten bitstream'e ihtiyacın olmayacak.
 
 > **Vivado sürüm notu:** Hoca derslerde Vivado 2016.1 kullanıyor. Sen çok daha yeni bir sürüm kuracaksın; menü yerleşimi ve bazı diyalogların görünümü farklı olacak. Akış (Create Project → Add Sources → Run Synthesis → Run Implementation → Generate Bitstream) aynı kaldı, isimler de aynı. Ders 3'te kart listesinde Nexys4 DDR'ı bulamazsan Digilent'in board files paketini indirip Vivado'nun `data/boards/board_files` klasörüne kopyalaman gerekiyor — bu adım hâlâ geçerli.
-
----

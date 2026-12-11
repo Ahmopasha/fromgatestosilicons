@@ -328,5 +328,3 @@ Kitabın Bölüm 48–52'de kurduğu iki yapı taşı — yazmaç (Bölüm 50.4)
   eklemesidir; slaytlarda çok çevrimli denetim FSM'i ayrıca
   çizilmemiştir.
 - **Kod durumu:** Depoda kod **yok** (—).
-
----

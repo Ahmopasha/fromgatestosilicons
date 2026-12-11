@@ -116,5 +116,3 @@ hâli. Reponun kendi testbench'iyle çalıştırdım, hatasız derlendi.
 `tb_fsm_otopilot.v` — çalıştırıldı, doğrulandı. ASM notasyonu ve
 saat-gecikmesi gösterimi hâlâ videoya özgü. 14.4'teki tahmini
 güvenlik-seçim deseni artık gerçek kodla düzeltildi.*
-
----

@@ -192,7 +192,7 @@ olur. `signed` olmasaydı aynı bitler işaretsiz sayı gibi yorumlanır
 ve negatif operandlarda sonuç tamamen değişirdi.
 
 Slayttaki `tb_mults` testbench'i sekiz vektör deniyor. Aynı vektörler
-bu ortamda yeniden koşturuldu:
+bu ortamda yeniden çalıştırıldı:
 
 ```
      a       b   |  mul_o (onluk) |  mul_o (hex)
@@ -296,7 +296,7 @@ derleyici hatası utanılacak bir şey değil, akışın normal parçası.
   Bölüm 53.3'teki CARRY4 anlatımının devamıdır.
 - **54.4** — s.22 (görsel olarak okundu). Kod ve testbench slayttadır,
   depodaki `mults.v` ile aynıdır. Sekiz vektörün tamamı bu ortamda
-  yeniden koşturulup slayttaki dalga formuyla karşılaştırıldı.
+  yeniden çalıştırılıp slayttaki dalga formuyla karşılaştırıldı.
 - **54.5** — s.23-27. Bütün algoritma adları slayttan alınmıştır;
   hiçbiri derste gerçeklenmiyor ve depoda kodu yok. CORDIC'in çarpıcı
   kullanmamasına dair yorum bu kitabın eklemesidir.
@@ -308,7 +308,5 @@ derleyici hatası utanılacak bir şey değil, akışın normal parçası.
   kurulmuştur; hocanın bu slaytlar üzerindeki sözlü anlatımı kitaba
   yansımamış olabilir.
 - **Kod durumu:** `week5/multu.v` (her iki gövde) ve `mults.v`
-  derlendi ve koşturuldu ✔. Bölme, karekök ve CORDIC için depoda kod
+  derlendi ve çalıştırıldı ✔. Bölme, karekök ve CORDIC için depoda kod
   yok (—).
-
----

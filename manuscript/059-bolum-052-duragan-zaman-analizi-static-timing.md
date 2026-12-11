@@ -207,5 +207,3 @@ dosyalarının hepsinde `rstn` bulunmasının sebebi budur.
   kitabın eklemesidir.
 - **52.5** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
 - Bu bölümde kod yok; analiz tamamen formüller üzerinden ilerliyor.
-
----

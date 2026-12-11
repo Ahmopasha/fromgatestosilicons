@@ -20,7 +20,7 @@ bir yol olacak şekilde beş kısma yerleştirildi.
 Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 
 **Teknik iddialar, kaynakların izin verdiği ölçüde bağımsız olarak doğrulandı.** Ekranda geçen kod parçaları, mümkün olan her yerde bulunup çalıştırıldı. Depolar klonlandı, kaynak dosyalar okundu,
-testbench'ler koşturuldu, sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Doğrulanamayan şeyler
+testbench'ler çalıştırıldı, sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
 **Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üretici dokümanlarında bu sürüm itibarıyla toplam 62 hata ve tutarsızlık bulundu. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
@@ -49,7 +49,7 @@ dayanıyor. Bu kitap onun anlattıklarını düzenleyen ve doğrulayan bağıms�
 İzin, ders serilerinin sahibi Mehmet Burak Aykenar tarafından Eylül 2026'da, kitabın o tarihteki tamamı ve kaynak materyalde bulunan hata ve tutarsızlıkların listesi kendisine gösterildikten sonra açıkça verilmiştir.
 Kitap ücretsizdir ve hiçbir gelir elde edilmemektedir.
 
-Doğrulama, düzenleme, kod koşturma ve bu metnin yazımı sırasında yapılmış
+Doğrulama, düzenleme, kod çalıştırma ve bu metnin yazımı sırasında yapılmış
 her hata bana aittir.
 Düzeltmeler memnuniyetle karşılanır; bunları GitHub deposunun Issues sayfasına iletebilirsin: [github.com/Ahmopasha/fromgatestosilicons/issues](https://github.com/Ahmopasha/fromgatestosilicons/issues).
 
@@ -78,5 +78,3 @@ Kaynaktan doğrudan alınan malzeme — örneğin kaynak depolardan aynen alına
 Kodların kitapta nasıl işaretlendiği Yöntem ve Kaynaklar bölümünde açıklanıyor: kaynak depolardan alınan kod bloklarında dosya adı belirtilir, kitap için yazılmış kodlar (örneğin test kodları) "bu kitap için yazıldı" diye işaretlenir.
 
 Bu derlemeden yararlanıp kaynak gösterirken hem bu kitabı hem de dayandığı ders serilerini an.
-
----

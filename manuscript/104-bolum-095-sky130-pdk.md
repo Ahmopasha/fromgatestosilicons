@@ -218,5 +218,3 @@ OpenRAM'in sabit çevre devre maliyeti kazancı yiyebilir.* İki makronun
 karşılaştırması bunu doğrudan gösteriyor: 1 kbyte'ta 23,28 µm²/bit,
 2 kbyte'ta 17,37 µm²/bit — kapasite iki katına çıkınca bit başına maliyet
 %25 düşüyor.
-
----

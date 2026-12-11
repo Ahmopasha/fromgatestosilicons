@@ -151,7 +151,7 @@ loop:
     jr   ra
 ```
 
-Koşturuldu:
+Çalıştırıldı:
 
 ```
 [39 buyruk yürütüldü, ecall ile durdu]
@@ -284,7 +284,7 @@ Harris & Harris'in 6. bölümü.
   Prolog/gövde/epilog ayrımı, "−12 neden", ters sıra ve
   `addi`/`jalr`'ın sözde-buyruk karşılıkları bu kitabın eklemesidir.
 - **61.4** — s.19 (görsel olarak okundu) ve `week8/procedure.asm`.
-  Program bu ortamda koşturuldu; 50 sonucu ve 39 buyrukluk yürütme
+  Program bu ortamda çalıştırıldı; 50 sonucu ve 39 buyrukluk yürütme
   doğrulandı. **Başlık yorumu ile kodun uyuşmaması ve `s0`'ın
   ilklenmemiş olması bu kitapta saptanmıştır**; slaytta bu başlık
   yorumu yoktur, yalnızca depodaki dosyada vardır.
@@ -298,5 +298,3 @@ Harris & Harris'in 6. bölümü.
 - **Kod durumu:** `week8/procedure.asm` ✔ (assemble oluyor ve
   koşuyor), ancak başlık yorumu kodun yaptığı işi yanlış tarif ediyor
   — bkz. 20.4.
-
----
