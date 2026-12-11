@@ -2,21 +2,21 @@
 
 Bu bölüm, beş kısmın her birinin nasıl yazıldığını, hangi kaynaklara
 dayandığını ve doğrulama işaretlerinin ne anlama geldiğini anlatır.
+Doğrulama işareti yalnızca Kısım III, IV ve V'te kullanılır; işaretlerin anlamı bu kısımlar arasında değişir ve her kısmın tablosu yalnızca o kısım için geçerlidir.
 
 ## Kısım I — MANTIKSAL DEVRE TASARIMI
 
-## 0.1 Bu Kitap Neden Koda Bu Kadar Ağırlık Veriyor
+## 0.1 Bu Kısım Neden Koda Bu Kadar Ağırlık Veriyor
 
 Kursun bu dönemki (2022 Güz) işleniş biçimi, önceki dönemlerden bilinçli
-olarak farklı: hoca, geçmiş dönemlerin aşırı teorik ve kağıt-kalem ağırlıklı
+olarak farklı: hoca, geçmiş dönemlerin aşırı teorik ve kâğıt-kalem ağırlıklı
 anlatımının aksine, bu sefer dersi ve laboratuvarları doğrudan **Verilog
 HDL** üzerinden, pratik odaklı yürüteceğini dersin ilk videosunda açıkça
-belirtiyor. Bu kitabın kod-anotasyonlu bir referans olarak kurgulanması bu
+belirtiyor. Bu kısmın kod-anotasyonlu bir referans olarak kurgulanması bu
 yüzden kursun kendi karakterine uygun bir seçim — video anlatımını taklit
 etmiyor, onunla aynı yöne bakıyor.
 
-Pratik: Live/hands-on Verilog laboratuvar kısmı 3. haftadan itibaren
-devreye giriyor. İlk iki hafta (bu bölümün de konusu olan) sayı sistemleri,
+Uygulamalı Verilog laboratuvarı 3. haftada başlıyor. İlk iki hafta (Kısım I'in ilk bölümlerinin konusu olan) sayı sistemleri,
 taban aritmetiği ve işaretli sayı gösterimi gibi kodsuz, saf matematiksel
 temelleri kapsıyor.
 
@@ -26,50 +26,48 @@ Dersin arka planı olarak faydalı bir zaman çizelgesi:
 
 | Yıl | Olay |
 |---|---|
-| 1947 | İlk transistör — J. Bardeen, W. Brattain, W. Shockley (1956 Nobel Fizik Ödülü) |
+| 1947 | İlk transistör (nokta temaslı) — J. Bardeen ve W. Brattain; W. Shockley ile birlikte 1956 Nobel Fizik Ödülü |
 | 1958 | İlk çalışan tümleşik devre (faz kaydırmalı osilatör) — Jack Kilby (2000 Nobel Fizik Ödülü) |
 | 1960'lar | BJT'den MOSFET teknolojisine geçiş |
-| 1965 | Moore Yasası — Gordon Moore, transistör sayısının ~18 ayda bir ikiye katlandığını gözlemliyor |
+| 1965 | Moore Yasası — Gordon Moore, tümleşik devredeki bileşen sayısının yaklaşık her yıl ikiye katlandığını gözlemliyor (1975'te iki yıla revize etti) |
 | 1980'ler | CMOS (Complementary MOS) yaygınlaşıyor |
-| 1985 | İlk FPGA — Xilinx XC2064 (64 CLB, 3-girişli çift LUT) |
-| 2011 | Zynq SoC (FPGA + işlemci tek yongada) |
-| 2022 | Versal ailesi (7nm) |
+| 1985 | İlk FPGA — Xilinx XC2064 (64 CLB) |
+| 2011 | Zynq-7000 SoC (ARM Cortex-A9 tabanlı işlemci sistemi ve FPGA dokusu tek yongada) |
+| 2018 | Versal ailesi duyuruldu (7 nm; ilk aygıtlar 2019'da sevk edildi) |
 
-İki büyük FPGA üreticisi Xilinx (şimdi AMD bünyesinde) ve Altera (şimdi
-Intel); Microsemi (Microchip) ve Lattice diğer oyuncular.
+İki büyük FPGA üreticisi Xilinx (şimdi AMD bünyesinde) ve Altera (2015'te Intel'e katıldı; 2024'te yeniden ayrı bir şirket oldu, 2025'te çoğunluk hissesi Silver Lake'e geçti); Microsemi (Microchip) ve Lattice diğer oyuncular.
 
 **Hocanın notu:** Bu alana ilgi duyanlar için, öğrencilik yıllarından
 itibaren TEKNOFEST Çip Tasarım Yarışması gibi yarışmalarla kendi çip/işlemci
 tasarımlarını geliştirme fırsatı olduğu vurgulanıyor — açık kaynak
-Skywater 130nm akışı buna bir örnek.
+SkyWater 130 nm akışı buna bir örnek.
 
 ## 0.3 Simülasyon Ortamı: Icarus Verilog + GTKWave
 
-VHDL kitabının aksine bu kurs Verilog kullanıyor; GHDL'nin yerini **Icarus
-Verilog (iverilog)** alıyor, GTKWave dalga formu görüntüleyici olarak aynı
-kalıyor.
+Bu kısımda simülatör olarak Icarus Verilog (iverilog), dalga formu görüntüleyici olarak GTKWave kullanılır; Kısım II'de (VHDL ile FPGA Programlama) VHDL için GHDL kullanılacaktır.
 
 **Kurulum (Debian/Ubuntu):**
 ```bash
-apt install iverilog gtkwave
+sudo apt install iverilog gtkwave
 ```
 
-**Derleme ve çalıştırma — GHDL'den farklı olarak tek adımda, özel flag
-gerekmeden:**
+**Derleme tek komutla (`iverilog`), çalıştırma `vvp` ile; Kısım II'de görülecek GHDL'deki ayrı
+analiz/elaborasyon adımları burada gerekmez:**
 ```bash
-iverilog -o çıktı tasarım.v testbench.v [gerekirse alt modüller...]
-vvp çıktı
+iverilog -o cikti.out tb_binary_adder_2bit.v binary_adder_2bit.v full_adder_hier.v half_adder.v
+vvp cikti.out
 ```
 
-Bu, repodaki gerçek bir dosya üzerinde doğrulandı: `week3/` klasöründeki
+Komutlar Mantıksal Devre Tasarımı dersinin kod deposunun (`github.com/mbaykenar/digital-logic-design`) `week3/` klasörünün içinden çalıştırılır. Bu, depodaki
+gerçek bir örnek üzerinde doğrulandı: `week3/` klasöründeki
 hiyerarşik 2-bit toplayıcı (`binary_adder_2bit.v` → `full_adder_hier.v` →
 `half_adder.v`) ve testbench'i (`tb_binary_adder_2bit.v`) ilk denemede,
-hiçbir özel flag olmadan derlenip çalıştı.
+hiçbir özel flag olmadan derlenip çalıştı. Bu kısmın kaynakları
+[Mantıksal Devre Tasarımı (Logic Design)](https://www.youtube.com/playlist?list=PLZyLAHn50933YtB32ECJujIskuFJiz8AJ)
+oynatma listesi, videolarda gösterilen slaytlar ve bu depodur. Kısım I bölümlerinde doğrulama işareti kullanılmaz;
+bir dosyanın derlenip çalıştırıldığı, buradaki gibi metin içinde belirtilir.
 
-**Bilinmesi gereken bir nokta:** kursun testbench dosyaları `$dumpfile` /
-`$dumpvars` içermiyor — yani olduğu gibi çalıştırıldığında GTKWave için
-dalga formu dosyası üretmiyor. Dalga formu görmek istediğimizde, bu iki
-satırı testbench'e ekleyeceğiz:
+**Bilinmesi gereken bir nokta:** burada kullanılan `tb_binary_adder_2bit.v` `$dumpfile` / `$dumpvars` içermiyor — yani olduğu gibi çalıştırıldığında GTKWave için dalga formu dosyası üretmiyor. Başka bir testbench'te bu çağrılar yoksa aynı blok eklenir. Dalga formu görmek istediğimizde bu iki sistem görevini bir `initial` bloğu içinde testbench'e ekleyeceğiz; `test_modulu_adi` yerine testbench modülünün adı yazılır.
 ```verilog
 initial begin
     $dumpfile("dump.vcd");
@@ -77,14 +75,27 @@ initial begin
 end
 ```
 
----
+Dosya yeniden derlenip `vvp` ile çalıştırıldığında `dump.vcd` oluşur; `gtkwave dump.vcd` ile açılır.
+
+
+## Kısım II — VHDL İLE FPGA PROGRAMLAMA
+
+Kısım II için ayrı bir yöntem metni yoktur; kaynaklar, kurulum ve araç
+zinciri Bölüm 24'te anlatılır. Kısaca:
+
+- **Kaynak:** [VHDL ile FPGA Programlama Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn509339oyv3vi-3Gdyb8bfPx7Ro)
+  oynatma listesi.
+- **Doğrulama:** Komutlar GHDL 4.1 ile çalıştırılıp doğrulandı. Vivado
+  gerektiren istisnalar (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
+  Ders 40–44'teki MicroBlaze) Bölüm 24'te belirtilir.
+- Kısım II'de doğrulama işareti kullanılmaz.
 
 
 ## Kısım III — BİLGİSAYAR MİMARİSİ
 
-## 0.1 Bu kitap ne, ne değil
+## 0.1 Bu kısım ne, ne değil
 
-Bu bir **kod anotasyonlu referans kitabı**. Amaç, dersin teorik
+Bu kısım bir **kod anotasyonlu referans**. Amaç, dersin teorik
 içeriğini, hocanın slaytlarını, video anlatımını ve deposundaki gerçek
 kodu tek bir okunabilir metinde birleştirmek. Sınav hazırlık kitabı ya
 da alıştırma kitabı değil — sınav soruları da var, ama quiz olarak
@@ -95,18 +106,17 @@ göre** düzenlenmiştir. Hoca aynı konuyu birkaç videoya yayabiliyor ya
 da bir videoda iki konuya birden değinebiliyor; kitap bunları
 toparlayıp konu bütünlüğü kuruyor.
 
-Kitapta geçen her kod iddiası **derlenip çalıştırılarak** doğrulandı.
+Depodaki kodun doğrulama durumu 0.7'deki tabloda dosya dosya verilmiştir: ✔ işaretliler derlendi ya da assemble edildi ve Not sütununda belirtilen ölçüde 0.7'de belirtilen yöntemle çalıştırıldı, ◐ işaretliler yalnızca kısmen doğrulanabildi, ✖ işaretliler olduğu gibi derlenmedi ve düzeltmeleri verildi.
 Doğrulanamayan, yalnızca videodaki sözlü anlatıma dayanan bilgiler
 "videoya özgü, doğrulanamadı" notuyla açıkça işaretlenir. Slayt, kod ve
-video birbiriyle çelişirse — ki bu ders boyunca birkaç kez oluyor —
-üçü de yazılır ve hangisinin daha güvenilir olduğu gerekçesiyle
+video birbiriyle çelişirse üçü de yazılır ve hangisinin daha güvenilir olduğu gerekçesiyle
 belirtilir.
 
 ## 0.2 Bu ders nedir
 
 **BZ403 – Bilgisayar Mimarisi**, Erciyes Üniversitesi'nde 2022-2023
 Bahar döneminde 4. sınıf dersi olarak verilmiş. Hocanın kendi
-syllabus'ına göre 14 haftalık program:
+syllabus'ına göre 14 haftalık program (C sürümü, `lecture14.pdf` s.1):
 
 | Hafta | Konu |
 |-------|------|
@@ -124,50 +134,48 @@ syllabus'ına göre 14 haftalık program:
 | 13 | Bellek sistemi ve hiyerarşisi |
 | 14 | Önbellek örnekleri, gömülü sistemler, mikrodenetleyiciler, SoC |
 
-Dersin nihai hedefi, hocanın 1. hafta slaytlarında koyduğu çerçeveyle,
+Dersin hedefi
 **RV32I buyruk kümesini çalıştırabilen bir işlemciyi Verilog'da sıfırdan
-tasarlamak**. 10. hafta slaytlarında bu hedefin gerçekçi sınırı da
-konuluyor: RV32I'daki 47 buyruğun hepsini bir dönemde yapmak mümkün
+tasarlamak**. 10. hafta slaytlarında (`lecture10.pdf`, s.2) bu hedefin gerçekçi sınırı da
+konuluyor: slayttaki sayımla RV32I'daki 47 buyruğun hepsini bir dönemde yapmak mümkün
 görünmediği için ilk etapta `lw`, `sw`, `add`, `sub`, `and`, `or`,
-`beq` olmak üzere yedi buyrukla başlanıyor (Hennessy-Patterson'ın
-izlediği yol).
+`beq` olmak üzere dersin alt kümesi olan yedi buyrukla başlanıyor (Patterson ve Hennessy'nin Computer Organization and Design kitabında izlenen yol). Güncel belirtimde altı CSR buyruğu ve FENCE.I, Zicsr ve Zifencei uzantılarına ayrıldığı için temel RV32I 40 buyruktur.
 
 ### Syllabus dönem içinde iki kez değişmiş
 
-Her ders notu PDF'sinin ilk sayfasında syllabus tekrar basıldığı için,
+Syllabus ders notu PDF'lerinde tekrar basıldığı için,
 programın dönem boyunca nasıl kaydığı izlenebiliyor. Üç ayrı sürüm var:
 
 | Sürüm | Nerede | Fark |
 |-------|--------|------|
-| A | `lecture01` | 13 hafta. Verilog ve FSM 2-3. haftada, başarım/Amdahl ayrı bir hafta değil. |
-| B | `lecture03`–`lecture09` | 14 hafta. Başarım ve Amdahl 3. haftaya çekilmiş. **13. hafta: ileri mimari konuları — branch prediction, superscalar, out-of-order execution, multi-core.** |
-| C | `lecture10`–`lecture14` | 14 hafta. 9. hafta "Vize Çözümleri – CPU Tasarımına Giriş" olmuş, sonraki her şey bir hafta kaymış. **İleri mimari konuları haftası tamamen düşmüş**; yerini bellek hiyerarşisi (13) ve önbellek örnekleri + gömülü sistemler (14) almış. |
+| A | `lecture01` s.11 | 13 hafta. Verilog ve FSM 2-3. haftada, başarım/Amdahl ayrı bir hafta değil. |
+| B | `lecture03` s.1 | 14 hafta. Başarım ve Amdahl 3. haftaya çekilmiş. **13. hafta: ileri mimari konuları — branch prediction, superscalar, out-of-order execution, multi-core.** |
+| C | `lecture14` s.1 | 14 hafta. 9. hafta "Vize Çözümleri – CPU Tasarımına Giriş" olmuş, sonraki her şey bir hafta kaymış. **İleri mimari konuları haftası tamamen düşmüş**; yerini bellek hiyerarşisi (13) ve önbellek örnekleri + gömülü sistemler (14) almış. |
 
-Bu, kitabı okuyan biri için pratik bir sonuç doğuruyor: **superscalar,
-out-of-order execution ve multi-core konuları bu derste işlenmiyor.**
+Bu, bu kısmı okuyan biri için pratik bir sonuç doğuruyor: **superscalar,
+out-of-order execution ve multi-core konuları son syllabus sürümünde yer almıyor.**
 Vize çözümlerine ayrılan hafta programa girince en sondaki ileri konular
-haftası sıkışıp düşmüş. Branch prediction ise kurtulmuş — çünkü boru
-hattı haftasının (`lecture12`) doğal bir parçası olarak orada işleniyor.
+haftası görünüşe göre programdan çıkarılmış. Branch prediction ise bu kitapta Bölüm 67'de boru hattı tehlikeleriyle birlikte ele alınır.
 Dönemin son slaytı "Trends in Computer Architecture" başlığını taşıyor
 ama mikromimari değil, uygulama alanları hakkında: IoT, AI acceleration,
 edge computing, 5G/6G, cloud, computer vision.
 
-Kitap C sürümünü esas alır, çünkü fiilen anlatılan program odur.
+Bu kısım C sürümünü esas alır, çünkü dönemin son slaytlarındaki program odur.
 
-## 0.3 Mantıksal Devre Tasarımı kitabıyla ilişkisi
+## 0.3 Mantıksal Devre Tasarımı kısmıyla ilişkisi
 
-Bu kitap, aynı hocanın "Mantıksal Devre Tasarımı" serisinden hazırlanan
-kitabın **devamı niteliğinde**, ama ondan bağımsız okunabilir. İki ders
-arasında bilinçli bir örtüşme var: hoca bu dersin ilk dört haftasında
+Bu kısım, aynı hocanın "Mantıksal Devre Tasarımı" serisinden hazırlanan
+Kısım I'in **devamı niteliğinde**, ama ondan bağımsız okunabilir. İki ders
+arasında bir örtüşme var: hoca bu dersin ilk dört haftasında
 sayı sistemlerini, Bool cebrini, Verilog temellerini ve FSM'leri hızlıca
-tekrar ediyor, çünkü öğrencilerin bir kısmı o dersi almamış oluyor.
+tekrar ediyor, muhtemelen öğrencilerin bir kısmı o dersi almamış olduğu için.
 
-Bu kitapta o örtüşen konular **kısa tutulur**: temel tanım verilir,
-ayrıntı için Mantıksal Devre Tasarımı kitabındaki ilgili bölüme atıf
+Bu kısımda o örtüşen konular **kısa tutulur**: temel tanım verilir,
+ayrıntı için Kısım I'deki ilgili bölüme atıf
 yapılır ve asıl yer bu derse özgü olana — RISC-V, işlemci mikromimarisi,
 boru hattı, önbellek — ayrılır. İki istisna var:
 
-- **Aritmetik devreler.** Mantıksal Devre kitabında toplayıcılar temel
+- **Aritmetik devreler.** Kısım I'de toplayıcılar temel
   düzeydeydi. Burada carry-lookahead, işaretli/işaretsiz çarpıcılar,
   bölme ve CORDIC'e kadar gidiliyor. Baştan işlenir.
 - **Sayı gösterimleri.** Sabit noktalı ve IEEE-754 kayan noktalı
@@ -177,11 +185,11 @@ boru hattı, önbellek — ayrılır. İki istisna var:
 
 Üç birincil kaynak var:
 
-**1. YouTube oynatma listesi** — 26 video. Hocanın sözlü anlatımı,
+**1. YouTube oynatma listesi** — [Bilgisayar Mimarisi Dersleri (Computer Architecture)](https://www.youtube.com/playlist?list=PLZyLAHn50931ZjG19NqUXalOuiY_KxhYZ), 26 video. Hocanın sözlü anlatımı,
 slaytta yazmayan uyarılar, sektör örnekleri ve canlı kodlama burada.
 
 **2. Ders notu PDF'leri** — `lecture_notes/lecture01.pdf` … `lecture14.pdf`,
-toplam 364 slayt. Formel içerik, şekiller ve tablolar burada. Kitapta
+toplam 364 slayt. Formel içerik, şekiller ve tablolar burada. Bu kısımda
 bir formül ya da tanım verildiğinde referans önce bu PDF'lerdir.
 
 **3. GitHub deposu** — `github.com/mbaykenar/computer-architecture`.
@@ -191,10 +199,10 @@ Dört klasör:
 computer-architecture/
 ├── lecture_notes/      14 PDF, 364 slayt
 ├── verilog/
-│   ├── week3/          9 dosya  — birleşik devreler
-│   ├── week4/          7 dosya  — sıralı devreler, FSM
+│   ├── week3/          9 dosya  — kombinasyonel devreler
+│   ├── week4/          7 dosya  — ardışıl devreler, FSM
 │   ├── week5/         16 dosya  — CLA toplayıcılar, çarpıcılar, testbench'ler
-│   └── week6/          5 dosya  — FIR filtre (fixed & DA), FPU
+│   └── week6/          5 dosya  — FIR filtre (fixed & DA), FPU ve testbench'i
 ├── assembly/
 │   ├── week8/          8 dosya  — RISC-V assembly örnekleri
 │   └── midterm/        2 dosya  — vize çözümleri
@@ -205,9 +213,7 @@ computer-architecture/
 Dikkat edilecek bir nokta: **depoda işlemci tasarımı kodu yok.** Verilog
 klasörü week6'da bitiyor. Single-cycle CPU, multi-cycle CPU, boru hattı ve
 cache bölümlerinin (dersin 9-14. haftaları, kabaca videoların yarısı)
-arkasında çalıştırılabilir bir kod yok; bu bölümler slayt ve video
-temelli olacak. Kitabın yol haritasında bu ayrım açıkça işaretlenmiştir
-(bkz. 0.7).
+arkasında çalıştırılabilir bir kod yok; bu bölümler slayt ve video temellidir. Bu ayrım 0.7'deki tabloda (— işaretiyle) gösterilir.
 
 ## 0.5 Araç zinciri
 
@@ -226,6 +232,7 @@ sudo apt install iverilog gtkwave
 
 Doğrulandı: **Icarus Verilog 12.0 (stable)**.
 
+Bu bölümdeki komutlar deponun `verilog/` dizininden çalıştırılır.
 Derleme ve çalıştırma iki adım:
 
 ```bash
@@ -233,11 +240,12 @@ iverilog -g2005 -o cikti.out tasarim.v testbench.v
 ./cikti.out
 ```
 
-`-g2005` bayrağı Verilog-2005 standardını seçer. Deponun tamamı bu
-standartla derlenir; SystemVerilog'a ihtiyaç duyulmaz.
+`-g2005` bayrağı Verilog-2005 standardını seçer. SystemVerilog gerektiren dosya yok; olduğu gibi derlenmeyen ve IP çekirdeği gerektiren dosyalar için bkz. 0.7.
+Bayrak, standardı açıkça belirtmek için yazılmıştır. `./cikti.out` ile
+çalıştırmak, Kısım I'deki `vvp cikti.out` ile aynı işi görür: Icarus'un
+ürettiği dosya, başındaki `#!` satırı sayesinde `vvp` ile yürütülür.
 
-Bir tuzak: modüller ayrı dosyalarda ve Icarus otomatik dosya araması
-yapmıyor. Hiyerarşik bir tasarımı derlerken **alt modüllerin dosyalarını
+Bir tuzak: modüller ayrı dosyalarda ve bu komutlarda bir modül arama dizini (`-y`) verilmediği için Icarus alt modüllerin dosyalarını kendiliğinden bulmaz. Hiyerarşik bir tasarımı derlerken **alt modüllerin dosyalarını
 da komut satırına eklemek** gerekiyor. Örneğin `week3/full_adder_hier.v`
 tek başına derlenmez:
 
@@ -271,8 +279,7 @@ Bir `.asm` dosyasını RV32I olarak assemble etmek:
 riscv64-unknown-elf-as -march=rv32i -mabi=ilp32 -o program.o program.asm
 ```
 
-`-march=rv32i` 32-bit temel tamsayı buyruk kümesini, `-mabi=ilp32`
-32-bit çağırma kuralını seçer. İkisi de gereklidir; araç zincirinin adı
+`-march=rv32i` buyruk kümesini, `-mabi=ilp32` ABI'yı açıkça belirler. Bu kısımdaki gcc komutlarında ikisi birlikte verilir; böylece hedef, araç zincirinin varsayılanlarına bağlı kalmaz. `as` ABI'yı `-march`'tan türetebilse de tutarlılık için orada da ikisini yazıyoruz. Araç zincirinin adı
 `riscv64` ile başlasa da bu bayraklarla 32-bit kod üretir.
 
 Kodlamayı ve sözde-buyrukların gerçek karşılıklarını görmek:
@@ -294,14 +301,11 @@ Hoca 3. hafta slaytlarında RISC-V kodu çalıştırmanın dört yolunu sıralı
 
 Kart olmadan çalışan biri için pratik yol üçüncüsü. Slaytlarda üç
 simülatör öneriliyor: **Ripes** (`github.com/mortbopet/Ripes`),
-**riscv-isa-sim / Spike** ve VS Code için **Venus** eklentisi. Ripes
-ayrıca boru hattını görselleştirdiği için Bölüm 66-26'da ayrıca işe
-yarayacak.
+**riscv-isa-sim / Spike** ve VS Code için **Venus** eklentisi. Ripes boru hattını da görselleştirdiği için Bölüm 66'da ayrıca işe yarayacak.
 
-Bu kitap için ek olarak, depodaki assembly programlarının yazmaç
+Bu kısım için ek olarak, depodaki assembly programlarının yazmaç
 değerlerini adım adım izleyebilmek üzere küçük bir RV32I yorumlayıcısı
-yazıldı. Kitapta gösterilen bütün yazmaç dökümlerinin kaynağı budur ve
-sonuçlar ayrıca elle de doğrulanmıştır.
+yazıldı. Bu kısımda gösterilen yazmaç dökümleri bu yorumlayıcıyla üretildi; kapsam, 0.7'deki Assembly tablosunda listelenen programlarla sınırlıdır.
 
 ## 0.6 Araç zincirinin ilk sınavı: 3. hafta ödevi
 
@@ -324,13 +328,17 @@ return 0;
 }
 ```
 
-Bu ödev bu ortamda birebir tekrarlanabilir ve dersin ilerideki iki
-konusunu (buyruk kümesi uzantıları, kod yoğunluğu) tek örnekte
-gösterdiği için burada çözülmüştür.
+Bu ödev bu ortamda (gcc 13.2.0, `-O0`, picolibc başlıkları) tekrarlandı ve dersin ilerideki iki konusunu (buyruk kümesi uzantıları, kod yoğunluğu) tek örnekte gösterdiği için burada çözülmüştür. Başka derleyici sürümlerinde ya da bayraklarda adresler, buyruk sayıları ve `main` boyutu farklı çıkabilir.
+
+Önce bu kurulumda eksik olan `stdio.h` başlığını sağlayan C kütüphanesi kurulur:
 
 ```bash
-riscv64-unknown-elf-gcc -march=rv32i   -mabi=ilp32 -c -O0 -o main_i.o   main.c
-riscv64-unknown-elf-gcc -march=rv32imc -mabi=ilp32 -c -O0 -o main_imc.o main.c
+sudo apt install picolibc-riscv64-unknown-elf
+```
+
+```bash
+riscv64-unknown-elf-gcc -march=rv32i   -mabi=ilp32 -I/usr/lib/picolibc/riscv64-unknown-elf/include -c -O0 -o main_i.o   main.c
+riscv64-unknown-elf-gcc -march=rv32imc -mabi=ilp32 -I/usr/lib/picolibc/riscv64-unknown-elf/include -c -O0 -o main_imc.o main.c
 riscv64-unknown-elf-objdump -d main_i.o
 riscv64-unknown-elf-objdump -d main_imc.o
 ```
@@ -360,6 +368,12 @@ derleyici tarafından `__mulsi3` adlı bir **yazılım fonksiyonu çağrısına*
 dönüştürülür — `auipc` + `jalr` çifti budur. Nesne dosyasının yer
 değiştirme kayıtları bunu doğruluyor:
 
+```bash
+riscv64-unknown-elf-objdump -r main_i.o
+```
+
+**Çıktı (ilgili satır):**
+
 ```
 00000028 R_RISCV_CALL_PLT  __mulsi3
 ```
@@ -385,27 +399,26 @@ Sonuç, `main` fonksiyonunun boyutunda ölçülebiliyor:
 | `-march=rv32i` | 0x50 = **80 bayt** | `__mulsi3` yazılım çağrısı |
 | `-march=rv32imc` | 0x2c = **44 bayt** | tek `mul` buyruğu |
 
-%45 küçülme. Üstelik `rv32i` sürümü bir fonksiyon çağrısı yaptığı için
+Bu `-O0` örneğinde RV32I ile RV32IMC derlemeleri arasında `main` %45 küçülüyor; bu, M ve C uzantılarının birleşik etkisidir ve `__mulsi3`'ün gövdesi `main` boyutuna dahil değildir. Üstelik `rv32i` sürümü bir fonksiyon çağrısı yaptığı için
 dönüş adresini (`ra`) yığıta kaydetmek zorunda kalıyor; `rv32imc`
 sürümünde bu satırlar hiç yok. Bir buyruk kümesi uzantısının etkisinin
 sadece "bir buyruk eklendi" olmadığı, çevresindeki kodu da değiştirdiği
 buradan görülüyor.
 
-> **Not.** `stdio.h` bare-metal derlemede varsayılan olarak bulunmaz;
-> bu ortamda `picolibc-riscv64-unknown-elf` paketi kurularak
-> `-I/usr/lib/picolibc/riscv64-unknown-elf/include` ile derlendi.
-> Hocanın önerdiği `stnolting/riscv-gcc-prebuilt` derlemesi bu
-> kütüphaneyi hazır getirir.
+> **Not.** Bu kurulumda (apt ile kurulan `gcc-riscv64-unknown-elf`) derleyicinin başlık arama yolunda `stdio.h` yoktur; bu yüzden yukarıda picolibc kuruldu ve yolu `-I` ile verildi.
+> Hocanın önerdiği `stnolting/riscv-gcc-prebuilt` derlemesi bare-metal bir C kütüphanesini hazır getirir.
 
 ## 0.7 Depodaki kodun durumu
 
-Bütün Verilog dosyaları Icarus ile derlendi, bütün assembly dosyaları
-assemble edildi. Sonuçlar:
+Depodaki bütün Verilog dosyaları özgün hâlleriyle derlenmeye, bütün assembly dosyaları assemble edilmeye çalışıldı; sonuçlar ve uygulanan düzeltmeler aşağıda.
+Tablodaki işaretler bu kısımda şu anlamlarda kullanılır. ○ işareti
+Kısım III'te kullanılmaz; yalnızca videoya dayanan bilgiler bunun yerine
+metin içinde "videoya özgü, doğrulanamadı" notuyla belirtilir.
 
 | Kategori | Anlamı |
 |----------|--------|
-| ✔ | Derleniyor/koşuyor, davranışı bu kitapta doğrulandı |
-| ◐ | Derleniyor, ama tam doğrulama için Vivado ya da IP çekirdeği gerekiyor |
+| ✔ | Derleniyor ya da assemble oluyor; Not sütununda belirtilen ölçüde çalışıyor ve davranışı bu kitapta incelendi. Assembly dosyalarında davranış kitabın RV32I yorumlayıcısıyla izlendi. ✔, davranışın dosyadaki açıklamayla örtüştüğü anlamına gelmez; uyuşmazlıklar Not sütununda belirtilir (bkz. `procedure.asm`). |
+| ◐ | Özgün hâliyle tek başına derlenmiyor (depoda olmayan Vivado IP çekirdeğini çağırıyor); kitapta verilen yerine-koyma modeliyle derlenip çalıştırıldı ve çevre mantığı doğrulandı (Bölüm 56), IP'nin iç davranışının tam doğrulaması için Vivado IP çekirdeği gerekir |
 | ✖ | Olduğu gibi derlenmiyor/assemble olmuyor — düzeltmesi bu kitapta verildi |
 | — | Bu konuda depoda kod yok, bölüm slayt ve video temelli |
 
@@ -417,19 +430,19 @@ assemble edildi. Sonuçlar:
 | `week4/counter.v`, `dff.v`, `shreg.v`, `fsm_moore.v`, `fsm_mealy.v` | ✔ | |
 | `week4/ripple_carry_adder.v` | ✔ | `week3/full_adder.v` ile birlikte derlenmeli |
 | `week4/register.v` | ✖ | Port `rstn`, kod `rst` diyor — Bölüm 50.4 |
-| `week5/*.v` (CLA, çarpıcılar) | ✔ | Üç ayrı konfigürasyon test edildi — Bölüm 53-13 |
-| `week6/filter_fixed.v`, `filter_da.v`, `filter_tb.v` | ✔ | MATLAB testbench'i PASSED — Bölüm 55 |
-| `week6/fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; Ek A.1'deki `fp_addsub_model.v` ile çalıştırılabilir — Bölüm 56 |
+| `week5/*.v` (CLA, çarpıcılar) | ✔ | Üç ayrı konfigürasyon test edildi — Bölüm 53–54 |
+| `week6/filter_fixed.v`, `filter_da.v`, `filter_tb.v` | ✔ | `filter_tb.v`, MATLAB'ın ürettiği beklenen çıkışları gömülü taşıyan, kendi kendini denetleyen bir testbench; bu ortamda Icarus Verilog ile `filter_fixed` üzerinde çalıştırıldı ve TEST COMPLETED (PASSED) verdi. MATLAB bu ortamda kullanılmadı — Bölüm 55 |
+| `week6/fpu.v`, `tb_fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; deponun `tb_fpu.v` testbench'i ve Ek G.1'deki `fp_addsub_model.v` ile `iverilog -g2005` altında derlenip simüle edildi: toplama 8.0625, çıkarma 7.6875 doğru çıktı (7.875 ± 0.1875). Doğrulanan yalnızca çevre mantığı (yükleme, valid, ready); IP'nin iç davranışı doğrulanmadı — Bölüm 56 |
 
 **Assembly:**
 
 | Dosya | Durum | Not |
 |-------|-------|-----|
-| `week8/add.asm`, `branch.asm`, `compare.asm`, `shift.asm`, `logical.asm` | ✔ | Sonuçlar elle de doğrulandı — Bölüm 59 |
-| `week8/test1.asm` | ✔ | |
-| `week8/procedure.asm` | ✔ | Assemble oluyor, ama başlık yorumuyla davranışı uyuşmuyor — Bölüm 60.3 |
+| `week8/add.asm`, `branch.asm`, `compare.asm`, `shift.asm`, `logical.asm` | ✔ | Yazmaç dökümleri kitabın RV32I yorumlayıcısıyla üretildi — Bölüm 59 |
+| `week8/test1.asm` | ✔ | Assemble oluyor |
+| `week8/procedure.asm` | ✔ | Assemble oluyor ve kitabın RV32I yorumlayıcısında çalışıyor; yorumlayıcıyla izlenen davranış başlık yorumuyla uyuşmuyor — Bölüm 61.4 |
 | `week8/lw_sw.asm` | ✖ | Satır 12'de fazladan virgül — Bölüm 59.4 |
-| `midterm/midterm_q_2.asm`, `midterm_q_5.asm` | ✔ | Vize çözümleri — Bölüm 62 |
+| `midterm/midterm_q_2.asm`, `midterm_q_5.asm` | ✔ | Vize çözümleri. Assemble edildi; kitabın RV32I yorumlayıcısıyla çalıştırıldı, sonuçlar e = 6 ve mem[0x110] = 10 olarak doğrulandı — Bölüm 62 |
 
 **Kod bulunmayan konular (—):** tek çevrimli CPU, çok çevrimli CPU,
 boru hattı, forwarding/hazard birimleri, önbellek. Bu bölümler
@@ -437,7 +450,7 @@ boru hattı, forwarding/hazard birimleri, önbellek. Bu bölümler
 
 ## 0.8 Yazım kuralları
 
-- **İngilizce terimler** orijinal haliyle bırakılır: `datapath`,
+- **İngilizce terimler** orijinal hâliyle bırakılır: `datapath`,
   `hazard`, `forwarding`, `cache`, `pipeline`, `immediate`. Türkçe
   karşılığı ilk geçtiğinde parantez içinde verilir. Hoca da slaytlarda
   bu karma kullanımı benimsiyor.
@@ -451,12 +464,10 @@ boru hattı, forwarding/hazard birimleri, önbellek. Bu bölümler
   hangi slayttan, hangi dosyadan veya hangi videodan geldiğini ve neyin
   doğrulanamadığını kaydeder.
 
----
+## Kısım III kaynak notu
 
-## Yöntem ve Kaynaklar bölümü kaynak notu
-
-- **0.2** — Syllabus tablosu `lecture14.pdf` s.1'den (C sürümü, fiilen
-  uygulanan program). Üç sürümün karşılaştırması `lecture01.pdf` s.11,
+- **0.2** — Syllabus tablosu `lecture14.pdf` s.1'den (C sürümü, dönemin
+  son slaytlarındaki program). Üç sürümün karşılaştırması `lecture01.pdf` s.11,
   `lecture03.pdf` s.1 ve `lecture14.pdf` s.1'in birebir okunmasıyla
   çıkarıldı. "Trends in Computer Architecture" içeriği `lecture14.pdf`
   s.22'den. Yedi buyrukla başlama kararı `lecture10.pdf` s.2.
@@ -467,24 +478,20 @@ boru hattı, forwarding/hazard birimleri, önbellek. Bu bölümler
   s.7-19'dan.
 - **0.6** — C kodu `lecture03.pdf` s.27'deki slayt görselinden birebir
   alındı; derleme ve disassembly çıktıları bu ortamda üretildi.
-- **0.7** — Derleme/assemble sonuçlarının tamamı bu ortamda çalıştırıldı.
-- Bu bölüm için henüz video özeti kullanılmadı; hocanın sözlü
-  anlatımından gelen katman, ilgili videoların özetleri geldikçe
-  eklenecek.
-
----
+- **0.7** — Depodaki bütün Verilog ve assembly dosyalarının derleme/assemble denemeleri bu ortamda yapıldı.
+- Bu bölümün dayanağı slaytlar ve depodur.
 
 
 ## Kısım IV — ZYNQ SoC İLE DONANIM/YAZILIM TASARIMI
 
 ## 0.1 Kaynaklar
 
-Kitap dört kaynaktan yazılıyor:
+Bu kısım dört kaynaktan yazılıyor:
 
-**1. Video serisi.** 17 videoluk oynatma listesi, Ekim 2021 – Ağustos 2023
+**1. Video serisi.** [ZYNQ SoC HW/SW Tasarımı](https://www.youtube.com/playlist?list=PLZyLAHn50930Hq2XaipM45g9_f9Un948b)
+oynatma listesi: 17 video, Ekim 2021 – Ağustos 2023
 arasında yayınlanmış. Videolardaki sözlü anlatım katmanı — hocanın
-uyarıları, canlı çözdüğü tıkanmalar, sektörel yorumları — başka hiçbir
-yerde yazılı değil, tek kaynağı video.
+uyarıları, canlı çözdüğü tıkanmalar, sektörel yorumları — bu kısmın kullandığı öbür kaynaklarda yazılı olarak bulunmuyor; bu katman için videolar esas alındı.
 
 **2. Kaynak kod deposu.** `github.com/mbaykenar/zynq-soc-hw-sw-design`.
 Yedi ders klasörü içeriyor: `ders6`, `ders9`, `ders14`, `ders15`, `ders16`,
@@ -496,12 +503,10 @@ Yedi ders klasörü içeriyor: `ders6`, `ders9`, `ders14`, `ders15`, `ders16`,
 > orada değil — içerik yukarıdaki ayrı depoya taşınmış. Eski bağlantıyı
 > takip edenler boş dönerler.
 
-**3. Xilinx/AMD resmî dokümanları.** Bu serinin, önceki iki kitaptaki
-(Mantıksal Devre Tasarımı, Bilgisayar Mimarisi) `lecture_notes/` PDF'lerine
-karşılık gelen bir slayt seti **yok**. Teorinin yazılı omurgası bu kez
-üreticinin kendi belgeleri: DS190 (Zynq-7000 SoC Data Sheet: Overview),
-UG585 (Technical Reference Manual), ZedBoard Hardware User's Guide,
-ANSI/VITA 57.1 (FMC standardı).
+**3. Üretici ve standart belgeleri.** Bu serinin, Kısım III'teki (Bilgisayar Mimarisi) `lecture_notes/` PDF'lerine karşılık gelen bir slayt seti **yok**. Teorinin yazılı omurgası bu kez
+üretici ve standart belgeleri: DS190 (Zynq-7000 SoC Data Sheet: Overview;
+AMD/Xilinx), UG585 (Technical Reference Manual; AMD/Xilinx), ZedBoard
+Hardware User's Guide (Avnet/Digilent), ANSI/VITA 57.1 (FMC standardı; VITA).
 
 **4. Bağımsız doğrulama.** GHDL 4.1.0 ile VHDL derleme ve simülasyon,
 Tcl betiklerinin ayrıştırılması, üretici veri sayfalarındaki sayıların
@@ -509,127 +514,126 @@ kontrolü.
 
 ## 0.2 Doğrulama seviyeleri
 
-Bu kitabın önceki üçünden en büyük farkı burada. Zynq tasarımının önemli
-bir kısmı Vivado'nun grafik arayüzünde, IP Integrator tuvalinde yapılıyor —
-kart olmadan çalıştırılamaz, hatta çoğu zaman açılamaz. Bu yüzden her
+Bu kısmın önceki kısımlardan en büyük farkı burada. Zynq tasarımının önemli
+bir kısmı Vivado'nun grafik arayüzünde, IP Integrator tuvalinde yapılıyor.
+Vivado bu kitabın yazıldığı ortamda kullanılmadı. Bu yüzden block design'lar Vivado'da açılmadı; sentez/yerleştirme raporları ve bitstream üretilmedi (bu adımlar kart gerektirmez). Kart gerektiren adımlar ise ayrı bir kısıttır ve 0.3'te listelenmiştir. Bu nedenle bu kısımda her
 bölümün sonunda o bölümün hangi seviyede doğrulandığı açıkça yazıyor:
 
 | İşaret | Anlamı |
 |---|---|
 | **✔ Kodla doğrulandı** | Kaynak dosya derlendi/çalıştırıldı, çıktı kontrol edildi |
-| **◐ Betikten doğrulandı** | Vivado açılmadı, ama block design `.tcl` dosyasından satır satır okundu: IP listesi, bağlantılar, adresler kesin |
-| **◐ Belgeden doğrulandı** | Üreticinin veri sayfası/kullanım kılavuzuyla karşılaştırıldı |
+| **◐ Betikten doğrulandı** | Vivado açılmadı; block design `.tcl` dosyasından satır satır okundu. Betikte açıkça yazılı IP'ler, bağlantılar ve adres atamaları buradan alınmıştır; otomatik atanan ya da yürütmeye bağlı sonuçlar doğrulanmamıştır |
+| **◐ Belgeden doğrulandı** | Üretici ya da standart belgesiyle (veri sayfası, kullanım kılavuzu, standart metni) karşılaştırıldı |
 | **○ Videoya özgü** | Yalnızca video anlatımına dayanıyor, bağımsız kaynak yok |
 
 Dördüncü seviyeyi görmek bir kusur işareti değil; hocanın kişisel
 yorumları, sektör gözlemleri ve canlı deneyimleri zaten yalnızca orada
 bulunur. Önemli olan, okuyucunun hangisini okuduğunu bilmesi.
 
-## 0.3 Bu kitabın sınırı
+## 0.3 Bu kısmın sınırı
 
-Fiziksel ZedBoard yok. Dolayısıyla:
+Bu kısmın sınırı iki ayrı nedene dayanıyor: Vivado bu çalışma ortamında
+kullanılmadı ve fiziksel ZedBoard yok. Dolayısıyla:
 
 - **Yapılabiliyor:** VHDL kaynaklarını derlemek ve simüle etmek, testbench
-  çalıştırmak, block design'ı Tcl'den belgelemek, adres haritalarını
+  çalıştırmak, block design'ı Tcl'den belgelemek, betikte açıkça yazılı olduğu ölçüde adres haritalarını
   çıkarmak, C kodunu mantıksal olarak incelemek.
-- **Yapılamıyor:** Bitstream üretmek, sentez/yerleştirme raporları görmek,
-  ILA ile gerçek dalga formu yakalamak, kart üzerinde ölçüm almak,
-  QSPI flash'a imaj yazıp boot ettirmek.
+- **Bu ortamda yapılmadı (kart gerektirmez):** Block design'ı Vivado'da
+  açmak, sentez/yerleştirme raporlarını görmek, bitstream üretmek. Neden:
+  Vivado bu kitabın yazıldığı ortamda kullanılmadı.
+- **Yapılamıyor (kart gerektirir):** Bitstream'i karta yüklemek, ILA ile
+  gerçek dalga formu yakalamak, kart üzerinde ölçüm almak, QSPI flash'a
+  imaj yazıp boot ettirmek.
 
-Kart üzerinde ölçülen performans rakamları videodan alınacak ve öyle
-işaretlenecek — kendim üretmeyeceğim.
+Kart üzerinde ölçülen başarım rakamları videodan alınmıştır ve ○ ile işaretlenmiştir.
 
-## 0.4 Bölüm haritası (geçici)
+## 0.4 Bölüm haritası
 
-Şu anda elimde yalnızca Ders 1 var; aşağıdaki iskelet, ders başlıklarına
-bakılarak kurulmuş bir öngörü ve içerik geldikçe değişecek.
+| Aşama | Bölümler | İlgili dersler |
+|---|---|---|
+| Aşama 1 — Platform | Neden Zynq (74) / ZedBoard künyesi (75) / Zynq mimarisi (76) | 1, 2 |
+| Aşama 2 — Üç Adımlı Üçleme | Saf PL (77) / AXI GPIO donanım (78) ve yazılım (79) / Custom IP donanım (80) ve yazılım (81) | 3–7 |
+| Aşama 3 — AXI Veriyolu | Protokol (82) / AXI4-Full custom IP (83) | 8, 9 |
+| Aşama 4 — Boot ve Kalıcı Dağıtım | Boot aşamaları (84) / QSPI imajı (85) | 10, 11 |
+| Aşama 5 — Bellek ve Veri Transferi | Linker script (86) / DMA kavramı (87) / PS DMA ölçümü (88) / AXI CDMA (89) | 12–15 |
+| Aşama 6 — AXI-Stream | AXI-Stream FIFO ve ILA (90) / Custom AXI-Stream IP (91) | 16, 17 |
+| Kapanış | Kaynaklardaki hatalar ve yöntem (92) | — |
 
-| Kısım | Bölümler | İlgili dersler | Durum |
-|---|---|---|---|
-| I. Platform | Neden Zynq (1) / ZedBoard künyesi (2) / Zynq mimarisi (3) | 1, 2 | yazıldı |
-| II. Üç Aşamalı Üçleme | Saf PL (4) / AXI GPIO donanım (5) ve yazılım (6) / Custom IP donanım (7) ve yazılım (8) | 3–7 | yazıldı |
-| III. AXI Veriyolu | Protokol (9) / AXI4-Full custom IP (10) | 8, 9 | yazıldı |
-| IV. Boot ve Kalıcı Dağıtım | Boot aşamaları (11) / QSPI imajı (12) | 10, 11 | yazıldı |
-| V. Bellek ve Veri Transferi | Linker script (13) / DMA kavramı (14) / PS DMA ölçümü (15) / AXI CDMA (16) | 12–15 | yazıldı |
-| VI. AXI-Stream | AXI-Stream FIFO ve ILA (17) / Custom AXI-Stream IP (18) | 16, 17 | yazıldı |
-| Kapanış | Kaynaklardaki hatalar ve yöntem (19) | — | yazıldı |
+Depodaki yedi ders klasöründen `ders18/`, oynatma listesindeki hiçbir videoya karşılık gelmediği için açıklama gerektiriyor.
 
-**Bulmaca çözüldü (bkz. Bölüm 91.9):** oynatma listesi 17 video
-içeriyor ve seri Ders 17'de bitiyor. Depodaki `ders18/` klasörü,
-çekilmemiş bir dersin tamamlanmamış testbench'idir.
-
----
+Oynatma listesi 17 video içeriyor ve seri Ders 17'de bitiyor (bkz. Bölüm 91.9). Depodaki `ders18/` klasörü,
+çekilmemiş bir dersin tamamlanmamış testbench'idir; testbench'in üç eksiği Bölüm 91.9'da GHDL'nin derleme hatalarıyla gösterilir.
 
 
 ## Kısım V — ÇİP TASARIMI
 
 ## 0.1 Kaynaklar ve yetki sırası
 
-Bu kitap dört ayrı kaynak katmanından derleniyor. Aralarında çelişki
-çıktığında yukarıdaki katman aşağıdakini geçersiz kılar:
+Bu kısım dört ayrı kaynak katmanından derleniyor. Aynı sürüm ve aynı yapılandırma için aynı iddiada çelişki çıktığında yukarıdaki katman aşağıdakini geçersiz kılar:
 
-1. **OpenLane deposunun kendi kaynak kodu** — videonun çekildiği tarihe en
-   yakın sürüm etiketine `git checkout` edilerek okunur. Bir yol, bir
-   değişken adı veya bir varsayılan değer söz konusuysa nihai hüküm budur.
+1. **OpenLane deposunun kendi kaynak kodu** — tek bir etiket değil, ilgili dersin videosunun çekildiği tarihe en
+   yakın sürüm etiketine `git checkout` edilerek okunur. Her ders için kullanılan etiket ilgili bölümlerin metninde ve kaynak notlarında yazılıdır (ör. `2022.06.11_01.51.35`, `2022.07.14_01.36.48`). Bir yol, bir
+   değişken adı veya bir varsayılan değer söz konusuysa incelenen etiket için belirleyici kaynak budur.
+   İncelenen etiket videoda kullanılan sürümle aynı olmayabilir; bu yüzden sonuç o etiketin davranışı olarak verilir.
 2. **Hocanın kendi deposu** — `mbaykenar/apis_anatolia` içindeki
    `OPEN_SOURCE_ASIC_DESIGN/rtl/` klasörü (10 dosya: `picorv32.v` ve alt
    modülleri, `config.tcl`, `picorv32.sdc`, `pin_order.cfg`, `counter.v`).
 3. **Birinci elden dokümantasyon** — SkyWater PDK, efabless Caravel,
    OpenROAD ve Yosys belgeleri.
-4. **Video transkripti** — hocanın sözlü anlatımı, ekranda gösterdiği
+4. **Video kaydı ve transkripti** — [Çip Tasarımı Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn50933bLMsXUxmsQMSdaIjEMRcB)
+   oynatma listesinden: hocanın sözlü anlatımı, ekranda gösterdiği
    sayılar, canlı çözdüğü hatalar.
 
-**Bu kitabın en büyük yapısal zorluğu şu:** önceki dört kitapta (VHDL/FPGA,
-Mantıksal Devre, Bilgisayar Mimarisi, ZYNQ SoC) derste yazılan kodun
-neredeyse tamamı depoda duruyordu ve derlenip çalıştırılarak
-doğrulanabiliyordu. Burada durum tersine dönüyor. Serinin Ders 5'ten
+Bu sıralama OpenLane'e ilişkin iddialar için geçerlidir; PDK ve Caravel'e ilişkin iddialarda ilgili projenin kendi kaynağı (madde 3) esas alınır. Bir OpenLane varsayılanı ile derste görülen değer arasındaki fark tek başına çelişki sayılmaz: varsayılanlar incelenen etikete, derste kullanılan değerler saptanabildiği ölçüde dersin yapılandırmasına (`config.tcl` ya da videoda görünen ayar) bağlanarak verilir.
+
+**Bu kısmın en büyük yapısal zorluğu şu:** önceki dört kısımda (Mantıksal
+Devre Tasarımı, VHDL ile FPGA Programlama, Bilgisayar Mimarisi, Zynq SoC)
+derste yazılan kodun önemli bir bölümü depoda duruyordu ve derlenip çalıştırılarak doğrulanabiliyordu; bunun istisnaları vardı (ör. Kısım II'nin Vivado gerektiren dersleri, Kısım III'ün işlemci bölümleri, Kısım IV'ün block design'ları ile C kodu). Her kısmın tam doğrulama kapsamı kendi yerinde verilir (Kısım II için Bölüm 24; bu bölümde Kısım III 0.7 ve Kısım IV 0.2–0.3). Burada durum tersine dönüyor. Serinin Ders 5'ten
 itibaren üzerinde çalıştığı tasarım OpenCores'un `i2c_master_top`
 modülü, Ders 4'ünki yine OpenCores'un FPU'su — ikisi de depoda yok.
 Depodaki `picorv32` projesi ise hocanın seriye paralel yürüttüğü ayrı bir
-çalışma. Dolayısıyla **derslerdeki sayısal sonuçların büyük kısmı yalnızca
-videonun ekranında var.** Bu kitapta doğrulama işareti bu yüzden diğer
-kitaplardan daha kritik.
+çalışma. Dolayısıyla **derslerde gösterilen sayısal sonuçlar hocanın deposundaki kodla doğrulanamıyor; videodan aktarılan sayılar ○ ile işaretlenir.** Bu kısımda doğrulama işareti bu yüzden diğer
+kısımlardan daha kritik.
 
 ## 0.2 Doğrulama seviyeleri
 
-Her başlık ve her önemli iddia şu üç işaretten birini taşır:
+Bu kısımda her başlık ve her önemli iddia şu üç işaretten birini taşır:
 
 | İşaret | Anlamı |
 |---|---|
-| ✔ | Kaynak koddan doğrulandı. OpenLane deposunda ilgili satır okundu, ya da kod bu ortamda çalıştırıldı. |
-| ◐ | Doküman veya script'ten doğrulandı. Birinci elden yazılı kaynak var, çalıştırılmadı. |
+| ✔ | Kaynak koddan doğrulandı. OpenLane deposundaki kod (Tcl betikleri dahil) incelenen etikette okundu, ya da kod bu ortamda çalıştırıldı. |
+| ◐ | Belgeden ya da OpenLane deposu dışındaki yazılı kaynaktan (README, PDK belgeleri, Caravel belgeleri) doğrulandı. Birinci elden yazılı kaynak var, çalıştırılmadı. |
 | ○ | Yalnızca videoya dayanıyor. Bağımsız doğrulanamadı; hocanın ekranda gösterdiği ya da söylediği şey esas alındı. |
 
-Bir iddia yanlış çıkarsa silinmiyor, **düzeltilmiş haliyle ve neyin yanlış
+Bir iddia yanlış çıkarsa silinmiyor, **düzeltilmiş hâliyle ve neyin yanlış
 olduğu belirtilerek** yazılıyor. Kaynaklarda bulunan hatalar Ek C'de
 toplu olarak listeleniyor.
 
 ## 0.3 Neden video sırası değil konu sırası
 
-Seri baştan sona doğrusal bir RTL2GDS akışı anlatıyor (Ders 5–13), ama
-etrafındaki dört video (1–4) kurulum ve ekosistem, son üç video (14–16)
-ise üretim tarafı. Kitap bu doğal öbeklenmeyi takip ediyor; ders numarası
-her başlığın yanında parantez içinde veriliyor ki videoya geri dönmek
-kolay olsun.
+Serinin omurgası doğrusal bir RTL2GDS akışıdır (Ders 5–13); ilk dört video (1–4) kurulum ve ekosistemi, son üç video (14–16) üretim tarafını anlatır. Kitap bu öbeklenmeyi büyük ölçüde izler; iki ders konuya göre bölünür: Ders 1 hem Öbek 1'de hem Öbek 2'de, Ders 14 hem Öbek 1'de hem Öbek 4'te ele alınır. Ders numarası her başlığın yanında parantez içinde verilir ki videoya geri dönmek kolay olsun.
 
-## 0.4 Kitabın yapısı
+## 0.4 Kısmın yapısı
 
-- **Kısım I — Ekosistem** (Ders 1, 2, 14): ASIC/FPGA farkı, açık kaynak
+- **Öbek 1 — Ekosistem** (Bölüm 93–96; Ders 1, 2, 14): ASIC/FPGA farkı, açık kaynak
   yığının üç ayağı, SKY130 PDK, Open MPW ekonomisi
-- **Kısım II — OpenLane'e giriş** (Ders 1, 3, 4): kurulum, çalışma dizini
+- **Öbek 2 — OpenLane'e giriş** (Bölüm 97–100; Ders 1, 3, 4): kurulum, çalışma dizini
   anatomisi, tasarım ekleme, `config.tcl`
-- **Kısım III — RTL2GDS aşamaları** (Ders 5–13): linting, synthesis,
+- **Öbek 3 — RTL2GDS aşamaları** (Bölüm 101–109; Ders 5–13): linting, synthesis,
   STA/SDC, floorplan, placement, CTS, routing, sign-off, GDS
-- **Kısım IV — Üretim ve Caravel** (Ders 14–16): Caravel çerçevesi,
+- **Öbek 4 — Üretim ve Caravel** (Bölüm 110–112; Ders 14–16): Caravel çerçevesi,
   kurulum, `i2c_master_top` entegrasyonu
-- **Ek A** — kaynaklardaki hata ve tutarsızlık kataloğu (38 madde)
-- **Ek B** — `config` değişken referansı, aşama aşama
-- **Ek C** — komut referansı ve dosya yolları
-- **Ek D** — kitap yazılırken bu ortamda üretilen ölçümler
 
-> **Okuyucuya bir uyarı** ✔
+Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar verilmiştir:
+
+- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 38 madde)
+- **Ek J** — `config` değişken referansı, aşama aşama
+- **Ek K** — komut referansı ve dosya yolları
+- **Ek L** — kitap yazılırken bu ortamda üretilen ölçümler
+
+> **Okuyucuya bir uyarı**
 > Bu seri 2022–2024 arasında çekildi. Kitabın Bölüm 110.6'sında
-> anlatıldığı gibi **efabless Mart 2025'te kapandı** ve varlıkları
-> ChipFoundry'ye geçti. Ders 14–16'daki teknik içerik geçerliliğini
-> koruyor; ama üretim hizmeti, fiyatlar ve shuttle takvimi artık
-> geçerli değil.
+> anlatıldığı gibi **efabless Mart 2025'te faaliyetlerini durdurdu**;
+> Eylül 2025'te ChipFoundry (Umbralogic Technologies LLC) varlıklarını
+> satın aldı. Ders 14–16'daki adımlar güncel Caravel/PDK sürümüyle denenmedi;
+> komutlar ve depo adresleri değişmiş olabilir. Videolarda gösterilen efabless üretim hizmeti, fiyatlar ve shuttle takvimi serinin çekildiği döneme aittir ve artık geçerli değildir.
