@@ -14,7 +14,7 @@ setup/hold hesabını bozar — Ders 7'deki `set_clock_uncertainty` (Bölüm 103
 
 **Fan-out.** Tek bir sürücü yüzlerce kapıyı besleyemez. OpenLane bunun
 sayısal sınırını `MAX_FANOUT_CONSTRAINT` ile koyuyor ve `base.sdc`
-içinde `set_max_fanout` olarak uyguluyor (Bölüm 103.3). Değeri PDK'dan
+içinde `set_max_fanout` olarak uyguluyor (Bölüm 103.3). Değeri PDK'den
 geliyor; elimdeki `open_pdks` sürümünde bu değişkenin tanımını
 bulamadım ◐. Mertebesi ne olursa olsun sonuç aynı: 154 flip-flop tek
 kademede sürülemez, ağaç zorunlu.
@@ -83,7 +83,7 @@ başka değişkenlerle belirleniyor — bir sonraki başlık.
 ## 106.4 Ağacın biçimini belirleyen ayarlar ✔
 
 Videoda gözlenen yapı (kökte `clkbuf_16`, ikinci kademede `clkbuf_8`)
-CTS'in keşfi değil, **PDK'nın önceden söylediği şey.**
+CTS'nin keşfi değil, **PDK'nin önceden söylediği şey.**
 
 `open_pdks/sky130/openlane/sky130_fd_sc_hd/config.tcl`:
 
@@ -126,7 +126,7 @@ Videoda gözlenen 8–13 yaprak, 25'lik üst sınırın altında ve 50 µm çap
 kısıtıyla uyumlu ◐. 154 flip-flop bu ölçüde kümelenirse yaklaşık 12–19
 adet ikinci kademe tampon çıkar.
 
-## 106.5 CTS'in `.v` üretmemesi — doğrulandı, ama dosya var ✔
+## 106.5 CTS'nin `.v` üretmemesi — doğrulandı, ama dosya var ✔
 
 Videoda hoca CTS sonrası netlist'i açıp tamponların eklendiği hali
 görmek istiyor, `results/cts/` altında `.v` bulamıyor ve GUI'ye
@@ -143,7 +143,7 @@ netlist listede yok ✔. (`noindex` bayrağı da bu dosyaların Bölüm 98.6'dak
 sayı önekini almamasını sağlıyor.)
 
 **Ama netlist üretiliyor** — sadece başka bir yere. Aynı dosyanın 65.
-satırında, CTS'ten sonra çalışan zamanlama resizer'ı şunu kaydediyor:
+satırında, CTS'den sonra çalışan zamanlama resizer'ı şunu kaydediyor:
 
 ```tcl
 run_openroad_script $::env(SCRIPTS_DIR)/openroad/resizer_timing.tcl \
@@ -178,7 +178,7 @@ sürüyor.
 | **CTS sonrası** | **Gerçek ağaç** | Tahmini |
 | Yönlendirme sonrası | Gerçek | Gerçek (SPEF) |
 
-CTS'in bir yan etkisi de var: eklenen tamponlar alan ve güç tüketiyor.
+CTS'nin bir yan etkisi de var: eklenen tamponlar alan ve güç tüketiyor.
 154 yaprak için 12–19 adet `clkbuf_8` (13,76 µm²) ve bir `clkbuf_16`
 kabaca 190–290 µm² eder — Bölüm 102.5'te ölçülen 7.126 µm²'lik tasarım
 alanının yaklaşık %3'ü.

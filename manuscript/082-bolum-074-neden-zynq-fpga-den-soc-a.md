@@ -1,4 +1,4 @@
-# Bölüm 74 — Neden Zynq? FPGA'den SoC'a
+# Bölüm 74 — Neden Zynq? FPGA'dan SoC'a
 
 ## 74.1 Serinin çerçevesi
 
@@ -12,16 +12,16 @@ VHDL bilgisinin artık yeterli görülmediğini, ARM tabanlı uygulama
 geliştirme, SoC mimarisi ve AXI veriyolu tecrübesinin arandığını söylüyor.
 Bu bir kişisel gözlem ve öyle okunmalı — bir istatistiğe dayanmıyor. Ama
 serinin neden bu sırayla kurulduğunu açıklıyor: VHDL serisi RTL tasarımını
-öğretti, bu seri o RTL'i bir işlemcinin yanına koymayı öğretiyor.
+öğretti, bu seri o RTL'yi bir işlemcinin yanına koymayı öğretiyor.
 
 Hocanın kendi ifadesiyle, VHDL serisinde anlatılan RTL tasarım mantığı
 burada PL tarafını kodlarken temeli oluşturacak. Yani bu seri o serinin
 devamı olarak tasarlanmış, alternatifi olarak değil.
 
-## 74.2 FPGA'in evrimi: LUT ve flip-flop'tan sert bloklara
+## 74.2 FPGA'nın evrimi: LUT ve flip-flop'tan sert bloklara
 
 Videoda kısa bir tarihçe var ve bu tarihçe, Zynq'i anlamak için beklenenden
-önemli. FPGA'ler başlangıçta yalnızca iki şeyden oluşuyordu: **Look-Up
+önemli. FPGA'lar başlangıçta yalnızca iki şeyden oluşuyordu: **Look-Up
 Table (LUT)** ve **flip-flop**. Her şey — toplama, çarpma, bellek — bu iki
 ilkel yapıdan kurulmak zorundaydı.
 
@@ -41,7 +41,7 @@ karar verme, protokol yönetimi, kullanıcı arayüzü — bunların hepsini
 FPGA dokusunda gerçeklemek mümkün ama pahalı. O hâlde işlemciyi de sert
 bloğa çevir.
 
-Zynq tam olarak budur: FPGA'in içine gömülmüş, LUT'lardan kurulmamış,
+Zynq tam olarak budur: FPGA'nın içine gömülmüş, LUT'lardan kurulmamış,
 silikona kazınmış bir ARM işlemcisi.
 
 ## 74.3 Sert çekirdek ile yumuşak çekirdek arasındaki fark
@@ -50,7 +50,7 @@ Videonun açıkça değinmediği ama bu noktada belirtilmesi gereken bir ayrım
 var, çünkü kitabın ilerleyen bölümlerinde iki farklı dünyayla
 karşılaşılacak.
 
-Bir FPGA'de işlemci çalıştırmanın iki yolu vardır:
+Bir FPGA'da işlemci çalıştırmanın iki yolu vardır:
 
 **Yumuşak çekirdek (soft-core).** İşlemci de tıpkı tasarımınızın geri
 kalanı gibi, FPGA dokusundan sentezlenir. Xilinx'in MicroBlaze'i böyledir.
@@ -91,11 +91,11 @@ dışında.
 - **74.1** — ○ Videoya özgü. Sektörel talep gözlemi hocanın kişisel
   değerlendirmesi; bağımsız kaynağı yok, öyle okunmalı.
 - **74.2** — ○ Videoya özgü (tarihçe anlatımı) + ◐ Belgeden doğrulandı.
-  BRAM ve DSP bloklarının Zynq PL'indeki varlığı DS190 ile teyit edildi:
+  BRAM ve DSP bloklarının Zynq PL'sindeki varlığı DS190 ile teyit edildi:
   36 Kb blok RAM, 18×25 işaretli çarpan ve 48-bit biriktirici içeren DSP
   dilimleri.
 - **74.3** — Videoda yok, kitaba eklendi. Sert/yumuşak çekirdek ayrımı
-  benim eklediğim açıklayıcı bir çerçeve; DS190'ın Cortex-A9'u PS'in bir
+  benim eklediğim açıklayıcı bir çerçeve; DS190'ın Cortex-A9'u PS'nin bir
   parçası olarak tanımlaması bunu destekliyor.
 - **74.4** — ○ Videoya özgü. Hoca bare-metal ve Linux seçeneklerinin
   ikisinden de söz ediyor; serinin bare-metal ilerlediği tespiti depodaki

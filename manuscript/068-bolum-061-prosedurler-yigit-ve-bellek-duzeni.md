@@ -10,7 +10,7 @@ Slaydın tanımı: bir prosedür, kendisine girdi olarak aktarılan
 verileri alır, üzerlerinde işlem yapar ve sonucu, çağıran üst
 modülün erişebileceği belirli bir alana kaydeder.
 
-RISC-V'de bunun karşılığı üç parça:
+RISC-V'te bunun karşılığı üç parça:
 
 - **`x10`–`x17` (`a0`–`a7`)** — sekiz yazmaç prosedür parametreleri
   için ayrılmıştır.

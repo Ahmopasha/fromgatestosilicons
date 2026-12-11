@@ -118,7 +118,7 @@ end Behavioral;
 
 **`c_clkfreq : integer := 100_000_000`** — NEXYS4 DDR kartındaki osilatör 100 MHz. Yani saat her 10 nanosaniyede bir tik atıyor.
 
-**Zaman sabitleri.** FPGA'de "1 saniye bekle" diye bir komut yoktur. Süre ölçmenin tek yolu saat tikini saymaktır: 1 saniye = 100.000.000 tik. Sabitler generic'ten türetildiği için frekans değişirse tek yeri güncellemen yeter.
+**Zaman sabitleri.** FPGA'da "1 saniye bekle" diye bir komut yoktur. Süre ölçmenin tek yolu saat tikini saymaktır: 1 saniye = 100.000.000 tik. Sabitler generic'ten türetildiği için frekans değişirse tek yeri güncellemen yeter.
 
 **`signal timer : integer range 0 to c_timer2seclim`** — Ders 5'teki kural iş başında. Limit 200.000.000, bunun için 28 bit gerekiyor; `range` sayesinde araç 28 bit üretiyor. `range` olmasaydı 32 bit olurdu.
 
@@ -139,7 +139,7 @@ end if;
 ```
 Her tikte `timer` bir artar; limite varınca sıfırlanır ve `counter` bir artar. `timerlim-1` çünkü sayma sıfırdan başlıyor: 0'dan limit-1'e kadar tam olarak `limit` adet tik eder.
 
-**Reset yok.** `process (clk)` içinde hiçbir reset kontrolü yok; sinyaller `:= 0` ile başlatılıyor. FPGA'de bu çalışır (bitstream yüklenirken yazmaçlar bu değerle doluyor). ASIC'te çalışmaz. Endüstriyel FPGA kodunda da genelde açık bir reset tercih edilir:
+**Reset yok.** `process (clk)` içinde hiçbir reset kontrolü yok; sinyaller `:= 0` ile başlatılıyor. FPGA'da bu çalışır (bitstream yüklenirken yazmaçlar bu değerle doluyor). ASIC'te çalışmaz. Endüstriyel FPGA kodunda da genelde açık bir reset tercih edilir:
 
 ```vhdl
 process (clk) begin

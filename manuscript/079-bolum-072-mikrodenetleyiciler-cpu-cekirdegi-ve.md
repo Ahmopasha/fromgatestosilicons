@@ -62,7 +62,7 @@ Bit genişliği seçenekleri:
 
 - **8 ve 16 bit** — genelde eski sistemler ve uygulamalar için
 - **32 bit** — gömülü uygulamalarda ana akım
-- **64 bit** — üst seviye SoC'ler, MPU'lar ve masaüstü bilgisayarlar;
+- **64 bit** — üst seviye SoC'lar, MPU'lar ve masaüstü bilgisayarlar;
   Linux veya Windows gibi bir işletim sistemi çalıştırabilir
   (gömülü tarafta ARM Cortex-A53, A72 vb.)
 
@@ -102,7 +102,7 @@ olmadığı anlamına geliyor.
 
 ## 72.3 AMBA: bileşenleri bağlayan omurga
 
-72.1'deki tanımın son ögesi veri yolu mimarisiydi. Bir SoC'de
+72.1'deki tanımın son ögesi veri yolu mimarisiydi. Bir SoC'ta
 çekirdek, bellek ve çevre birimleri bir standart üzerinden
 konuşuyor; en yaygını ARM'ın **AMBA** ailesi.
 

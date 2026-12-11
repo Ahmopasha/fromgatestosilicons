@@ -61,7 +61,7 @@ data_o <= sync_ff(sync_ff'left);
 
 Tek satırlık bir kaydırmalı yazmaç. Asenkron sinyal `sync_ff(0)`'a giriyor, üç çevrim sonra `sync_ff(2)`'den temiz çıkıyor.
 
-**Neden işe yarıyor:** ilk flip-flop metastable olabilir, ama bir çevrim içinde genelde toparlar. İkinci flip-flop toparlanmış değeri örnekler. Üçüncü, ikincinin de metastable olma ihtimaline karşı. Her ek flip-flop hata olasılığını üstel olarak düşürüyor — MTBF'in 40 mikrosaniyeden milyar yıla çıkmasının sebebi bu.
+**Neden işe yarıyor:** ilk flip-flop metastable olabilir, ama bir çevrim içinde genelde toparlar. İkinci flip-flop toparlanmış değeri örnekler. Üçüncü, ikincinin de metastable olma ihtimaline karşı. Her ek flip-flop hata olasılığını üstel olarak düşürüyor — MTBF'nin 40 mikrosaniyeden milyar yıla çıkmasının sebebi bu.
 
 **`attribute ASYNC_REG`** sentez aracına "bu flip-flop'lar bir senkronizatör, birbirlerinden ayırma, çipte olabildiğince yakın yerleştir" diyor. Aralarındaki kablo uzarsa gecikme artar ve toparlanma süresi yetmeyebilir. Ders 20'deki `attribute ram_style` ile aynı mekanizma. GHDL yok sayar, Vivado ciddiye alır.
 
@@ -87,7 +87,7 @@ Bölüm 24'te not düşmüştüm: belgede dört kategoride **41 soru** var (FPGA
 
 **"Boru Hattı latency'yi azaltır mı?"** — Hayır. Araya giren yazmaçlar yüzünden gecikmeyi **artırır**. Artırdığı şey throughput (veri debisi) ve maksimum frekans. Bu ayrımı karıştırmak klasik bir eleme sorusu. Ders 34'te ayrıntısı var.
 
-**"Bu algoritmayı neden FPGA'de yaptın?"** — Hocanın verdiği taktik: algoritma çok `if-else` ve sıralı matematik içeriyorsa yazılımda yapılmalı; paralel işlem gerektiriyorsa (görüntü işleme, şifreleme) FPGA'de. Ders 1'deki paralellik anlatımının mülakat hali.
+**"Bu algoritmayı neden FPGA'da yaptın?"** — Hocanın verdiği taktik: algoritma çok `if-else` ve sıralı matematik içeriyorsa yazılımda yapılmalı; paralel işlem gerektiriyorsa (görüntü işleme, şifreleme) FPGA'da. Ders 1'deki paralellik anlatımının mülakat hali.
 
 **"SEU nedir, nasıl önlenir?"** — Single Event Upset: uzayda radyasyonun çipteki bir biti çevirmesi. Çözüm TMR (Triple Modular Redundancy) — aynı devreyi üç kez kur, çıkışları oyla. Belgede cevaplı olan yedi sorudan biri.
 

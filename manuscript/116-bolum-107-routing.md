@@ -66,7 +66,7 @@ duruyor. Videoda dört turda sıfıra inildiği için sorun çıkmamış.
 ## 107.3 Metal katman yönleri — birebir doğrulandı ✔
 
 Videoda GUI'de met2'nin dikey, met3'ün yatay yollar çektiği gösteriliyor.
-Bu, PDK'nın teknoloji LEF dosyasında sabit:
+Bu, PDK'nin teknoloji LEF dosyasında sabit:
 
 | Katman | Tercih edilen yön |
 |---|---|
@@ -96,7 +96,7 @@ Altı değer sırasıyla li1, met1…met5 için kapasite azaltması. li1'in
 kapasitesi %99 kısılmış — yani genel yönlendirmeye açık değil, yalnızca
 hücre içi bağlantılar için kullanılıyor.
 
-## 107.4 met5 kısıtı hocanın tercihi, PDK'nın değil ✔
+## 107.4 met5 kısıtı hocanın tercihi, PDK'nin değil ✔
 
 Bölüm 104.8'de `RT_MAX_LAYER met4` ayarını PDN ile çakışmayı önlemeye
 bağlamıştım. Buradaki araştırma bunu düzeltmemi gerektiriyor:
@@ -107,7 +107,7 @@ set ::env(RT_MIN_LAYER) "met1"
 set ::env(RT_MAX_LAYER) "met5"
 ```
 
-**PDK'nın varsayılanı met5'tir** — yani sinyaller varsayılan olarak beş
+**PDK'nin varsayılanı met5'tir** — yani sinyaller varsayılan olarak beş
 katmanın hepsini kullanabilir. `met4` sınırı hocanın kendi tercihi.
 
 Doğru resim şu:

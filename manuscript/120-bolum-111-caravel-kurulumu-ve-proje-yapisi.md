@@ -119,7 +119,7 @@ Dokuz hedef zincirleniyor:
 | `check-env` | Ortam değişkenlerini doğrular |
 | `install_mcw` | Management core wrapper'ı kurar |
 | `openlane` | OpenLane'i kurar |
-| `pdk-with-volare` | PDK'yı **volare** ile kurar |
+| `pdk-with-volare` | PDK'yi **volare** ile kurar |
 | `setup-timing-scripts` | Zamanlama script'lerini kurar |
 | `setup-cocotb` | Cocotb doğrulama ortamını kurar |
 | `precheck` | Tape-out ön kontrol aracını kurar |
@@ -150,7 +150,7 @@ karşılaştırmalı:
   Lite sürüm büyük GDS dosyalarını içermiyor; disk ve süre kazandırıyor
   ama Caravel'in tam layout'una bakmak isterseniz `CARAVEL_LITE=0`
   gerekiyor.
-- **PDK sürümü OpenLane etiketine değil, `volare`ye bağlı.** Bölüm 97.4'te standalone OpenLane'de PDK'nın "OpenLane sürümünün bir
+- **PDK sürümü OpenLane etiketine değil, `volare`ye bağlı.** Bölüm 97.4'te standalone OpenLane'de PDK'nin "OpenLane sürümünün bir
   fonksiyonu" olduğunu yazmıştım; Caravel'de bu bağ volare üzerinden
   kuruluyor ve PDK sürümü ayrıca sabitlenebiliyor.
 

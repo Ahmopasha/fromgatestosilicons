@@ -143,7 +143,7 @@ Birden fazla köşe tanımlıysa her köşe için ayrı dosya yazılıyor
 
 ## 103.6 Neden interconnect gecikmeleri sıfır ✔
 
-Videodaki en değerli gözlem bu ve gerekçesi de doğru. SDF'te
+Videodaki en değerli gözlem bu ve gerekçesi de doğru. SDF'de
 
 ```
 (INTERCONNECT ... 0.000)
@@ -158,13 +158,13 @@ Bunu OpenLane'in akış sırası doğruluyor: parazitik çıkarımı
 (`RUN_SPEF_EXTRACTION`) ve `.spef` dosyaları ancak yönlendirme sonrası
 üretiliyor; çok köşeli STA da `sta.tcl` içinde SPEF ile birlikte
 çağrılıyor. Yani **gerçek kablo gecikmeleri ilk kez routing sonrası
-SDF'te görülür.**
+SDF'de görülür.**
 
 Pratik sonucu şu: sentez sonrası STA iyimserdir. Bu aşamada bol slack
 görünmesi, routing sonrası da göreceğiniz anlamına gelmez. 130 nm'de
 kablo gecikmesi toplam yolun küçümsenmeyecek bir kısmıdır.
 
-## 103.7 SDF'teki `nor3` gecikmeleri — liberty'den doğruladım ✔
+## 103.7 SDF'deki `nor3` gecikmeleri — liberty'den doğruladım ✔
 
 Videoda `nor3` hücresi için A girişinden Y çıkışına iki değer okunuyor:
 **0,234** (0→1) ve **0,073** (1→0). Hoca bunları 234 ps ve 73 ps olarak
@@ -196,7 +196,7 @@ Yani okunan sayılar tutarlı ✔.
 Tablonun en hızlı köşesinde oran daha da belirgin: 0,1167 / 0,0224 =
 **5,2 kat**.
 
-Bunun kitap açısından değeri şu: SDF'te bir hücrenin yükselme ve düşme
+Bunun kitap açısından değeri şu: SDF'de bir hücrenin yükselme ve düşme
 gecikmeleri arasında büyük bir asimetri görüyorsanız, hücrenin ne
 olduğunu tahmin edebilirsiniz. NOR'da yükselme yavaştır, NAND'da tersi
 (NMOS seri, PMOS paralel). Bu, Ders 6'da anlatılan "standart hücreye

@@ -37,7 +37,7 @@ Yaygın kullanım **Mode 0** (CPOL=0, CPHA=0): saat boştayken '0', veri yüksel
 
 Ders 18'deki UART alıcısının yarım bit numarasını hatırla — orada ortadan örneklemek için sayaç kullanıyordun. SPI'da saat hattı olduğu için bu iş bedava; kenarı takip etmen yeterli. Saat hattının bedeli fazladan bir kablo, kazancı zamanlama derdinin bitmesi.
 
-### SPI'ın dört hattı
+### SPI'nın dört hattı
 
 | Hat | Anlamı |
 |---|---|
@@ -70,7 +70,7 @@ Testbench dışarıdan bir slave cihaz varmış gibi davranıp veri gönderiyor.
 
 Kart üzerindeki ivmeölçerden veri okuma. Fiziksel gösterimi kaçıracaksın ama **testbench repoda var ve GHDL'de koşuyor** — sensör modelini simüle edebiliyorsun.
 
-Klasörde sensörün datasheet'i de var (`adxl362.pdf`). Bu dersin asıl konusu o PDF'i okumak.
+Klasörde sensörün datasheet'i de var (`adxl362.pdf`). Bu dersin asıl konusu o PDF'yi okumak.
 
 ### Stand-by tuzağı
 
@@ -101,7 +101,7 @@ Datasheet'ten okunan iki değer:
 - `0x0B` — okuma komutu
 - `0x0A` — yazma komutu
 
-`ADXL362.vhd` bu komutları SPI master'a besleyen durum makinesi. Kodu okurken yazmaç haritasını PDF'ten takip et — hangi adresten ne okuduğu ancak öyle anlam kazanıyor.
+`ADXL362.vhd` bu komutları SPI master'a besleyen durum makinesi. Kodu okurken yazmaç haritasını PDF'den takip et — hangi adresten ne okuduğu ancak öyle anlam kazanıyor.
 
 ### Çalıştır
 
@@ -122,7 +122,7 @@ Bu testbench kendini sonlandırmıyor, `--stop-time` vermen gerekiyor.
 **Dosya:** `ders27/` — `i2c_master.vhd`, `ADT7420.vhd`, `tb_ADT7420.vhd` + üç PDF
 **Ekran:** Slayt + datasheet + simülasyon (kart yok)
 
-Klasörde I2C'nin 1995 tarihli orijinal spesifikasyonu, TI'ın uygulama notu ve hocanın kendi hazırladığı I2C PDF'i var. Bu üç belge dersten bağımsız olarak da değerli.
+Klasörde I2C'nin 1995 tarihli orijinal spesifikasyonu, TI'nın uygulama notu ve hocanın kendi hazırladığı I2C PDF'si var. Bu üç belge dersten bağımsız olarak da değerli.
 
 ### ⚠ Bu dersin kodu GHDL'de derlenmiyor
 
@@ -179,7 +179,7 @@ Bedeli: protokol daha karmaşık. Start/stop koşulları, ACK/NACK yanıtları, 
 
 I2C donanımının en önemli kuralı, ve Ders 5'te `'Z'`yi anlatırken bahsettiğim şeyin gerçek kullanımı:
 
-**FPGA hattı asla doğrudan 1 yapmaz.** Hatlar fiziksel bir pull-up direnciyle zaten 1 seviyesinde tutuluyor. FPGA'in yapabileceği iki şey var:
+**FPGA hattı asla doğrudan 1 yapmaz.** Hatlar fiziksel bir pull-up direnciyle zaten 1 seviyesinde tutuluyor. FPGA'nın yapabileceği iki şey var:
 
 - Hatta 0 yazmak → pini doğrudan `'0'`a çek
 - Hatta 1 yazmak → pini `'Z'` (yüksek empedans) yapıp hattı **serbest bırak**, direnç yukarı çeksin
@@ -271,7 +271,7 @@ Neden sıfır değil de negatifte bir? Çünkü ikiye tümleyende işaret biti t
 
 Sensörden gelen ham değer doğrudan santigrat değil. Datasheet'e göre **0,0625** (yani 1/16) ile çarpılması gerekiyor.
 
-Hoca bunu Excel'de yapıyor. Donanımda da yapılabilirdi — 1/16 ile çarpmak 4 bit sağa kaydırmak demek, bedava bir işlem. Ama ham veriyi gönderip ölçeklemeyi PC'de yapmak genelde daha esnek: kalibrasyon değiştiğinde FPGA'i yeniden sentezlemen gerekmiyor.
+Hoca bunu Excel'de yapıyor. Donanımda da yapılabilirdi — 1/16 ile çarpmak 4 bit sağa kaydırmak demek, bedava bir işlem. Ama ham veriyi gönderip ölçeklemeyi PC'de yapmak genelde daha esnek: kalibrasyon değiştiğinde FPGA'yı yeniden sentezlemen gerekmiyor.
 
 **Bu bir tasarım kararı ve sorulmaya değer:** işlemi donanımda mı yazılımda mı yapmalı? Cevap çoğu zaman "değişme ihtimali olan her şeyi yazılıma bırak" oluyor.
 
@@ -290,7 +290,7 @@ Hoca bunu Excel'de yapıyor. Donanımda da yapılabilirdi — 1/16 ile çarpmak 
 
 Kısa tutuyorum çünkü yapabileceğin bir tarafı yok, ama kavramı bilmen gerekiyor.
 
-**Problem:** Xilinx FPGA'leri SRAM tabanlı. Elektrik kesilince içindeki tasarımı unutuyorlar. JTAG ile karta gömdüğün bitstream, kartı kapatınca uçuyor.
+**Problem:** Xilinx FPGA'ları SRAM tabanlı. Elektrik kesilince içindeki tasarımı unutuyorlar. JTAG ile karta gömdüğün bitstream, kartı kapatınca uçuyor.
 
 **Çözüm:** Bitstream'i kartın üzerindeki QSPI Flash belleğe yazmak. FPGA her açılışta konfigürasyonunu oradan yükleyip kendini programlıyor.
 

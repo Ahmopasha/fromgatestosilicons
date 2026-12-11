@@ -6,13 +6,13 @@ playlist'in kendisi baştan beri 24 video olarak listeleniyordu (ilk
 araştırmamda da öyle çıkmıştı). Gemini'nin gözünden kaçmış olabilir,
 önemli değil, şimdi tamamlıyoruz.
 
-Bu bölümü önce gerçek final sınavı PDF'i (`exams/final/
+Bu bölümü önce gerçek final sınavı PDF'si (`exams/final/
 Bil2652022GuzFinal.pdf`) ve üç sorunun resmi çözüm dosyalarıyla
 (`verilog/final/soru1-3.v`) kurmuştum — üçünü de okuyup çalıştırıp
 doğrulamıştım. Şimdi Ders24'ün Gemini özeti de geldi; sözlü katmanı
 (sınav kuralları, hocanın vurguları) aşağıya ekliyorum. Bir uyuşmazlık
 da çıktı: özet, Soru 2'yi "PWM Generator" olarak tarif ediyor — ama
-gerçek sınav PDF'i ve kod (23.3'te zaten yazdığım gibi) bir
+gerçek sınav PDF'si ve kod (23.3'te zaten yazdığım gibi) bir
 pozisyon/hız simülatörü. PWM'le ilgisi yok; muhtemelen bu video
 slaytsız, canlı kodlama olduğu için (kendi kapanış notunda da öyle
 diyor) transkript özeti bu kadar uzun, notsuz bir oturumda bir yerde
@@ -38,7 +38,7 @@ istisnasız uygulanmış — sınav koşulunda bile kural sağlam kalıyor.
 Ayrıca `soru2.v`'nin asenkron resetini (`posedge clk, posedge rst`)
 düşününce Bölüm 10.5'in "asenkron risklidir" uyarısına ek bir gerekçe
 var: bir durum makinesi tanımsız/kilitli bir duruma düşerse, saati
-beklemeden anında sıfıra dönebilmek FPGA'in donmasını engelleyen bir
+beklemeden anında sıfıra dönebilmek FPGA'nın donmasını engelleyen bir
 güvenlik ağı — hız/risk dengesinin lehte döndüğü bir durum. (Not:
 Gemini'nin özeti bu asenkron-reset noktasını Soru 3'e (debounce)
 bağlıyordu; gerçek `soru3.v` senkron reset kullanıyor — bkz. 23.4.)

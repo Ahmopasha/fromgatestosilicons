@@ -145,7 +145,7 @@ Slaydın vurguladığı iki nokta:
 - Aynı program ve derleyici için bile **mikromimariden mikromimariye**
   değişir. Farklı RISC-V işlemci tasarımlarında aynı buyruğun farklı
   çevrim sayısına sahip olması muhtemeldir; boru hattı derinliği ve
-  tasarım farkları CPI'ı etkiler.
+  tasarım farkları CPI'yı etkiler.
 
 Bu ikinci madde, Bölüm 42.2'deki ISA-mikromimari ayrımının başarım
 tarafındaki karşılığıdır. ISA aynı kalır, CPI değişir.
@@ -179,21 +179,21 @@ Başarım(B)   YürütmeZamanı(A)   500 ps
 **A bilgisayarı, B'den 1.2 kat hızlıdır.** Doğrulandı.
 
 Buradaki asıl ders, sayının kendisi değil, kurulan denge. A'nın frekansı
-iki katı, ama CPI'ı da 1.67 kat kötü. İki etki birbirini büyük ölçüde
+iki katı, ama CPI'sı da 1.67 kat kötü. İki etki birbirini büyük ölçüde
 götürüyor ve geriye yalnızca %20'lik bir fark kalıyor. Hocanın sözlü
 vurgusu tam burada:
 
 > Pazarda en yaygın yanılgı, "GHz'i yüksek olan her zaman daha
 > hızlıdır" inancıdır. Yanlıştır. Mikromimarideki farklar yüzünden
-> 2 GHz'lik bir işlemci, CPI'ını düşürerek 4 GHz'lik bir işlemciden
+> 2 GHz'lik bir işlemci, CPI'sını düşürerek 4 GHz'lik bir işlemciden
 > daha hızlı olabilir.
 
 Bu örnekte öyle olmadı — A yine de kazandı — ama az daha kaldı. B'nin
-CPI'ı 1.2 yerine 0.9 olsaydı sonuç tersine dönerdi.
+CPI'sı 1.2 yerine 0.9 olsaydı sonuç tersine dönerdi.
 
 > **Bir düzeltme.** Ders 4 video özeti bu problemin çözümünü doğru
 > sonuçla (A, 1.2 kat hızlı) ama karışık bir gerekçeyle aktarıyor:
-> "daha düşük CPI'a sahip olan A" ve "yarı frekansta çalışmasına
+> "daha düşük CPI'ya sahip olan A" ve "yarı frekansta çalışmasına
 > rağmen" ifadeleri makineleri birbirine karıştırıyor. Slayt ve
 > hesaplama net: **yüksek frekanslı olan A'dır (4 GHz), düşük CPI'lı
 > olan B'dir (1.2).** Kazanan A'dır.
@@ -286,7 +286,7 @@ anlamına geliyor. P2 on saniyede 25 milyar buyruk işlerken P3 ancak
 harcıyor. Aynı işi bitirmek için harcanan çevrim sayısı P2'de 25,
 P3'te 40 milyar.
 
-**c) Yürütme zamanını %30 azaltmak istiyoruz, ama bu değişiklik CPI'ı
+**c) Yürütme zamanını %30 azaltmak istiyoruz, ama bu değişiklik CPI'yı
 %20 artırıyor. Frekans ne oranda artmalı?**
 
 ```

@@ -105,7 +105,7 @@ pin değil, sekiz ayrı pindir.
 > **Küçük düzeltme** ✔
 > Gemini özeti bu 33'ün "güç pinleriyle birlikte" olduğunu söylüyor.
 > Değil: 33 tam olarak **sinyal** pinlerinin sayısı. `vccd1`/`vssd1`
-> eklenirse 35 olurdu. Güç pinleri zaten IO placer'ın işi değil, PDN'in
+> eklenirse 35 olurdu. Güç pinleri zaten IO placer'ın işi değil, PDN'nin
 > işidir.
 
 ## 104.5 Pin yerleşimi ve `pin_order.cfg` ✔
@@ -162,7 +162,7 @@ konur.
 ## 104.6 Tap ve decap hücreleri ✔
 
 `RUN_TAP_DECAP_INSERTION` (varsayılan 1) açıkken `tap_decap_or`
-çalışıyor. PDK'nın belirlediği hücreler
+çalışıyor. PDK'nin belirlediği hücreler
 (`open_pdks/sky130/openlane/sky130_fd_sc_hd/config.tcl`):
 
 | Değişken | Hücre |
@@ -194,7 +194,7 @@ kenarlarını kapatmak için kullanılıyor.
 Videoda cetvelle iki güç hattı (strap) arasındaki mesafe **35,07 µm**
 ölçülüyor. Bu sabit bir varsayılan değil; hesaplanmış bir değer.
 
-PDK'nın verdiği PDN sabitleri:
+PDK'nin verdiği PDN sabitleri:
 
 | Değişken | Değer |
 |---|---|
@@ -205,7 +205,7 @@ PDK'nın verdiği PDN sabitleri:
 | `FP_PDN_LOWER_LAYER` | met4 |
 | `FP_PDN_UPPER_LAYER` | met5 |
 
-**Core ring genişliği için ölçtüğü 1,6 µm birebir tutuyor** ✔ — PDK'nın
+**Core ring genişliği için ölçtüğü 1,6 µm birebir tutuyor** ✔ — PDK'nin
 `FP_PDN_CORE_RING_VWIDTH` değeri tam olarak bu.
 
 Pitch (strap aralığı) ise otomatik ayarlanıyor.
@@ -239,7 +239,7 @@ olması gerekiyordu ✔.
 
 ## 104.8 SKY130'da beş metal katman ✔
 
-Videoda PDK'nın 5 metal katmanı olduğu, ancak tasarımda üst sınırın
+Videoda PDK'nin 5 metal katmanı olduğu, ancak tasarımda üst sınırın
 `met4` yapıldığı söyleniyor. İkisi de doğrulandı:
 
 - Beş katman: PDK belgeleri süreç yığınını "5 levels of metal (`p` —
@@ -247,7 +247,7 @@ Videoda PDK'nın 5 metal katmanı olduğu, ancak tasarımda üst sınırın
 - Hocanın deposundaki `config.tcl`: `set ::env(RT_MAX_LAYER) "met4"`.
 
 `met5`'i yönlendirmeye kapatmak PDN ile ilgili: `FP_PDN_UPPER_LAYER`
-zaten met5. Ama **zorunlu değil** — PDK'nın varsayılanı `RT_MAX_LAYER`
+zaten met5. Ama **zorunlu değil** — PDK'nin varsayılanı `RT_MAX_LAYER`
 = met5'tir, yani sinyaller normalde beş katmanı da kullanabilir. met4
 sınırı hocanın tercihi. Ayrıntısı ve doğru katman paylaşımı tablosu
 Bölüm 107.4'te.

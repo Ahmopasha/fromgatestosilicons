@@ -5,7 +5,7 @@ topluyor. Varsayılanlar `2023.09.21` sürümünün `configuration/`
 dizininden ve `open_pdks` sky130 yapılandırmasından alındı ✔.
 
 **Nereden geldiğini bilmek önemli:** OpenLane'in kendi varsayılanları
-`configuration/*.tcl` içinde, PDK'ya özgü olanlar
+`configuration/*.tcl` içinde, PDK'ye özgü olanlar
 `open_pdks/sky130/openlane/` altında. Tasarımın `config.tcl` /
 `config.json` dosyası ikisinin de üzerine yazar. Nihai değer için
 `runs/<tag>/config.tcl` (Bölüm 98.5).
@@ -18,7 +18,7 @@ dizininden ve `open_pdks` sky130 yapılandırmasından alındı ✔.
 | `VERILOG_FILES` | Kaynak dosyaların yolu |
 | `CLOCK_PERIOD` | Saat periyodu, **nanosaniye** (varsayılan 10,0) |
 | `CLOCK_PORT` | STA'daki saat portu |
-| `CLOCK_NET` | CTS'in kök net'i |
+| `CLOCK_NET` | CTS'nin kök net'i |
 
 ## J.2 Genel (`general.tcl`, 46 değişken)
 
@@ -77,7 +77,7 @@ dizininden ve `open_pdks` sky130 yapılandırmasından alındı ✔.
 | `LEFT/RIGHT_MARGIN_MULT` | 12 |
 | `FP_PDN_MULTILAYER` | 1 (eski adı `DESIGN_IS_CORE`, Ara. 2023'te değişti) |
 
-PDK'dan gelenler:
+PDK'den gelenler:
 
 | Değişken | Değer |
 |---|---|
@@ -119,7 +119,7 @@ PDK'dan gelenler:
 | `CTS_MULTICORNER_LIB` | 1 |
 | `CTS_REPORT_TIMING` | 1 |
 
-PDK'dan:
+PDK'den:
 
 | Değişken | Değer |
 |---|---|
@@ -142,7 +142,7 @@ PDK'dan:
 | `ROUTING_CORES` | 2 |
 | `RUN_FILL_INSERTION` | 1 |
 
-PDK'dan:
+PDK'den:
 
 | Değişken | Değer |
 |---|---|

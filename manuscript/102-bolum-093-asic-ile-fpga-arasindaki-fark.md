@@ -2,7 +2,7 @@
 
 ## 93.1 Silikon hazır mı, yoksa çizilecek mi ○
 
-Hocanın serinin ilk videosunda kurduğu ana çerçeve şu: FPGA'de silikon
+Hocanın serinin ilk videosunda kurduğu ana çerçeve şu: FPGA'da silikon
 zaten üretilmiş halde masanızda duruyor, siz yalnızca içindeki hazır
 kaynakları programlıyorsunuz. ASIC'te ise sınırları tasarımcı bizzat
 çiziyor — çipin alanı, güç dağıtım ağı, pinlerin fiziksel yerleşimi

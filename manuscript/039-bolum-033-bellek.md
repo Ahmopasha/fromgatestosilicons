@@ -8,11 +8,11 @@
 
 Şimdiye kadar veri tutmak için hep flip-flop kullandın. Ders 10'daki 28 bitlik sayaç 28 flip-flop demekti. Peki 128 adet 16 bitlik kelime saklaman gerekirse? 2048 flip-flop — devasa bir israf.
 
-FPGA'in silikonunda bunun için ayrılmış özel bloklar var.
+FPGA'nın silikonunda bunun için ayrılmış özel bloklar var.
 
 ### ⚠ Bu dersin kodu GHDL'de derlenmiyor
 
-Repodaki ikinci uyumsuz dosya bu (birincisi Ders 23'ün LFSR'ıydı). Hata:
+Repodaki ikinci uyumsuz dosya bu (birincisi Ders 23'ün LFSR'iydi). Hata:
 
 ```
 error: body of function "clogb2" does not conform with specification
@@ -54,7 +54,7 @@ Büyük veri için BRAM, küçük ve hızlı erişim için distributed. Kararı 
 
 Vivado'nun IP Catalog aracıyla sihirbaz üzerinden BRAM üretebilirsin. Hoca **bunu tavsiye etmiyor**: üretilen IP bloğu o cihaza bağlanır, kodun taşınabilirliği biter.
 
-Doğru yöntem **inference**: VHDL'de iki boyutlu bir dizi tanımlarsın, sentez aracı kalıbı tanıyıp otomatik olarak BRAM'e çevirir.
+Doğru yöntem **inference**: VHDL'de iki boyutlu bir dizi tanımlarsın, sentez aracı kalıbı tanıyıp otomatik olarak BRAM'a çevirir.
 
 ```vhdl
 type ram_type is array (C_RAM_DEPTH-1 downto 0)
@@ -88,7 +88,7 @@ end process;
 
 `to_integer(unsigned(addra))` — `numeric_std`'nin standart dönüşümü. Adres bir bit vektörü, dizi indeksi ise tam sayı olmak zorunda. Bu dosya Synopsys paketleri yerine `numeric_std` kullanıyor; Ders 4'te önerdiğim yol.
 
-Yazma ve okuma **aynı process içinde ve saat tetiklemeli.** BRAM'in donanımsal gerçeği bu: adres saatle kaydediliyor, veri bir sonraki çevrimde çıkıyor. Asenkron okuma yapan bir kod yazarsan sentez aracı bunu BRAM'e çeviremez, LUT'lara döker.
+Yazma ve okuma **aynı process içinde ve saat tetiklemeli.** BRAM'ın donanımsal gerçeği bu: adres saatle kaydediliyor, veri bir sonraki çevrimde çıkıyor. Asenkron okuma yapan bir kod yazarsan sentez aracı bunu BRAM'a çeviremez, LUT'lara döker.
 
 ### İki performans modu
 
@@ -139,7 +139,7 @@ Ders 21'i Bölüm 32'de ayrıca yazdım — testbench yazmadan karta gömüp dev
 
 ### Sistem
 
-PC'den UART ile onaltılık komut geliyor, FPGA BRAM'e yazıyor veya okuyup geri gönderiyor:
+PC'den UART ile onaltılık komut geliyor, FPGA BRAM'a yazıyor veya okuyup geri gönderiyor:
 
 - `0A001122` → yazma komutu (0A = yaz, 00 = adres, 1122 = veri)
 - `0B000000` → okuma komutu
@@ -197,13 +197,13 @@ Kolay değil, ama yapabilirsen UART, BRAM ve durum makinesini birlikte anlamış
 
 ---
 
-## 33.3 LFSR'ın meyvesi
+## 33.3 LFSR'nin meyvesi
 
 **Video:** https://www.youtube.com/watch?v=CvbBGGxvhIA
 **Dosya:** `ders24/` — `lfsr.vhd`, `tb_lfsr.vhd` *(Ders 23'te işledik)*
 **Ekran:** Kart üzerinde çekiliş
 
-Kısa ve eğlenceli bir ders. Hoca Ders 23'te tasarladığı LFSR'ı gerçek bir işe koşuyor: kanal aboneleri arasında Arty A7 kartı çekilişi yapıyor.
+Kısa ve eğlenceli bir ders. Hoca Ders 23'te tasarladığı LFSR'yi gerçek bir işe koşuyor: kanal aboneleri arasında Arty A7 kartı çekilişi yapıyor.
 
 Enable butonuna basılı tutarken 10 LED rastgele yanıp sönüyor, bıraktığı anda duran değer ikilik olarak okunup Excel listesindeki kazanana çevriliyor.
 
@@ -219,6 +219,6 @@ Enable butonuna basılı tutarken 10 LED rastgele yanıp sönüyor, bıraktığ�
 
 Ders 17'de söylediğini burada tekrarlıyor:
 
-> İlk aşamada kart almanıza kesinlikle gerek yok. Vivado veya Intel Quartus gibi devasa araçlar ücretsiz; simülasyon ve testbench yazarak FPGA'in %90'ı bedavaya öğrenilebilir.
+> İlk aşamada kart almanıza kesinlikle gerek yok. Vivado veya Intel Quartus gibi devasa araçlar ücretsiz; simülasyon ve testbench yazarak FPGA'nın %90'ı bedavaya öğrenilebilir.
 
 Serinin sahibi bunu iki ayrı derste söylüyor. Kartsız yolun geçerli bir yol olduğuna dair daha net bir onay olmaz.

@@ -9,10 +9,10 @@ değildi:
 | Ayak | Ne | Açık kaynak karşılığı |
 |---|---|---|
 | **RTL** | Tasarımın kendisi | OpenCores, RISC-V International, OpenHW Group |
-| **EDA** | RTL'i layout'a çeviren araçlar | OpenLane (ve altındaki Yosys, OpenROAD, Magic…) |
+| **EDA** | RTL'yi layout'a çeviren araçlar | OpenLane (ve altındaki Yosys, OpenROAD, Magic…) |
 | **PDK** | Fabrikanın süreç kuralları ve hücre kütüphanesi | SkyWater SKY130 |
 
-Eksik olan ayak uzun süre PDK'ydı: araçlar bir şekilde bulunsa da,
+Eksik olan ayak uzun süre PDK'ydi: araçlar bir şekilde bulunsa da,
 üretilebilir bir sürecin kuralları ticari sırdı. Google'ın SkyWater ile
 birlikte SKY130'u açması bu boşluğu kapattı. Ders 2 bütünüyle bu ayağa
 ayrılmış, kitapta Bölüm 95'te işlenecek.
@@ -39,8 +39,8 @@ dosyasının sabitlediği araçlar şunlar:
 | `cvc` | d-m-bailey/cvc | `d172016a791a` | Devre doğrulama (`RUN_CVC`) |
 | `padring` | donn/padring | `b2a64abcc856` | Pad halkası üretimi |
 | `vlogtoverilog` | RTimothyEdwards/qflow | `a550469b63e9` | Netlist biçim dönüşümü |
-| `open_pdks` | efabless/open_pdks | `41c0908b4713` | PDK'yı araçların istediği biçime çeviren katman |
-| `sky130` | google/skywater-pdk | `f70d8ca46961` | PDK'nın ham kaynağı |
+| `open_pdks` | efabless/open_pdks | `41c0908b4713` | PDK'yi araçların istediği biçime çeviren katman |
+| `sky130` | google/skywater-pdk | `f70d8ca46961` | PDK'nin ham kaynağı |
 
 Kaynak: `dependencies/tool_metadata.yml`, etiket `2022.06.11_01.51.35`.
 
@@ -52,7 +52,7 @@ biçimlerine çevrilmesi gerekiyor. Bu çeviriyi `open_pdks` yapıyor. Ders
 ## 94.3 Videoda söylenmeyen ama belirlenebilen: PDK sürümü ✔
 
 Gemini özeti "PDK sürümü videoda yok" diyor. Videoda söylenmemiş olabilir
-ama **belirlenebilir**: o tarihteki OpenLane etiketi PDK'yı yukarıdaki iki
+ama **belirlenebilir**: o tarihteki OpenLane etiketi PDK'yi yukarıdaki iki
 commit'e sabitliyor. Yani Ders 1'de kurulan PDK, `google/skywater-pdk`
 deposunun `f70d8ca46961` commit'inin `efabless/open_pdks` `41c0908b4713`
 ile işlenmiş hali. Kurulumu yapan `make pdk` hedefi bu commit'leri

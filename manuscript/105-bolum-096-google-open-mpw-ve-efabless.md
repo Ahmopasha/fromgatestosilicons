@@ -15,7 +15,7 @@ Videoda geçen iki rakam ○:
 | efabless üzerinden kapalı kaynak (private) üretim | ~10.000 USD |
 | Google sponsorluğundaki Open MPW shuttle (açık kaynak lisans şartıyla) | 0 USD |
 
-Hocanın bu bölümdeki vurgusu maliyetten çok ekosistem: ticari PDK'ların
+Hocanın bu bölümdeki vurgusu maliyetten çok ekosistem: ticari PDK'lerin
 (TSMC, GlobalFoundries) NDA ile korunuyor olması nedeniyle bir öğrencinin
 evde çip tasarlamasının eskiden imkânsız olduğunu, SKY130'un açılmasının
 bu tekeli kırdığını anlatıyor.

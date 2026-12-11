@@ -193,7 +193,7 @@ Hocanın orijinal testbench'inde bu satır var ve orada çalışıyor — çünk
 
 **Group delay.** FIR filtreler anında sonuç vermez. İçine veri dolana kadar (50 katsayılı bir filtrede ilk 50 çevrim) çıkışta çöp üretir, ve çıkan sinyal girişe göre zamanda kaymış olur. Simülasyon sonucunu yorumlarken ilk N örneği atman gerekiyor.
 
-**Kayan noktalı sayılar.** Filtre katsayıları küsuratlı. FPGA'de bunlar için IEEE-754 formatında 32/64 bitlik donanım modülleri gerekiyor — ya da sabit noktalı aritmetiğe geçmen. Ders 5'te `real` tipinin sentezlenemediğini söylemiştim; pratikteki karşılığı bu.
+**Kayan noktalı sayılar.** Filtre katsayıları küsuratlı. FPGA'da bunlar için IEEE-754 formatında 32/64 bitlik donanım modülleri gerekiyor — ya da sabit noktalı aritmetiğe geçmen. Ders 5'te `real` tipinin sentezlenemediğini söylemiştim; pratikteki karşılığı bu.
 
 ### MATLAB döngüsü
 
@@ -293,7 +293,7 @@ Repodaki `ders46/top.vhd`'de eski `component` blokları yorum satırı olarak du
 
 **Procedure diye bir şey de var** — birden fazla değer döndürebilir. Ama hoca donanım tasarımcılarının (Xilinx dahil) karmaşıklığı yüzünden neredeyse hiç kullanmadığını, standardın fonksiyon olduğunu söylüyor. Sen de fonksiyonda kal.
 
-**İçeride `signal` tanımlayamazsın.** Sadece `variable`, ve atama `:=` ile. Ders 23'teki LFSR'da variable'ın neden gerekli olduğunu konuşmuştuk; burada seçenek bile değil, zorunlu.
+**İçeride `signal` tanımlayamazsın.** Sadece `variable`, ve atama `:=` ile. Ders 23'teki LFSR'de variable'ın neden gerekli olduğunu konuşmuştuk; burada seçenek bile değil, zorunlu.
 
 ### Zaten kullandın
 

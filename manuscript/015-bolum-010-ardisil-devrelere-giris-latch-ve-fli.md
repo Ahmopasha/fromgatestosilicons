@@ -121,7 +121,7 @@ Fark çıplak gözle görülüyor: **asenkron reset, saati beklemeden anında**
 tepki veriyor; **senkron reset, ancak bir sonraki saat kenarında** devreye
 giriyor. Hocanın notu: asenkron resetin saati beklememesi, tam da bu
 yüzden tehlikeli — reset sinyali setup/hold penceresinin ortasında
-gelirse metastable bir duruma yol açabilir. FPGA'lerde bu yüzden
+gelirse metastable bir duruma yol açabilir. FPGA'larda bu yüzden
 **senkron reset** genelde tercih edilir.
 
 ## 10.6 Ne Zaman Reset Gerekli, Ne Zaman Gereksiz?
@@ -133,7 +133,7 @@ SmartFusion), güç verildiğinde **kendi kendine başlangıç değeri
 alamaz**. Xilinx'in SRAM tabanlı FPGA'ları ise güç verilince tüm
 FF'ları otomatik olarak başlangıç değerine çeker. Sonuç: kodu *sadece*
 Xilinx FPGA hedefleyen bir proje için reset eklemek gereksiz olabilir;
-ama aynı kodun IC'ye dökülmesi ya da flash tabanlı bir FPGA'e
+ama aynı kodun IC'ye dökülmesi ya da flash tabanlı bir FPGA'ya
 taşınması da isteniyorsa, reset **taşınabilirlik için gerekli.**
 "Fazladan reset routing/zamanlama israfı yaratır" notu videoya özgü,
 slaytta bu haliyle yazmıyordu ama yukarıdaki gerekçeyle tutarlı.

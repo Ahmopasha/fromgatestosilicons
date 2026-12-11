@@ -112,7 +112,7 @@ işin beşte dördü hazır geliyor.
 ## 83.5 Kart testi neden yapılamadı
 
 Hocanın dürüst itirafı: bu tasarımı gerçek ZedBoard'a yükleyip test
-edemedi, çünkü kart üzerindeki UART entegresi doğrudan **PS'in MIO
+edemedi, çünkü kart üzerindeki UART entegresi doğrudan **PS'nin MIO
 pinlerine** bağlı. PL tarafından üretilen bir TX sinyali oraya
 ulaşamıyor. Bunu geç fark ettiğini ve zafiyeti UVVM testbench'iyle
 aştığını söylüyor.
@@ -123,7 +123,7 @@ Bu tespit Bölüm 78.2'de doğrulanan satırla birebir örtüşüyor:
 CONFIG.PCW_UART1_UART1_IO {MIO 48 .. 49}
 ```
 
-UART1, MIO 48–49'da. MIO pinleri PS'e aittir ve PL'den sürülemez
+UART1, MIO 48–49'da. MIO pinleri PS'ye aittir ve PL'den sürülemez
 (Bölüm 76.6). ZedBoard'un kullanım kılavuzundaki çevre birimi listesinde
 de PL tarafına bağlı bir seri port yok.
 
@@ -180,7 +180,7 @@ Bu düzeltmeyle simülasyon sonuna kadar koştu.
 > Bu bir Vivado hatası değil, bir **simülatör davranış farkı**. Kod
 > Vivado'nun kendi ürettiği şablondan geliyor ve Vivado'nun kendi
 > simülatöründe (XSIM) çalışıyor — hoca videoda dalga formunu gösteriyor.
-> GHDL, VHDL'in sınır kontrolünü daha katı uyguluyor. Aynı IP'yi açık
+> GHDL, VHDL'nin sınır kontrolünü daha katı uyguluyor. Aynı IP'yi açık
 > kaynak araçlarla simüle etmek isteyen herkes bu duvara çarpar; bu
 > yüzden kitaba düzeltmesiyle birlikte yazıldı.
 
@@ -273,10 +273,10 @@ gruplandırılıyor.
 
 Hoca bu dersle custom IP tasarımı konusunu kapattığını, sıradaki derste
 donanımdan çıkıp Zynq'in yazılım tarafına — **boot aşamalarına, BootROM
-ve FSBL'e** — geçileceğini söylüyor.
+ve FSBL'ye** — geçileceğini söylüyor.
 
 Bölüm 76.7'de bu zinciri DS190'dan özetlemiştik: mod pinleri okunur,
-BootROM çalışır, FSBL OCM'e kopyalanır, PL'i yazılım yapılandırır.
+BootROM çalışır, FSBL OCM'ye kopyalanır, PL'yi yazılım yapılandırır.
 Ders 10 bunu ayrıntılandıracak.
 
 ---

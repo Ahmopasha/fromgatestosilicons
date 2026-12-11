@@ -5,7 +5,7 @@ değiştiriyor: bu noktadan sonra akış tek tek, aşama aşama işleniyor.
 
 > **Neden ara verilip devam edilmiş** ○
 > Hocanın gerekçesi Teknofest Çip Tasarım Yarışması. Hakemlik yaparken
-> katılımcıların en çok OpenLane akışında — özellikle HDL'i üretilebilir
+> katılımcıların en çok OpenLane akışında — özellikle HDL'yi üretilebilir
 > layout'a döndürme aşamasında — takıldığını görmüş ve aşamaları tek tek
 > anlatmaya karar vermiş.
 
@@ -222,7 +222,7 @@ görüldüğü söyleniyor. Benim ölçtüğüm, yalnızca tasarım dosyalarıyl
 **236**.
 
 Aradaki fark için en makul açıklama `LINTER_INCLUDE_PDK_MODELS`
-değişkeni. Varsayılanı 1 ve OpenLane bu durumda PDK'nın standart hücre
+değişkeni. Varsayılanı 1 ve OpenLane bu durumda PDK'nin standart hücre
 modellerini de kara kutu haline getirip linter'a veriyor
 (`scripts/tcl_commands/synthesis.tcl`, `pdk_model_blackbox` listesi).
 Tasarımın kendi uyarılarına, kütüphane modellerinden gelenler ekleniyor.

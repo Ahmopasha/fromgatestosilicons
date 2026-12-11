@@ -6,7 +6,7 @@ design var, ne IP Integrator, ne C kodu. Zynq bu derste sıradan bir
 FPGA gibi kullanılıyor.
 
 Bu, serinin en kolay dersi ama en önemli kavramsal noktalarından birini
-kuruyor: Zynq'te PS'i kullanmak zorunlu değildir.
+kuruyor: Zynq'te PS'yi kullanmak zorunlu değildir.
 
 ## 77.1 Tasarım
 
@@ -46,7 +46,7 @@ görünürde aynı şey olur.
 
 Hoca saati bilinçli olarak koyuyor ve gerekçesini de söylüyor:
 sentezleyiciyi flip-flop kullanmaya zorlamak. Bu iddia doğrudan test
-edilebilir. İki sürümü de yazıp GHDL'in sentez kipinden geçirdim.
+edilebilir. İki sürümü de yazıp GHDL'nin sentez kipinden geçirdim.
 
 **Senkron sürüm** — sentezleyici bir yazmaç çıkarıyor:
 
@@ -109,7 +109,7 @@ Sentez raporunda hocanın gösterdiği rakamlar: 8 flip-flop, 17 I/O pini.
 | Flip-flop | 8 bitlik `led_o` yazmacı | 8 |
 | I/O pini | 8 anahtar + 8 LED + 1 saat | 17 |
 
-GHDL'in ürettiği netlist de tam olarak tek bir 8 bitlik yazmaç
+GHDL'nin ürettiği netlist de tam olarak tek bir 8 bitlik yazmaç
 (`n6_q`) gösteriyor, yani 8 flip-flop.
 
 Ölçek için Bölüm 75.2'deki tabloya dönelim: XC7Z020'de **179.400**
@@ -155,7 +155,7 @@ olduğunu açıklıyor. Kartta **iki ayrı osilatör** var:
 | Osilatör | Frekans | Nereye bağlı |
 |---|---|---|
 | PS osilatörü | 33,333 MHz | Zynq PS girişi |
-| PL osilatörü | 100 MHz | PL'e doğrudan, Y9 pininden |
+| PL osilatörü | 100 MHz | PL'ye doğrudan, Y9 pininden |
 
 **PS tarafı.** 33,333 MHz doğrudan kullanılmaz; PS içindeki PLL bunu
 çarpar. Hocanın verdiği 666 MHz rakamı tam oturuyor:
@@ -168,17 +168,17 @@ Ve bu, DS190'ın -1 hız sınıfı için verdiği 667 MHz üst sınırının hem
 altında. Yani ZedBoard'un varsayılan yapılandırması işlemciyi
 mümkün olan en yüksek hızda çalıştırıyor.
 
-**PL tarafı.** Normalde PL'in saati PS'ten gelir — Bölüm 76.4'teki dört
-`FCLK_CLK` çıkışı bunun içindir. Ama ZedBoard'da PL'e **bağımsız** bir
+**PL tarafı.** Normalde PL'nin saati PS'den gelir — Bölüm 76.4'teki dört
+`FCLK_CLK` çıkışı bunun içindir. Ama ZedBoard'da PL'ye **bağımsız** bir
 100 MHz osilatör bağlı. Bunun sonucu şudur: **PL, PS hiç
 yapılandırılmadan çalışabilir.** Saat için işlemciye muhtaç değildir.
 
 Bu bölümün tasarımı tam da bu imkânı kullanıyor. `FCLK_CLK0`
-kullanılsaydı PS'i yapılandırmak, bir block design kurmak ve işlemciyi
+kullanılsaydı PS'yi yapılandırmak, bir block design kurmak ve işlemciyi
 uyandırmak gerekirdi — yani dersin amacı bozulurdu.
 
-Her kart böyle değil. PL'ine ayrı osilatör konmamış Zynq kartlarında
-en basit FPGA tasarımı için bile PS'i devreye almak zorunludur. Satın
+Her kart böyle değil. PL'sine ayrı osilatör konmamış Zynq kartlarında
+en basit FPGA tasarımı için bile PS'yi devreye almak zorunludur. Satın
 alma kararı verirken bakılacak somut bir ayrıntı.
 
 ## 77.6 Videoda olmayan bir eksik: senkronizasyon ve sıçrama

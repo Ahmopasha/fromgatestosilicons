@@ -105,7 +105,7 @@ belgeleri değil, `Makefile` ve `scripts/tcl_commands/*.tcl` esas alınacak.
 `prep` aşaması, çözümlenmiş tüm ortam değişkenlerini
 `runs/<tag>/config.tcl` dosyasına yazar. Bu dosya tasarımın kendi
 `config.tcl`'inden farklıdır: içinde yalnızca sizin yazdıklarınız değil,
-PDK'dan ve varsayılanlardan gelen **her şey** vardır.
+PDK'den ve varsayılanlardan gelen **her şey** vardır.
 
 Pratik değeri büyük: bir parametrenin gerçekte hangi değerle çalıştığını
 öğrenmek için tasarımın config'ine değil, çalışmanın config'ine bakılır.

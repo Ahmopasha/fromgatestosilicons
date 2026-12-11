@@ -43,7 +43,7 @@ değer 10,28 mm².
 yani **0,007 mm².** Kullanıcı alanının yaklaşık binde yedisi. Caravel'in
 sunduğu yer, bu seride tasarlanan devrenin bin katından fazlası.
 
-Çipin geri kalanı (18,61 − 10,28 = 8,33 mm²) yönetim SoC'si, I/O
+Çipin geri kalanı (18,61 − 10,28 = 8,33 mm²) yönetim SoC'u, I/O
 halkası ve çevresel yapılara ait.
 
 ## 110.3 Kullanıcı alanının dış dünyayla arayüzü ✔
@@ -94,7 +94,7 @@ Videoda anlatılan yapı depodan kısmen doğrulanıyor:
 OpenRAM seçeneği yorum satırına alınmış; kullanılan bellek **DFFRAM**,
 yani flip-flop'lardan kurulu bellek. Bölüm 95.7'deki tartışma tam olarak
 buraya bağlanıyor: 6T SRAM bit hücresi on kat daha verimli olduğu halde
-Caravel yönetim SoC'sinde flip-flop tabanlı bellek kullanılıyor. Sebebi
+Caravel yönetim SoC'unda flip-flop tabanlı bellek kullanılıyor. Sebebi
 büyük olasılıkla küçük kapasitede (2 KB) OpenRAM makrosunun sabit çevre
 devre maliyetinin kazancı yemesi — Bölüm 95.7'de ölçtüğüm %89–92'lik
 çevre devre payı.

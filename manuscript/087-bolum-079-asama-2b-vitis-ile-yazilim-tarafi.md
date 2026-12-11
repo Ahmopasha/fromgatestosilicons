@@ -31,7 +31,7 @@ donanım değişip yeni bir `.xsa` geldiğinde BSP yeniden üretilir.
 **Bir sürüm notu.** Hoca 2016–2019 arasında bu işi Xilinx SDK ile
 yaptığını, 2020 sürümüyle adın Vitis'e döndüğünü ve Workspace/Platform
 kavramlarının değiştiğini hatırlatıyor. Eski öğreticileri takip ederken
-karşılaşılacak somut bir fark: SDK'da "Board Support Package" ayrı bir
+karşılaşılacak somut bir fark: SDK'de "Board Support Package" ayrı bir
 proje türüydü, Vitis'te Platform Project'in içinde.
 
 ## 79.2 `xparameters.h`: adresin yazılıma geçtiği yer
@@ -157,7 +157,7 @@ kez anahtarları soruyor — konumu saatte belki birkaç kez değişen
 anahtarları. Bu sırada başka hiçbir iş yapamıyor.
 
 Çözüm, IP'ye haber verme yolu açmaktır: AXI GPIO'nun kesme çıkışı
-`IRQ_F2P` üzerinden PS'in GIC'ine bağlanır, işlemci uyur, yalnızca
+`IRQ_F2P` üzerinden PS'nin GIC'sine bağlanır, işlemci uyur, yalnızca
 anahtar değiştiğinde uyanır. Bölüm 76.4'teki depo taramasında `IRQ_F2P`
 portunun sekiz yerde kullanıldığını görmüştük — o kullanımlar serinin
 ilerleyen derslerinde geliyor.
@@ -217,7 +217,7 @@ farklı gerçeklemesi:
 | Gecikme | 10 ns | ~mikrosaniye |
 | PL kaynağı | 8 FF, 17 I/O | AXI GPIO + Interconnect + Reset |
 | İşlemci yükü | Yok | %100 (polling) |
-| Saat kaynağı | Kart osilatörü (Y9) | PS'ten `FCLK_CLK0` |
+| Saat kaynağı | Kart osilatörü (Y9) | PS'den `FCLK_CLK0` |
 | Değişiklik maliyeti | Yeniden sentez (dakikalar) | Yeniden derleme (saniyeler) |
 
 Son satır ikinci aşamanın tek gerçek üstünlüğü — ve bütün mesele o.

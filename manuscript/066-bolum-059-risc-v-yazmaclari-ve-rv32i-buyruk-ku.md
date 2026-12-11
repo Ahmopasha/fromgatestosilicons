@@ -6,9 +6,9 @@ yararlar ve toplamda kaç buyruk var.**
 
 ## 59.1 Yazmaç adları: ABI sözleşmesi
 
-RISC-V'de 32 genel amaçlı yazmaç var ve donanım açısından hepsi
+RISC-V'te 32 genel amaçlı yazmaç var ve donanım açısından hepsi
 birbirinin aynı — `x0` dışında. Ama derleyiciler ve işletim sistemleri
-bunlara **rol** atamış; bu roller ISA'nın değil, ABI'nin (Application
+bunlara **rol** atamış; bu roller ISA'nın değil, ABI'nın (Application
 Binary Interface) parçası.
 
 Slayttaki tablo:
@@ -52,7 +52,7 @@ durumuna geri döner.
 
 ## 59.2 RV32I neden "modüler"
 
-Slayt, RISC-V kitabından bir bölüm aktararak RV32I'ın ne olduğunu
+Slayt, RISC-V kitabından bir bölüm aktararak RV32I'nın ne olduğunu
 anlatıyor. Özeti:
 
 RISC-V, önceki neredeyse bütün ISA'ların aksine **modülerdir**.
@@ -79,7 +79,7 @@ arttı, çünkü dondurulmuş bir çekirdeği yoktu.
 
 ## 59.3 Tam liste: 47 buyruk
 
-Slaytlar RV32I'ın bütün buyruklarını kodlamalarıyla birlikte iki
+Slaytlar RV32I'nın bütün buyruklarını kodlamalarıyla birlikte iki
 tabloda veriyor. Hoca videoda bunları kategorilere ayırıp sayıyor ve
 toplamın 47 olduğunu gösteriyor. Sayım bu kitapta tablodan yeniden
 yapıldı:
@@ -297,7 +297,7 @@ veya 1 olarak yazar; dallanmaya gerek yok. `a=3, b=4` ile:
 ```
 
 Bu buyruk Bölüm 63'te `beq` dışındaki karşılaştırmaların nasıl
-kurulduğunu anlamak için önemli olacak: RISC-V'de "küçüktür"
+kurulduğunu anlamak için önemli olacak: RISC-V'te "küçüktür"
 sonucunu bir yazmaca koymak ile dallanma iki ayrı iştir.
 
 ### Döngüler — slaytta var, depoda yok
@@ -325,7 +325,7 @@ Hocanın sözlü vurgusu tam bu noktada: RV32I'da çarpma donanımı yok
 geliyor. Dört bit sola kaydırmak 2⁴ = 16 ile çarpmaktır. Bölüm 43.3'te
 kural olarak öğrendiğimiz şeyin derleyici tarafındaki karşılığı bu.
 
-İkincisi, `j while` satırı bir **sözde-buyruktur**; RV32I'ın 47
+İkincisi, `j while` satırı bir **sözde-buyruktur**; RV32I'nın 47
 buyruğu arasında `j` yoktur. Bölüm 60'ın konusu.
 
 **`for` döngüsü** — 0'dan 9'a toplama:
@@ -405,7 +405,7 @@ Intel (x86) ve ARM mimarileri kapalı ve lisanslıdır; bu mimarileri
 kullanarak işlemci tasarlayıp satmak telif ödemeyi gerektirir.
 RISC-V bu telif yükünü ortadan kaldırır — **ama ücretsiz olan şey
 ISA şartnamesidir, işlemcinin kendisi değil.** Şartnameye göre bir
-işlemci tasarlamak, RTL'e dökmek, doğrulamak ve ürettirmek yine
+işlemci tasarlamak, RTL'ye dökmek, doğrulamak ve ürettirmek yine
 ticari şirketlerin işidir ve asıl maliyet oradadır.
 
 Bu ayrım Bölüm 56.4'teki IP çekirdeği tartışmasıyla aynı çizgide:
@@ -432,7 +432,7 @@ anlatılıyor.
   tablosu ve fonksiyon çağrısı örneği slayttadır. `x0`'ın
   sözde-buyruklardaki rolü ve caller/callee ayrımının yorumu bu
   kitabın eklemesidir.
-- **59.2** — s.5. RV32I'ın modülerliğine dair paragraf slaytta
+- **59.2** — s.5. RV32I'nın modülerliğine dair paragraf slaytta
   RISC-V kitabından alıntı olarak veriliyor; burada özetlenmiştir.
   Yöntem ve Kaynaklar bölümündeki 0.6 ve Bölüm 57.7 ile bağlantılar bu kitaba aittir.
 - **59.3** — s.6-8 (s.7-8 görsel olarak okundu). Buyruk tabloları

@@ -92,7 +92,7 @@ Hocanın uyarısı: aynı program, sırf donanım bilgisizliği yüzünden
 **yüzlerce kat** yavaş çalışabilir.
 
 Bu, Bölüm 47.7'deki denklemin ilginç bir köşesi. Buyruk sayısı aynı,
-CPI'ın "ideal" kısmı aynı — değişen tek şey bellek erişimlerinin ne
+CPI'nın "ideal" kısmı aynı — değişen tek şey bellek erişimlerinin ne
 kadarının önbellekten karşılandığı. Yazılımcının donanımı bilerek
 yazdığı kod, hiçbir buyruk eklemeden ya da çıkarmadan kat kat hızlı
 oluyor.

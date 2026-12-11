@@ -245,7 +245,7 @@ severity error;
 
 Hoca bu derste testbench dışında iki şey daha söylüyor; ikisi de kodda yok ama meslek bilgisi.
 
-**FPGA'i doldurma.** Tasarımın çipin LUT ve flip-flop kapasitesinin %60-70'ini geçmemeli. %90'lara çıkarsan Vivado'nun yerleştirme ve yönlendirme aşaması devasa zorlanır — saatlerce çalışıp sonunda hata verir. Ayrıca proje bugün küçük olsa bile beş yıl sonra yeni özellik istenir; kapasiteyi sınırda doldurmak kötü bir mühendislik kararıdır.
+**FPGA'yı doldurma.** Tasarımın çipin LUT ve flip-flop kapasitesinin %60-70'ini geçmemeli. %90'lara çıkarsan Vivado'nun yerleştirme ve yönlendirme aşaması devasa zorlanır — saatlerce çalışıp sonunda hata verir. Ayrıca proje bugün küçük olsa bile beş yıl sonra yeni özellik istenir; kapasiteyi sınırda doldurmak kötü bir mühendislik kararıdır.
 
 **Pin uyumluluğu.** Kart tasarlarken bir çip seçtiğinde (örneğin Artix-7 15T), aynı fiziksel pakete sahip daha büyük bir model (35T, 50T) var mı diye Xilinx dokümanlarından bak. İleride alan yetmezse kartı baştan üretmek yerine sadece çipi söküp üst modeli takarsın.
 

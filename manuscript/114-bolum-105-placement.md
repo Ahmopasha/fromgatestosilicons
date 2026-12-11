@@ -26,7 +26,7 @@ Videodaki üç adımlı anlatım doğru ✔. Kayda değer bir dördüncü adım 
 var ve Bölüm 103'e doğrudan bağlanıyor: yerleştirme biter bitmez
 **tahmini kablo gecikmeleriyle STA çalışıyor** (`-estimate_placement`).
 
-Bölüm 103.6'da sentez sonrası SDF'te bütün `(INTERCONNECT ...)`
+Bölüm 103.6'da sentez sonrası SDF'de bütün `(INTERCONNECT ...)`
 satırlarının sıfır olduğunu görmüştük — sebebi hücrelerin koordinatı
 olmamasıydı. Burada koordinatlar belirlendi, dolayısıyla OpenSTA artık
 mesafeden yola çıkıp kablo gecikmesi **tahmin edebiliyor**. Hâlâ gerçek

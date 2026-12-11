@@ -18,7 +18,7 @@ dışarı verir.
 ## 11.2 Boru Hattı: Uzun Kombinasyonel Yolu Bölmek
 
 İki flip-flop arasındaki kombinasyonel blok ne kadar büyükse (hesaplama
-o kadar uzun sürer), veri bir sonraki FF'in girişine o kadar geç
+o kadar uzun sürer), veri bir sonraki FF'un girişine o kadar geç
 ulaşır — bu da saat frekansını sınırlar (**setup time** penceresine
 sığmak zorunda). Çözüm: yolu tek bir dev blok yerine, aralarına ekstra
 flip-flop'lar serpiştirilmiş daha küçük parçalara bölmek —

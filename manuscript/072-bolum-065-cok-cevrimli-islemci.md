@@ -250,7 +250,7 @@ sürüyor. Adımlara bölmenin bedeli, her adıma eklenen
 Çok çevrimli tasarım ne zaman kazanır? Bileşen gecikmeleri çok daha
 dengesiz olduğunda — örneğin bellek erişimi diğer her şeyden çok daha
 yavaşsa. Klasik ders kitabı örneklerinde durum böyledir. Bu sayılarla
-kazanabilmesi için CPI'ın **43.50'nin altında** kalması gerekirdi;
+kazanabilmesi için CPI'nın **43.50'nin altında** kalması gerekirdi;
 ara yazmaç yükü sayılmasa bile (periyot 200 ps) sınır **44.75**
 olurdu.
 
@@ -273,7 +273,7 @@ olurdu.
 > tasarım, o bölmeyi yapan adımdır.
 >
 > Bölüm 66'da göreceğimiz gibi boru hattı, çok çevrimli tasarımın
-> kısa periyodunu korurken CPI'ı tekrar 1'e yaklaştırır — yani iki
+> kısa periyodunu korurken CPI'yı tekrar 1'e yaklaştırır — yani iki
 > mimarinin iyi yanlarını birleştirir.
 
 Bu hesap ve yorum bu kitabın eklemesidir; ders bu karşılaştırmayı
@@ -325,6 +325,6 @@ Kitabın Bölüm 48–52'de kurduğu iki yapı taşı — yazmaç (Bölüm 50.4)
   alınmıştır. "Boru hattına köprü" gerekçesi **hocanın sözlü
   anlatımından**.
 - **65.6** — Denetimin FSM'ye dönüştüğü tespiti bu kitabın
-  eklemesidir; slaytlarda çok çevrimli denetim FSM'i ayrıca
+  eklemesidir; slaytlarda çok çevrimli denetim FSM'si ayrıca
   çizilmemiştir.
 - **Kod durumu:** Depoda kod **yok** (—).

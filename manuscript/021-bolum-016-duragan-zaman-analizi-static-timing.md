@@ -20,7 +20,7 @@ gerçek bir fiziksel kısıt — soyut bir mühendislik kuralı değil.
 ## 16.2 Zamanlama Yolu: Launch Edge, Latch Edge
 
 İki flip-flop arasındaki senkron veri yolu: **launch edge** (veriyi
-gönderen FF'in saat kenarı) ile **latch edge** (alıcı FF'in veriyi
+gönderen FF'un saat kenarı) ile **latch edge** (alıcı FF'un veriyi
 yakaladığı saat kenarı) arasında veri, bir kombinasyonel blok ve
 kablolama üzerinden akar. Bu yolun ne kadar sürebileceği iki kısıtla
 sınırlanır: **Setup Time** (veri, alıcı kenardan ÖNCE ne kadar süre
@@ -74,8 +74,8 @@ kıyasladığı mühendislik maliyeti farkı bu.
 Sinyal 0V veya besleme voltajı (örn. 5V) yerine ara bir değerde (örn.
 2.5V) askıda kaldığında flip-flop hangi yöne karar vereceğini
 bilemez — bu **metastable** durum, tam olarak setup/hold ihlalinin
-fiziksel sonucu. Hocanın notu: bu askıdaki sinyal bir sonraki FF'e
-iletilirse, o FF de karar veremez — hata bir FF'ten diğerine sıçrayarak
+fiziksel sonucu. Hocanın notu: bu askıdaki sinyal bir sonraki FF'a
+iletilirse, o FF de karar veremez — hata bir FF'tan diğerine sıçrayarak
 tüm çipi kilitleyebilir (kendi tasarımlarında yaşadığı bir tecrübe
 olarak aktarıyor).
 

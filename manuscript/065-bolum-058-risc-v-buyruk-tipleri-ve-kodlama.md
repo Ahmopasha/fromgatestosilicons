@@ -116,7 +116,7 @@ Slayt burada bir problem kuruyor.
 Yazılımda dizi (array) yapıları sıkça kullanılır. Dizi elemanları
 bellekte durur ve üzerlerinde işlem yapabilmek için önce yazmaç
 dosyasına getirilmeleri (load) gerekir. Load için bellek adresi
-verilmelidir ve RISC-V'de bellek adresi **bir yazmaç artı bir offset**
+verilmelidir ve RISC-V'te bellek adresi **bir yazmaç artı bir offset**
 biçiminde verilir:
 
 ```asm

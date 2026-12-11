@@ -2,7 +2,7 @@
 
 ## 5.1 Programlanabilir Mantık Aileleri: PLA → PAL → CPLD → FPGA
 
-FPGA'den (1985) önce de programlanabilir mantık vardı:
+FPGA'dan (1985) önce de programlanabilir mantık vardı:
 
 - **PLA (Programmable Logic Array):** hem AND hem OR düzlemi programlanabilir.
   SoP formda herhangi bir fonksiyon bağlanabilir. Örnek: `F1=m0+m1+m6`,
@@ -17,10 +17,10 @@ FPGA'den (1985) önce de programlanabilir mantık vardı:
   yapılandırılabilir mantık bloğu (LUT tabanlı) ve zengin bir ara bağlantı
   ağı.
 
-## 5.2 FPGA'in Yapı Taşı: Look-Up Table (LUT)
+## 5.2 FPGA'nın Yapı Taşı: Look-Up Table (LUT)
 
-**Kilit fikir:** bir LUT, mantıksal olarak küçük bir RAM'dir. Giriş
-sinyalleri RAM'in *adres* bitleri olarak davranır; RAM'in içeriği ise
+**Kilit fikir:** bir LUT, mantıksal olarak küçük bir RAM'dır. Giriş
+sinyalleri RAM'ın *adres* bitleri olarak davranır; RAM'ın içeriği ise
 gerçekleştirilecek fonksiyonun *doğruluk tablosu*dur. FPGA konfigüre
 edilirken bu RAM içeriği, fonksiyonun doğruluk tablosuna göre yüklenir.
 
@@ -48,14 +48,14 @@ maliyeti fonksiyonun *içeriğine* değil sadece *giriş sayısına* bağlıdır
 FPGA, savunma ve istihbarat uygulamalarındaki rolü nedeniyle ihracat
 kontrollerine tabi stratejik bir teknoloji sayılıyor. Hocanın verdiği
 örnek: ABD, 2020'de Huawei'nin (5G altyapı çalışmaları bağlamında)
-Xilinx FPGA'lerine erişimini kısıtladı. Pazarın büyük kısmı hâlâ iki
+Xilinx FPGA'larına erişimini kısıtladı. Pazarın büyük kısmı hâlâ iki
 Amerikan firmasının elinde: Xilinx (şimdi AMD) ve Altera (şimdi Intel).
 
-## 5.4 Önemli Not: Sadeleştirme FPGA'de Neden Önemsiz (ASIC'te Hâlâ Önemli)
+## 5.4 Önemli Not: Sadeleştirme FPGA'da Neden Önemsiz (ASIC'te Hâlâ Önemli)
 
 **Bölüm 3–4'e bir ek/düzeltme değil, kritik bir netleştirme:** oradaki
 "sadeleştirme = daha az alan/güç" motivasyonu SKY130/OpenLane
-(bkz. 3.1) üzerinden, yani **ASIC** bağlamında verilmişti. FPGA'de durum
+(bkz. 3.1) üzerinden, yani **ASIC** bağlamında verilmişti. FPGA'da durum
 farklı — slaytın kendi ifadesiyle:
 
 > "Vivado sentezleyici, F2 fonksiyonunu 3 girişli bir LUT ile
@@ -65,7 +65,7 @@ farklı — slaytın kendi ifadesiyle:
 Yani Bölüm 3.4'teki `F2 = x'y'z+x'yz+xy'` (3 AND + 1 OR, 4 kapı) ile
 sadeleştirilmiş hâli `x'z+xy'` (2 AND + 1 OR, 3 kapı) — **FPGA hedefinde
 ikisi de aynı tek LUT'u kaplar**, sentezleyici ikisini de aynı 8-bit LUT
-içeriğine indirger. K-Map/cebirsel sadeleştirme çabası FPGA'de kaybolmuyor
+içeriğine indirger. K-Map/cebirsel sadeleştirme çabası FPGA'da kaybolmuyor
 değil, ama kazanımı LUT'un giriş sayısını aşan büyük fonksiyonlarda ortaya
 çıkıyor (o zaman birden fazla LUT ve aralarında yönlendirme gerekir).
 **ASIC'te ise bu ayrım yok** — orada her kapı gerçekten fiziksel alan

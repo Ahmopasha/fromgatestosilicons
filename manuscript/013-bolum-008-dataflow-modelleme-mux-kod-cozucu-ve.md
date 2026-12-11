@@ -105,7 +105,7 @@ Repodaki `tb_decoder_2_4.v` ile derleyip çalıştırdım, hatasız.
 
 **Hocanın notu, önemli bir uyarı:** Verilog'daki her aritmetik operatörü
 yazmak mümkün ama her biri gerçek donanıma dökülmüyor. Toplama/çıkarma
-(`+`/`-`) için FPGA'de doğrudan donanımsal destek var (bkz. Bölüm 8.3).
+(`+`/`-`) için FPGA'da doğrudan donanımsal destek var (bkz. Bölüm 8.3).
 Ama mod alma (`%`), üs alma (`**`) ve bölme (`/`) çoğu zaman ya hiç
 sentezlenemiyor (not synthesizable) ya da devasa, yavaş bir kapı/gecikme
 israfına yol açıyor. Pratik sonuç: bu operatörleri görürseniz durup

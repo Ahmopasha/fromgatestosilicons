@@ -33,8 +33,8 @@ kaça sığar" sorusu tekrar tekrar gelecek ve payda hep bu tablo olacak.
 Özellikle 220 DSP dilimi ve 140 BRAM bloğu, hızlandırıcı tasarımında
 gerçek bir üst sınır.
 
-Bir ölçek notu: XC7Z020'nin PL'i Artix-7 sınıfı. Ailenin üst ucundaki
-XC7Z045 aynı PS'e sahip ama 218.600 LUT ve 900 DSP taşıyor — yani PS
+Bir ölçek notu: XC7Z020'nin PL'si Artix-7 sınıfı. Ailenin üst ucundaki
+XC7Z045 aynı PS'ye sahip ama 218.600 LUT ve 900 DSP taşıyor — yani PS
 tarafı değişmezken PL dört katına çıkabiliyor. Zynq ailesinde ölçeklenen
 şey işlemci değil, doku.
 
@@ -51,7 +51,7 @@ ZedBoard'daki XC7Z020 için:
 | L1 önbellek | Çekirdek başına 32 KB buyruk + 32 KB veri, 4-yollu |
 | L2 önbellek | 512 KB, 8-yollu, iki çekirdek arasında paylaşımlı |
 | Çip içi bellek (OCM) | 256 KB, çift portlu, PL'den de erişilebilir |
-| DMA | 8 kanal (4'ü PL'e ayrılmış) |
+| DMA | 8 kanal (4'ü PL'ye ayrılmış) |
 | Uzantılar | NEON SIMD, tek/çift duyarlıklı kayan nokta birimi |
 
 ZedBoard'daki çip -1 hız sınıfında, yani ARM çekirdekleri 667 MHz üst
@@ -60,7 +60,7 @@ sınırında.
 Bu tablodaki iki satır ileride özellikle önemli olacak. **256 KB OCM**,
 Ders 14 ve 15'teki bellek başarımı karşılaştırmalarının üç yarışmacısından
 biri (diğerleri DDR3 ve BRAM). **8 kanallı DMA denetleyicisi**, Ders 14'ün
-konusu olan PS DMA'nın ta kendisi — ve dördünün PL'e ayrılmış olması,
+konusu olan PS DMA'nın ta kendisi — ve dördünün PL'ye ayrılmış olması,
 o dersteki tasarımın neden öyle kurulduğunu açıklıyor.
 
 ## 75.4 Kart üzerindeki kaynaklar
@@ -102,7 +102,7 @@ yöntemi tam olarak bu.
 
 İki saat girişinin ayrı olması da tesadüf değil: PS ve PL ayrı güç ve saat
 alanlarındadır. PS, PL kapalıyken çalışabilir; nitekim boot sırası da
-budur — önce işlemci açılır, PL'i sonra işlemci yapılandırır.
+budur — önce işlemci açılır, PL'yi sonra işlemci yapılandırır.
 
 ## 75.5 FMC: genişleme konektörü ve bir uyum tuzağı
 
@@ -158,9 +158,9 @@ Devices'ın kendi sürücü belgeleri de bu kartın ZedBoard ile birlikte
 
 Bu kart serinin ilerleyen derslerinde kullanılmıyor; videoda gösterilme
 sebebi, FMC'nin ne işe yaradığını somutlaştırmak. Yine de niçin böyle bir
-kartın Zynq'e takıldığı öğretici: 5 MSPS'te 18 bitlik veri, saniyede 90
+kartın Zynq'e takıldığı öğretici: 5 MSPS'de 18 bitlik veri, saniyede 90
 Mbit ham akış demektir. Bunu bir işlemcinin `for` döngüsüyle karşılamak
-mümkün değil; veriyi PL yakalar, tamponlar, belki ön işler, sonra PS'e
+mümkün değil; veriyi PL yakalar, tamponlar, belki ön işler, sonra PS'ye
 teslim eder. Serinin geri kalanı — AXI, DMA, AXI-Stream — tam olarak bu
 teslimatın nasıl yapılacağını anlatıyor.
 

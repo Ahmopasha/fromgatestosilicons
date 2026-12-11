@@ -263,7 +263,7 @@ for p in bitvis_vip_axilite/src/axilite_bfm_pkg.vhd \
 done
 ```
 
-> **Tuzak:** UART BFM'i `bitvis_uart/` klasöründe değil
+> **Tuzak:** UART BFM'si `bitvis_uart/` klasöründe değil
 > **`bitvis_vip_uart/`** klasöründedir. UVVM ağacında ikisi de var ve
 > birincisinde bu dosya bulunmuyor.
 

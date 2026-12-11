@@ -1,6 +1,6 @@
 # Bölüm 67 — Boru Hattı Tehlikeleri (Hazards)
 
-Bölüm 66 boru hattının teorik CPI'ını 1 olarak verdi ve sonunda bir
+Bölüm 66 boru hattının teorik CPI'sını 1 olarak verdi ve sonunda bir
 uyarı koydu: pratikte bu imkânsız. Bu bölüm neden imkânsız olduğunu
 ve ne kadar kurtarılabildiğini işliyor.
 
@@ -245,7 +245,7 @@ mikromimariyi bilirse daha iyi kod üretir.** Bölüm 57.8'de hocanın
 "yazılımcı neden donanım bilsin" argümanı, Bölüm 63.2'deki
 derleyici/mikromimari sorumluluk paylaşımı ve burası aynı şeyi
 söylüyor. Bölüm 47.7'deki denklemde derleyici buyruk sayısını
-değiştirmeden **CPI'ı** iyileştiriyor.
+değiştirmeden **CPI'yı** iyileştiriyor.
 
 ## 67.4 Kontrol tehlikesi
 
@@ -417,7 +417,7 @@ Yine de mesaj net ve dersin geri kalanına bağlanıyor: boru hattı
 tasarımının başarımı, **dallanma tahmininin isabetine** çok duyarlı.
 Yöntem ve Kaynaklar bölümünde görüldüğü gibi superscalar ve out-of-order execution
 konuları dönem içinde syllabus'tan düşmüştü; o konuların tamamı bu
-tablodaki CPI'ı 1'in altına indirme çabasıdır.
+tablodaki CPI'yı 1'in altına indirme çabasıdır.
 
 ---
 

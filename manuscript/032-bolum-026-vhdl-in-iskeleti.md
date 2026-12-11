@@ -1,4 +1,4 @@
-# Bölüm 26 — VHDL'in İskeleti
+# Bölüm 26 — VHDL'nin İskeleti
 
 ## 26.1 İlk proje
 
@@ -36,7 +36,7 @@ Serideki en küçük tasarım. Ders 6'daki `half_adder` ile aynı iskelet.
 
 | Aşama | Ne yapar | Sende karşılığı |
 |---|---|---|
-| **Synthesis** | VHDL'i LUT ve flip-flop'lara çevirir | Yok — GHDL sentez yapmaz |
+| **Synthesis** | VHDL'yi LUT ve flip-flop'lara çevirir | Yok — GHDL sentez yapmaz |
 | **Implementation** | Bu elemanları çipteki fiziksel slice'lara yerleştirir (placement) ve aralarını kablolar (routing) | Yok |
 | **Generate Bitstream** | Çipe yüklenecek `.bit` dosyasını üretir | Yok, gerekmiyor |
 | **Simulation** | Tasarımı testbench ile doğrular | **`ghdl -r`** — senin ana aracın |
@@ -158,7 +158,7 @@ Daha uzun, ama sayının işaretli mi işaretsiz mi olduğunu **sen** söylüyor
 
 **`use IEEE.STD_LOGIC_TEXTIO.ALL;`** — Kodda yorum satırı olarak duruyor. Dosya okuma/yazma için; sadece simülasyonda anlamlı, sentezlenmez. Ders 45'te asıl kullanımını göreceksin.
 
-**`signal s0 : ... := x"00";`** — `x"00"` onaltılık gösterim, `"00000000"` ile aynı. Sinyale ilk değer atamak FPGA'de gerçekten çalışır (bitstream yüklenirken flip-flop'lar bu değerle başlar). ASIC'te çalışmaz; orada reset sinyali şarttır. Bu yüzden ASIC dünyasından gelenler bu alışkanlığı yadırgar.
+**`signal s0 : ... := x"00";`** — `x"00"` onaltılık gösterim, `"00000000"` ile aynı. Sinyale ilk değer atamak FPGA'da gerçekten çalışır (bitstream yüklenirken flip-flop'lar bu değerle başlar). ASIC'te çalışmaz; orada reset sinyali şarttır. Bu yüzden ASIC dünyasından gelenler bu alışkanlığı yadırgar.
 
 **`if (s0 > 20)`** — 8-bitlik bir vektörü tam sayıyla karşılaştırıyor. Yine `std_logic_unsigned` sayesinde. Karşılaştırma **işaretsiz** yapılır: `"11111111"` burada 255'tir, −1 değil.
 

@@ -94,7 +94,7 @@ açar.
 | `VERILOG_FILES` | Verilog dosyalarının yolu, boşlukla ayrılmış |
 | `CLOCK_PERIOD` | Saat periyodu, nanosaniye |
 | `CLOCK_PORT` | STA'da kullanılacak saat portunun adı |
-| `CLOCK_NET` | CTS'te kök saat tamponuna giren netin adı |
+| `CLOCK_NET` | CTS'de kök saat tamponuna giren netin adı |
 
 Videoda dördü ayarlanıyor; `CLOCK_NET` geçmiyor. Pratikte akış yine de
 çalışır, çünkü `CLOCK_PERIOD` için `configuration/general.tcl`'de

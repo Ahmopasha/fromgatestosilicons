@@ -23,7 +23,7 @@ kalabiliyor. Bazı programlar için ana bellek bile yetmiyor ve ondan
 çok daha yavaş olan sabit diskten veri getirmek gerekiyor.
 
 Hocanın sözlü olarak verdiği sayı bunu somutlaştırıyor: 2 GHz'lik bir
-işlemcinin periyodu 0.5 ns; DRAM'den bir veri getirmek 50 ns sürüyor.
+işlemcinin periyodu 0.5 ns; DRAM'dan bir veri getirmek 50 ns sürüyor.
 
 ```
 50 ns / 0.5 ns = 100 saat çevrimi
@@ -103,13 +103,13 @@ Slayt dördünü de ayrı ayrı tanıtıyor.
 
 ### SRAM — Static Random Access Memory
 
-En pahalı ve en hızlı bellek teknolojisi. DRAM'e göre bit başına daha
+En pahalı ve en hızlı bellek teknolojisi. DRAM'a göre bit başına daha
 fazla alan kaplar. **İşlemci içindeki yazmaç dosyası ve çip içindeki
-önbellek SRAM'den yapılır.**
+önbellek SRAM'dan yapılır.**
 
 Bu cümle kitabın önceki bölümlerine bağlanıyor: Bölüm 63.3'te
 "Register File, 2 okuma 1 yazma portlu küçük bir bellek olacak"
-denmişti — o bellek SRAM'dir.
+denmişti — o bellek SRAM'dır.
 
 Slayttaki hücre şeması **6 transistörlü (6T)** yapıyı gösteriyor,
 `WL` (word line) ve `BL` (bit line) hatlarıyla. Yanında Apple iPad
@@ -118,11 +118,11 @@ düzenli, açık renkli bloklar SRAM dizileridir.
 
 ### DRAM — Dynamic Random Access Memory
 
-SRAM'e göre daha ucuz ama daha yavaş. Bit başına daha az alan kaplar.
+SRAM'a göre daha ucuz ama daha yavaş. Bit başına daha az alan kaplar.
 **Ana bellek DRAM ile yapılır.**
 
 "Dinamik" denmesinin sebebi slaytta yazıyor: belirli bir periyotta
-sürekli güç verilerek **refresh** edilmesi gerekiyor. SRAM'de böyle
+sürekli güç verilerek **refresh** edilmesi gerekiyor. SRAM'da böyle
 bir mekanizmaya gerek yok.
 
 Hocanın sözlü olarak açtığı gerekçe, iki teknoloji arasındaki bütün
@@ -134,7 +134,7 @@ farkları tek bir hücre yapısına indiriyor:
 | DRAM | **1 transistör + 1 kapasitör** (1T1C) | Az yer kaplar → ucuz, yüksek kapasite, yavaş, refresh gerekir |
 
 Kapasitörün yükü zamanla sızdığı için periyodik olarak yenilenmesi
-gerekiyor — DRAM'in hem "dinamik" adının hem yavaşlığının sebebi bu.
+gerekiyor — DRAM'ın hem "dinamik" adının hem yavaşlığının sebebi bu.
 
 Altı transistöre karşı bir transistör: silikon alanı farkı, tablodaki
 33 katlık fiyat farkının fiziksel karşılığı.

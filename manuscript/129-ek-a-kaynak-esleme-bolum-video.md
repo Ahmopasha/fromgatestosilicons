@@ -29,7 +29,7 @@ değil, küme düzeyindedir.
 | 10 | Ardışıl Devrelere Giriş: Latch ve Flip-Flop | 11 | bölüm sonu kaynak notu |
 | 11 | Sonlu Durum Makineleri (FSM): Giriş, Mealy ve Moore | 12 | bölüm sonu kaynak notu |
 | 12 | FSM Devre Analizi ve Sayaçlar (Counters) | 13 | bölüm sonu kaynak notu |
-| 13 | FSM'i Verilog'a Dökmek: Üç Bloklu Şablon | 14 | bölüm sonu kaynak notu |
+| 13 | FSM'yi Verilog'a Dökmek: Üç Bloklu Şablon | 14 | bölüm sonu kaynak notu |
 | 14 | ASM/ASMD: Algoritmik Durum Makineleri ve Veri Yolu | 15 | bölüm sonu kaynak notu |
 | 15 | ASMD Devam: Öncelik Mantığı ve Kayan Ortalama Filtre | 16 | bölüm sonu kaynak notu |
 | 16 | Durağan Zaman Analizi (Static Timing Analysis) | 17 | bölüm sonu kaynak notu |
@@ -47,7 +47,7 @@ değil, küme düzeyindedir.
 |:---|:--------------------|:-----|:----------|
 | 24 | Kartsız kurulum | — | — |
 | 25 | Zemin | 1, 2, 8 | bölüm/altbölüm başlığı |
-| 26 | VHDL'in İskeleti | 3, 4, 5 | bölüm/altbölüm başlığı |
+| 26 | VHDL'nin İskeleti | 3, 4, 5 | bölüm/altbölüm başlığı |
 | 27 | Hiyerarşi ve Doğrulama | 6, 7 | bölüm/altbölüm başlığı |
 | 28 | Kombinasyonel ve Ardışıl Mantık | 9, 10 | bölüm/altbölüm başlığı |
 | 29 | Durum Makineleri | 11, 12, 13, 14, 15 | bölüm/altbölüm başlığı |
@@ -105,7 +105,7 @@ değil, küme düzeyindedir.
 
 | Bölüm | Başlık | Video | Eşleme kaynağı |
 |:---|:--------------------|:-----|:----------|
-| 74 | Neden Zynq? FPGA'den SoC'a | 1, 2 | kitabın bölüm haritası (kısım düzeyinde) |
+| 74 | Neden Zynq? FPGA'dan SoC'a | 1, 2 | kitabın bölüm haritası (kısım düzeyinde) |
 | 75 | ZedBoard: Geliştirme Kartının Künyesi | 1, 2 | kitabın bölüm haritası (kısım düzeyinde) |
 | 76 | Zynq-7000 Mimarisi: PS ve PL | 1, 2 | kitabın bölüm haritası (kısım düzeyinde) |
 | 77 | Aşama 1: İşlemcisiz Tasarım (Saf PL) | 3, 4, 5, 6, 7 | kitabın bölüm haritası (kısım düzeyinde) |
@@ -116,11 +116,11 @@ değil, küme düzeyindedir.
 | 82 | AXI: Protokolün Kendisi | 8, 9 | kitabın bölüm haritası (kısım düzeyinde) |
 | 83 | AXI4-Full Custom IP: Burst ve UART | 8, 9 | kitabın bölüm haritası (kısım düzeyinde) |
 | 84 | Zynq Nasıl Ayağa Kalkar | 10, 11 | kitabın bölüm haritası (kısım düzeyinde) |
-| 85 | QSPI'den Kalıcı Boot | 10, 11 | kitabın bölüm haritası (kısım düzeyinde) |
+| 85 | QSPI'dan Kalıcı Boot | 10, 11 | kitabın bölüm haritası (kısım düzeyinde) |
 | 86 | Linker Script ve Bellek Haritası | 12, 13, 14, 15 | kitabın bölüm haritası (kısım düzeyinde) |
 | 87 | DMA: Veriyi İşlemcinin Sırtından Almak | 12, 13, 14, 15 | kitabın bölüm haritası (kısım düzeyinde) |
 | 88 | PS DMA ile Ölçüm: DDR, OCM, BRAM | 12, 13, 14, 15 | kitabın bölüm haritası (kısım düzeyinde) |
-| 89 | AXI CDMA: DMA'yı PL'e Taşımak | 12, 13, 14, 15 | kitabın bölüm haritası (kısım düzeyinde) |
+| 89 | AXI CDMA: DMA'yı PL'ye Taşımak | 12, 13, 14, 15 | kitabın bölüm haritası (kısım düzeyinde) |
 | 90 | AXI-Stream FIFO ve ILA ile Hata Ayıklama | 16, 17 | kitabın bölüm haritası (kısım düzeyinde) |
 | 91 | Kendi AXI-Stream IP'n: Aritmetik Yardımcı İşlemci | 16, 17 | kitabın bölüm haritası (kısım düzeyinde) |
 | 92 | Kapanış: Kaynaklardaki Hatalar ve Bu Kitabın Yöntemi | — | kitabın bölüm haritası (kısım düzeyinde) |

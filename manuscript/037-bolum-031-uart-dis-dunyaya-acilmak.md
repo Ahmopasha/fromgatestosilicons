@@ -1,6 +1,6 @@
 # Bölüm 31 — UART: Dış Dünyaya Açılmak
 
-Ders 15'e kadar yapılan her şey kartın içine kapalıydı — LED, switch, 7-segment. UART, FPGA'in bilgisayarla konuştuğu ilk köprü. Serinin geri kalanında Block RAM, SPI ve I2C derslerinin hepsinde bu modül tekrar karşına çıkacak.
+Ders 15'e kadar yapılan her şey kartın içine kapalıydı — LED, switch, 7-segment. UART, FPGA'nın bilgisayarla konuştuğu ilk köprü. Serinin geri kalanında Block RAM, SPI ve I2C derslerinin hepsinde bu modül tekrar karşına çıkacak.
 
 ## 31.1 UART protokolü
 
@@ -148,7 +148,7 @@ Aynı hatayı Ders 19'da bir kez daha yapıyor. Bölüm 32'de ayrıntısını ya
 
 ### TX/RX pin karmaşası
 
-Kart şematiğini okurken dikkat: Digilent ve Xilinx dokümanlarında UART pin isimleri **bilgisayar tarafına göre** verilmiş. Şemadaki `TXD_IN` pini aslında FPGA'in *gönderdiği* pin. Yanlış bağlarsan haberleşme hiç çalışmaz.
+Kart şematiğini okurken dikkat: Digilent ve Xilinx dokümanlarında UART pin isimleri **bilgisayar tarafına göre** verilmiş. Şemadaki `TXD_IN` pini aslında FPGA'nın *gönderdiği* pin. Yanlış bağlarsan haberleşme hiç çalışmaz.
 
 Kartsız olduğun için bu seni etkilemiyor ama kural genel: bir arayüz belgesinde "TX" gördüğünde kimin perspektifinden yazıldığını sor.
 

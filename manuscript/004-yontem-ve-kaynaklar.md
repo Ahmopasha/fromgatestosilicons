@@ -134,7 +134,7 @@ izlediği yol).
 
 ### Syllabus dönem içinde iki kez değişmiş
 
-Her ders notu PDF'inin ilk sayfasında syllabus tekrar basıldığı için,
+Her ders notu PDF'sinin ilk sayfasında syllabus tekrar basıldığı için,
 programın dönem boyunca nasıl kaydığı izlenebiliyor. Üç ayrı sürüm var:
 
 | Sürüm | Nerede | Fark |

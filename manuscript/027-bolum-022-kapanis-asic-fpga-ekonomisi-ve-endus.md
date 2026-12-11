@@ -7,7 +7,7 @@ sohbeti. Bu kitap için de doğal bir kapanış noktası.
 
 Slaytın kendi tablosu, iki sütun hâlinde:
 
-| ASIC'e iten sebepler | FPGA'e iten sebepler |
+| ASIC'e iten sebepler | FPGA'ya iten sebepler |
 |---|---|
 | Düşük güç tüketimi | Pazara hızlı giriş (faster time to market) |
 | Düşük alan (footprint) | Sonradan programlanabilme |
@@ -17,13 +17,13 @@ Slaytın kendi tablosu, iki sütun hâlinde:
 
 Tek cümlede hocanın gerekçesi: 1.000 adetlik bir ürün için ASIC
 yaptırmak sizi batırır (maske maliyeti — NRE — milyonlarca dolar);
-ama bir cep telefonu gibi milyonlarca adet satacaksanız FPGA'in
+ama bir cep telefonu gibi milyonlarca adet satacaksanız FPGA'nın
 birim başına yüksek maliyeti sizi batırır, ASIC zorunlu hâle gelir.
 Slaytın kendi eşiği (>100.000 adet) bu iki ucun arasındaki kabaca
 kırılma noktası.
 
 Bu tablo, kitabın önceki iki farklı bölümde ayrı ayrı değindiği bir
-gerilimi tek çatı altında topluyor: Bölüm 5.4'ün "FPGA'de LUT önemli,
+gerilimi tek çatı altında topluyor: Bölüm 5.4'ün "FPGA'da LUT önemli,
 ASIC'te kapı önemli" ayrımı ile Bölüm 9.1'in "K-Map bugün pratikte
 kullanılmıyor ama neden öğreniyoruz" sorusu, aslında hep bu ASIC/FPGA
 ekonomik ayrımının farklı yüzleriydi.
@@ -72,7 +72,7 @@ Son videonun tekrarladığı, artık tamamlanmış syllabus — kitabın hangi
 8. Hafta   — RTL/ASMD tasarımları
 9. Hafta   — Durağan zaman analizi (STA)
    [Ara Sınav]
-10. Hafta  — Bellekler, FPGA'de RAM, OpenRAM
+10. Hafta  — Bellekler, FPGA'da RAM, OpenRAM
 11-12. Hafta — Boru hattı, FPGA/ASIC tasarım akışları
    [Final — Proje Teslimleri]
 ```

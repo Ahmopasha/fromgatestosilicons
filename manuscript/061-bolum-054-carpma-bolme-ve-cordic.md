@@ -1,16 +1,16 @@
 # Bölüm 54 — Çarpma, Bölme ve CORDIC
 
 Toplama ve çıkarma bir XOR kapısı farkıyla aynı devreye sığıyordu.
-Çarpma öyle değil: hem çok daha pahalı, hem de RV32I'ın temel buyruk
+Çarpma öyle değil: hem çok daha pahalı, hem de RV32I'nın temel buyruk
 kümesinde **hiç yok**. Bu bölüm, o maliyetin nereden geldiğini ve
-FPGA'lerin bu işi nasıl kolaylaştırdığını gösteriyor.
+FPGA'ların bu işi nasıl kolaylaştırdığını gösteriyor.
 
-## 54.1 Çarpmanın boyutu ve RISC-V'deki karşılığı
+## 54.1 Çarpmanın boyutu ve RISC-V'teki karşılığı
 
 Slaydın açılış tespiti temel bir kısıt: **32-bit × 32-bit = 64-bit.**
 Sonuç, çarpanların iki katı genişliktedir.
 
-Ama RISC-V'de yazmaçlar 32 bit. Bu yüzden `M` uzantısı çarpmayı tek
+Ama RISC-V'te yazmaçlar 32 bit. Bu yüzden `M` uzantısı çarpmayı tek
 bir buyruğa sığdırmak yerine dört ayrı buyruğa bölüyor:
 
 | Buyruk | Ne yazar | Operandlar |
@@ -126,7 +126,7 @@ Bölüm 53.3'te toplayıcılar için yaptığı deneyi, hoca çarpıcılar için
 de yapıyor — ve buradaki fark çok daha çarpıcı.
 
 `multu` iki kez sentezlenmiş: bir kez kaydır-topla gövdesiyle (saf
-LUT mantığı), bir kez `*` operatörüyle. İkincisinde Vivado, FPGA'in
+LUT mantığı), bir kez `*` operatörüyle. İkincisinde Vivado, FPGA'nın
 içindeki hazır **DSP** bloklarını kullanıyor.
 
 | Ölçüt | Kaydır-topla (LUT) | `*` operatörü (DSP) | Oran |
@@ -148,7 +148,7 @@ takas vardı: hız istiyorsan alan ver. Burada takas neredeyse yok —
 DSP kullanmak hem küçültüyor hem hızlandırıyor. Tek "maliyet", sınırlı
 sayıdaki DSP bloğundan dördünü harcamak (bu cihazda 240 tane var).
 
-Sebebi Bölüm 53.3'teki CARRY4 açıklamasıyla aynı: modern FPGA'ler saf
+Sebebi Bölüm 53.3'teki CARRY4 açıklamasıyla aynı: modern FPGA'lar saf
 mantık dizisi değildir; içlerinde çarpma, toplama ve biriktirme için
 tasarlanmış sabit fonksiyonlu **sert bloklar (hard blocks)** vardır.
 Sentez aracına `*` yazarak niyetinizi söylediğinizde bu blokları
@@ -262,7 +262,7 @@ ASIC ve FPGA projelerinde tasarımcının modülün gövdesine ya da
 satırı değiştirerek hedef teknolojiye uygun mimariyi seçmesini sağlar
 — 130 nm ASIC için bir gövde, Xilinx FPGA için başka bir gövde.
 
-Bölüm 53.3'teki CARRY4 bulgusu bu tezin kanıtı: `+` operatörü FPGA'de
+Bölüm 53.3'teki CARRY4 bulgusu bu tezin kanıtı: `+` operatörü FPGA'da
 en hızlısıydı, çünkü CARRY4 bloklarına eşleniyordu. ASIC'te böyle bir
 blok olmadığı için aynı sıralama geçerli olmayabilir. Aynı modülün
 iki gövdesi olması bu yüzden gereklidir.

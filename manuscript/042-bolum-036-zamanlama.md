@@ -69,4 +69,4 @@ Hocanın "hold time hatası çok kötü bir şeydir" demesinin sebebi bu.
 
 ### Clock distribution network
 
-Saat sinyali veri sinyalleri gibi gelişigüzel yönlendirilemez. FPGA'lerde saat için ayrılmış özel dağıtım ağları ve tamponlar vardır; amaçları skew'i mümkün olduğunca eşitlemek. Bu yüzden bir saat sinyalini normal mantıktan geçirmek (örneğin `and` ile kapatmak) kötü pratiktir — clock gating konusu Ders 33'ün soru bankasında da var.
+Saat sinyali veri sinyalleri gibi gelişigüzel yönlendirilemez. FPGA'larda saat için ayrılmış özel dağıtım ağları ve tamponlar vardır; amaçları skew'i mümkün olduğunca eşitlemek. Bu yüzden bir saat sinyalini normal mantıktan geçirmek (örneğin `and` ile kapatmak) kötü pratiktir — clock gating konusu Ders 33'ün soru bankasında da var.

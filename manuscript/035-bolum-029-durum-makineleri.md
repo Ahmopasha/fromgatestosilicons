@@ -170,7 +170,7 @@ end process;
 
 `switch1_prev`, `switch1`'in bir çevrim gecikmiş kopyası. İkisi karşılaştırıldığında geçişin tam bu çevrimde olduğu anlaşılıyor.
 
-Bu kalıbı Ders 23'te LFSR'ın `load_i` girişinde de göreceksin, UART ve SPI modüllerinde de. **VHDL'de en sık kullandığın üç kalıptan biri bu** — ötekiler saat tetiklemeli process ve iki-process handshake.
+Bu kalıbı Ders 23'te LFSR'nin `load_i` girişinde de göreceksin, UART ve SPI modüllerinde de. **VHDL'de en sık kullandığın üç kalıptan biri bu** — ötekiler saat tetiklemeli process ve iki-process handshake.
 
 Neden `rising_edge(signal_o)` yazamıyorsun? Çünkü `rising_edge` yalnızca saat sinyalleri için kullanılır. Veri sinyalinin kenarını yakalamak için saat alanında örnekleyip karşılaştırman gerekir. Bu, senkron tasarım metodolojisinin temel kuralı: **tek saat, her şey o saate göre.**
 
@@ -393,7 +393,7 @@ Ders 4'te konuştuğumuz şeyin canlı örneği. `c_timerlim` bir `integer`, `du
 
 **LED akım sınırı.** Hoca kartın kılavuzunu okuyup RGB LED'lerin %50'den fazla duty cycle ile sürülmemesi gerektiğini öğreniyor — aşırı akım çekip zarar görebiliyorlar. Kodu buna göre sınırlıyor. Kartın yok ama ders evrensel: **çevre birimini sürmeden önce datasheet'ini oku.**
 
-**Çarpma pahalıdır.** `(c_timerlim/100)*CONV_INTEGER(duty_cycle_i)` satırındaki çarpma donanımda ucuz değil. Vivado bunun için LUT yerine özel **DSP bloklarını** tahsis ediyor — Ders 3'te bahsettiğim, Device görünümünde yeşil görünen bloklar. FPGA'de her çarpma bir DSP yer; sayıları sınırlı.
+**Çarpma pahalıdır.** `(c_timerlim/100)*CONV_INTEGER(duty_cycle_i)` satırındaki çarpma donanımda ucuz değil. Vivado bunun için LUT yerine özel **DSP bloklarını** tahsis ediyor — Ders 3'te bahsettiğim, Device görünümünde yeşil görünen bloklar. FPGA'da her çarpma bir DSP yer; sayıları sınırlı.
 
 **Registered output.** Hocanın "best practice" olarak vurguladığı kural: bir modülden dışarı ya da başka bir modüle giden çıkış sinyalini asla kombinasyonel bırakma, mutlaka bir flip-flop üzerinden geçir. Kombinasyonel çıkış LUT'un doğrudan pine gitmesi demek — glitch üretir ve zamanlama analizi zorlaşır.
 
@@ -411,4 +411,4 @@ gtkwave p.ghw
 
 `--stop-time` bayrağına dikkat: bu testbench kendini `assert failure` ile sonlandırmıyor, sonsuza kadar koşar. Simülasyonu sen durdurmalısın.
 
-GTKWave'de `pwm_o` ve `duty_cycle_i`'yi yan yana koy. Görmen gereken: duty cycle arttıkça `pwm_o`'nun 1'de geçirdiği sürenin oranla uzaması. Periyot sabit kalıyor, sadece doluluk değişiyor — PWM'in tanımı bu.
+GTKWave'de `pwm_o` ve `duty_cycle_i`'yi yan yana koy. Görmen gereken: duty cycle arttıkça `pwm_o`'nun 1'de geçirdiği sürenin oranla uzaması. Periyot sabit kalıyor, sadece doluluk değişiyor — PWM'nin tanımı bu.

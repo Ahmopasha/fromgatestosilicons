@@ -155,7 +155,7 @@ var: **Zero**.
 > RISC-V'in bu noktada ilginç bir tercihi var: `Zero` bir **bayrak
 > yazmacı (flag yazmaç) değildir.** x86 ve ARM'da karşılaştırma
 > sonuçları kalıcı bayraklara yazılır ve sonraki buyruklar onları
-> okur. RISC-V'de böyle bir yazmaç yoktur; `beq` karşılaştırmayı ve
+> okur. RISC-V'te böyle bir yazmaç yoktur; `beq` karşılaştırmayı ve
 > dallanmayı **tek buyrukta** yapar. Bölüm 44.3'te taşma (overflow)
 > için de aynı durum geçerliydi: RV32I taşma bayrağı üretmez, taşma
 > denetimini yazılıma bırakır.
@@ -172,18 +172,18 @@ nedir?
 Cevap: **buyruğu bellekten getirmek ve bir sonrakine geçmek.**
 
 Yedi buyruğun altısında (`beq` hariç) PC her seferinde **4
-artırılır.** Sebebi Bölüm 58.1'de kurulmuştu: RISC-V'de bütün
+artırılır.** Sebebi Bölüm 58.1'de kurulmuştu: RISC-V'te bütün
 buyruklar eşit uzunlukta ve 4 bayt.
 
 Slaydın kırmızıyla yazdığı not bu kararın bedelini gösteriyor:
 
 > RISC yerine CISC ISA kullanılsaydı, PC her zaman 4 artmayacaktı,
-> çünkü CISC'de buyruklar farklı uzunlukta olabiliyor.
+> çünkü CISC'te buyruklar farklı uzunlukta olabiliyor.
 
 Hocanın sözlü genişletmesi daha da somut: Intel gibi bir CISC işlemci
 tasarlansaydı buyrukların bazısı 1 bayt, bazısı 15 bayt olurdu. PC'nin
 kaç artacağını hesaplamak için devasa bir kontrol mantığı kurmak
-gerekirdi. RISC-V'de her buyruk sabit 4 bayt olduğu için donanım
+gerekirdi. RISC-V'te her buyruk sabit 4 bayt olduğu için donanım
 tasarımcısının işi çok kolaylaşıyor.
 
 Bu, Bölüm 57.6'daki RISC felsefesinin birinci maddesinin —
@@ -253,7 +253,7 @@ Slaydın not düştüğü ayrıntı: yazmaç dosyası 32 adet 32-bitlik
 yazmaçtan oluşacak ve 32 yazmaç olduğu için adresler **5 bit** ile
 ifade edilecek.
 
-Hocanın sözlü vurgusu bunu bir zorunluluk olarak koyuyor: RISC-V'de
+Hocanın sözlü vurgusu bunu bir zorunluluk olarak koyuyor: RISC-V'te
 32 yazmaç bulunduğu için donanımda bir adresi ifade etmek adına
 mecburen `log₂(32) = 5` bitlik bir adres çözücüye ihtiyaç var. Bu
 matematiksel zorunluluk buyruk kodlamasını da şekillendirmiş — Bölüm 58.1'deki `rs1`, `rs2`, `rd` alanlarının neden tam olarak 5 bit
@@ -411,7 +411,7 @@ uzantısı.
 - **63.3** — `lecture10.pdf` s.3-4 (görsel olarak okundu). Veriyolu
   gereklilikleri listesi ve denetim tanımı slayttadır. Blok şemadaki
   sinyal adları (Branch, ALU operation, MemWrite, MemRead, RegWrite,
-  Zero) şemadan okunmuştur. Port sayısı yorumu ve RISC-V'de bayrak
+  Zero) şemadan okunmuştur. Port sayısı yorumu ve RISC-V'te bayrak
   yazmacı bulunmadığına dair not bu kitabın eklemesidir.
 - **63.4** — s.5 (görsel olarak okundu). PC+4 gerekçesi ve CISC notu
   slayttadır (kırmızıyla yazılmış). 1 bayt / 15 bayt örneği ve

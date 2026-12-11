@@ -28,7 +28,7 @@ optimize eder, mucize yaratmaz.
 
 ## 17.3 Yönlendirme Gecikmesi: Neden Kablo, Kapıdan Pahalı?
 
-Bölüm 16.2'nin "wire delay" kavramının somutlaşmış hâli: FPGA'de bir
+Bölüm 16.2'nin "wire delay" kavramının somutlaşmış hâli: FPGA'da bir
 LUT'tan diğerine düz bir çizgi gitmez — çip içi bağlantılar (interconnect/
 MUX ağı) bir labirente benzer, bu yüzden çoğu zaman kapı gecikmesinden
 çok **kablo/yönlendirme gecikmesi** baskın çıkar. Vivado'nun Device

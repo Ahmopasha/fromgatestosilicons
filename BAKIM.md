@@ -15,7 +15,11 @@ terim bir araç/aşama/dosya adıysa İngilizce.
 - `komut` = terminal komutu, `buyruk` = işlemci buyruğu (ayrım bilinçli)
 - `işaret` = mark / işaretli sayı. **Asla `sinyal` yapılmayacak** —
   186 kullanımın hiçbiri "signal" değil, ölçüldü
-- FPGA eki İngilizce okunuşa göre: FPGA'in, FPGA'de, FPGA'i, FPGA'den
+- Kısaltma ekleri TDK kuralına göre, kısaltmanın Türkçe okunuşuna uyar. Harf harf okunanlarda son
+  harfin Türkçe adı esas alınır: FPGA'nın, FPGA'ya, FPGA'da; PDK'nin, DDR'ye, CPI'nın, PL'ye.
+  Kelime gibi okunanlar kelime okunuşuna göre çekilir: LUT'a, ALU'nun, ASIC'te, ARM'ın, LED'i,
+  RAM'a, BRAM'ın, SoC'a, SoC'lar, FF'un (flip-flop), JTAG'ın. Roma rakamı sayının okunuşuna göre:
+  Kısım V'te, RISC-V'te, RISC-V'in.
 - Tam sözlük: Ek B
 
 **Yapı.** Bölüm numaraları sürekli (1–112). Ders numaraları başlıklardan

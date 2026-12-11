@@ -9,13 +9,13 @@ somutlaştırıyoruz.
 Çok miktarda veri (görüntü işleme, FIFO tampon gibi) flip-flop'larla
 saklanırsa hem devasa kaynak israfı hem de yönlendirme (routing) çilesi
 oluşur. Xilinx bu yüzden silikonun içine özel, hazır SRAM blokları
-(18 Kbit ya da 36 Kbit'lik BRAM'ler) gömüyor — çok daha az güç
+(18 Kbit ya da 36 Kbit'lik BRAM'lar) gömüyor — çok daha az güç
 tüketip çok daha yüksek frekanslara çıkabiliyorlar.
 
 ## 19.2 LUTRAM (Distributed RAM): Son Çare
 
-Bölüm 5.2'nin "LUT aslında bir RAM'dir" fikri burada pratik bir
-tasarım seçeneğine dönüşüyor: BRAM'ler yetmezse ya da çok küçük bir
+Bölüm 5.2'nin "LUT aslında bir RAM'dır" fikri burada pratik bir
+tasarım seçeneğine dönüşüyor: BRAM'lar yetmezse ya da çok küçük bir
 hafıza gerekiyorsa, Vivado 4 veya 6 girişli LUT'ları birleştirip
 "Distributed RAM" oluşturabilir. Ama bu bir **son çare** — asıl tercih
 BRAM.

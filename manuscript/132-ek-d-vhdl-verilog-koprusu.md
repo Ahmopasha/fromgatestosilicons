@@ -176,7 +176,7 @@ Aradaki fark `default` satırında. VHDL'de `durum_t` yalnızca üç değer
 alabilir, `case` bunların üçünü de kapsar ve derleyici kapsamın tam
 olduğunu bilir. Verilog'da `durum` iki bitlik bir `reg`'dir, yani `2'd3`
 değerini de alabilir; o durumu yazmazsan sentez aracı `sonraki`'yi
-korumak zorunda kalır ve **istemediğin bir latch üretir**. VHDL'in katı
+korumak zorunda kalır ve **istemediğin bir latch üretir**. VHDL'nin katı
 tipliliği burada bir güvenlik ağı sağlıyor.
 
 ---

@@ -1,6 +1,6 @@
 # Bölüm 73 — Kapanış: Kitap Ne Kapsadı, Ne Kapsamadı
 
-Yirmi altı video, on dört ders notu PDF'i ve bir GitHub deposu, otuz
+Yirmi altı video, on dört ders notu PDF'si ve bir GitHub deposu, otuz
 iki bölüme dönüştü. Bu son bölüm, ortaya çıkanın sınırlarını
 kaydediyor.
 

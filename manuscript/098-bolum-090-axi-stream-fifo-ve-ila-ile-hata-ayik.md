@@ -38,7 +38,7 @@ hattı kesmiyor, dinliyor. Mantık analizörü mantığı bu.
 **Dördüncü satır ise kitapta ilk kez gerçekleşen bir şey.** Bölüm 76.4'te `IRQ_F2P` portunun depoda sekiz yerde kullanıldığını saymış,
 Bölüm 79.4'te "işlemci uyur, yalnızca olay olunca uyanır" diye tarif
 etmiş, Bölüm 87.2'de DMA'nın bitişi kesmeyle bildirdiğini yazmıştım.
-Burada FIFO'nun kesme çıkışı fiilen PS'in GIC'ine bağlanıyor
+Burada FIFO'nun kesme çıkışı fiilen PS'nin GIC'sine bağlanıyor
 (`PCW_IRQ_F2P_INTR {1}`) ve C kodu bir kesme işleyicisi kuruyor.
 
 ## 90.2 AXI-Stream: adres yok, akış var
@@ -54,7 +54,7 @@ budur — orada önemli olan adres değil, hız ve süreklilik.
 
 Kitabın en başındaki AD7960 kartı (Bölüm 75.6: 18 bit, 5 MSPS, saniyede
 ~90 Mbit ham akış) tam olarak bu tür bir kaynak. O bölümde "veriyi PL
-yakalar, tamponlar, sonra PS'e teslim eder" demiştim; bu bölüm o
+yakalar, tamponlar, sonra PS'ye teslim eder" demiştim; bu bölüm o
 teslimatın protokolünü gösteriyor.
 
 ILA'nın yapılandırması da protokolün genişliğini ele veriyor:
@@ -134,25 +134,25 @@ Dersin en değerli pratik bulgusu bu ve tamamen mühendislik tecrübesi.
 Hoca ILA'yı tasarıma ekliyor, bitstream'i yüklüyor, karta güç veriyor —
 ve Vivado Hardware Manager'da ILA görünmüyor.
 
-Sebep: **ILA'nın saati Zynq PS'ten geliyor.** Tasarımdaki tüm saatler
+Sebep: **ILA'nın saati Zynq PS'den geliyor.** Tasarımdaki tüm saatler
 `FCLK_CLK0` üzerinden besleniyor (Bölüm 78.3'te doğrulanan 100 MHz
 zinciri). Ama PS boot etmeden `FCLK_CLK0` üretilmiyor. Saati olmayan bir
 ILA çalışmaz; Hardware Manager onu göremez.
 
 Çözüm: Vitis'ten C kodunu hata ayıklama kipinde başlatmak. `ps7_init`
-çalışıp PS'i uyandırınca (Bölüm 85.3'teki 204 yazmaç yazma işlemi
+çalışıp PS'yi uyandırınca (Bölüm 85.3'teki 204 yazmaç yazma işlemi
 burada devreye giriyor) saat üretilmeye başlıyor ve ILA aniden Vivado'da
 beliriyor.
 
 Bu tuzağın kökeni Bölüm 77.5'te belgelenmişti. ZedBoard'da **iki
 osilatör** var: PS için 33,333 MHz, PL için bağımsız 100 MHz (Y9 pini).
 Ders 3'ün tasarımı ikinciyi kullandığı için işlemciye hiç ihtiyaç
-duymuyordu. Bu tasarım ise PS'ten türetilen saati kullanıyor — Bölüm 78.3'te "artık işlemciyi uyandırmamak bir seçenek değil" diye not
+duymuyordu. Bu tasarım ise PS'den türetilen saati kullanıyor — Bölüm 78.3'te "artık işlemciyi uyandırmamak bir seçenek değil" diye not
 düştüğüm durumun somut sonucu.
 
 Pratik kural: **PL'de bağımsız çalışması gereken bir şey varsa saatini
-PS'ten almayın.** ILA gibi hata ayıklama araçları için bu özellikle
-önemli, çünkü tam da PS'in boot edemediği durumları incelemek
+PS'den almayın.** ILA gibi hata ayıklama araçları için bu özellikle
+önemli, çünkü tam da PS'nin boot edemediği durumları incelemek
 isteyebilirsiniz — ve o anda ILA da ölü olur.
 
 ## 90.5 Dalga formunda görülen
@@ -232,7 +232,7 @@ Ve `ders18/` klasöründe o IP'nin UVVM testbench'i duruyor. Bölüm 82.9 ve
   da koddakilerden farklı.
 - **90.4** — ○ Videoya özgü (tuzak ve çözüm) + ◐/✔ önceki bölümlerin
   bulgularıyla açıklandı (Bölüm 77.5'teki iki osilatör, Bölüm 78.3'teki
-  saat zinciri, Bölüm 85.3'teki `ps7_init`). "Saatini PS'ten almayın"
+  saat zinciri, Bölüm 85.3'teki `ps7_init`). "Saatini PS'den almayın"
   kuralı benim çıkarımım.
 - **90.5** — ○ **Videoya özgü, doğrulanamadı** (ILA çıktısı kart
   gerektirir). Gözlemler videodan aktarıldı; `tready`'nin neden hiç

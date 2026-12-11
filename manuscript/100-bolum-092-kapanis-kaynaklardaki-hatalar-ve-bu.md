@@ -112,7 +112,7 @@ iddialar **yalnızca videoya dayanıyor** ve bu ortamda sınanamadı:
   kaynağına bağlı.
 - Bölüm 90.5'teki ILA dalga formu gözlemleri.
 - Bölüm 81.4'teki 49 LUT rakamı (146 flip-flop RTL'den doğrulandı, LUT
-  eşlemesi GHDL'in yapmadığı bir iş).
+  eşlemesi GHDL'nin yapmadığı bir iş).
 - Bölüm 85.5'teki QSPI jumper kombinasyonu (`100`). SD kombinasyonu
   (`110`) kart kılavuzundan doğrulandı; QSPI değeri videodan alınıp
   standart kodlamayla tutarlılık kontrolünden geçirildi, birincil bir
@@ -161,7 +161,7 @@ bölümde açıklayıcı olması. En belirgin örnekler:
 
 - **İki osilatör → ILA tuzağı.** Bölüm 77.5'te ZedBoard'un PS ve PL için
   ayrı osilatörleri belgelendi. Bölüm 90.4'te ILA'nın neden görünmediği
-  tam olarak bununla açıklandı: saat PS'ten geliyor, PS boot etmeden
+  tam olarak bununla açıklandı: saat PS'den geliyor, PS boot etmeden
   saat yok.
 - **385 satırlık Tcl → 204 yazmaç yazması.** Bölüm 78.2'de Vivado'nun PS
   yapılandırma satırları sayıldı; Bölüm 85.3'te `.xsa` içindeki
@@ -188,7 +188,7 @@ Kitap boyunca aynı fikir üç kez, üç farklı ölçekte tekrarlandı:
 | 14–16 | İşlemci **veri taşımaktan** kurtarıldı | DMA |
 | 18 | İşlemci **hesaplamaktan** kurtarıldı | Yardımcı işlemci |
 
-Bölüm 74.2'de FPGA'in evrimi için kurulan cümle bunların hepsini
+Bölüm 74.2'de FPGA'nın evrimi için kurulan cümle bunların hepsini
 kapsıyor: *sık kullanılan ve genel amaçlı mantıkla verimsiz gerçeklenen
 bir işlev varsa, onu donanıma çevir.* LUT'lardan BRAM ve DSP'ye geçiş
 bu cümleydi; Zynq'in içine gömülü ARM çekirdeği bu cümleydi; DMA ve

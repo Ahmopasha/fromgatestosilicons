@@ -91,7 +91,7 @@ parametrenin nihai değerinden emin olmak isterseniz gidilecek yer yine
 | `make` / `make all` | `get-openlane` + `pdk` |
 | `make pull-openlane` | Hazır Docker imajını çeker |
 | `make get-openlane` | İmajı çeker ve sürüm uyumunu kontrol eder |
-| `make pdk` | Sabitlenmiş commit'lerden PDK'yı kurar |
+| `make pdk` | Sabitlenmiş commit'lerden PDK'yi kurar |
 | `make mount` | Docker konteynerine interaktif girer |
 | `make test` | Küçük bir tasarım üzerinde uçtan uca akış çalıştırır |
 | `make quick_run` | Aynı tasarımı etiketsiz çalıştırır |

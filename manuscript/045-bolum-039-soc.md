@@ -4,7 +4,7 @@
 **Ekran:** Vivado IP Integrator + slayt
 ⚠ Senin için kapalı — MicroBlaze kapalı kaynak bir Xilinx IP'si, açık kaynak muadili yok
 
-40. dersten itibaren seri kulvar değiştiriyor: FPGA'in içine bir işlemci konuyor. Ders 40-44 ve 48 bu konuda ve hiçbirini yapamayacaksın. Yine de kavramları bil, mülakat sorusu olarak karşına çıkar.
+40. dersten itibaren seri kulvar değiştiriyor: FPGA'nın içine bir işlemci konuyor. Ders 40-44 ve 48 bu konuda ve hiçbirini yapamayacaksın. Yine de kavramları bil, mülakat sorusu olarak karşına çıkar.
 
 ## 39.1 Hard-CPU ve soft-CPU
 

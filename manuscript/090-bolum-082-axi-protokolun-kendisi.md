@@ -93,7 +93,7 @@ Okuma tarafı da aynı kalıpta:
 Bölüm 79.4'teki yoklama döngüsü tahminini bu rakam netleştiriyor: IP'nin
 kendi tarafındaki maliyet bir okuma artı bir yazma için 60 ns. Gerçek
 sistemdeki toplam süre bundan daha uzun olur — arada AXI Interconnect,
-PS'in iç ara bağlantısı ve işlemcinin kendi buyruk yürütmesi var. Yani
+PS'nin iç ara bağlantısı ve işlemcinin kendi buyruk yürütmesi var. Yani
 60 ns bir **alt sınır**, ölçüm değil.
 
 El sıkışmanın kritik bir kuralı daha var: **`valid` bir kez '1'

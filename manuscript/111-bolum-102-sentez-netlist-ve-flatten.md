@@ -12,9 +12,9 @@ geçenler için kritik:
 | | Hedef kütüphane | Sonuç |
 |---|---|---|
 | **FPGA sentezi** | LUT, flip-flop, BRAM, DSP dilimi | Bitstream |
-| **ASIC sentezi** | PDK'nın standart hücreleri (NAND, NOR, inverter…) | Gate-level netlist |
+| **ASIC sentezi** | PDK'nin standart hücreleri (NAND, NOR, inverter…) | Gate-level netlist |
 
-FPGA'de sentezleyici mantığı LUT'lara *paketler*; ASIC'te fiziksel
+FPGA'da sentezleyici mantığı LUT'lara *paketler*; ASIC'te fiziksel
 transistör çizimleri olan hücrelere *eşler* (technology mapping). Bölüm 95.4'teki 163 hücre tipi ve 437 fiziksel varyant tam olarak bu eşlemenin
 hedef kümesi.
 
@@ -100,7 +100,7 @@ Videonun ölçülebilir tek iddiası bu, dolayısıyla test ettim.
 
 **Kurulum:** Ders 5'te doğrulanan aynı tasarım (OpenCores I2C master,
 SVN rev 76), Yosys 0.33, `sky130_fd_sc_hd__tt_025C_1v80.lib`,
-OpenLane'in `synth.tcl` adım sırası ve `AREA 0` ABC zinciri, PDK'nın
+OpenLane'in `synth.tcl` adım sırası ve `AREA 0` ABC zinciri, PDK'nin
 kendi sürücü hücresi (`sky130_fd_sc_hd__inv_2`) ve 33,442 fF yük.
 
 | | Hücre | Alan |

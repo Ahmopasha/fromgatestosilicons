@@ -65,11 +65,11 @@ Ana fikir: işlemciyi sürekli sorgulama (**polling**) ile yormak yerine, olay o
 
 En çok karıştırılan iki kavram:
 
-**MAC** (Media Access Control) — veriyi paketleyen, içine MAC adresini ve hata denetim kodunu (FCS/CRC) koyan **dijital** yapı. FPGA'in içinde, AXI Ethernet Lite IP'si bu işi yapıyor.
+**MAC** (Media Access Control) — veriyi paketleyen, içine MAC adresini ve hata denetim kodunu (FCS/CRC) koyan **dijital** yapı. FPGA'nın içinde, AXI Ethernet Lite IP'si bu işi yapıyor.
 
 **PHY** (Physical Layer) — dijital sinyalleri analog voltajlara çeviren, gürültüden koruyan ve kabloyu süren **fiziksel, harici entegre.** Nexys4'te karta lehimli.
 
-İkisi RMII veya MII gibi özel bir arayüzle konuşuyor. Hoca kartın şematiğini açıp RJ-45 soketinden PHY çipine, oradan RMII pinleriyle FPGA'e giden yolu gösteriyor.
+İkisi RMII veya MII gibi özel bir arayüzle konuşuyor. Hoca kartın şematiğini açıp RJ-45 soketinden PHY çipine, oradan RMII pinleriyle FPGA'ya giden yolu gösteriyor.
 
 ### 64 bayt kuralı
 
@@ -77,9 +77,9 @@ Ethernet çerçevesinin toplam boyutu en az **64 bayt** olmak zorunda. Gönderdi
 
 ### İşlemcisiz Ethernet olmuyor
 
-Hocanın net görüşü: sadece VHDL yazarak TCP/IP protokolünü FPGA'de kurmak aylar hatta yıllar alır. Yegâne makul çözüm MicroBlaze gibi bir işlemci koyup üstüne ücretsiz **lwIP** (Lightweight IP) C kütüphanesini gömmek.
+Hocanın net görüşü: sadece VHDL yazarak TCP/IP protokolünü FPGA'da kurmak aylar hatta yıllar alır. Yegâne makul çözüm MicroBlaze gibi bir işlemci koyup üstüne ücretsiz **lwIP** (Lightweight IP) C kütüphanesini gömmek.
 
-Ders 40'ta "FPGA'e neden işlemci koyulur" sorusuna verilen üç cevaptan biri buydu — kütüphane erişimi. Ethernet o cevabın en somut örneği.
+Ders 40'ta "FPGA'ya neden işlemci koyulur" sorusuna verilen üç cevaptan biri buydu — kütüphane erişimi. Ethernet o cevabın en somut örneği.
 
 ## 40.5 lwIP TCP/IP
 

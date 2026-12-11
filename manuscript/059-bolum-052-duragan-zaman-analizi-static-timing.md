@@ -177,9 +177,9 @@ flip-flop'ların başlangıç değeri tanımsızdır ve onları bilinen bir
 duruma sokmanın başka yolu yoktur.
 
 **FPGA tarafında** durum üreticiye göre değişiyor. Xilinx gibi SRAM
-tabanlı FPGA'lerde cihaz konfigürasyon sırasında flip-flop'lara bir
+tabanlı FPGA'larda cihaz konfigürasyon sırasında flip-flop'lara bir
 başlangıç değeri yükleyebiliyor. Ama Microchip gibi **Flash tabanlı**
-FPGA'lerde bu güvence yok; reset atılmadığı sürece devre çalışmıyor.
+FPGA'larda bu güvence yok; reset atılmadığı sürece devre çalışmıyor.
 
 Hocanın buradan çıkardığı pratik kural: taşınabilir tasarım için
 bütün modüllere reset pini standart olarak konur. Depodaki `dff.v`,

@@ -12,7 +12,7 @@ Depoda tasarımın tamamı var: `ders17/axis_coprocessor_v1_0.vhd`
 
 Hocanın çerçevesi: ARM Cortex-A9, görüntü işleme ya da telekomünikasyon
 gibi yoğun matematik gerektiren işlerde yorulur. Çözüm, matematiği yapan
-özel donanımı PL'e gömüp AXI-Stream ile beslemektir.
+özel donanımı PL'ye gömüp AXI-Stream ile beslemektir.
 
 Bu, Bölüm 87'nin DMA argümanının bir adım ötesi. Orada işlemci **veri
 taşımaktan** kurtarılıyordu; burada **hesaplamaktan**. İkisi de aynı
@@ -130,7 +130,7 @@ sınırında kesiyor.
 
 Bu, Bölüm 77.2'de Ders 3'ün tasarımında gördüğümüz kalıbın olgun hali.
 Orada saatin işlevsel bir gerekçesi yoktu; hoca sentezleyiciyi
-flip-flop kullanmaya zorlamak için koymuştu ve GHDL'in sentez kipiyle
+flip-flop kullanmaya zorlamak için koymuştu ve GHDL'nin sentez kipiyle
 bunu doğrulamıştım. Burada gerekçe gerçek: **IP sınırlarında yazmaç,
 tasarımı birleştirilebilir kılar.**
 
@@ -307,5 +307,5 @@ planladığı doğrulama yapılmadı; IP'nin çalıştığı yine de gösterildi
   denenmedi.
 - **91.9** — **✔ Depodan ve araçla doğrulandı.** Oynatma listesinin 17
   video içerdiği bu çalışmanın başında doğrudan kontrol edildi.
-  `ders18` testbench'inin üç eksiği GHDL'in derleme hatalarından
+  `ders18` testbench'inin üç eksiği GHDL'nin derleme hatalarından
   çıkarıldı. Testbench bilinçli olarak tamamlanmadı.

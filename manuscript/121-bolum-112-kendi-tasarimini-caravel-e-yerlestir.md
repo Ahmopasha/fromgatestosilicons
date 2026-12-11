@@ -197,7 +197,7 @@ düşünüldüğünde üç kademeli bir denetim çıkıyor:
 |---|---|
 | OpenLane akışı | `QUIT_ON_*` bayrakları (DRC, LVS, XOR, zamanlama) |
 | `precheck` | Tape-out kurallarına uygunluk (lisans, dosya yapısı, GDS bütünlüğü) |
-| Sunucu tarafı | DRC ve LVS'in bağımsız tekrarı |
+| Sunucu tarafı | DRC ve LVS'nin bağımsız tekrarı |
 
 ## 112.8 Serinin kapanışı
 

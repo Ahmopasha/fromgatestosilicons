@@ -136,7 +136,7 @@ Artık üç modelleme seviyesini de gördük. Repoda hem `half_adder` hem
 **2:1 Mux** (gate / assign / behav) — 8 girdinin hepsinde üçü de eşit
 çıktı verdi, tek satırda özetlersem: `out = sel ? i1 : i0` neresinde
 yazılırsa yazılsın (primitif kapılarla, `assign` ternary ile, ya da
-`always @(*)` + `if` ile) FPGA'in gördüğü şey aynı (bkz. Bölüm 5.2, 5.4
+`always @(*)` + `if` ile) FPGA'nın gördüğü şey aynı (bkz. Bölüm 5.2, 5.4
 — hepsi tek bir LUT'a iner). Fark performansta değil, **yazım
 soyutlaması ve büyük tasarımlardaki sürdürülebilirlikte.**
 

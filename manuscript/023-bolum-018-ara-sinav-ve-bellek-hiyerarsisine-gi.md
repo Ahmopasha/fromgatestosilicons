@@ -92,11 +92,11 @@ QSPI, manyetik teyp, CD/DVD, FRAM).
 | Hız | Çok hızlı | Yavaş |
 | Maliyet/alan | Pahalı, yer kaplar | Ucuz, yoğun |
 | Refresh gerekir mi | Hayır ("static") | Evet, sürekli ("dynamic") |
-| Kullanım alanı | CPU yazmaçları, önbellek (cache), **FPGA'in Block RAM'i** | Ana bellek (RAM), harici bellek |
+| Kullanım alanı | CPU yazmaçları, önbellek (cache), **FPGA'nın Block RAM'ı** | Ana bellek (RAM), harici bellek |
 
 Kapasitör tabanlı DRAM hücresi milisaniyeler mertebesinde şarjını
 kaybeder — bu yüzden donanım sürekli "hatırlatma" (refresh) turları
-atmak zorunda, ve bu ekstra iş DRAM'i SRAM'e göre yavaşlatan asıl
+atmak zorunda, ve bu ekstra iş DRAM'ı SRAM'a göre yavaşlatan asıl
 sebep.
 
 ## 18.6 HDD vs SSD: Hareketli Parça Riski
@@ -109,25 +109,25 @@ kafa (head) — fiziksel, hareketli parçalar. Düşme/sarsılma sırasında
 yok. Bu yüzden askeri, havacılık (aviyonik) ve madencilik gibi titreşimli/
 zorlu ortamlarda artık neredeyse tek mühendislik çözümü.
 
-## 18.7 Önizleme: FPGA'in Üç Bellek Türü
+## 18.7 Önizleme: FPGA'nın Üç Bellek Türü
 
-hafta10.pdf'in devamında (Ders 20'nin konusu) FPGA'in kendi içindeki
+hafta10.pdf'in devamında (Ders 20'nin konusu) FPGA'nın kendi içindeki
 üç saklama biçimi tanıtılıyor — sadece isimlerini not ediyorum, detayı
 bir sonraki bölüme bırakıyorum:
 - **Flip-Flop:** en yaygın, tekil bit saklama.
 - **Distributed RAM (LUTRAM):** LUT'ların RAM olarak kullanılması —
-  Bölüm 5.2'nin "LUT aslında bir RAM'dir" fikrinin doğrudan devamı.
+  Bölüm 5.2'nin "LUT aslında bir RAM'dır" fikrinin doğrudan devamı.
   Slaytın kendi ifadesiyle de bu bağlantı açıkça kuruluyor.
 - **Block RAM:** özel olarak tasarlanmış, ayrı bir saklama birimi.
 
-Üçü de altta SRAM teknolojisine dayanıyor (18.5'in "FPGA'in Block
-RAM'i" satırı) — teorinin donanıma nasıl döküldüğünü bir sonraki
+Üçü de altta SRAM teknolojisine dayanıyor (18.5'in "FPGA'nın Block
+RAM'ı" satırı) — teorinin donanıma nasıl döküldüğünü bir sonraki
 derste göreceğiz.
 
 ---
 
 *Bölüm 18 kaynağı: Ders 19 ve `hafta10.pdf` (volatile/non-volatile
-ayrımı, SRAM/DRAM kullanım alanları, FPGA'in üç bellek türü slayttan
+ayrımı, SRAM/DRAM kullanım alanları, FPGA'nın üç bellek türü slayttan
 birebir doğrulandı). Kasa kontrolcüsü (18.3) repoda/slaytta yok — Soru
 4'ün senaryosuna dayanarak bu kitap için yazılıp Icarus Verilog ile
 doğrulandı; diğer üç sınav sorusunun kesin sayısal detayları slayda

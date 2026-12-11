@@ -63,7 +63,7 @@ ghdl -r $OPTS --workdir=libs/work -Plibs/uvvm_util tb_axilite --stop-time=10us
 - **BFM paketi `uvvm_util` kütüphanesine derlenmeli.** UVVM'in kendi
   düzeninde `axilite_bfm_pkg` `bitvis_vip_axilite` kütüphanesine girer,
   ama hocanın testbench'i `use uvvm_util.axilite_bfm_pkg.all;` diyor.
-  BFM'i tam VVC çerçevesi olmadan kullanırken yaygın bir kısayol.
+  BFM'yi tam VVC çerçevesi olmadan kullanırken yaygın bir kısayol.
 - **Tam VVC çerçevesi gerekmiyor.** `axilite_vvc.vhd` ve türevleri
   `uvvm_vvc_framework` ile `bitvis_vip_scoreboard` kütüphanelerini ister
   ve bu testbench için derlenmelerine gerek yok; yalnızca

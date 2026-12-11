@@ -15,7 +15,7 @@ signal polynomial : std_logic_vector (c_datawidth-1 downto 0)
                   := (c_datawidth-1 => '1', others => '0');
 ```
 
-GHDL'in verdiği hata:
+GHDL'nin verdiği hata:
 
 ```
 error: not static choice exclude others choice

@@ -77,8 +77,8 @@ tek çevrimli → çok çevrimli → boru hatlı ilerleyişin mantığı.
 **Geniş bakış (expanded view)** algoritmadan cihazlara kadar uzanır ve
 bir performans probleminin çözümünün her katmanda aranabileceğini
 söyler. Bölüm 46'da başarım denklemini kurarken bunun somut karşılığını
-göreceğiz: derleyici buyruk sayısını ve CPI'ı etkiler, mikromimari
-CPI'ı ve saat periyodunu etkiler.
+göreceğiz: derleyici buyruk sayısını ve CPI'yı etkiler, mikromimari
+CPI'yı ve saat periyodunu etkiler.
 
 ### Bu katmanlara neden ihtiyacımız var?
 

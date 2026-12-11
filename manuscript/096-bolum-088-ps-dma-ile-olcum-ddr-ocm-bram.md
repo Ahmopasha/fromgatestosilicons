@@ -9,11 +9,11 @@ Bu bölüm depodaki kodun tamamı üzerinden yazıldı:
 ait olduğu için tekrarlanamadı, ama **ölçüm yönteminin kendisi**
 incelenebildi — ve orada üç şey çıktı.
 
-## 88.1 Donanım: BRAM'in eklenmesi
+## 88.1 Donanım: BRAM'ın eklenmesi
 
 Block design'a iki yeni IP giriyor:
 
-- **AXI BRAM Controller** — `M_AXI_GP0` üzerinden PS'e bağlı
+- **AXI BRAM Controller** — `M_AXI_GP0` üzerinden PS'ye bağlı
 - **Block Memory Generator** — denetleyicinin `BRAM_PORTA` çıkışına bağlı,
   gerçek belleği sağlayan blok
 
@@ -29,7 +29,7 @@ Böylece üç hedef bellek hazır:
 | OCM | Çip içi, PS | PS iç ara bağlantısı |
 | BRAM | Çip içi, **PL** | `M_AXI_GP0` → AXI Interconnect → BRAM denetleyicisi |
 
-Üçüncü satır farkı yaratacak olan: BRAM'e giden yol PL'e çıkıyor.
+Üçüncü satır farkı yaratacak olan: BRAM'a giden yol PL'ye çıkıyor.
 
 ## 88.2 Yazılım: dört aktarım
 
@@ -75,7 +75,7 @@ Videoda terminalden okunan sonuçlar ve bunlardan hesapladığım hızlar:
 | PS DMA, DDR → BRAM | ~125 µs | **262 MB/s** |
 | CPU `for` döngüsü, DDR → DDR | ~19.000 µs | **1,7 MB/s** |
 
-**BRAM neden yavaş?** Yol PL'e çıkıyor ve `M_AXI_GP0` üzerinden
+**BRAM neden yavaş?** Yol PL'ye çıkıyor ve `M_AXI_GP0` üzerinden
 geçiyor. Bölüm 76.4'te bu portun **32 bit** olduğunu belgelemiştim.
 100 MHz'de teorik tavanı:
 
@@ -85,12 +85,12 @@ geçiyor. Bölüm 76.4'te bu portun **32 bit** olduğunu belgelemiştim.
 
 Ölçülen 262 MB/s, bu tavanın **%66'sı**. AXI Interconnect gecikmesi ve
 burst aralarındaki boşluklar düşünüldüğünde son derece makul bir oran.
-Yani BRAM'in yavaşlığı BRAM'den değil, ona giden 32 bitlik kapıdan
+Yani BRAM'ın yavaşlığı BRAM'dan değil, ona giden 32 bitlik kapıdan
 geliyor.
 
-**DDR ile OCM neden aynı?** İkisi de PS'in iç ara bağlantısı üzerinden
+**DDR ile OCM neden aynı?** İkisi de PS'nin iç ara bağlantısı üzerinden
 erişiliyor ve 32 KB'lık bir blokta darboğaz bellek değil, DMA
-denetleyicisinin kendi aktarım hızı. OCM'in çip içi olma avantajı bu
+denetleyicisinin kendi aktarım hızı. OCM'nin çip içi olma avantajı bu
 ölçekte görünmüyor.
 
 Bölüm 87.4'teki merdivenle karşılaştırma:
@@ -220,7 +220,7 @@ Xil_DCacheDisable();
 ```
 
 Veri önbelleği kapalı. Yani her bayt okuması ve her bayt yazması
-doğrudan DDR'a gidiyor; hiçbir satır önbellekte tutulmuyor, hiçbir
+doğrudan DDR'ye gidiyor; hiçbir satır önbellekte tutulmuyor, hiçbir
 erişim birleştirilmiyor. DDR gecikmesi bayt başına tam olarak ödeniyor.
 
 Bu iki şey demek:
@@ -240,7 +240,7 @@ yapılamıyor.
 
 ## 88.6 Adres çakışması uyarısı
 
-Hocanın vurguladığı tehlike: DDR'da rastgele bir hedef adres seçmek,
+Hocanın vurguladığı tehlike: DDR'de rastgele bir hedef adres seçmek,
 kendi kodunuzun veya verinizin üzerine yazmak demektir.
 
 Kodda bunun izi var:
@@ -252,7 +252,7 @@ Kodda bunun izi var:
 ```
 
 Yorum satırı niyeti açıkça söylüyor: kod ve veri bölümlerini atlamak
-için DDR'ın başından 2 MB içeriden başla.
+için DDR'nin başından 2 MB içeriden başla.
 
 İlginç olan şu: bu makrolar dosyanın geri kalanında **hiç
 kullanılmıyor.** Aktarımlar `(u32)Src`, `(u32)Dst_DDR` gibi dizi
@@ -269,7 +269,7 @@ genellikle bilmediği şeyler.
 
 ## 88.7 Sıradaki: AXI CDMA
 
-Hoca bir sonraki derste DMA'yı PS'ten alıp **PL içine** koyacaklarını
+Hoca bir sonraki derste DMA'yı PS'den alıp **PL içine** koyacaklarını
 söylüyor: AXI CDMA (Central DMA) IP'si.
 
 Depoda `ders15/` klasörü hazır: 345 satırlık C kodu, kendi linker

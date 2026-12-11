@@ -148,7 +148,7 @@ Yani Bölüm 80.6'daki o küçük müdahale, kaynak raporunda ölçülebilir bir
 iz bırakmış: yazmaçların **%22'si** o üç yorum satırı sayesinde
 harcanmamış.
 
-49 LUT rakamı bu ortamda doğrulanamadı — GHDL'in sentez kipi LUT
+49 LUT rakamı bu ortamda doğrulanamadı — GHDL'nin sentez kipi LUT
 eşlemesi yapmaz (Ek H). Ama büyüklük mertebesi makul: dört 32 bitlik
 yazmaç arasından seçim yapan okuma çoklayıcısı tek başına bit başına
 bir LUT ister, artı adres çözme ve el sıkışma mantığı.
@@ -225,7 +225,7 @@ Ders 3'ten Ders 7'ye kadar aynı iş üç kez yapıldı. Toplu karşılaştırma
 | C satırı | 0 | ~10 | ~5 |
 
 Son üç satır üçlemenin asıl dersini taşıyor. Aşama 2'de hiç VHDL
-yazılmadı ama AXI de hiç görülmedi. Aşama 3'te 516 satır VHDL'in **393'ü
+yazılmadı ama AXI de hiç görülmedi. Aşama 3'te 516 satır VHDL'nin **393'ü
 Vivado'nun ürettiği protokol iskeleti**, hocanın yazdığı yalnızca üç
 satır. Yani "kendi IP'ni yaz" demek sıfırdan protokol yazmak değil;
 iskeleti anlayıp doğru yerine üç satır koymak, ve —Bölüm 80.6'daki gibi—
@@ -273,7 +273,7 @@ görmüştük; Ders 8 bunu sistematikleştirecek.
   ve simülasyonla uyuşuyor, Bölüm 80.8'deki kararı bağımsız olarak
   teyit ediyor.
 - **81.6** — ○ Videoya özgü. JTAG/CoreSight altyapısı DS190'dan (◐);
-  işlemci durunca PL'in durmaması ve ILA karşılaştırması benim
+  işlemci durunca PL'nin durmaması ve ILA karşılaştırması benim
   eklediğim not.
 - **81.7** — ○ Videoya özgü. Pin tablosu Bölüm 77.4'ten (Digilent master
   XDC).

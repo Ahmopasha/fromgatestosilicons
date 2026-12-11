@@ -18,7 +18,7 @@ düşünme kod yazmaktan önce gelen, atlanamaz bir adım.
 
 ## 14.2 FSM Yetersiz Kaldığında: ASM/ASMD'ye Geçiş
 
-Bölüm 11–13'ün FSM'i sadece durum geçişlerini (baloncuklar) gösterir.
+Bölüm 11–13'ün FSM'si sadece durum geçişlerini (baloncuklar) gösterir.
 İşin içine **yazmaçlar arası veri aktarımı** girdiğinde (hata
 sayacını 1 artırmak, iki sensör değerini toplayıp ortalamasını almak
 gibi), baloncuk diyagramı yetersiz kalır — yerini dikdörtgen kutularla
@@ -82,7 +82,7 @@ Tasarım üç parçaya bölünüyor:
   hem kombinasyonel hem (sayaç gibi) ardışıl parçalar içerebilir.
 - **Control Unit (FSM):** `IDLE`, `BEKLE`, `UÇUŞ`, `HATA` gibi durumları
   yönetir; datapath'e "sayacı sıfırla", "motoru aç", "sensörü oku" gibi
-  komut sinyalleri gönderir — Bölüm 13'ün FSM'i, artık kendi başına
+  komut sinyalleri gönderir — Bölüm 13'ün FSM'si, artık kendi başına
   değil bir veri yolunu yöneten bir denetleyici olarak.
 - **Top Module:** ikisini birleştirir.
 

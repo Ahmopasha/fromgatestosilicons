@@ -12,7 +12,7 @@ Teorik bir ders; ekranda TRM ve blok şemalar var, kod yok. Ama anlattığı
 
 ## 87.1 Sorun: bin iterasyonluk `for` döngüsü
 
-Hocanın kurduğu senaryo: RAM'den 1000 veri alıp bir çevre birimine
+Hocanın kurduğu senaryo: RAM'dan 1000 veri alıp bir çevre birimine
 yazmak. C'de bunu yazmanın doğal yolu bir döngüdür:
 
 ```c
@@ -47,14 +47,14 @@ bırakılan konu ile bu ders aynı yere çıkıyor: işlemciyi meşgul etmemek.
 
 ## 87.3 Zynq'te dört yol
 
-Hoca PS'ten PL'e veri aktarmanın dört yöntemini sıralıyor:
+Hoca PS'den PL'ye veri aktarmanın dört yöntemini sıralıyor:
 
 | Yöntem | Nerede | Kullanım alanı |
 |---|---|---|
 | **CPU programmed I/O** (AXI4-Lite) | İşlemcinin kendisi | Ayar ve kontrol |
 | **PS DMAC** | PS içinde, sert blok | Orta ölçekli aktarım |
 | **AXI CDMA** | PL içinde, IP olarak | Bellekten belleğe |
-| **AXI HP portu + AXI DMA / VDMA** | PL içinden doğrudan DDR'a | Video, Ethernet, yüksek hız |
+| **AXI HP portu + AXI DMA / VDMA** | PL içinden doğrudan DDR'ye | Video, Ethernet, yüksek hız |
 
 Bu liste kitabın önceki bölümleriyle birebir örtüşüyor. Birincisi Bölüm 79 ve 8'de kullanıldı. İkincisi Bölüm 76.2'de sayılan sekiz kanallı DMA
 denetleyicisi. Dördüncüsü Bölüm 76.4'teki HP portları — depo taramasında
@@ -66,7 +66,7 @@ Video, birinci yöntem için **25 MB/s** gibi bir kapasite veriyor. Bu tek
 sayı bağlamsız kaldığında pek bir şey söylemiyor; merdivenin tamamını
 kurmak için kalan basamakları hesapladım.
 
-**Üst basamak — DDR'ın kendisi.** ZedBoard'un DDR yapılandırması depodaki
+**Üst basamak — DDR'nin kendisi.** ZedBoard'un DDR yapılandırması depodaki
 Tcl'de duruyor:
 
 ```
@@ -92,7 +92,7 @@ AXI4-Lite işleminin **3 saat çevrimi** sürdüğünü ölçmüştüm. 100 MHz'
 ```
 
 Bu, IP sınırındaki **teorik üst sınır**. Videonun verdiği 25 MB/s bunun
-%19'u. Aradaki fark nereden geliyor? İşlemcinin her aktarım için buyruk çözmesi, AXI Interconnect'in gecikmesi, PS'in iç ara bağlantısı ve —en
+%19'u. Aradaki fark nereden geliyor? İşlemcinin her aktarım için buyruk çözmesi, AXI Interconnect'in gecikmesi, PS'nin iç ara bağlantısı ve —en
 önemlisi— işlemcinin bu işlemleri boru hattına sokamaması. Yani 25 MB/s
 protokolün değil, **yöntemin** sınırı.
 
@@ -101,7 +101,7 @@ olduğunu belgelemiştim. 100 MHz'de teorik tavan 800 MB/s. Xilinx'in
 kendi ölçümünde (ZC702 kartında, HD video trafiğiyle) dört HP portunun
 her biri **376 MB/s** sürdürülebilir aktarım sağlamış, toplam 1.510
 MB/s — ve bu, DDR bant genişliğinin %35'i olarak raporlanmış. O
-orandan geriye hesaplayınca DDR'ın 4.314 MB/s olduğu çıkıyor; benim
+orandan geriye hesaplayınca DDR'nin 4.314 MB/s olduğu çıkıyor; benim
 ZedBoard için hesapladığım 4.200 MB/s ile aynı mertebede. İki bağımsız
 yoldan aynı sayıya varılıyor.
 
@@ -124,14 +124,14 @@ veriyolu seçimi bir üslup tercihi değil, iki mertebe farkı.
 
 ## 87.5 PS DMAC nedir?
 
-Bölüm 76.2'de DS190'dan "8 kanallı DMA denetleyicisi, dördü PL'e
+Bölüm 76.2'de DS190'dan "8 kanallı DMA denetleyicisi, dördü PL'ye
 ayrılmış" diye almıştım. Bu birimin kimliği ARM'ın **PrimeCell PL330**
 DMA denetleyicisi — yani Bölüm 82.1'de anlatılan AMBA ailesinin bir
 üyesi. Cortex-A9 gibi o da ARM tasarımı, Xilinx'in silikona gömdüğü bir
 sert blok.
 
-Sekiz kanalın dördünün PL'e ayrılmış olması, PL'deki bir IP'nin PS
-DMAC'ten aktarım isteyebilmesi anlamına geliyor. Ders 14'ün konusu tam
+Sekiz kanalın dördünün PL'ye ayrılmış olması, PL'deki bir IP'nin PS
+DMAC'den aktarım isteyebilmesi anlamına geliyor. Ders 14'ün konusu tam
 olarak bu.
 
 ## 87.6 Scatter-gather
@@ -199,8 +199,8 @@ sistem başarımı olarak değil.
   376 MB/s ve 1.510 MB/s Xilinx'in kendi ZC702 ölçümünden (Embedded
   Design Tutorials); o ölçüm **başka bir kart** üzerinde yapılmış,
   ZedBoard değil.
-- **87.5** — ◐ Belgeden doğrulandı. Sekiz kanal / dördü PL'e ayrılmış
-  bilgisi DS190'dan (Bölüm 76.2); PS DMAC'in ARM PrimeCell PL330 olduğu
+- **87.5** — ◐ Belgeden doğrulandı. Sekiz kanal / dördü PL'ye ayrılmış
+  bilgisi DS190'dan (Bölüm 76.2); PS DMAC'nin ARM PrimeCell PL330 olduğu
   bağımsız kaynaktan.
 - **87.6** — ○ Videoya özgü (kavram). Ayrıntılı açıklama benim eklemem.
 - **87.7** — ○ Videoya özgü. **Ciro payı rakamı doğrulanmadı**; bellek

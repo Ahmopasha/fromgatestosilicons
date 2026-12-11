@@ -53,14 +53,14 @@ doğruluyor.
 söylemiştim; linker script bunu bağımsız bir dosyadan teyit ediyor.
 
 Dikkat çeken ayrıntı: DDR sıfırdan değil, **1 MB içeriden** başlıyor.
-İlk 1 MB linker'a verilmiyor; orası kesme vektörleri ve FSBL'in kendi
+İlk 1 MB linker'a verilmiyor; orası kesme vektörleri ve FSBL'nin kendi
 kullanımı için ayrılmış.
 
 **OCM ikiye bölünmüş, toplamı 256 KB.** `ps7_ram_0` 192 KB, `ps7_ram_1`
 63,5 KB; toplam 255,5 KB — fiziksel 256 KB'ın 512 bayt eksiği. İlk
-bölgenin **tam 192 KB** olması tesadüf değil: Bölüm 84.3'te FSBL'in
+bölgenin **tam 192 KB** olması tesadüf değil: Bölüm 84.3'te FSBL'nin
 azami boyutu olarak belgelediğim sayının ta kendisi. Aynı alan boot'ta
-FSBL'i, sonra uygulamayı taşıyor.
+FSBL'yi, sonra uygulamayı taşıyor.
 
 `ps7_ram_1`'in adresi `0xFFFF_0000` — Bölüm 76.3'te DS190'dan aldığım
 "yüksek adrese eşlenmiş OCM" penceresi. Orada `ders14`'ün C kodundaki
@@ -79,23 +79,23 @@ söylüyor.
 
 ## 86.3 Testin asıl fikri: kodu test edilen bellekten çıkarmak
 
-Hocanın bu dersteki en önemli mimari vurgusu: DDR'ı test ederken test
+Hocanın bu dersteki en önemli mimari vurgusu: DDR'yi test ederken test
 kodunun **DDR üzerinde koşması mantıksızdır.** Kendi ayağının altındaki
 zemini yıkmaya benzer.
 
 Xilinx'in çözümü linker script'te: bellek testi uygulamasının `.text`,
-`.data` ve `.bss` bölümleri DDR'a değil **OCM'ye** yönlendiriliyor.
+`.data` ve `.bss` bölümleri DDR'ye değil **OCM'ye** yönlendiriliyor.
 Böylece 512 MB'lık dış bellek serbest kalıyor ve rahatça strese
 sokulabiliyor.
 
 Bu, Bölüm 84.3'teki yumurta–tavuk sorununun bir başka görünümü. Orada
-BootROM'un FSBL'i OCM'e koymak zorunda oluşu, DDR'ın henüz kurulmamış
-olmasındandı. Burada test kodunun OCM'de olması, DDR'ın **kasıtlı olarak
+BootROM'un FSBL'yi OCM'ye koymak zorunda oluşu, DDR'nin henüz kurulmamış
+olmasındandı. Burada test kodunun OCM'de olması, DDR'nin **kasıtlı olarak
 zorlanacak** olmasından. İki farklı gerekçe, aynı çözüm: 256 KB'lık çip
-içi bellek, DDR'a güvenilemediği her anın sığınağı.
+içi bellek, DDR'ye güvenilemediği her anın sığınağı.
 
 Sektörel bağlam da var. Hoca yeni bir PCB tasarlandığında üretim
-bandından gelen ilk kartta DDR'ın çalışıp çalışmadığını sınamanın kritik
+bandından gelen ilk kartta DDR'nin çalışıp çalışmadığını sınamanın kritik
 bir "bring-up" aşaması olduğunu, kendi DDR denetleyicinizi yazmanın on
 binlerce dolarlık bir AR-GE işi olduğunu, Xilinx'in hazır test
 uygulamasının bunu saniyeler içinde çözdüğünü belirtiyor.
@@ -111,7 +111,7 @@ tasarımına ait. Yerleşimi de **tam tersi**:
 | `.mba_ocm_section` | `ps7_ram_1` (yüksek OCM) |
 | `.mba_bram_section` | `axi_bram_ctrl_0_Mem0` (PL BRAM) |
 
-Kod DDR'da koşuyor. Ama asıl ilginç olan son iki satır: **hoca linker
+Kod DDR'de koşuyor. Ama asıl ilginç olan son iki satır: **hoca linker
 script'e kendi özel bölümlerini eklemiş.** İsimlendirme yine `mba` ön
 ekiyle — Bölüm 83.4'teki `-- MBA START/END` alışkanlığının C tarafındaki
 karşılığı.

@@ -1,4 +1,4 @@
-# Bölüm 85 — QSPI'den Kalıcı Boot
+# Bölüm 85 — QSPI'dan Kalıcı Boot
 
 Bölüm 84'ün teorisi burada pratiğe dönüyor. Ders 4–5'te yapılan
 anahtar–LED uygulaması bir `BOOT.BIN` dosyasına paketlenip QSPI flash'a
@@ -16,11 +16,11 @@ ekleniyor:
 | Sıra | Dosya | Bölüm tipi | Ne |
 |---|---|---|---|
 | 1 | `zynq_fsbl.elf` | **bootloader** | Stage 1 yükleyici |
-| 2 | `system_wrapper.bit` | datafile | PL'in bitstream'i |
+| 2 | `system_wrapper.bit` | datafile | PL'nin bitstream'i |
 | 3 | `uygulama.elf` | datafile | Bare-metal C kodu |
 
 Sıra keyfî değil. BootROM flash'ın başında **bootloader** tipli bölümü
-arar; onu bulup OCM'e kopyalar. Geri kalan bölümleri okuyacak olan
+arar; onu bulup OCM'ye kopyalar. Geri kalan bölümleri okuyacak olan
 FSBL'dir. Yani hiyerarşi Bölüm 84.2'deki üç aşamanın doğrudan
 karşılığı.
 
@@ -79,7 +79,7 @@ system_wrapper;UserID=0XFFFFFFFF;Version=2021.1
 
 ## 85.3 `ps7_init.c`: FSBL aslında ne yapıyor
 
-Bölüm 84.4'te FSBL'in "PLL'leri kurar, MIO'yu yapılandırır, DDR
+Bölüm 84.4'te FSBL'nin "PLL'leri kurar, MIO'yu yapılandırır, DDR
 denetleyicisini ayağa kaldırır" dediğini yazmıştım. O cümlenin somut
 karşılığı bu dosyada — 12.355 satır, içinde **594 yazmaç yazma işlemi**.
 
@@ -109,7 +109,7 @@ satırının donanımdaki karşılığı.
 
 **DDR neden en büyük dizi?** Çünkü DDR3 denetleyicisi ayağa kalkması en
 zor birim: zamanlama parametreleri, kalibrasyon, eğitim (training)
-adımları. Bölüm 84.3'te BootROM'un DDR'a dokunmadığını söylemiştik —
+adımları. Bölüm 84.3'te BootROM'un DDR'ye dokunmadığını söylemiştik —
 bu 80 işlem tam olarak dokunmadığı işin ta kendisi.
 
 ## 85.4 İmajın ağırlığı bitstream'de
@@ -167,7 +167,7 @@ işaretlendi.
 
 ## 85.6 Boot pinleri QSPI pinleriyle aynı hattı paylaşıyor
 
-Kart kılavuzunda kolay gözden kaçan ama kritik bir not var: **QSPI'nin
+Kart kılavuzunda kolay gözden kaçan ama kritik bir not var: **QSPI'nın
 veri ve saat pinleri, boot mod jumper'larıyla aynı hatlardır.**
 
 Bu, Bölüm 84.3'te "mod pinleri reset anında örneklenir ve sonrasında
@@ -187,13 +187,13 @@ Bunun pratik sonucu: jumper'ları güç açıkken oynatmak anlamsızdır. Değer
 yalnızca reset anında okunur. Kombinasyonu değiştirmek için gücü kesip
 açmak gerekir — hocanın videoda yaptığı da bu.
 
-Bir de kılavuzdan: `qspi_sclk_fb_out`/MIO[8], QSPI'nin geri besleme
+Bir de kılavuzdan: `qspi_sclk_fb_out`/MIO[8], QSPI'nın geri besleme
 kipi için 3,3 V'a 20K'lık bir dirençle çekilmiş. MIO[8] bu yüzden boot
 jumper'ları arasında yok — sabit.
 
 ## 85.7 Flash'a yazma ve doğrulama
 
-`BOOT.BIN` QSPI'ye Vitis'in "Program Flash" aracıyla, **JTAG üzerinden**
+`BOOT.BIN` QSPI'ya Vitis'in "Program Flash" aracıyla, **JTAG üzerinden**
 yazılıyor. Dört adımlı bir dizi izleniyor:
 
 ```
@@ -201,7 +201,7 @@ Erase  →  Blank Check  →  Program  →  Verify
 ```
 
 Buradaki ince nokta: kalıcı boot'a geçmek için bile JTAG gerekiyor.
-JTAG'den kurtulmak, JTAG'i hiç kullanmamak demek değil; **çalışma
+JTAG'dan kurtulmak, JTAG'ı hiç kullanmamak demek değil; **çalışma
 anında** kullanmamak demek. Üretim hattında flash bir kez yazılır,
 sahada bir daha dokunulmaz.
 
@@ -224,7 +224,7 @@ hata mesajı nedeni açıklamaz.
 ## 85.9 Sonuç: kart artık kendi başına
 
 Güç kesilip jumper değiştirildikten ve güç geri verildikten sonra:
-bilgisayar bağlı değil, JTAG yok, Vitis açık değil. FPGA'in DONE LED'i
+bilgisayar bağlı değil, JTAG yok, Vitis açık değil. FPGA'nın DONE LED'i
 yanıyor ve anahtarlar oynatıldığında LED'ler tepki veriyor.
 
 Zincirin tamamı, kitabın bölümlerine dağılmış haliyle:

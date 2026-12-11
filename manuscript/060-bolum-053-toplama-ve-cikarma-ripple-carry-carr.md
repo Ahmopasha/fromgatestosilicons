@@ -184,7 +184,7 @@ ve sentez aracı bunu doğruluyor.
 RCA'da toplam 28 ns'nin 19 ns'si (%68), CLA'da 14.9 ns'nin 10.2 ns'si
 (%69) *net delay*, yani sinyalin FPGA içindeki bağlantılarda
 geçirdiği süre. Bölüm 49.6'daki el hesabında "bağlantı gecikmesi
-0.1 ns" diye küçük bir sabit koymuştuk; gerçek bir FPGA'de bu terim
+0.1 ns" diye küçük bir sabit koymuştuk; gerçek bir FPGA'da bu terim
 mantık gecikmesinin iki katı çıkıyor.
 
 Bu, Bölüm 49.6'nın kaba hesabıyla karşılaştırıldığında öğretici bir
@@ -196,7 +196,7 @@ uyarı:
 | Vivado'nun gerçek RCA ölçümü (Artix-7) | 28.045 ns |
 
 El hesabı gerçeğin %70 üzerinde çıkmış. Kapı gecikmesi varsayımları
-kabaydı ve FPGA'in LUT yapısı bir tam toplayıcıyı ayrık kapılardan
+kabaydı ve FPGA'nın LUT yapısı bir tam toplayıcıyı ayrık kapılardan
 daha verimli gerçekliyor. **Ders:** el hesabı büyüklük mertebesi
 verir, sayı vermez; gerçek sayı için sentez aracı gerekir.
 
@@ -220,7 +220,7 @@ genellikle en makul endüstri seçimi** olduğu yönünde: `+` operatörüne
 göre yalnızca %2 daha yavaş, ama %25 daha az LUT kullanıyor.
 
 **Peki `+` operatörü nasıl bu kadar hızlı olabiliyor?** Hocanın sözlü
-açıklaması donanım katmanına iniyor: Xilinx FPGA'lerin silikon
+açıklaması donanım katmanına iniyor: Xilinx FPGA'ların silikon
 yapısında, LUT'ların hemen bitişiğinde **CARRY4** adı verilen özel,
 donanımsal hızlı taşıma blokları bulunur. Bunlar genel amaçlı mantık
 değil, tam da toplama işlemi için tasarlanmış sabit devrelerdir.

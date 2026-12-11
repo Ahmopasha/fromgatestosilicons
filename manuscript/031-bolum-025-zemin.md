@@ -11,7 +11,7 @@ Bu üç derste tek satır kod yok. Yine de atlanacak dersler değil: birincisi k
 
 Bir işlemcinin içinde ALU, yazmaç dosyası, bellek arayüzü fiziksel olarak sabittir. Bu sabit donanım bir *instruction set* (buyruk kümesi) anlar. C yazarsın, derleyici buyruklara çevirir, donanım o buyrukları **sırayla** işler.
 
-FPGA'de mantığın kendisi sabit değildir. İçinde binlerce programlanabilir mantık bloğu ve aralarında programlanabilir bağlantılar (interconnect) vardır. FPGA'i "programladığında" komut yüklemiyorsun — **blokları ve aralarındaki kabloları şekillendirip kendi donanımını kuruyorsun.**
+FPGA'da mantığın kendisi sabit değildir. İçinde binlerce programlanabilir mantık bloğu ve aralarında programlanabilir bağlantılar (interconnect) vardır. FPGA'yı "programladığında" komut yüklemiyorsun — **blokları ve aralarındaki kabloları şekillendirip kendi donanımını kuruyorsun.**
 
 Bu ayrım kitabın geri kalanının temeli. VHDL'de `begin` ile `end` arasındaki satırların neden sıralı komut olmadığını, neden hepsinin aynı anda çalıştığını bu yüzden söylüyorum: sen program yazmıyorsun, devre tarif ediyorsun.
 
@@ -29,13 +29,13 @@ LUT'un adı üstünde: bir doğruluk tablosu. `q <= a and b;` yazdığında orta
 
 Ders 10'daki `signal timer : integer range 0 to 200_000_000` ise 28 flip-flop demek. `range` yazmayı unutup 32 bit yaptırdığında 4 flip-flop'u boşa harcıyorsun. Kural artık soyut değil.
 
-### FPGA'in üç avantajı
+### FPGA'nın üç avantajı
 
 **Alanda programlanabilirlik.** Ürün sahadayken bile içindeki donanım baştan şekillendirilebilir — uzaydaki bir uydunun devresini uzaktan güncelleyebilirsin. ASIC'te bu mümkün değil, çip basıldıktan sonra o çiptir.
 
-**Tam paralellik.** İşlemci görevleri sırayla yapar. FPGA'de kurduğun her devre aynı anda çalışır. Sinyal işleme, video, kriptografi gibi alanlarda üstünlüğü buradan gelir.
+**Tam paralellik.** İşlemci görevleri sırayla yapar. FPGA'da kurduğun her devre aynı anda çalışır. Sinyal işleme, video, kriptografi gibi alanlarda üstünlüğü buradan gelir.
 
-**Cycle-by-cycle determinizm.** Bir işlemin hangi nanosaniyede başlayıp biteceğini saat çevrimi düzeyinde kesin olarak bilirsin. İşletim sistemi araya girmez, kesme gecikmesi olmaz. Gerçek zamanlı kritik sistemlerde FPGA'i vazgeçilmez kılan özellik bu.
+**Cycle-by-cycle determinizm.** Bir işlemin hangi nanosaniyede başlayıp biteceğini saat çevrimi düzeyinde kesin olarak bilirsin. İşletim sistemi araya girmez, kesme gecikmesi olmaz. Gerçek zamanlı kritik sistemlerde FPGA'yı vazgeçilmez kılan özellik bu.
 
 ---
 
@@ -55,7 +55,7 @@ Pratik bir uyarısı da var: ilanlar her zaman "FPGA Tasarımcısı" demez. "Ele
 ## 25.3 Kartı tanımak ve doküman okumak
 
 **Video:** https://www.youtube.com/watch?v=90mfBvlKiEU
-**Ekran:** Ekranda Reference Manual ve şematik PDF'i
+**Ekran:** Ekranda Reference Manual ve şematik PDF'si
 
 Kartın yok, o yüzden bu ders sana donanım tanıtımı olarak değil, **doküman okuma dersi** olarak lazım. Hoca kartı elinde tutmuyor zaten; Digilent'in Reference Manual ve Schematic dosyalarını ekranda açıp bir tasarımcının bunları nasıl okuduğunu gösteriyor.
 
@@ -63,7 +63,7 @@ Kartın yok, o yüzden bu ders sana donanım tanıtımı olarak değil, **doküm
 
 **100 MHz kristal osilatör.** Ders 10'daki `c_clkfreq := 100_000_000` sabitinin kaynağı bu. Saat periyodu 10 ns.
 
-**Configuration modları.** FPGA'ler SRAM tabanlıdır, elektrik kesilince içindeki tasarımı unutur. Karta kod atmanın dört yolu var: JTAG (USB üzerinden, geçici — geliştirmede bu kullanılır), SPI Flash (kalıcı, kart her açıldığında oradan yüklenir), USB bellek, MicroSD. Ders 29 bu konuyu işliyor.
+**Configuration modları.** FPGA'lar SRAM tabanlıdır, elektrik kesilince içindeki tasarımı unutur. Karta kod atmanın dört yolu var: JTAG (USB üzerinden, geçici — geliştirmede bu kullanılır), SPI Flash (kalıcı, kart her açıldığında oradan yüklenir), USB bellek, MicroSD. Ders 29 bu konuyu işliyor.
 
 **7-segment multiplexing.** Karttaki 8 haneli göstergenin hepsini aynı anda süremezsin — elektriksel olarak veri yolunu paylaşıyorlar. Çözüm: her haneyi sırayla, milisaniyelik aralıklarla yakmak. Göz hepsini sürekli yanıyor sanır. Ders 13 ve 14'ün mimarisi tamamen bu kısıtın üstüne kurulu.
 

@@ -142,7 +142,7 @@ hazırlanıyor. Slayt dört yol veriyor:
 Hocanın kendi tercihi slaytta yazılı: birinci yöntemi kullanıyor,
 çünkü işletim sistemi bütün aygıtlar üzerinde paylaşımsız tam
 performansla çalışıyor. Ama bu ders kapsamında RISC-V binary üretmek
-gibi basit işler için **WSL'i yeterli buluyor.**
+gibi basit işler için **WSL'yi yeterli buluyor.**
 
 ## 48.5 Derleme ve disassemble
 

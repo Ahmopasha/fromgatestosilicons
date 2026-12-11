@@ -21,7 +21,7 @@ Tasarıma elle eklenen iki IP, otomatik gelen iki IP var:
 |---|---|---|
 | `ZYNQ7 Processing System` | Elle | ARM işlemci ve PS çevre birimleri |
 | `AXI GPIO` | Elle | Anahtar ve LED'leri AXI'ye açan hazır IP |
-| `AXI Interconnect` | Connection Automation | PS'in master portunu slave IP'lere dağıtır |
+| `AXI Interconnect` | Connection Automation | PS'nin master portunu slave IP'lere dağıtır |
 | `Processor System Reset` | Connection Automation | Saat alanına uygun reset üretir |
 
 Bu dörtlü, serinin geri kalanında değişmeyen bir iskelet. Depodaki
@@ -90,7 +90,7 @@ yazıyor.
 
 ## 78.3 Saatler: FCLK_CLK0 = 100 MHz nereden geliyor?
 
-PS'ten PL'e gidecek saat FCLK_CLK0 için 100 MHz ayarlanıyor. Bu sayı
+PS'den PL'ye gidecek saat FCLK_CLK0 için 100 MHz ayarlanıyor. Bu sayı
 doğrudan verilmiyor, bölmeyle üretiliyor. Depodaki Tcl'den ilgili
 satırlar:
 
@@ -117,12 +117,12 @@ CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {33.333333}
 ```
 
 Yani zincir şöyle: kart üzerindeki 33,333 MHz kristal → PS içindeki IO
-PLL 1000 MHz → iki kademeli bölme → PL'e 100 MHz.
+PLL 1000 MHz → iki kademeli bölme → PL'ye 100 MHz.
 
 **Burada bir ayrım var, dikkat gerektiriyor.** Ders 3'teki tasarım da
 100 MHz'de çalışıyordu, ama saati kart üzerindeki **ayrı** PL osilatöründen
 (Y9 pini) alıyordu. Bu tasarımdaki 100 MHz aynı frekans ama **farklı
-kaynak** — PS'ten türetiliyor. Sonuç: bu tasarımda PL, PS
+kaynak** — PS'den türetiliyor. Sonuç: bu tasarımda PL, PS
 yapılandırılmadan çalışamaz. İşlemciyi uyandırmamak artık bir seçenek
 değil.
 
@@ -162,7 +162,7 @@ gösteriyor.
   der.
 - **Slave** yanıt veren taraftır. Kendiliğinden hiçbir şey yapmaz.
 
-Bu tasarımda PS master, AXI GPIO slave. Ok PS'ten PL'e doğru çizilir.
+Bu tasarımda PS master, AXI GPIO slave. Ok PS'den PL'ye doğru çizilir.
 Bunun somut anlamı şudur: **anahtarın konumu değiştiğinde AXI GPIO
 işlemciye haber veremez.** İşlemci gidip sormak zorundadır. Ders 5'teki
 C kodunun neden sonsuz bir döngü içinde sürekli okuma yaptığı buradan

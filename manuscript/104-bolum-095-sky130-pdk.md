@@ -8,7 +8,7 @@ sayılabiliyor.
 
 ## 95.1 PDK neden zorunlu ○
 
-Hocanın kurduğu karşıtlık şu: FPGA'de standart hücreler (LUT, flip-flop)
+Hocanın kurduğu karşıtlık şu: FPGA'da standart hücreler (LUT, flip-flop)
 zaten silikonun içinde ve üreticinin kütüphanesinde gizli — Xilinx'in bir
 LUT'unun fiziksel geometrisini bilmeniz gerekmiyor. ASIC'te ise üretimi
 yapacak fabrika, o silikona ait fiziksel kuralları ve kapıları size vermek
@@ -23,7 +23,7 @@ eşleyeceğini bilemez.
 
 Videoda hocanın söylediği, Gemini özetinde şöyle aktarılıyor: "aslında
 150nm'lik bir altyapı ama 130nm eşdeğerine tekabül ediyor." Bu ifade
-doğru yönde ama biraz bulanık; PDK'nın kendi belgeleri meseleyi tam olarak
+doğru yönde ama biraz bulanık; PDK'nin kendi belgeleri meseleyi tam olarak
 şöyle koyuyor:
 
 > SKY130, Cypress Semiconductor tarafından geliştirilmiş, olgun bir
@@ -53,7 +53,7 @@ belgelerin "hibrit" demesinin sebebi bu.
 Pratik sonucu Ders 8'de floorplan yaparken görülecek: aynı kapı sayısı,
 gerçek bir 130nm sürecinde beklenenden daha fazla alan kaplar.
 
-## 95.3 PDK'nın içinde ne var ✔
+## 95.3 PDK'nin içinde ne var ✔
 
 `google/skywater-pdk` deposunda `libraries/` altında tam olarak on
 kütüphane var:
@@ -152,7 +152,7 @@ aksi halde korkunç bir alan israfı olur.
 Bu tavsiye doğru ve sektörde standart. Ama iki noktanın düzeltilmesi
 gerekiyor, ve düzeltirken ortaya videoda olmayan somut sayılar çıkıyor.
 
-**Düzeltme 1: SRAM makroları temel PDK'nın içinde değil.**
+**Düzeltme 1: SRAM makroları temel PDK'nin içinde değil.**
 
 `google/skywater-pdk` deposunda SRAM kütüphanesi yok — Bölüm 95.3'teki on
 kütüphanenin hiçbiri SRAM değil. Durum şöyle:
@@ -165,7 +165,7 @@ kütüphanenin hiçbiri SRAM değil. Durum şöyle:
   `--enable-sram-sky130` bayrağı verilmezse kurulmuyor
   (`sky130/Makefile.in`, satır 87–90 ve 590–596)
 
-Yani "PDK'yı kurdum, SRAM makrolarım hazır" doğru değil. Ders 16'da
+Yani "PDK'yi kurdum, SRAM makrolarım hazır" doğru değil. Ders 16'da
 Caravel'e bir tasarım entegre edilirken bu ayrım işe yarayacak.
 
 **Düzeltme 2: "katbekat" ne kadar? Ölçtüm.**
@@ -197,7 +197,7 @@ neredeyse aynısı. Sebebi şu:
 | 1 kbyte | 15.532 µm² | **%8,1** |
 | 2 kbyte | 31.064 µm² | **%10,9** |
 
-OpenRAM'in ürettiği bu makrolarda alanın **%89–92'si çevre devre**:
+OpenRAM'ın ürettiği bu makrolarda alanın **%89–92'si çevre devre**:
 adres kod çözücüler, sense amplifier'lar, sürücüler, kontrol mantığı.
 Bit dizisinin kendisi makronun onda birinden az.
 
@@ -214,7 +214,7 @@ alanı bir kat daha büyütüyor.
 **Sonuç:** hocanın tavsiyesi geçerli, ama gerekçe "SRAM makrosu her zaman
 katbekat küçüktür" değil. Doğru ifadesi şu: *bit hücresi on kat daha
 verimli, dolayısıyla makro büyüdükçe SRAM kazanır; küçük hafızalarda
-OpenRAM'in sabit çevre devre maliyeti kazancı yiyebilir.* İki makronun
+OpenRAM'ın sabit çevre devre maliyeti kazancı yiyebilir.* İki makronun
 karşılaştırması bunu doğrudan gösteriyor: 1 kbyte'ta 23,28 µm²/bit,
 2 kbyte'ta 17,37 µm²/bit — kapasite iki katına çıkınca bit başına maliyet
 %25 düşüyor.

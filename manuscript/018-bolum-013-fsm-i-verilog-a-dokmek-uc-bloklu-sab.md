@@ -1,4 +1,4 @@
-# Bölüm 13 — FSM'i Verilog'a Dökmek: Üç Bloklu Şablon
+# Bölüm 13 — FSM'yi Verilog'a Dökmek: Üç Bloklu Şablon
 
 ## 13.1 Altın Kural: Tasarım Kâğıtta Biter, Kod Sadece Tercümedir
 
@@ -26,7 +26,7 @@ Durumu tutan hafıza ile sonraki durumu hesaplayan mantığın aynı bloğa
 karışması (Bölüm 10.7'nin "kazara latch" tehlikesiyle aynı aile) —
 ayrı tutmak hem okunabilirlik hem sentez güvenliği için şart.
 
-## 13.3 Bölüm 12'nin FSM'ini Kodlamak
+## 13.3 Bölüm 12'nin FSM'sini Kodlamak
 
 Trafik lambası örneğinin tam kodu slaytlara özgü ve elimde repo
 karşılığı yok (bu örnek için `week6`'da ayrı bir dosya yok). Bunun
@@ -79,11 +79,11 @@ buluştu.
   birden fazla bit aynı anda değişebilir.
 - **One-Hot:** durum başına 1 bit (`0001,0010,0100,1000`) — 4 flip-flop
   gerekir (daha "israflı" görünür), ama her geçişte **sadece tek bir
-  bit** değişir. Bu, hız ve glitch-önleme açısından FPGA'de tercih
+  bit** değişir. Bu, hız ve glitch-önleme açısından FPGA'da tercih
   sebebi — hocanın notuna göre Vivado, siz binary yazsanız bile çoğu
   zaman sessizce one-hot'a **kendisi** dönüştürüyor.
 
-Aynı FSM'i one-hot ile de yazıp, ikisine **aynı rastgele girdi
+Aynı FSM'yi one-hot ile de yazıp, ikisine **aynı rastgele girdi
 dizisini** verdim:
 ```
 x=0 -> y_binary=0  y_onehot=0    OK
@@ -114,7 +114,7 @@ ve code review (kod gözden geçirme) atlanamaz bir güvenlik ağı.
 Bir sonraki dersi hazırlarken `week7` klasörüne bakarken fark ettim:
 `fsm_ornek4.v`, tam olarak bu dersin trafik lambası örneği —
 `ta_i`/`tb_i` girişleri, iki yön için `la_o`/`lb_o` çıkışları, 4 durum.
-13.3'teki yerine geçmiyor (o, Bölüm 12'nin FSM'ini şablonla göstermek
+13.3'teki yerine geçmiyor (o, Bölüm 12'nin FSM'sini şablonla göstermek
 için bilinçli bir tercihti) ama gerçek örneği artık elimizde:
 
 ```verilog
@@ -151,7 +151,7 @@ pratik. İkisi de doğru donanım üretir; ayrım stil tercihi.
 
 *Bölüm 13 kaynağı: Ders 14 ve `week7/fsm_ornek4.v` (13.6, gerçek trafik
 lambası — çalıştırıldı, doğrulandı). `fsm_moore_3block.v` ve
-`fsm_onehot.v` (13.3–13.4) hâlâ repoda yok — Bölüm 12'nin FSM'ini
+`fsm_onehot.v` (13.3–13.4) hâlâ repoda yok — Bölüm 12'nin FSM'sini
 dersin öğrettiği katı 3-bloklu şablonla göstermek için bilinçli bir
 tercih olarak bu kitap için yazıldı, artık gerçek örnekle birlikte iki
 farklı stili karşılaştırma imkânı da doğdu. One-hot'un Vivado

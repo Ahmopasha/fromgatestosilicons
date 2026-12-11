@@ -65,12 +65,12 @@ iki kolda paralel yapılmış.
 > sürüm etiketi `2023.12.22`, yeniden adlandırma commit'inden üç gün
 > öncesine denk geliyordu; aradaki `2024.01.09` ve `2024.01.12`
 > etiketlerini gözden kaçırmıştım. Sonuç: doğru olan bir kullanımı
-> hatalı olarak işaretlemişim. Ek C'daki A.31 ve A.32 maddeleri
+> hatalı olarak işaretlemişim. Ek C'deki A.31 ve A.32 maddeleri
 > kaldırıldı.
 
 ## 109.3 `FP_PDN_MULTILAYER` ne yapıyor ✔
 
-Ad "çok katmanlı" anlamına geliyor ve gerçekten de **PDN'in üst metal
+Ad "çok katmanlı" anlamına geliyor ve gerçekten de **PDN'nin üst metal
 katmanları kullanıp kullanmayacağını** belirliyor.
 
 `scripts/openroad/common/pdn_cfg.tcl`, sürüm `2024.01.12`:
@@ -179,7 +179,7 @@ Yosys sürümünden, Bölüm 102.6).
 "8 veya 16" ifadesindeki 16'nın kaynağı belli: `CLOCK_BUFFER_FANOUT`
 OpenLane'de tam olarak 16 ✔.
 
-**Die alanı meselesi çözüldü sayılır.** Ek C'daki A.28 maddesinde,
+**Die alanı meselesi çözüldü sayılır.** Ek C'deki A.28 maddesinde,
 Ders 8'de ölçülen 35,07 µm strap aralığından çıkardığım ~140 µm'lik
 çekirdek ile Ders 11'de söylenen 250 × 250 µm arasındaki çelişkiyi
 çözememiştim. Ders 13'te üçüncü bir rakam geliyor: 300 × 300 µm.
@@ -196,7 +196,7 @@ karşılaştırılmamalıdır. A.28'i buna göre güncelliyorum.
 
 ## 109.6 Donanım gereksinimi ○
 
-Hocanın tecrübesi: 1000 hücrenin altındaki tasarımlar için 16 GB RAM'li
+Hocanın tecrübesi: 1000 hücrenin altındaki tasarımlar için 16 GB RAM'lı
 bir dizüstü yeterli; 50.000–100.000 hücrelik tasarımlarda akış 6–7 saat
 veya daha uzun sürüyor ve iş istasyonu sınıfı donanım gerekiyor.
 
@@ -223,6 +223,6 @@ hiçbiri bu ortamda yok. `Flow Complete SUCCESS` çıktısını, terminal
 özet tablosunu ve GDS görüntüsünü üretemedim.
 
 Serinin RTL2GDS kısmı burada bitiyor. Kitabın Bölüm 101–109 arası bu dokuz
-aşamayı kapsıyor; her birinde doğrulanabilen kaynak koddan, PDK'dan ve
+aşamayı kapsıyor; her birinde doğrulanabilen kaynak koddan, PDK'den ve
 kendi ürettiğim sentez çıktılarından yararlandım, üretilemeyenleri de
 tek tek işaretledim.

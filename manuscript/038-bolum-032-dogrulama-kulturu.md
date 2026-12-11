@@ -42,7 +42,7 @@ Aracın verdiği mesaj Error değil Warning'dir. Yani derleme tamamlanır, bitst
 
 Serinin en öğretici dersi ve bunu hoca kasten mi yaptı belli değil.
 
-Block RAM ile UART'ı birleştirip bilgisayardan FPGA'in belleğine veri yazan bir sistem tasarlıyor. Kodu yazıyor, **testbench yazmıyor**, doğrudan karta gömüyor. Hercules terminalinden veri gönderiyor. Karttan cevap gelmiyor. Devre çalışmıyor.
+Block RAM ile UART'ı birleştirip bilgisayardan FPGA'nın belleğine veri yazan bir sistem tasarlıyor. Kodu yazıyor, **testbench yazmıyor**, doğrudan karta gömüyor. Hercules terminalinden veri gönderiyor. Karttan cevap gelmiyor. Devre çalışmıyor.
 
 Dersin sonunda söylediği şey: özellikle yeni öğrenenlerin testbench yazması lazım, bazen şansını denersin ama simülasyon olmadan hata bulmak zordur.
 

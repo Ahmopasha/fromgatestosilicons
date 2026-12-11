@@ -1,7 +1,7 @@
-# Bölüm 89 — AXI CDMA: DMA'yı PL'e Taşımak
+# Bölüm 89 — AXI CDMA: DMA'yı PL'ye Taşımak
 
-Aynı ölçüm, farklı donanım. Bölüm 88'de DMA PS'in içindeki sert bloktu;
-burada PL'e yerleştirilen bir IP. Sonuç şaşırtıcı: **CDMA kaybediyor.**
+Aynı ölçüm, farklı donanım. Bölüm 88'de DMA PS'nin içindeki sert bloktu;
+burada PL'ye yerleştirilen bir IP. Sonuç şaşırtıcı: **CDMA kaybediyor.**
 
 Ve dersin asıl değeri bu kayıpta — çünkü sebebi teşhis ediliyor ve
 teşhis depodaki tasarım dosyasından doğrulanabiliyor.
@@ -24,9 +24,9 @@ Bağlantı yapısı Bölüm 88'tekinden belirgin biçimde farklı:
 | Bağlantı | Ne için |
 |---|---|
 | PS `M_AXI_GP0` → CDMA `S_AXI_LITE` | İşlemci CDMA'yı **programlar** |
-| CDMA `M_AXI` → PS `S_AXI_HP0` | CDMA DDR ve OCM'e **erişir** |
-| CDMA `M_AXI` → AXI BRAM denetleyicisi | CDMA BRAM'e **erişir** |
-| PS `M_AXI_GP0` → ikinci BRAM denetleyicisi | İşlemci BRAM'i **doğrulamak için okur** |
+| CDMA `M_AXI` → PS `S_AXI_HP0` | CDMA DDR ve OCM'ye **erişir** |
+| CDMA `M_AXI` → AXI BRAM denetleyicisi | CDMA BRAM'a **erişir** |
+| PS `M_AXI_GP0` → ikinci BRAM denetleyicisi | İşlemci BRAM'ı **doğrulamak için okur** |
 
 Dikkat çeken iki şey:
 
@@ -93,10 +93,10 @@ satırı hâlâ orada.
 | **AXI CDMA, DDR → DDR** | **85 µs** | **386 MB/s** |
 | CPU `for` döngüsü | 19.000 µs | 1,7 MB/s |
 
-CDMA, PS DMA'nın %86'sı kadar hızlı. PL'e özel donanım koymak işe
+CDMA, PS DMA'nın %86'sı kadar hızlı. PL'ye özel donanım koymak işe
 yaramamış gibi görünüyor.
 
-Hocanın teşhisi: darboğaz CDMA değil, **veri yolu genişliği**. BRAM'e
+Hocanın teşhisi: darboğaz CDMA değil, **veri yolu genişliği**. BRAM'a
 erişebilmek için AXI Interconnect'te 32 bit seçmek zorunda kalmış.
 Yalnızca DDR–DDR aktarımı yapılsaydı 64 bit seçilebilir ve süre ~40
 mikrosaniyeye inerdi diyor.
@@ -136,7 +136,7 @@ Hocanın 64 bit tahmini de sayıyla tutuyor:
 Hoca "40 mikrosaniyelere iner" diyor; hesap 41,0 µs veriyor. Tahmin
 bir sezgi değil, doğrudan genişlik oranından çıkan bir sonuç.
 
-## 89.4 Darboğazın kökeni: PL'e uzanan her yol dar
+## 89.4 Darboğazın kökeni: PL'ye uzanan her yol dar
 
 Bu bölümdeki 32 bit sınırı, kitapta üçüncü kez aynı yerden geliyor.
 
@@ -146,7 +146,7 @@ Bu bölümdeki 32 bit sınırı, kitapta üçüncü kez aynı yerden geliyor.
 | 88.3 | PS DMA → BRAM: 262 MB/s | 400 MB/s | `M_AXI_GP0` 32 bit |
 | 89.3 | AXI CDMA → DDR: 386 MB/s | 400 MB/s | CDMA master portu 32 bit |
 
-Üçünde de aynı sayı: **32 bit × 100 MHz = 400 MB/s.** PL'e çıkan ya da
+Üçünde de aynı sayı: **32 bit × 100 MHz = 400 MB/s.** PL'ye çıkan ya da
 PL'den gelen her genel amaçlı yol bu tavanın altında.
 
 Bölüm 76.4'teki port tablosuna dönmek gerekiyor:
@@ -161,11 +161,11 @@ kendi master portu 32 bitte kaldığı için zincirin en dar halkası o.
 
 Ders sonuçta bir tasarım kuralı öğretiyor: **hızlı bir IP, dar bir yola
 bağlanırsa yolun hızında çalışır.** CDMA suçlu değil; onu 32 bitte
-kurmak zorunda bırakan tasarım kararı — BRAM'i aynı veri yoluna
+kurmak zorunda bırakan tasarım kararı — BRAM'ı aynı veri yoluna
 bağlamak — suçlu.
 
 Neden zorunda kaldı? AXI BRAM denetleyicisi ve blok bellek 32 bitlik
-yapılandırmada; aynı Interconnect'e hem BRAM'i hem HP0'ı bağlayınca
+yapılandırmada; aynı Interconnect'e hem BRAM'ı hem HP0'ı bağlayınca
 ortak genişlik en dar bileşene iniyor. Çözüm iki ayrı yol kurmak
 olurdu: BRAM için 32 bitlik bir dal, DDR için 64 bitlik ayrı bir dal.
 Bu tasarımda tek dal var.

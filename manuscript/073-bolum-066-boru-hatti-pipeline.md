@@ -1,11 +1,11 @@
 # Bölüm 66 — Boru Hattı (Pipeline)
 
 Bölüm 64 tek çevrimli tasarımın periyodunu en yavaş buyruğa
-kilitlediğini gösterdi. Bölüm 65 buyruğu adımlara böldü ama CPI'ı
+kilitlediğini gösterdi. Bölüm 65 buyruğu adımlara böldü ama CPI'yı
 45.10'a çıkardı ve net kazanç sağlamadı.
 
 Boru hattı, ikisinin iyi yanlarını birleştiriyor: **çok çevrimlinin
-kısa periyodu, tek çevrimlinin CPI'ı.**
+kısa periyodu, tek çevrimlinin CPI'sı.**
 
 ## 66.1 Fikir: aşamaları örtüştürmek
 
@@ -218,7 +218,7 @@ farklı noktasında duruyor:
 | **Çok çevrimli** | en yavaş **aşama** (200 ps) | 4.10 | en az (1 bellek, 1 ALU) | FSM |
 | **Boru hatlı** | en yavaş **aşama** (200 ps) | **≈1** (tehlikeler hariç) | orta + aşama yazmaçları | kombinasyonel + tehlike birimleri |
 
-Boru hattı, çok çevrimlinin kısa periyodunu alıp CPI'ı tekrar 1'e
+Boru hattı, çok çevrimlinin kısa periyodunu alıp CPI'yı tekrar 1'e
 indiriyor. Bölüm 47.7'deki denklemin üç çarpanından ikisi birden
 iyileşiyor:
 

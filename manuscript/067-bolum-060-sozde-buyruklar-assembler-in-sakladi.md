@@ -1,6 +1,6 @@
 # Bölüm 60 — Sözde-Buyruklar: Assembler'ın Sakladıkları
 
-Bölüm 59.3'te RV32I'ın **47 buyruğu** sayıldı ve listede `not`, `j`,
+Bölüm 59.3'te RV32I'nın **47 buyruğu** sayıldı ve listede `not`, `j`,
 `li`, `mv`, `ret` gibi tanıdık isimler yoktu. Ama Bölüm 59.4'teki
 döngü örneklerinde `j while` yazıyordu ve assembler hiç itiraz
 etmeden derledi.
@@ -105,7 +105,7 @@ yerleştiriyor, `addi` kalan `1696`'yı ekliyor. `0x18 << 12 = 98304`,
 | `bgtu rs, rt, L` | `bltu rt, rs, L` |
 | `bleu rs, rt, L` | `bgeu rt, rs, L` |
 
-Bu grup, RV32I'ın neden yalnızca altı dallanma buyruğuna ihtiyaç
+Bu grup, RV32I'nın neden yalnızca altı dallanma buyruğuna ihtiyaç
 duyduğunu açıklıyor. `blt` varsa `bgt`'ye gerek yok — **operandları
 ters çevirmek yeterli.** Doğrulandı: `bgt x5, x6, L` yazdığımızda
 assembler `blt t1, t0, L` üretiyor, yani `x6` ve `x5` yer değiştirmiş.

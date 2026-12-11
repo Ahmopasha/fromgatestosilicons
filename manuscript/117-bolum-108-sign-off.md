@@ -78,7 +78,7 @@ set ::env(QUIT_ON_HOLD_VIOLATIONS)   1
 geçmiyor; yani varsayılan 1 değerinde kalıyorlar. Sign-off tarafında
 gevşetme yok — Ders 5'te linter için yapılan `QUIT_ON_LINTER_ERRORS 0`
 esnekliği (Bölüm 101.8) buraya taşınmamış. Bu doğru bir tercih:
-linting'i atlamak üretilebilirliği etkilemez, DRC veya LVS'i atlamak
+linting'i atlamak üretilebilirliği etkilemez, DRC veya LVS'yi atlamak
 etkiler.
 
 Dosyanın kendi SIGNOFF başlığı altında yalnızca iki satır var:
@@ -130,7 +130,7 @@ yanlış; gerçek değerler PDK kural kitabında duruyor
 Yani alt katmanlarda kural 0,14 µm — videodaki rakamın yedide biri.
 Üst katmanlarda ise kural gevşiyor: met5'te 1,6 µm.
 
-Bu tablo Bölüm 104.7'deki PDN sayılarını da açıklıyor. PDK'nın
+Bu tablo Bölüm 104.7'deki PDN sayılarını da açıklıyor. PDK'nin
 `FP_PDN_VWIDTH` ve `FP_PDN_CORE_RING_VWIDTH` değerlerinin **tam 1,6 µm**
 olması tesadüf değil: met5'in izin verdiği en küçük genişlik bu.
 
@@ -163,7 +163,7 @@ Yani karşılaştırma doğrudan GDS ile değil:
 tecrübesi: layout'tan çıkarılan devrede güç bağlantıları vardır, bu
 yüzden karşılaştırılacak netlist'te de bulunmaları gerekir. Güç
 bağlantısı unutulmuş bir makro, sentezi ve yönlendirmeyi sorunsuz
-geçer ama LVS'te yakalanır — çünkü LVS ilk kez iki tarafta da güç
+geçer ama LVS'de yakalanır — çünkü LVS ilk kez iki tarafta da güç
 görmeyi bekleyen kontroldür.
 
 ## 108.6 Anten kontrolü: onarım daha önce yapılıyor ✔
@@ -214,16 +214,16 @@ bağlı ömür analizi değil.
 ## 108.8 Hocanın LVS tecrübesi ○
 
 Videodaki en öğretici anekdot: makro eklerken Verilog'da güç pinlerini
-bağlamayı unutması, tasarımın sentez ve routing'i sorunsuz geçmesi, LVS'in
+bağlamayı unutması, tasarımın sentez ve routing'i sorunsuz geçmesi, LVS'nin
 yakalaması.
 
 Bunun neden böyle olduğu Bölüm 108.5'ten çıkıyor: sentez güç pinlerini
 hiç görmez (Bölüm 105.7'deki `.nl.v` "unpowered" dosyası), routing de
-sinyalleri bağlar. Güç bağlantısı ilk kez LVS'te iki taraftan
+sinyalleri bağlar. Güç bağlantısı ilk kez LVS'de iki taraftan
 karşılaştırılır. Akışta güç bağlantısını denetleyen başka bir adım yok.
 
 `FP_PDN_CHECK_NODES` (varsayılan 1, Bölüm 104.3) kısmi bir erken uyarı
-sağlıyor — PDN'in tüm düğümlere ulaşıp ulaşmadığını floorplan'da
+sağlıyor — PDN'nin tüm düğümlere ulaşıp ulaşmadığını floorplan'da
 kontrol ediyor. Ama makronun kendi pin bağlantısını denetlemiyor.
 
 ## 108.9 Bu bölümde neyi üretemedim ◐
