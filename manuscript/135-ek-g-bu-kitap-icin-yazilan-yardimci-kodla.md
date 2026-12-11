@@ -7,7 +7,7 @@ mümkün kılmak için bu kitap için yazılmış kodları toplar. Bunlar
 dersin bir parçası değildir; okurun doğrulamayı kendi ortamında
 tekrarlayabilmesi için verilmiştir.
 
-## A.1 `fp_addsub_model.v` — Xilinx FP IP'si için yerine-koyma modeli
+## G.1 `fp_addsub_model.v` — Xilinx FP IP'si için yerine-koyma modeli
 
 Deponun `week6/fpu.v` dosyası, Vivado IP Catalog'un ürettiği
 `fp_addsub` bloğuna bağımlıdır. O blok depoda bulunmadığı için
@@ -149,7 +149,7 @@ output [31:0] m_axis_result_tdata
 endmodule
 ```
 
-## A.2 `rv32i.py` — RV32I yorumlayıcısı
+## G.2 `rv32i.py` — RV32I yorumlayıcısı
 
 Depodaki `assembly/` klasöründeki programlar RARS, Ripes ya da Venus
 gibi bir simülatörde çalıştırılmak üzere yazılmıştır (bkz. Bölüm 48.1).
