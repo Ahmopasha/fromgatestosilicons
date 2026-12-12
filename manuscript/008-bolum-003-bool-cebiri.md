@@ -11,8 +11,9 @@ Temel kapılar, 2-girişli doğruluk tablosu (NOT tek girişlidir: `x'`):
 | 1 | 0 | 0 | 1 | 1 | 0 | 1 |
 | 1 | 1 | 1 | 1 | 0 | 0 | 0 |
 
-Kapıların birleşimi bir **Bool fonksiyonu** oluşturur; fonksiyon da kendi
-doğruluk tablosuyla tanımlanır:
+Gösterim: AND noktası çoğu zaman yazılmaz (`x·y = xy`); `x'`, `x` değişkeninin tümleyenidir (`0'=1`, `1'=0`). İşlem önceliği parantez, tümleyen, AND, OR sırasını izler; yani `y'z` ifadesi `(y')·z` demektir.
+
+Kapıların geri beslemesiz birleşimi, yani çıkışı yalnızca o anki girişlere bağlı (kombinasyonel) bir devre, bir **Bool fonksiyonu** oluşturur; fonksiyon da kendi doğruluk tablosuyla tanımlanır:
 
 ```
 F1 = x + y'z
@@ -29,31 +30,21 @@ F2 = x'y'z + x'yz + xy'
  1  1  1 |  1   0
 ```
 
-**Fiziksel gerçeklik:** 0 ve 1 ideal semboller; devrede karşılıkları toprak
-(0V) ve besleme voltajı (5V / 3.3V / 1.2V, teknolojiye göre) —
-datasheet'lerde "input high/low" seviyeleri olarak geçer. Bu seviyeler
-kusursuz değil: örn. 3.3V'luk bir TTL sisteminde giriş için ~2V üzeri "1"
-kabul edilir, çıkışta ayrı bir tolerans payı bırakılır (~2.4V). İki eşik
-arasındaki ara değerler devreyi bozabilecek **metastable (kararsız)**
-durumlara yol açabilir.
+**Fiziksel gerçeklik:** 0 ve 1 ideal semboller. Devrede mantık sinyalleri nominal olarak toprak (0V) ile besleme gerilimi arasında değişir; besleme gerilimi teknolojiye göre örneğin 5V, 3.3V ya da 1.2V olabilir. Bir sinyalin "0" ya da "1" sayılması ise bu nominal değerlere değil, alıcının giriş eşiklerine bağlıdır; datasheet'lerde bunlar "input high/low" (VIH/VIL) olarak verilir. Sürücünün garanti ettiği çıkış sınırları ise "output high/low" (VOH/VOL) olarak verilir. 3.3V'luk LVTTL (düşük gerilimli transistör-transistör mantığı) ailesinde giriş için en az 2.0V (VIH) "1", en çok 0.8V (VIL) "0" kabul edilir. Çıkış ise, veri sayfasında belirtilen yük akımı ve besleme koşullarında, "1" için en az 2.4V (VOH), "0" için en çok 0.4V (VOL) garanti eder. Çıkış garantisi ile giriş eşiği arasındaki farka gürültü payı (noise margin) denir: yüksek düzeyde VOH−VIH = 2.4−2.0 = 0.4V, alçak düzeyde VIL−VOL = 0.8−0.4 = 0.4V. VIL ile VIH arasındaki, yani 0.8V ile 2.0V arasındaki gerilimlerin mantık değeri garanti edilmez; kapı çıkışı öngörülemez hâle gelebilir. Giriş katının yapısına bağlı olarak devre fazladan akım da çekebilir (örn. CMOS girişte pMOS ve nMOS transistörleri aynı anda kısmen iletime geçer). Böyle bir sinyal ya da saat kenarına çok yakın değişen bir veri bir flip-flop tarafından örneklenirse, flip-flop **yarı kararlı (metastable)** bir duruma girebilir; çıkışın 0'a mı 1'e mi yerleşeceği bir süre belirsiz kalır.
 
 **Hocanın notu — Tampon kapısı neden var?** `F=x` olan, girişini aynen
 çıkışa veren bir Tampon *mantıksal* olarak anlamsız görünür. Ama
 *elektriksel* olarak zaruridir: çipin her yerine ulaşması gereken bir
-sinyal (örn. saat/clock hattı) yol boyunca zayıflar; tampon bu akım/
-voltajı yeniden güçlendirir (**drive strength**). Fonksiyon değişmez,
+sinyal (örn. saat/clock hattı) uzun hatlar ve çok sayıda giriş yüzünden büyük bir kapasitif yük görür; geçişleri yavaşlar. Tampon, bu yükü kendi beslemesinden çektiği akımla sürerek keskin geçişleri geri kazandırır. Bir kapının yükü doldurup boşaltabilme gücüne **sürme gücü (drive strength)** denir. Fonksiyon değişmez,
 elektriksel sağlamlık değişir.
 
-SKY130nm açık kaynak sürecinde bu kapıların gerçek standart hücre
-karşılıkları da mevcut (`sky130_fd_sc_hd`): AND2/NAND2, OR2/NOR2,
-INV/XOR2 — kapı sembolü ile fiziksel silikon arasındaki köprüyü
-Yöntem ve Kaynaklar bölümü'deki tarihçeye bağlıyor.
+SKY130 (130 nm) sürecinin açık kaynak PDK'sindeki `sky130_fd_sc_hd` standart hücre kütüphanesinde yukarıdaki temel kapıların gerçek karşılıkları da mevcut: AND2, NAND2, OR2, NOR2, XOR2 ve INV. Bu hücreler, kapı sembolü ile fiziksel silikon arasındaki köprüyü kurar (ayrıntısı Kısım V'te, Bölüm 95'te).
 
 ## 3.2 Tarihçe ve Temel Postülatlar
 
 | Yıl | Olay |
 |---|---|
-| 1854 | George Boole, cebirsel sistemi tanımlıyor — Bool Cebiri |
+| 1854 | George Boole, mantığı cebirsel olarak ifade eden sistemini yayımlıyor (*The Laws of Thought*); bugünkü Bool cebirinin temeli |
 | 1904 | E.V. Huntington, postülatları biçimselleştiriyor |
 | 1938 | Claude Shannon, 2-değerli Bool cebirini anahtarlama (switching) devrelerine uyguluyor |
 
@@ -62,25 +53,26 @@ Bool cebiri, `B` kümesi ve iki işlem (`+`, `·`) üzerinde tanımlı, aşağı
 yapıdır:
 
 1. **Kapalılık (closure):** `B`'deki her x, y için `x+y` ve `x·y` de `B`'dedir.
-2. **Etkisiz eleman (identity):** `x+0=x`, `x·1=x`.
+2. **Etkisiz eleman (identity):** `B`'de, her x için `x+0=x` ve `x·1=x` sağlayan `0` ve `1` elemanları vardır.
 3. **Değişme (commutative):** `x+y=y+x`, `x·y=y·x`.
 4. **Dağılma (distributive):** `x+(y·z)=(x+y)·(x+z)`, `x·(y+z)=(x·y)+(x·z)`.
 5. **Tümleyen (complement):** her x için `x+x'=1` ve `x·x'=0` sağlayan bir `x'` vardır.
-6. **Ayrışıklık:** `B`'de `x≠y` olan en az iki eleman vardır (`0≠1`) — B'nin
+6. **Ayrışıklık:** `B`'de `x≠y` olan en az iki eleman vardır (`0≠1`) — `B`'nin
    tek elemanlı, önemsiz bir küme olmadığını garanti eder.
 
-Vektör uzayı aksiyomlarıyla (Vector Space Axioms) yapısal benzerliği var —
-ikisi de birkaç sade kuraldan koca bir cebir inşa etme fikrine dayanıyor.
+Vektör uzayı aksiyomlarında (Vector Space Axioms) olduğu gibi burada da birkaç sade kuraldan koca bir cebir inşa edilir; benzerlik yapıda değil, bu aksiyomatik yöntemdedir.
 
 ## 3.3 Postülatlardan Türeyen Teoremler
 
 Postülatlardan türetilen (ispat gerektiren, postülat olmayan) teoremler:
 
 **İdempotent:** `x+x=x`, `x·x=x`
-**Yutma (annulment):** `x+1=1`, `x·0=0`
-**İlişkisellik (associativity):** `x+(y+z)=(x+y)+z`, `x·(y·z)=(x·y)·z`
 
-**Absorption:** `x·(x+y) = x+(x·y) = x` — doğruluk tablosuyla ispat:
+**Yutan eleman (annulment):** `x+1=1`, `x·0=0`
+
+**Birleşme (associativity):** `x+(y+z)=(x+y)+z`, `x·(y·z)=(x·y)·z`
+
+**Yutma (absorption):** `x·(x+y) = x+(x·y) = x` — iki değerli Bool cebirinde (`B={0,1}`) tüm giriş kombinasyonlarını deneyerek, yani doğruluk tablosuyla ispatlanabilir:
 
 | x | y | x(x+y) | x+(xy) |
 |---|---|---|---|
@@ -89,7 +81,9 @@ Postülatlardan türetilen (ispat gerektiren, postülat olmayan) teoremler:
 | 1 | 0 | 1 | 1 |
 | 1 | 1 | 1 | 1 |
 
-Sonuç sütunu her satırda x'e eşit — teorem doğrulandı.
+İki sonuç sütunu da her satırda `x` ile aynı — teorem iki değerli durumda doğrulandı.
+
+Postülatlardan genel türetme: `x+(x·y) = (x·1)+(x·y) = x·(1+y) = x·1 = x`; öbür eşitlik dualiteyle elde edilir.
 
 **Birleştirme (combining):** `(x·y)+(x·y') = (x+y)·(x+y') = x`
 
@@ -98,23 +92,22 @@ Sonuç sütunu her satırda x'e eşit — teorem doğrulandı.
 
 **Çifte tümleme (involution):** `(x')' = x`
 
-**Dualite:** Bir eşitlikte `+`↔`·` ve `0`↔`1` karşılıklı değiştirilirse,
-yeni eşitlik de doğrudur (yukarıdaki her teorem çifti birbirinin
+**Dualite:** Tüm değişken değerleri için geçerli bir eşitlikte (özdeşlikte) `+`↔`·` ve `0`↔`1` karşılıklı değiştirilirse, işlem sırası parantezlerle korunmak koşuluyla, elde edilen eşitlik de geçerlidir (yukarıdaki her teorem çifti birbirinin
 ikilisidir). Pratik faydası: bir teoremi ispatlarsan ikilisini bedavaya
 kazanırsın.
 
-**Dualite ile tümleyen alma:** dualini al VE her literalin de tümleyenini al:
+**Dualite ile tümleyen alma:** dualini al VE her literalin (bir değişkenin düz ya da tümlü hâli, örn. `x` ya da `x'`) de tümleyenini al:
 ```
-F1 = x'yz' + x'y'z
-  → dual:            (x'+y+z')(x'+y'+z)
-  → literalleri tümle: (x+y'+z)(x+y+z') = F1'
+G = x'yz' + x'y'z
+  → dual:            (x'+y+z')(x'+y'+z)   [çarpımlar toplama dönüştüğü için her terim paranteze alınır]
+  → literalleri tümle: (x+y'+z)(x+y+z') = G'
 ```
 
 ## 3.4 Cebirsel Sadeleştirme
 
-**Neden önemli?** Daha az literal ve daha az kapı = çipte daha az fiziksel
-alan, daha az güç tüketimi, daha az gecikme — soyut bir matematik
-bulmacası değil, doğrudan silikon maliyetine dönüşen bir optimizasyon.
+**Neden önemli?** Daha az literal ve daha az kapı genellikle çipte daha az alan ve daha düşük güç tüketimi demektir; gecikme ise devrenin kaç kat derin olduğuna ve seçilen hücrelere de bağlıdır. Yani bu, soyut bir matematik bulmacası değil, silikon maliyetini etkileyen bir optimizasyondur.
+
+İlk örnek 3.1'deki `F2` fonksiyonudur; sonucu oradaki doğruluk tablosuyla karşılaştırabilirsiniz.
 
 ```
 F = x'y'z + x'yz + xy'
@@ -124,21 +117,23 @@ F = x'y'z + x'yz + xy'
 
 ```
 F = (x+y)(x+y')
-  = x + x(y'+y)              [combining, doğrudan]
-  = x
+  = x + yy'                  [dağılma: (x+y)(x+z) = x+yz]
+  = x + 0                    [tümleyen: yy'=0]
+  = x                        [etkisiz eleman]
 ```
+
+Aynı sonuç 3.3'teki birleştirme teoremiyle tek adımda da yazılabilir.
 
 ```
 F = xy + x'z + yz
   = xy + x'z + yz(x+x')      [x+x'=1 çarpanı ekle — sonucu değiştirmez]
   = xy + x'z + xyz + x'yz
   = xy(1+z) + x'z(1+y)
-  = xy + x'z                 [1+z=1, 1+y=1: yutma]
+  = xy + x'z                 [1+z=1, 1+y=1: yutan eleman]
 ```
 
-Bu son örnek **Konsensüs Teoremi**nin (Consensus Theorem) klasik bir
-uygulaması: `xy+x'z+yz = xy+x'z` — üçüncü terim (`yz`, ilk ikisinin
-"konsensüsü") her zaman elenebilir. `x+x'=1` çarpanını sonradan eklemek
+Bu son örnek **Konsensüs Teoremi**nin (Consensus Theorem) cebirsel ispatıdır: `xy+x'z+yz = xy+x'z` — üçüncü terim (`yz`, ilk ikisinin "konsensüsü") her zaman elenebilir.
+`x+x'=1` çarpanını sonradan eklemek
 doğrudan görülmüyor — hocanın kendi ifadesiyle: *"Bunu hangi akıllı
 öngörebilir ki? İnsanoğlu deneme yanılma ile ya da cebirsel taklalar
 atarak sadeleştirme yapmak istemez."* İkilisi ise dualite sayesinde
@@ -155,35 +150,37 @@ bulunduğu standart biçimde yazmak **canonical form** olarak adlandırılır
 — kelime kökeni Yunanca *kanōn* (kural, ölçü çubuğu).
 
 - **Minterm:** tüm değişkenlerin AND'i. 3 değişken için `m0`…`m7`,
-  ikili indeks = giriş kombinasyonu.
+  ikili indeks = giriş kombinasyonu. Her değişken terimde tam bir kez geçer; A en anlamlı bit olmak üzere indeksin 0 olan bitine karşılık gelen değişken tümlü yazılır. Örn. `m3` (011) = `A'BC`. Her minterm yalnız kendi satırında 1'dir.
 - **Sum of Minterms (SoM):** fonksiyonun 1 olduğu tüm minterm'lerin toplamı.
-- **Maxterm:** tüm değişkenlerin OR'u. `M0`…`M7`; `Mi` = `mi`'nin tümleyeni.
+- **Maxterm:** tüm değişkenlerin OR'u. `M0`…`M7`; `Mi` = `mi`'nin tümleyeni. Burada kural terstir: 1 olan bitin değişkeni tümlü yazılır. Örn. `M3` (011) = `A+B'+C'`. Her maxterm yalnız kendi satırında 0'dır.
 - **Product of Maxterms (PoM):** fonksiyonun 0 olduğu tüm maxterm'lerin çarpımı.
 
-**Örnek — F1 = A+BC+AC'yi canonical forma çevirelim:**
+**Örnek — `H = A + BC + AC` fonksiyonunu canonical forma çevirelim:**
 
 *SoM yönü* — eksik değişkeni her terime `(X+X')=1` çarparak tamamla:
 ```
-F1 = A(B+B') + BC(A+A') + AC(B+B')
-   = AB+AB' + ABC+A'BC + ABC+AB'C
-   = AB(C+C')+AB'(C+C') + ABC+A'BC+ABC+AB'C   [AB, AB' de C'yi içermiyor]
-   = ABC+ABC' + AB'C+AB'C' + ABC + A'BC + ABC + AB'C
-   = ABC+ABC'+AB'C+AB'C'+A'BC          [tekrarlar elenir]
-   = m7+m6+m5+m4+m3
+H = A(B+B') + BC(A+A') + AC(B+B')
+  = AB+AB' + ABC+A'BC + ABC+AB'C
+  = AB(C+C')+AB'(C+C') + ABC+A'BC+ABC+AB'C   [AB ve AB' terimlerinde C değişkeni eksik]
+  = ABC+ABC' + AB'C+AB'C' + ABC + A'BC + ABC + AB'C
+  = ABC+ABC'+AB'C+AB'C'+A'BC          [tekrarlar elenir]
+  = m7+m6+m5+m4+m3
 
-F1 = m3+m4+m5+m6+m7
+H = m3+m4+m5+m6+m7
 ```
 
-*PoM yönü* — SoM'dan bedavaya çıkar: 3 değişkenle 8 minterm var; F1'de
-olmayanlar F1''e ait:
+*PoM yönü* — SoM'dan bedavaya çıkar: 3 değişkenle 8 minterm var; `H` fonksiyonunun 0 olduğu satırlarda `H'` fonksiyonu 1'dir; yani `H` içinde olmayan minterm'ler `H'` fonksiyonuna aittir:
 ```
-F1' = m0+m1+m2                    [F1'de olmayan minterm'ler]
-F1 = (F1')' = M0·M1·M2            [her mi'nin tümleyeni Mi]
+H' = m0+m1+m2                     [H içinde olmayan minterm'ler]
+H  = (H')' = (m0+m1+m2)'
+   = m0'·m1'·m2'                  [De Morgan]
+   = M0·M1·M2                     [mi tümleyeni = Mi]
+   = (A+B+C)(A+B+C')(A+B'+C)
 ```
 
 Doğruluk tablosuyla doğrulama:
 
-| A | B | C | F1 | F1' |
+| A | B | C | H | H' |
 |---|---|---|---|---|
 | 0 | 0 | 0 | 0 | 1 |
 | 0 | 0 | 1 | 0 | 1 |
@@ -194,16 +191,7 @@ Doğruluk tablosuyla doğrulama:
 | 1 | 1 | 0 | 1 | 0 |
 | 1 | 1 | 1 | 1 | 0 |
 
-F1=1 olan satırlar (011,100,101,110,111) = m3,m4,m5,m6,m7 — hesapla
+H=1 olan satırlar (011,100,101,110,111) = m3,m4,m5,m6,m7 — hesapla
 birebir örtüşüyor.
 
----
-
-*Bölüm 1–2 kaynağı: Ders 1–3 (Gemini video özetleri) ve `hafta01.pdf`
-(66 sayfa, çapraz kontrol edildi). Bölüm 3 kaynağı: Ders 4–5 ve
-`hafta02.pdf` (56 sayfa — postülat sayısı, teoremler, F1 canonical form
-örneği ve tarihler slayttan birebir doğrulandı; tampon/voltaj/metastable
-içeriği slaytta yok, tamamen videoya özgü, harici bir ADC datasheet'i
-üzerinden anlatılmış). Her iki dersin de lojistik/motivasyon içeriği
-(Piazza, ders puanlaması, felsefi tarihçe vb.) kalıcı referans değeri
-taşımadığı için kitaba alınmadı.*
+*Kaynak notu: Bu bölüm Ders 4–5 videolarına ve hafta 2 slaytlarına dayanır. Postülatlar, teoremler, canonical form örneği ve tarihler slayttan doğrulanmıştır. Tampon kapısı, gerilim seviyeleri ve metastabilite videoda anlatılan konulardır; gerilim eşikleri JEDEC JESD8C (3.3V LVTTL) değerleriyle verilmiş, tampon ve metastabilite açıklamaları teknik doğruluk için yeniden yazılmıştır.*
