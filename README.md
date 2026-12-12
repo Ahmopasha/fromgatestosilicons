@@ -69,7 +69,7 @@ zamanlama analizinin Kısım V'te OpenSTA çıktısı olarak dönmesi gibi) meti
 kuruldu.
 
 **Doğrulama.** Ekranda geçen kod, mümkün olan her yerde bulunup çalıştırıldı: depolar
-klonlandı, testbench'ler koşturuldu, ölçümler yeniden yapıldı. Her iddianın hangi
+klonlandı, testbench'ler çalıştırıldı, ölçümler yeniden yapıldı. Her iddianın hangi
 düzeyde doğrulandığı `✔`, `◐` ve `○` işaretleriyle gösterilir; anlamları kitabın
 "Yöntem ve Kaynaklar" bölümünde.
 

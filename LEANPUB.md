@@ -18,7 +18,7 @@ giden tek bir yol.
 
 Kitabın ayırt edici yanı doğrulama disiplinidir. Ekranda geçen kod,
 mümkün olan her yerde bulunup çalıştırıldı; depolar klonlandı,
-testbench'ler koşturuldu, ölçümler yeniden yapıldı. Her iddianın hangi
+testbench'ler çalıştırıldı, ölçümler yeniden yapıldı. Her iddianın hangi
 düzeyde doğrulandığı üç işaretle gösteriliyor. Kaynak materyalde bulunan
 62 tutarsızlık gizlenmedi, ayrı bir ekte kataloglandı.
 
