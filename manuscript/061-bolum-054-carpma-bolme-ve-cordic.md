@@ -186,7 +186,7 @@ endmodule
 ```
 
 Fark, `signed` anahtar sözcüğünde. Verilog'da bir sinyal `signed`
-ilan edilirse, aritmetik işlemler ikiye tümleyen kurallarına göre
+ilan edilirse, aritmetik işlemler 2'ye tümleyen kurallarına göre
 yapılır ve genişletmeler **işaret genişletmesi (sign extension)**
 olur. `signed` olmasaydı aynı bitler işaretsiz sayı gibi yorumlanır
 ve negatif operandlarda sonuç tamamen değişirdi.

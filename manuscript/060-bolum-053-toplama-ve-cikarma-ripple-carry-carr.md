@@ -312,7 +312,7 @@ Dolayısıyla `cout = 1` demek **"ödünç yok"** demektir.
 
 **Davranışsal sürüm** `{cout, s} = a_i - b_i;` yazıyor. Verilog bu
 ifadeyi 33 bit genişliğinde hesaplar; `A < B` ise sonuç negatif olur
-ve 33 bitlik ikiye tümleyen gösteriminde en üst bit 1 çıkar.
+ve 33 bitlik 2'ye tümleyen gösteriminde en üst bit 1 çıkar.
 Dolayısıyla `cout = 1` demek **"ödünç var"** demektir.
 
 Tam ters.

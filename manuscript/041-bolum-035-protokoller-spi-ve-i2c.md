@@ -80,9 +80,9 @@ Yani sensör açılışta uyuyor. Veri okumadan önce Power Control yazmacına (
 
 **Genel kural:** hiçbir çevre birimi kullanıma hazır halde açılmaz. Datasheet'in "initialization" veya "power-up sequence" bölümünü okumadan kod yazmaya başlama. Bu, Ders 15'teki "LED akım sınırını datasheet'ten öğrendim" hikâyesinin daha ciddi hali.
 
-### İkiye tümleyen
+### 2'ye tümleyen
 
-İvmeölçer negatif değer üretebiliyor — kartı ters çevirdiğinde −1G okuyorsun. Bu değerler **ikiye tümleyen** (two's complement) formatında geliyor.
+İvmeölçer negatif değer üretebiliyor — kartı ters çevirdiğinde −1G okuyorsun. Bu değerler **2'ye tümleyen** (two's complement) formatında geliyor.
 
 Hoca veriyi UART'tan PC'ye gönderip Excel'de grafik çizmek isteyince sorun çıkıyor: `FFFF` değeri Excel'de 65535 olarak görünüyor, oysa −1 olmalı.
 
@@ -92,7 +92,7 @@ Excel'deki düzeltme formülü:
 Eğer sayı > 32767 ise:  sayı − 65536
 ```
 
-16 bitlik ikiye tümleyende üst yarı negatif sayıları temsil ediyor. Bu, dijital tasarımın en temel sayı gösterimi ve Ders 4'teki `signed`/`unsigned` ayrımının pratikteki karşılığı. `std_logic_unsigned` kullanıp negatif sayı beklersen tam bu hataya düşersin.
+16 bitlik 2'ye tümleyende üst yarı negatif sayıları temsil ediyor. Bu, dijital tasarımın en temel sayı gösterimi ve Ders 4'teki `signed`/`unsigned` ayrımının pratikteki karşılığı. `std_logic_unsigned` kullanıp negatif sayı beklersen tam bu hataya düşersin.
 
 ### Komut baytları
 
@@ -263,7 +263,7 @@ Hocanın çözümü iki adımlı:
 
 **1. İşaret genişletme (sign extension).** 13 biti 16 bite çıkarmak için başına 3 bit ekliyor — sayı pozitifse `000`, negatifse `111`.
 
-Neden sıfır değil de negatifte bir? Çünkü ikiye tümleyende işaret biti tekrarlanarak genişletilir. `000` eklersen negatif sayı devasa bir pozitife dönüşür. Bu, Ders 26'daki Excel probleminin donanım tarafındaki hali.
+Neden sıfır değil de negatifte bir? Çünkü 2'ye tümleyende işaret biti tekrarlanarak genişletilir. `000` eklersen negatif sayı devasa bir pozitife dönüşür. Bu, Ders 26'daki Excel probleminin donanım tarafındaki hali.
 
 **2. İki bayta bölme.** 16 bit veriyi UART'a önce MSB sonra LSB olarak, iki seferde besliyor.
 

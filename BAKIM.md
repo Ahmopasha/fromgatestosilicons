@@ -15,6 +15,8 @@ terim bir araç/aşama/dosya adıysa İngilizce.
 - `komut` = terminal komutu, `buyruk` = işlemci buyruğu (ayrım bilinçli)
 - `işaret` = mark / işaretli sayı. **Asla `sinyal` yapılmayacak** —
   186 kullanımın hiçbiri "signal" değil, ölçüldü
+- Tümleyen yazımı: "2'ye tümleyen" ve "1'e tümleyen" ("ikiye tümleyen" değil); ilk geçişte
+  (Bölüm 2) "ikiye tümleyen, two's complement" ile eşleştirilir.
 - Kısaltma ekleri TDK kuralına göre, kısaltmanın Türkçe okunuşuna uyar. Harf harf okunanlarda son
   harfin Türkçe adı esas alınır: FPGA'nın, FPGA'ya, FPGA'da; PDK'nin, DDR'ye, CPI'nın, PL'ye.
   Kelime gibi okunanlar kelime okunuşuna göre çekilir: LUT'a, ALU'nun, ASIC'te, ARM'ın, LED'i,
