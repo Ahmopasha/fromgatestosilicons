@@ -1,68 +1,43 @@
 # Bölüm 11 — Sonlu Durum Makineleri (FSM): Giriş, Mealy ve Moore
 
-Bu bölüm tamamen teorik — kod yok, sadece kavram. Ders 13'te devre
-şemasından durum diyagramı çıkarma ("FSM devre analizi") ve ardından
-Verilog kodlaması geliyor; o iki konu kendi bölümünü hak ediyor,
-burada karıştırmadım.
+Bu bölüm kavramsaldır ve kod içermez. Devre şemasından durum diyagramı çıkarma (FSM devre analizi) Bölüm 12'de, FSM'nin Verilog ile kodlanması ise Bölüm 13'te ele alınır.
 
 ## 11.1 Senkronizasyon: Neden Aradaki Flip-Flop'lar?
 
 Bir devrede onlarca kapı varsa, veriler bu kapılardan **farklı
 hızlarda** geçer — biri işini erken bitirirken bir diğeri hâlâ
-hesaplıyor olabilir. Flip-Flop eklemeden bu sinyaller birbirine
-karışır, devre kararlı bir sonuca oturamaz. Flip-Flop'lar burada bir
-**senkronizasyon bariyeri** görevi görür: tüm kombinasyonel yolun
-işini bitirmesini bekler, saat vurduğunda herkes aynı anda çıkışını
-dışarı verir.
+hesaplıyor olabilir. Girişler kararlı kaldığında kombinasyonel devrenin çıkışı en geç en uzun yolun yayılım gecikmesi sonunda kararlı değerine oturur; ancak yolların gecikmeleri farklı olduğu için bu süre içinde çıkışta geçici hatalı değerler görülebilir ve çıkışı kullanan devre, değerin hangi anda geçerli hâle geldiğini kendiliğinden bilemez. Flip-flop'lar burada bir **senkronizasyon bariyeri** görevi görür: kombinasyonel devrenin işini bitirmesini beklemezler; yalnızca etkin saat kenarında girişlerindeki değeri örnekler ve bir sonraki kenara kadar saklarlar. Bunun için verinin kenardan kısa bir süre önce (**setup süresi**; kurulum süresi, setup time) ve sonra (**hold süresi**; tutma süresi, hold time) kararlı kalması gerekir; setup koşulunun saat periyoduna etkisi 11.2'de ele alınır. Saat periyodu en uzun yolu (gönderen flip-flop'un çıkış gecikmesi ve setup süresi dahil) karşılayacak kadar uzun seçildiğinde ve en kısa yollar hold koşulunu bozmadığında, ara değerler sonraki kata geçmez ve ortak saatin her etkin kenarında her yazmaç oturmuş, doğru değeri yakalar; hold koşulu saat periyodundan bağımsızdır, periyodu uzatmak hold ihlalini gidermez.
 
 ## 11.2 Boru Hattı: Uzun Kombinasyonel Yolu Bölmek
 
-İki flip-flop arasındaki kombinasyonel blok ne kadar büyükse (hesaplama
-o kadar uzun sürer), veri bir sonraki FF'un girişine o kadar geç
-ulaşır — bu da saat frekansını sınırlar (**setup time** penceresine
-sığmak zorunda). Çözüm: yolu tek bir dev blok yerine, aralarına ekstra
-flip-flop'lar serpiştirilmiş daha küçük parçalara bölmek —
-**boru hattına ayırma**. Bölüm 9.7'de sözü edilen 8-bit toplayıcı/çıkarıcı, bu
-dersin ele aldığı somut örnek: kombinasyonel hâliyle "senkronize"
-(çıkışına FF eklenmiş) hâle nasıl getirileceği blok şemalarla
-gösteriliyor — Verilog kodu henüz yok, kavram bu aşamada saf mimari.
+İki flip-flop arasındaki kombinasyonel yolun gecikmesi ne kadar uzunsa, veri bir sonraki FF'un girişine o kadar geç
+ulaşır — bu da saat frekansını sınırlar: veri, bir sonraki etkin saat kenarından en az setup süresi kadar önce alıcı FF'un girişinde kararlı olmalıdır. Bu yüzden saat periyodu, gönderen FF'un çıkış gecikmesi, kombinasyonel yol gecikmesi ve setup süresinin toplamından kısa olamaz; sınırı bu toplamın en büyük olduğu yol, yani **kritik yol** belirler: `T_saat ≥ t_clk→Q + t_komb + t_setup`. Çözüm: yolu tek bir dev blok yerine, aralarına yazmaç yerleştirilmiş daha kısa aşamalara bölmek —
+**boru hattına ayırma**. Kazanç, kritik yol kısaldığı ölçüde daha yüksek bir saat frekansına ve buna bağlı olarak daha yüksek iş hacmine ulaşılabilmesidir; bedeli, her sonucun çıkışa daha fazla saat çevriminde ulaşması ve ek flip-flop alanıdır. Boru hattına ayırmada ara yazmaçlar kombinasyonel yolun içine, bir aşamadan ötekine geçen bütün sinyalleri kesecek biçimde yerleştirilir ve hesap birden çok saat çevrimine bölünür. Bölüm 9.7'de sözü edilen 8-bit toplayıcı/çıkarıcının çıkışına 8 bitlik bir yazmaç eklenmesi ise farklı bir işlemdir: devre kombinasyonel hâlinden çıkışı yazmaçlanmış (senkron) devre hâline gelir; sonuç saat kenarında örneklenir, ancak toplama/çıkarma yolu ara yazmaçlarla bölünmediği için iç yol kısalmaz; kazanç, çıkışın saat kenarına hizalanması ve (asenkron reset dışında) iki kenar arasında sabit kalmasıdır, bedeli ise sonucun çıkışta ancak bir sonraki etkin saat kenarının ardından görünmesidir.
 
 ## 11.3 Senkron Ardışıl Devre = Kombinasyonel + Durum Yazmacı
 
 Senkron ardışıl (sequential) bir devre iki bloktan oluşur:
-- **Kombinasyonel blok:** giriş değişimine anında tepki verir.
-- **Ardışıl blok:** saat sinyaliyle senkronize, genellikle flip-flop'lardan
+- **Kombinasyonel blok:** girişler değiştiğinde saati beklemeden, yalnızca kapıların yayılım gecikmesi kadar sonra yeni değerine oturur.
+- **Durum yazmacı (ardışıl blok):** saat sinyaliyle senkronize, genellikle flip-flop'lardan
   kurulu, devrenin **o anki durumunu (state)** tutan blok.
 
-(Karşılaştırma için: **asenkron** ardışıl devrelerde saat yok, durumlar
-kapı gecikmesine dayalı geri besleme ile oluşur — teorik olarak daha
-hızlı/az güç ama zamanlama analizi çok daha zor; hâlâ aktif bir
-akademik araştırma alanı.)
+Genel modelde durum yazmacının çıkışı kombinasyonel bloğa geri beslenir; bu blok o anki durum ve girişlerden sonraki durumu ve çıkışları hesaplar, sonraki durum bir sonraki etkin saat kenarında yazmaca yüklenir.
+
+(Karşılaştırma için: **asenkron** ardışıl devrelerde ortak bir saat sinyali yoktur; durum geri besleme yollarıyla tutulur, geçişlerin zamanlaması ise yol gecikmelerine bağlıdır. Saat dağıtımı gerekmediği için güç tüketiminde, işlemler en kötü durum saat periyodunu beklemeden ilerleyebildiği için de hızda bazı tasarımlarda avantaj sağlanabilir, ancak bu tasarıma bağlıdır; yarış ve tehlike (hazard) koşulları tasarımı ve doğrulamayı genellikle zorlaştırır. Bu alan hâlâ aktif bir akademik araştırma konusudur.)
 
 ## 11.4 Sonlu Durum Makinesi Nedir?
 
-**Neden "sonlu"?** n adet flip-flop ile en fazla `2^n` farklı durum
-kurulabilir — durum sayısı sınırlı (sonlu). Her saat vuruşunda FF'lar
-**sonraki durum (next state)** değerini alır, çıkış sinyalleri buna
-göre güncellenir. Durum tablosu: şu anki durum + giriş sinyalleri →
-sonraki durum + çıkış.
-
-İki tür sonlu durum makinesi var: **Moore** ve **Mealy** — ayrımları
-çıkışın neye bağlı olduğunda.
+Sonlu durum makinesi (FSM), sonlu sayıda durumdan her an yalnızca birinde bulunan, o anki durum ve girişlere göre **sonraki durum (next state)** değerine geçen ve çıkışlarını durumdan (modele göre girişlerden de) üreten bir ardışıl devre modelidir. Bu bölümde ele alınan senkron sonlu durum makinesinde bu geçiş her etkin saat kenarında gerçekleşir. **Neden "sonlu"?** Makinenin bulunabileceği durumlar sonlu bir kümedir. Donanımda bu durumlar flip-flop'lardan oluşan durum yazmacında kodlanır; n adet flip-flop en fazla `2^n` farklı durumu ayırt edebilir. Çıkışın neye bağlı olduğuna göre sayısal tasarımda iki temel sonlu durum makinesi modeli kullanılır: çıkışların yalnızca o anki durumdan üretildiği **Moore** ve o anki durum ile girişten üretildiği **Mealy** makinesi. Sonraki durumun ve çıkışın o anki durum ile girişe bağlılığı durum tablosuyla gösterilir: tablonun her satırı, bir (o anki durum, giriş) birleşimi için sonraki durumu ve çıkışı verir; Moore makinesinde çıkış sütunu girişe bağlı değildir.
 
 ## 11.5 Moore Makinesi
 
 Çıkış sinyalleri **sadece ve sadece o anki duruma** bağlıdır — giriş
-değişse bile, durum değişmediği sürece çıkış sabit kalır. Çıkış ancak
-bir sonraki saat kenarında, durum güncellendiğinde değişebilir.
+değişse bile, durum değişmediği sürece çıkış sabit kalır. Çıkış ancak durum değiştiğinde, yani (asenkron reset dışında) etkin saat kenarının hemen ardından (yazmaç ve çıkış mantığının gecikmesi kadar sonra) değişebilir.
 
 ## 11.6 Mealy Makinesi
 
 Çıkış sinyalleri hem **o anki duruma** hem **o anki girişe** bağlıdır.
-Giriş değiştiği an, saati beklemeden çıkış anında değişebilir — bu
-Mealy'yi Moore'a göre daha hızlı tepki verir hâle getirir, ama aynı
-zamanda tehlikelidir: saat beklenmeden oluşan bu anlık değişim
-**glitch (dalgalanma)** riski taşır.
+Giriş değiştiğinde çıkış, bir sonraki saat kenarını beklemeden, yalnızca kombinasyonel yayılım gecikmesi sonunda değişebilir; bu sayede Mealy makinesi girişe aynı saat çevrimi içinde yanıt verebilir. Bunun bedeli, çıkışın girişe doğrudan kombinasyonel yolla bağlı olmasıdır: girişteki geçici değişimler çıkışa yansıyabilir ve çıkışta **glitch**, yani kısa süreli, istenmeyen bir darbe görülebilir; böyle bir darbe girişten taşınabileceği gibi çıkış mantığındaki farklı yol gecikmelerinden de doğabilir. Moore makinesinde de çıkış mantığı kombinasyonelse, durum geçişi sırasında durum bitlerinin farklı anlarda değişmesi ya da çıkış mantığındaki farklı yol gecikmeleri nedeniyle çıkışta kısa darbeler görülebilir.
 
 ## 11.7 Kısa Tarihçe
 
@@ -71,23 +46,8 @@ zamanda tehlikelidir: saat beklenmeden oluşan bu anlık değişim
 | Tam ad | Edward F. Moore | George H. Mealy |
 | Yaşadığı yıllar | 1925–2003 | 1927–2010 |
 | Bağlı olduğu kurum | Bell Labs, Wisconsin Üniversitesi | Bell Labs, Harvard Üniversitesi |
-| Yöntemi ortaya attığı yıl | 1955/56 | 1955/56 |
+| Çalışmanın yayın yılı | 1956 | 1955 |
 
-**Hocanın notu (kültürel bağlam):** ikisi de 1950'lerde, henüz genç
-yaşta, Bell Labs'te bu teorileri ortaya attı — Soğuk Savaş döneminin
-ABD'de tetiklediği Ar-Ge patlamasının bir ürünü olarak. Bu bilginin
-1980'lerde Japonya ve Güney Kore tarafından devralınıp bugünün teknoloji
-devlerine (Samsung, TSMC gibi) dönüşmesi, hocanın aktardığı geniş
-teknoloji-tarihi bağlamı — doğrulanabilir bir slayt verisi değil,
-videoya özgü bir yorum olarak aktarıyorum.
+İki model de 1950'lerin ortasında Bell Labs'te çalışan araştırmacılar tarafından yayımlandı (Mealy 1955, Moore 1956).
 
----
-
-*Bölüm 11 kaynağı: Ders 12 ve `hafta06.pdf`'in FSM giriş bölümü
-("neden sonlu", Moore/Mealy tanımları, doğum-ölüm yılları, kurum
-bilgileri, 1955/56 tarihi) — hepsi slayttan birebir doğrulandı.
-Senkronizasyon/boru hattına ayırma felsefesi ve Soğuk Savaş/Japonya-Kore bağlamı
-tamamen videoya özgü. `hafta06.pdf`'te bu bölümden hemen sonra gelen
-"FSM Devre Analizi" (A_next/B_next/y formülleriyle somut örnek) kasıtlı
-olarak bu bölüme alınmadı — Ders 12'nin kendisi de bunun "bir sonraki
-ders" olduğunu söylüyor.*
+*Bu bölüm, Mantıksal Devre Tasarımı serisinin Ders 12'sine ve hafta 6 slaytlarının FSM giriş kısmına dayanır.*
