@@ -15,7 +15,7 @@ verir.
 
 ## 10.2 SR Latch ve Belirsizlik Problemi
 
-En temel hafıza elemanı, iki çapraz-beslemeli (cross-coupled) kapıdan
+En temel hafıza elemanı, iki çapraz-beslemeli (cross-coupled) NOR kapısından
 kurulan **SR (Set/Reset) Latch**:
 
 | R | S | Q | Q̄ | Durum |
@@ -26,15 +26,18 @@ kurulan **SR (Set/Reset) Latch**:
 | 1 | 1 | 0 | 0 | **Geçersiz** — Q ve Q̄ aynı anda 0 |
 
 Son satır asıl problem: Q ve Q̄ normalde birbirinin tümleyeni olmalı;
-R=S=1 bu invaryantı bozuyor. Çözüm devreyi "S ve R hiçbir zaman aynı anda
+R=S=1 bu invaryantı bozuyor. R=S=1 sürdükçe iki çıkış da 0'a zorlanır;
+daha ciddi sorun, iki giriş aynı anda 0'a bırakıldığında ortaya çıkar,
+çünkü latch'in hangi duruma oturacağı kapı gecikmelerine bağlıdır ve
+öngörülemez. Çözüm devreyi "S ve R hiçbir zaman aynı anda
 1 olmasın" diye tasarlamaktan geçiyor — ama bunu genel bir devrede
-garanti etmek zor. Gerçek çözüm bir sonraki adımda: **mandal tipini
-değiştirmek.**
+garanti etmek zor. Gerçek çözüm bir sonraki adımda: **S ve R'yi, yasak durumu dışarıda bırakacak biçimde tek bir veri girişinden türetmek.**
 
 ## 10.3 D-Latch: Seviye-Duyarlı Çözüm
 
-D-Latch, S ve R'yi tek bir D girişinden türeterek ikisinin aynı anda 1
-olmasını yapısal olarak imkânsız kılar:
+D-Latch, S ve R'yi bir D girişinden ve bir etkinleştirme (burada CLK)
+girişinden türetir: S = CLK·D, R = CLK·D̄. CLK=0 iken ikisi de 0'dır
+(hold), CLK=1 iken D'ye göre yalnızca biri 1 olur; böylece mantık düzeyinde S ve R aynı anda 1 olamaz:
 
 ```verilog
 // d_latch.v
@@ -45,27 +48,39 @@ always@(clk,d_i) begin
 end
 ```
 
-Davranışı gerçekten simüle ettim:
+Davranışın simülasyon çıktısı:
 
 ```
 t   clk d | q   açıklama
 5   0   0 | x   clk=0, d değişse de q etkilenmez
 7   0   1 | x   d=1 oldu ama clk hâlâ 0 -> q HÂLÂ ESKİ (hafıza!)
-9   1   1 | 1   clk=1 oldu -> q ANINDA d'yi izliyor (şeffaf)
-11  1   0 | 0   clk=1 İKEN d değişti -> q yine anında takip etti
+9   1   1 | 1   clk=1 oldu -> q d'yi izliyor (şeffaf; ideal modelde gecikmesiz)
+11  1   0 | 0   clk=1 İKEN d değişti -> q yine aynı simülasyon anında takip etti
 13  0   1 | 0   clk=0'a düştü, d=1 oldu -> q kapanış anındaki değeri KORUYOR
 ```
 
-CLK=1 iken Q, D'yi anında takip eder (**şeffaf/transparent**); CLK=0'a
+Tabloda `t` simülasyon zamanıdır; `x`, Verilog simülasyonunda bilinmeyen
+mantık değerini gösterir. Bu örnekte q'ya henüz atama yapılmadığı için q
+başlangıçta `x`'tir; ilk atama latch açıldığında (clk=1) yapılır. Son
+satırda clk'nin düşüşü ile d'nin değişimi aynı simülasyon anına düşer;
+böyle eşzamanlı olaylarda sonuç simülasyondaki olay sırasına bağlıdır ve
+gösterilen çıktıda q önceki değerini (0) korumuştur. Gerçek devrede D,
+latch kapanırken kenarın hemen öncesinde ve sonrasında kısa bir süre sabit
+kalmalıdır (kurulum/setup ve tutma/hold süreleri); D'nin tam bu anda
+değişmesinden kaçınılır.
+
+CLK=1 iken Q, D'yi ideal modelde gecikmesiz takip eder (**şeffaf/transparent**); CLK=0'a
 düştüğü an Q, o andaki değerde **dondurulur** ve D ne yaparsa yapsın
 değişmez. Bu **level-sensitive** (seviye-duyarlı) davranış.
 
 ## 10.4 D Flip-Flop: Kenar-Tetiklemeli Hafıza
 
 Latch'in "CLK=1 olduğu sürece şeffaf" davranışı zamanlama analizini
-zorlaştırır. Flip-Flop bunun yerine sadece **kenarda** (0→1 geçişinde)
-tepki verir — bunu unutmamak, yeni başlayan tasarımcıların en sık
-düştüğü tuzaklardan biri olarak vurgulanıyor.
+zorlaştırır. Flip-Flop bunun yerine sadece seçilen saat **kenarında**
+(bu örnekte yükselen kenar, 0→1) tepki verir — düşen kenarla tetiklenen
+flip-flop'lar da vardır. Latch ile flip-flop'u karıştırmak yeni
+başlayanların sık yaptığı bir hatadır: latch seviyeye, flip-flop kenara
+duyarlıdır.
 
 ```verilog
 // d_ff.v
@@ -77,22 +92,21 @@ end
 ```
 t   clk d | q   açıklama
 2   0   0 | x   başlangıç
-3   0   1 | x   d değişti (1) ama henüz kenar yok -> q hâlâ eski
+3   0   1 | x   d değişti (1) ama henüz yükselen kenar yok -> q hâlâ eski
 7   1   1 | 1   posedge clk geçti -> q artık d'yi yakaladı
-10  0   0 | 1   d tekrar değişti, kenar yok -> q DEĞİŞMEDİ
+10  0   0 | 1   d tekrar değişti, yükselen kenar yok -> q DEĞİŞMEDİ
 ```
 
 Latch ile yan yana: **Latch = level-sensitive** (CLK yüksekken sürekli
-izler), **Flip-Flop = edge-sensitive** (sadece kenarda, saniyenin
-milyarda biri kadar bir anda örnekler, gerisinde değeri korur). Kod
-yazarken atama için `<=` (non-blocking) kullanılması sequential
-tasarımın kuralı — Bölüm 11'de bunun neden önemli olduğuna gireceğiz.
+izler), **Flip-Flop = edge-sensitive** (yalnızca etkin saat kenarında
+D'yi örnekler, sonraki kenara kadar değeri korur). Kod yazarken saatli
+`always` bloklarında atama için `<=` (non-blocking) kullanılması ardışıl
+tasarımda yerleşik bir kodlama kuralıdır — Bölüm 11'de bunun neden önemli
+olduğu ele alınacak.
 
 ## 10.5 Reset: Asenkron mu Senkron mu?
 
-Repo `d_ff_rst.v`'de **active-low** (`rst_n`) asenkron reset kullanıyor
-— slaytlarda hem active-high hem active-low varyantı ayrı ayrı
-gösterilmiş, repo sadece birini (active-low) saklamış:
+Reset active-high ya da active-low tasarlanabilir; aşağıdaki `d_ff_rst.v` örneği active-low (`rst_n`; sinyal 0 iken reset etkindir) asenkron reset kullanır.
 
 ```verilog
 // d_ff_rst.v — ASENKRON, active-low
@@ -102,48 +116,60 @@ always@(posedge clk, negedge rst_n) begin   // saat VEYA reset kenarında tetikl
 end
 ```
 
-Dosyanın kendi içinde, senkron hâli de yorum satırı olarak duruyor —
-tek fark hassasiyet listesi:
+Senkron sürümde tek fark hassasiyet listesidir (örnek dosyada yorum satırı olarak yer alır):
 ```verilog
 // always@(posedge clk) begin   // SENKRON — sadece saat kenarında tetiklenir
 ```
 
-İkisini yan yana simüle ettim, reset'i **saat düşükken, kenar dışında**
-düşürerek:
+İki varyant, reset saat düşükken ve kenar dışında düşürülerek yan yana simüle edildi:
 
 ```
-1) ilk kenardan sonra        q_async=1  q_sync=1   (ikisi de d=1'i yakaladı)
-2) rst düştü (kenarda DEĞİL) q_async=0  q_sync=1   <- ASYNC anında 0, SYNC hâlâ eski
-3) ilk gerçek posedge sonrası q_async=0  q_sync=0   <- şimdi SYNC de 0'a indi
+1) ilk kenardan sonra                       q_async=1  q_sync=1   (ikisi de d=1'i yakaladı)
+2) rst düştü (kenarda DEĞİL)                q_async=0  q_sync=1   <- ASYNC saati beklemeden 0, SYNC hâlâ eski
+3) rst düşükken gelen ilk posedge sonrası   q_async=0  q_sync=0   <- şimdi SYNC de 0'a indi
 ```
 
-Fark çıplak gözle görülüyor: **asenkron reset, saati beklemeden anında**
-tepki veriyor; **senkron reset, ancak bir sonraki saat kenarında** devreye
-giriyor. Hocanın notu: asenkron resetin saati beklememesi, tam da bu
-yüzden tehlikeli — reset sinyali setup/hold penceresinin ortasında
-gelirse metastable bir duruma yol açabilir. FPGA'larda bu yüzden
-**senkron reset** genelde tercih edilir.
+Fark çıplak gözle görülüyor: **asenkron reset, saat kenarını beklemeden**
+tepki veriyor (ideal modelde gecikmesiz); **senkron reset ise ancak reset
+etkinken gelen bir sonraki etkin saat kenarında** devreye giriyor.
+Burada dikkat edilmesi gereken nokta: asenkron resetin saati beklemeden
+etkinleşmesi kendi başına sorun değildir. Risk reset bırakılırken ortaya
+çıkar: `rst_n` etkin saat kenarına çok yakın bir anda yükselirse
+recovery/removal süreleri (resetin bırakılması ile etkin saat kenarı
+arasında bulunması gereken en kısa süreler: recovery kenardan önce,
+removal kenardan sonra) ihlal edilir ve flip-flop metastable (çıkışın bir
+süre ne 0 ne 1 olan kararsız bir düzeyde kaldığı) duruma düşebilir. Bu nedenle resetin bırakılması saate eşzamanlanır; saatle
+eşzamanlı olmayan bir kaynaktan gelen reset, senkron reset kullanılsa da
+önce eşzamanlanmalıdır. AMD/Xilinx FPGA'larında **senkron reset**
+genellikle önerilir.
 
 ## 10.6 Ne Zaman Reset Gerekli, Ne Zaman Gereksiz?
 
-Xilinx'in UG949 (UltraFast Design Methodology Guide) dokümanına
-dayanan, slaytta net biçimde yazan gerekçe: IC (ASIC) tasarımlarındaki
-flip-flop'lar ve birçok flash tabanlı FPGA ailesi (örn. Microchip
-SmartFusion), güç verildiğinde **kendi kendine başlangıç değeri
-alamaz**. Xilinx'in SRAM tabanlı FPGA'ları ise güç verilince tüm
-FF'ları otomatik olarak başlangıç değerine çeker. Sonuç: kodu *sadece*
-Xilinx FPGA hedefleyen bir proje için reset eklemek gereksiz olabilir;
-ama aynı kodun IC'ye dökülmesi ya da flash tabanlı bir FPGA'ya
-taşınması da isteniyorsa, reset **taşınabilirlik için gerekli.**
-"Fazladan reset routing/zamanlama israfı yaratır" notu videoya özgü,
-slaytta bu haliyle yazmıyordu ama yukarıdaki gerekçeyle tutarlı.
+Xilinx'in UG949 (UltraFast Design Methodology Guide) dokümanına göre
+Xilinx aygıtlarında konfigürasyon tamamlandığında FF'lar (GSR — Global
+Set/Reset — ile) tasarımda tanımlanan başlangıç değerine çekilir; doküman
+bu yüzden reseti yalnızca gerektiği yere koymayı önerir. ASIC
+tasarımlarındaki flip-flop'lar ise açık bir reset olmadan tanımlı bir
+başlangıç değeriyle açılmaz. Başlangıç değeri desteği FPGA ailesine göre
+değişir; bazı aileler bu başlatmayı sağlamayabilir, bu yüzden hedef
+aygıtın belgesine bakılmalıdır ve taşınabilir bir tasarım açık bir reset
+kullanır. Sonuç: tasarım yalnızca başlangıç değerini sağlayan bir aygıtı
+(ör. Xilinx FPGA'ları) hedefliyorsa her flip-flop için reset
+gerekmeyebilir; çalışma sırasında yeniden başlatılması gereken mantıkta
+ise reset yine gerekir. Kod bir ASIC'e ya da bu başlatmayı sağlamayan bir
+aygıta taşınacaksa, başlangıç değerine dayanan flip-flop'lar için reset
+ayrıca **taşınabilirlik için gereklidir.**
+Gereksiz reset ek yönlendirme (routing) kaynağı tüketir ve zamanlamayı
+zorlaştırabilir.
 
 ## 10.7 Kazara Latch: Aynı Kalıp, İki Farklı Niyet
 
 Bölüm 9.3'ün "hassasiyet listesi hatası" uyarısının ikiz kardeşi burada:
-bir kombinasyonel `always` bloğunda `if` yazıp `else`'i unutursanız
-(ya da `case`'te `default` bırakmazsanız), sentezleyici "girdi
-değişmediğinde eski değeri koru" der ve **istemeden bir latch çıkarır**
+kombinasyonel bir `always` bloğunda bir çıkışa bütün yollarda değer
+atanmazsa (örneğin blok başında `q = 1'b0;` gibi bir varsayılan atama
+yokken `if`'in `else`'i ya da tüm değerleri kapsamayan bir `case`'in
+`default`'u eksikse), sentezleyici bunu "atama yapılmayan durumda eski
+değeri koru" diye yorumlar ve **istemeden bir latch çıkarır**
 — hocanın deyimiyle, Vivado latch uyarısı verirse tasarımı durdurup
 düzeltme vakti gelmiş demektir.
 
@@ -157,23 +183,11 @@ always@(clk,d_i) begin
     // else YOK — clk==0 iken q'ya hiç dokunulmuyor
 end
 ```
-Burada `else`'in olmaması bir **hata değil, amacın ta kendisi** — latch'i
-kasten kuruyoruz. Aynı kalıp bir toplayıcının ya da mux'ın içinde
-belirirse (yani niyet kombinasyonel iken), tam olarak bu ders sonu
-uyarısındaki gibi istenmeyen bir hafıza öğesi doğar. Kod şekli aynı,
+Burada `else`'in olmaması bir **hata değil, amacın ta kendisi** — latch
+kasten kuruluyor. Aynı kalıp bir toplayıcının ya da mux'ın içinde
+belirirse (yani niyet kombinasyonel iken), tam olarak yukarıda
+anlatıldığı gibi istenmeyen bir hafıza öğesi doğar. Kod şekli aynı,
 tasarımcının niyeti farklı — Vivado ikisini ayırt edemez, sadece "burada
 bir latch var" der; hangisinin doğru olduğuna siz karar verirsiniz.
 
----
-
-*Bölüm 10 kaynağı: Ders 11, `hafta05.pdf` (SR latch durum tablosu,
-D-latch/flip-flop tanımları, UG949 reset gerekçesi slayttan birebir
-alındı) ve `week5/d_ff.v`, `d_ff_rst.v`, `d_latch.v`. Senkron reset
-varyantı (`d_ff_rst_sync.v`), dosyadaki yorum satırından yeniden
-kurulup bu kitap için ayrıca yazıldı — sadece hassasiyet listesi
-farklı, gövde birebir aynı. Tüm latch/flip-flop/reset zamanlama
-iddiaları Icarus Verilog simülasyonuyla doğrulandı. Gemini'nin
-"active-high reset" tarifi ile repo dosyasının active-low olması
-çelişki değil — slaytta ikisi de ayrı ayrı gösterilmiş, repo sadece
-birini saklamış. `week5`'teki `reg4.v`, `reg8.v`, `reg_param.v`,
-`add_sub_8bit_sync.v` sonraki derslere ait, bilerek dahil edilmedi.*
+*Bölüm 10 kaynağı: Mantıksal Devre Tasarımı serisinin Ders 11'i ve github.com/mbaykenar/digital-logic-design deposunun `verilog/week5/` klasöründeki `d_latch.v`, `d_ff.v`, `d_ff_rst.v` dosyaları; reset gerekçesi için AMD/Xilinx UG949. Örneklerdeki latch, flip-flop ve reset davranışları Icarus Verilog ile işlevsel olarak simüle edildi.*
