@@ -1,22 +1,22 @@
 # Bölüm 18 — Ara Sınav ve Bellek Hiyerarşisine Giriş
 
-Bu ders iki parça: bir ara sınav çözümü (ilk 9 haftanın tamamını
-kapsıyor) ve yepyeni bir konunun (bellek hiyerarşisi) başlangıcı.
+Bu bölüm iki parçadan oluşur: önceki bölümlerin konularını kapsayan
+ara sınavın değerlendirilmesi (ara sınav sorularının kitaptaki
+karşılıkları ve tasarım sorusunun çözümü) ve yepyeni bir konunun
+(bellek hiyerarşisi) başlangıcı.
 
 ## 18.1 Değerlendirme Felsefesi: Kod Çalışması Yetmez
 
-Hocanın notu, bu kitabın baştan beri sürdürdüğü yaklaşımı doğruluyor:
-*"Benim için önemli olan kodun çalışması değil, donanımı doğru hayal
-edip etmediğiniz. K-Map'te X'leri yanlış alırsanız donanım maliyetini
-iki katına çıkarırsınız, ben oradan puan kırarım."* Bölüm 4.4'ün
+Dersin hocasının ara sınava ilişkin değerlendirmesi, bu kitabın baştan beri sürdürdüğü yaklaşımı doğruluyor.
+Hoca, önemli olanın kodun çalışması değil donanımın doğru hayal edilmesi olduğunu; K-Map'te X'lerin sadeleştirmede uygun kullanılmamasının donanım maliyetini gereksiz yere artırdığını (onun vurgusuyla iki katına çıkardığını) ve bundan puan kırdığını belirtiyor.
+Buradaki "iki kat" hocanın vurgusudur; gerçek artış fonksiyona göre değişir, ancak X'lerin uygun seçilmemesi sadeleştirme fırsatını kaçırabilir ve gereksiz terim/kapı getirebilir.
+Bölüm 4.4'ün
 don't-care kuralı burada bir not verme kriterine dönüşüyor — soyut bir
 "iyi pratik" değil, gerçekten puan kaybettiren bir hata.
 
 ## 18.2 Sınav Soruları: Kitapla Buluşma Noktaları
 
-Dört sorunun üçü, bu kitabın zaten işlediği becerileri doğrudan test
-ediyor — kesin sayılar slayda özgü olduğu için tekrar üretmiyorum,
-ama karşılıkları net:
+Dört sorunun üçü, bu kitabın zaten işlediği becerileri doğrudan test ediyor — bu soruların sayısal ayrıntıları burada verilmez, ama karşılıkları net:
 
 - **Soru 1** (taban dönüşümleri, kesirli sayılarda hassasiyet kaybı) →
   Bölüm 1.2–1.3.
@@ -28,8 +28,8 @@ ama karşılıkları net:
 ## 18.3 Somut Çözüm: 3-5-7 Şifreli Kasa Kontrolcüsü
 
 **Soru 4** yeterince somut (3 haneli şifre: 3-5-7, yanlışta hataya
-düşüp başa dönme) — bu yüzden Bölüm 14'ün yöntemiyle gerçekten yazıp
-test ettim:
+düşüp başa dönme) — bu yüzden Bölüm 14'ün yöntemiyle yazılıp test
+edildi:
 
 ```verilog
 module kasa_kontrolcusu
@@ -61,7 +61,16 @@ end
 endmodule
 ```
 
-Doğrulama:
+Şifrenin haneleri `sifre_i` girişinden birer birer verilir; bu giriş, girilen haneyi 4 bitlik ikili sayı olarak taşır.
+`S0`, `S1` ve `S2` durumlarının her biri yalnızca sıradaki haneyi denetler: `S0` 3'ü, `S1` 5'i, `S2` 7'yi bekler; bu durumlarda beklenmeyen bir hanede `S0`'a dönülür ve `hata_o` 1 yapılır.
+`digit_valid_i` yeni bir hanenin girildiğini işaretler; hane, bu sinyalin 1 olduğu yükselen saat kenarında örneklenir.
+`digit_valid_i`'nin her hane için yalnızca bir saat çevrimi boyunca 1 olduğu varsayılır; sinyal daha uzun süre 1 kalırsa aynı hane birden çok kez örneklenir.
+`hata_o` bir sonraki geçerli haneye kadar değerini korur.
+`S_OPEN` durumundan yalnızca `rst_n` ile çıkılır.
+`rst_n` etkin düşük ve eşzamansızdır: 0'a çekildiğinde devre saat kenarını beklemeden `S0` durumuna döner, `acik_o` ve `hata_o` 0 olur; haneler `rst_n` yeniden 1 olduktan sonra girilir.
+
+Doğrulama (her senaryo `rst_n` ile sıfırlamadan sonra başlar):
+
 ```
 Senaryo 1 — DOĞRU şifre 3-5-7:
 3 girildi -> acik=0 hata=0
@@ -74,62 +83,50 @@ Senaryo 2 — YANLIŞ şifre 3-9-...:
 5 girildi -> acik=0 hata=1   (S0'dan bakıldığında 5≠3, yine hata)
 ```
 
-Bu, hocanın "code review" örneğindeki `if (sifre==4'd5) state<=S2;`
-satırının (ikinci hane kontrolü) tam olarak nerede oturduğunu da
-gösteriyor — S1 durumundaki karşılaştırma satırı.
-
 ## 18.4 Bellek Hiyerarşisi: Volatile vs Non-Volatile
 
-En üst seviye ayrım: **Volatile** (güç kesilince veri kaybolur: SRAM,
-DRAM) vs **Non-Volatile** (güç kesilse de veri kalır: Flash/USB/SSD/
-QSPI, manyetik teyp, CD/DVD, FRAM).
+İlk ayrım, güç kesildiğinde verinin korunup korunmamasına göredir: **Volatile** (uçucu; güç kesilince veri kaybolur: SRAM, DRAM) vs **Non-Volatile** (kalıcı; güç kesilse de veri kalır: Flash, sabit disk, manyetik teyp, CD/DVD, FRAM).
+Flash; USB belleklerde, SSD'lerde ve QSPI arayüzlü bellek yongalarında kullanılır.
+İşlemciye yakın katmanlardan (yazmaçlar, önbellek)
+ana belleğe ve kalıcı depolamaya doğru gidildikçe erişim tipik olarak
+yavaşlar, kapasite artar ve bit başına maliyet düşer; hiyerarşi adı bu
+sıralamadan gelir.
 
 ## 18.5 SRAM vs DRAM: Hız-Maliyet Ödünleşimi
 
-| | SRAM | DRAM |
+| | SRAM (Static RAM) | DRAM (Dynamic RAM) |
 |---|---|---|
-| Hücre başına | 6 transistör (flip-flop benzeri) | 1 transistör + 1 kapasitör |
-| Hız | Çok hızlı | Yavaş |
-| Maliyet/alan | Pahalı, yer kaplar | Ucuz, yoğun |
-| Refresh gerekir mi | Hayır ("static") | Evet, sürekli ("dynamic") |
-| Kullanım alanı | CPU yazmaçları, önbellek (cache), **FPGA'nın Block RAM'ı** | Ana bellek (RAM), harici bellek |
+| Yaygın hücre yapısı | 6 transistör (her biri 2 transistörlü, çapraz bağlı iki evirici + 2 erişim transistörü; latch benzeri) | 1 transistör + 1 kapasitör |
+| Erişim hızı | Çok hızlı | SRAM'a göre yavaş |
+| Bit başına maliyet/alan | Pahalı, yer kaplar | Ucuz, yoğun |
+| Tazeleme (refresh) gerekir mi | Hayır ("static") | Evet, periyodik ("dynamic") |
+| Kullanım alanı | Önbellek (cache), **FPGA'nın Block RAM'ı** | Ana bellek (gündelik dilde "RAM" denen sistem belleği), yonga dışı (harici) DRAM |
 
-Kapasitör tabanlı DRAM hücresi milisaniyeler mertebesinde şarjını
-kaybeder — bu yüzden donanım sürekli "hatırlatma" (refresh) turları
-atmak zorunda, ve bu ekstra iş DRAM'ı SRAM'a göre yavaşlatan asıl
-sebep.
+Kapasitör elektrik yükü sızdırdığı için DRAM hücrelerine periyodik olarak tazeleme (refresh) uygulanmalıdır; bu bir miktar ek yük getirir ve tazeleme sırasında erişim kısa süre bekleyebilir.
+DRAM'ın SRAM'a göre yavaş olmasının asıl nedeni ise erişim mekanizmasıdır: hücredeki çok küçük elektrik yükü bit hattında algılama yükselteciyle okunur, okuma hücredeki yükü bozduğu için (yıkıcı okuma) veri geri yazılır ve erişim satır etkinleştirme ile bit hatlarını erişime hazırlama (ön şarj) adımlarını içerir.
 
 ## 18.6 HDD vs SSD: Hareketli Parça Riski
 
-**HDD (Hard Disk Drive):** dönen manyetik disk (platter) + okuyucu
-kafa (head) — fiziksel, hareketli parçalar. Düşme/sarsılma sırasında
-(G kuvveti) kolayca bozulur.
+**HDD (Hard Disk Drive):** dönen manyetik disk (platter) + okuma/yazma
+kafası (head) — fiziksel, hareketli parçalar. Özellikle çalışırken ani
+darbe ve sarsıntıya (yüksek ivmeye) karşı hassastır; kafa diske
+çarparak kalıcı hasar verebilir.
 
-**SSD (Solid State Drive):** Flash tabanlı, hareketli hiçbir parça
-yok. Bu yüzden askeri, havacılık (aviyonik) ve madencilik gibi titreşimli/
-zorlu ortamlarda artık neredeyse tek mühendislik çözümü.
+**SSD (Solid State Drive):** çoğunlukla Flash tabanlıdır ve hareketli parça içermez.
+Bu sayede darbe ve titreşime HDD'den çok daha dayanıklıdır; bu nedenle askeri, aviyonik ve madencilik gibi titreşimli/zorlu ortamlarda yaygın olarak tercih edilir.
 
 ## 18.7 Önizleme: FPGA'nın Üç Bellek Türü
 
-hafta10.pdf'in devamında (Ders 20'nin konusu) FPGA'nın kendi içindeki
-üç saklama biçimi tanıtılıyor — sadece isimlerini not ediyorum, detayı
-bir sonraki bölüme bırakıyorum:
+FPGA'larda kullanıcı tasarımına sunulan başlıca üç saklama biçimi vardır; burada yalnızca kısaca tanıtılır, ayrıntı bir sonraki bölümde ele alınır:
+
 - **Flip-Flop:** en yaygın, tekil bit saklama.
-- **Distributed RAM (LUTRAM):** LUT'ların RAM olarak kullanılması —
-  Bölüm 5.2'nin "LUT aslında bir RAM'dır" fikrinin doğrudan devamı.
-  Slaytın kendi ifadesiyle de bu bağlantı açıkça kuruluyor.
+- **Distributed RAM (LUTRAM):** buna uygun LUT'ların RAM olarak kullanılması — Bölüm 5.2'nin "LUT aslında bir RAM'dır" fikrinin doğrudan devamı.
 - **Block RAM:** özel olarak tasarlanmış, ayrı bir saklama birimi.
 
-Üçü de altta SRAM teknolojisine dayanıyor (18.5'in "FPGA'nın Block
-RAM'ı" satırı) — teorinin donanıma nasıl döküldüğünü bir sonraki
-derste göreceğiz.
+Yaygın SRAM tabanlı FPGA'larda Distributed RAM ve Block RAM, SRAM hücrelerine dayanır (SRAM'ın genel özellikleri için 18.5'teki tablonun SRAM sütununa bakınız); flip-flop'lar ise saat kenarıyla tetiklenen, ayrı saklama elemanlarıdır.
+Teorinin donanıma
+nasıl döküldüğü bir sonraki bölümde incelenecek.
 
----
-
-*Bölüm 18 kaynağı: Ders 19 ve `hafta10.pdf` (volatile/non-volatile
-ayrımı, SRAM/DRAM kullanım alanları, FPGA'nın üç bellek türü slayttan
-birebir doğrulandı). Kasa kontrolcüsü (18.3) repoda/slaytta yok — Soru
-4'ün senaryosuna dayanarak bu kitap için yazılıp Icarus Verilog ile
-doğrulandı; diğer üç sınav sorusunun kesin sayısal detayları slayda
-özgü olduğu için tekrar üretilmedi. Değerlendirme felsefesi ve
-HDD/SSD'nin zorlu-ortam kullanımı videoya özgü.*
+*Bu bölüm Mantıksal Devre Tasarımı, Ders 19'a dayanır. 18.3'teki kasa
+kontrolcüsü, ara sınavdaki tasarım sorusundan yola çıkılarak bu kitap
+için yazılmıştır.*
