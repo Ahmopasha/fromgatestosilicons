@@ -1,66 +1,29 @@
 # Bölüm 17 — STA Uygulaması: Vivado'da Zamanlama Analizi
 
-Bu ders Bölüm 16'nın teorisini Vivado'nun arayüzünde gösteriyor —
-yeni bir Verilog modülü yok, Bölüm 15'in `fsm_adas.v`'si sentezlenip
-üzerinde analiz yapılıyor. GUI ekranları (Device görünümü, Timing
-Report menüleri) ve gerçek slack sayıları görsel/etkileşimli olduğu
-için elimde doğrulama aracı yok (Icarus Verilog bir simülatör,
-sentezleyici değil — yerleştirme/yönlendirme ya da gerçek gecikme
-sayıları üretmez). Bu bölüm raporlanan içerik olarak aktarılıyor.
+Bu bölüm, Bölüm 16'da anlatılan statik zamanlama analizinin Vivado'da nasıl uygulandığını gösterir. Yeni bir Verilog modülü yazılmaz; Bölüm 15'teki `fsm_adas.v` tasarımı sentezlenip zamanlama açısından analiz edilir. Bölümdeki frekans ve slack değerleri temsili örneklerdir; gerçek değerler hedef FPGA'ya, araç sürümüne ve tasarıma göre değişir.
 
-## 17.1 Kısıt Olmadan Analiz Olmaz
+## 17.1 Kısıt Olmadan Zamanlama Denetimi Olmaz
 
-En kritik uyarı, sık düşülen bir yanılgıyı hedef alıyor: **"Vivado bana
-zamanlama hatası vermedi, demek ki kodum mükemmel"** — yanlış. XDC
-dosyasıyla ya da arayüzden "saatim 100 MHz'dir" demezseniz, Vivado
-zamanlama analizini **hiç yapmaz** — hata raporlamaması, kontrol
-etmediği için sessiz kalması demektir, geçtiği anlamına gelmez.
+Bu bölümün en önemli uyarısı, sık düşülen bir yanılgıya yöneliktir: **"Vivado bana
+zamanlama hatası vermedi, demek ki kodum mükemmel"** — yanlış.
+Saat kısıtı (XDC dosyasında `create_clock` komutuyla ya da arayüzden, örneğin 100 MHz olarak) tanımlanmazsa, Vivado'nun o saatle sürülen yolları karşılaştıracağı bir hedef periyot olmaz; bu yollar kısıtsız (unconstrained) kalır ve üzerlerinde setup/hold denetimi yapılmaz. Bu nedenle zamanlama özetinde ihlal görünmemesi, tasarımın hedef hıza yetiştiğini göstermez; `check_timing` çıktısındaki ve zamanlama özetindeki saat eksikliği ve kısıtsız yol uyarılarına bakılmalıdır.
 
-## 17.2 Sentez vs Uygulama: Slack Neden İyileşir (Ama Sıfırlanamaz)
+## 17.2 Sentez vs Uygulama: Slack Neden Değişir
 
-Sentez (Synthesis) aşamasında görünen bir zamanlama hatası (örn. −1.5 ns
-slack), Uygulama (Implementation / Place & Route) aşamasına geçildiğinde
-Vivado'nun yerleştirme-yönlendirme algoritmaları sayesinde iyileşebilir
-(örn. −0.4 ns'e). Ama hocanın notu net: **araç elinden geleni yapar,
-donanımın fiziği yetmiyorsa hatayı sıfırlayamaz** — bu noktada mühendisin
-koda müdahalesi (örn. Bölüm 11.2'nin boru hattına ayırmayı) şart olur. EDA aracı
-optimize eder, mucize yaratmaz.
+Sentez (Synthesis) sonrası zamanlama raporu kablo gecikmelerini tahmin eder; Uygulama (Implementation / Place & Route) sonrası rapor ise gerçek yerleştirme ve yönlendirmeye dayanır. Bu yüzden iki aşamanın slack değerleri genellikle farklı çıkar. Temsili bir örnek olarak, sentez aşamasında görünen bir zamanlama ihlali (örn. −1.5 ns slack), uygulama aşamasında gerçek yerleştirme ve yönlendirme sonucunda küçülebilir (örn. −0.4 ns'ye); sentezdeki gecikme tahmini iyimser kalmışsa ya da yollar yönlendirmede uzamışsa slack kötüleşebilir de. Örnekteki −0.4 ns hâlâ bir ihlaldir: zamanlama koşulu ancak slack ≥ 0 olduğunda sağlanır. Ama burada önemli bir sınır var: **araç elinden geleni yapar, ama donanımın fiziği yetmiyorsa zamanlama ihlalini gideremeyebilir (slack'i sıfır ya da pozitif değere taşıyamayabilir)**. Gerçek bir ihlal kaldığında önce kısıtların ve saat hedefinin doğruluğu, ardından kritik yol incelenir; gerekirse tasarımda bir değişiklik yapılır (örneğin Bölüm 11.2'deki boru hattına ayırma), uygulama seçeneklerini değiştirmek ya da hedef frekansı gözden geçirmek de seçenekler arasındadır. EDA aracı optimize eder, mucize yaratmaz.
 
 ## 17.3 Yönlendirme Gecikmesi: Neden Kablo, Kapıdan Pahalı?
 
-Bölüm 16.2'nin "wire delay" kavramının somutlaşmış hâli: FPGA'da bir
-LUT'tan diğerine düz bir çizgi gitmez — çip içi bağlantılar (interconnect/
-MUX ağı) bir labirente benzer, bu yüzden çoğu zaman kapı gecikmesinden
-çok **kablo/yönlendirme gecikmesi** baskın çıkar. Vivado'nun Device
-(çip) ekranı bunu beyaz bağlantı çizgilerinden oluşan görsel bir
-karmaşa olarak gösteriyor. Hocanın sorduğu soru öğretici: "neden
-yanındaki LUT'u kullanmadı da karşı köşeye gitti? Belki oradaki
-kablolar meşguldü" — yerleştirme kararlarının, göründüğü kadar basit
-olmadığını vurguluyor.
+Bölüm 16.2'nin "wire delay" kavramının somutlaşmış hâli: FPGA'da bir LUT'tan diğerine düz bir çizgi gitmez — çip içi bağlantılar (interconnect/MUX ağı) bir labirente benzer, bu yüzden çoğu zaman mantık gecikmesinden (yol üzerindeki hücrelerin, örneğin LUT'ların gecikmesi) çok **kablo/yönlendirme gecikmesi** baskın çıkar. Vivado'nun Device (çip) ekranı yönlendirilmiş bağlantıların iç içe geçmiş güzergâhını gösterir. Gecikmenin ne kadarının mantıktan, ne kadarının yönlendirmeden geldiği ise zamanlama yolu raporunda ayrı ayrı okunur (bkz. Bölüm 17.4). Burada öğretici bir soru sorulabilir: "Araç neden komşu LUT yerine yonganın karşı köşesindekini kullandı?" Olası nedenler arasında, hücrenin bağlı olduğu öteki hücrelerin ya da sabit G/Ç pinlerinin yonganın o tarafında bulunması ve yoğun tasarımlarda o bölgedeki yönlendirme kaynaklarının başka bağlantılarca kullanılması (yönlendirme tıkanıklığı) sayılabilir. Bu soru, yerleştirme kararlarının göründüğü kadar basit olmadığını gösterir.
 
 ## 17.4 Somut Örnek: fsm_adas.v Üzerinde create_clock
 
-Bölüm 16.6'nın sözdizimi, burada gerçek bir dosyaya uygulanıyor:
+Bölüm 16.6'nın sözdizimi, burada gerçek bir dosyaya uygulanır. Örnek olarak 200 MHz hedefi için:
+
 ```tcl
 create_clock -period 5.0 -name clk [get_ports clk]
 ```
-5 ns periyot = 200 MHz — `fsm_adas.v`'nin `clk` portuna (bkz. Bölüm 15.2) doğrudan bağlanan bir kısıt. Bu satır olmadan, Bölüm 15'te
-doğruladığımız öncelik mantığı fonksiyonel olarak doğru çalışsa bile,
-Vivado o tasarımın 200 MHz'de (ya da başka herhangi bir hızda) gerçekten
-yetişip yetişmediğini hiç sormamış olurdu.
 
-Dersin geri kalanı iki sınav-tarzı alıştırma: (1) Morris Mano'dan yine
-3 flip-flop'lu, OR/XOR kapılı farklı bir devrenin analizi (Bölüm 12.2'nin
-metoduyla, ama farklı bir devre — kesin denklemler slayda özgü,
-elimde değil), (2) "lazerli sınır kapısı + yüz tanıma" senaryosundan
-sıfırdan bir ASMD tasarımı (Bölüm 14'ün metoduyla). İkisi de süreç
-olarak zaten işlediğimiz yöntemlerin tekrarı; spesifik sayısal
-detayları uydurmadım.
+5 ns periyot, 200 MHz'e karşılık gelir. Bu satır `fsm_adas.v`'nin `clk` portunda (bkz. Bölüm 15.2) `clk` saatini tanımlar; bu tek saatli örnekte kısıtlanan, `clk` ile sürülen register'dan register'a yollardır; giriş/çıkış portlarından geçen yollar ayrıca kısıt gerektirir. Burada `fsm_adas.v` içindeki `fsm_adas` modülünün sentezde üst modül (top) olarak seçildiği varsayılır; `get_ports clk` üst düzeydeki `clk` portunu arar. Bu satır olmadan, Bölüm 15'te doğrulanan öncelik mantığı fonksiyonel olarak doğru çalışsa bile, Vivado o tasarımın 200 MHz'de (ya da başka herhangi bir hızda) gerçekten yetişip yetişmediğini hiç sormamış olurdu. Akış şöyledir: kısıt XDC dosyasına eklenir, sentez ve uygulama çalıştırılır, ardından uygulama sonrası zamanlama özeti (Report Timing Summary) açılır. Bu özette `clk` için setup tarafında WNS (Worst Negative Slack), hold tarafında WHS (Worst Hold Slack) değerinin negatif olmamasına bakılır. Negatif slack varsa özette `clk` altındaki ilgili setup ya da hold yollarından en düşük slack'li olan açılır; yol raporunda başlangıç ve bitiş noktaları ile veri yolu gecikmesinin (Data Path Delay) mantık ve yönlendirme payları okunur. Olası nedenler ve çözüm yolları için bkz. Bölüm 17.2 ve 17.3. Ayrıca `check_timing` ile saat tanımı eksik ya da kısıtsız kalmış bir uç olup olmadığı denetlenir (bkz. Bölüm 17.1).
 
----
-
-*Bölüm 17 kaynağı: Ders 18. Vivado GUI içeriği (slack sayıları, Device
-görünümü, kritik yol dökümü) tamamen videoya özgü ve doğrulanamaz —
-elimde sentez/yerleştirme aracı yok. `create_clock` satırı Bölüm 16.6'nın sözdizimiyle tutarlı. İki ödev sorusunun kesin sayısal
-detayları slayda özgü olduğu için uydurulmadı, sadece yöntemleri
-önceki bölümlere bağlanarak özetlendi.*
+*Kaynak: Mantıksal Devre Tasarımı, Ders 18; ders, Bölüm 12 ve Bölüm 14'teki yöntemleri pekiştiren iki alıştırmayla biter. `fsm_adas.v` dosyası için bkz. github.com/mbaykenar/digital-logic-design, verilog/week8/.*
