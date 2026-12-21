@@ -1,16 +1,16 @@
 # Bölüm 32 — Doğrulama Kültürü
 
-Bu bölümdeki iki ders senin için özel. İkisi de karta gömme dersi, ikisini de birebir yapamayacaksın — ama ikisi de simülasyonun neden vazgeçilmez olduğunu anlatıyor. Senin çalışma biçimini haklı çıkaran dersler bunlar.
+Bu bölümdeki iki ders, tasarımın karta gömülmesi üzerine kuruludur. İlki sentez uyarılarının neden okunması gerektiğini, ikincisi testbench yazmadan karta geçmenin bedelini gösterir.
 
 ## 32.1 Warning okumak
 
 **Video:** https://www.youtube.com/watch?v=W4fsgwZI3Io
-**Ekran:** Vivado + kart + Hercules terminal
-⚠ Kart gerekiyor
 
-Hoca UART alıcısını karta gömerken sentezde bir **Warning** alıyor. Okuyunca fark ediyor: process'e `rising_edge(clk)` yazmayı unutmuş.
+Kaynak derste (Ders 19) UART alıcısı karta gömülür. Sentez sırasında verilen bir uyarı okunduğunda process'e `rising_edge(clk)` yazılmadığı fark edilir. Ders numaraları *VHDL ile FPGA Programlama Dersleri* serisine aittir; ders–bölüm eşlemesi Ek A.2'dedir.
 
-### Neden ölümcül
+### Neden önemli
+
+Hatanın biçimi aşağıdaki örnekte görülür:
 
 ```vhdl
 -- YANLIŞ
@@ -26,32 +26,32 @@ process (clk) begin
 end process;
 ```
 
-Üstteki kod ardışıl değil. Duyarlılık listesinde sadece `clk` var ama içeride `data` okunuyor — yani **eksik duyarlılık listesine sahip kombinasyonel bir process**. Ders 9'da konuştuğumuz durumun ta kendisi.
+İlk (`-- YANLIŞ`) process ardışıl değildir: içinde `rising_edge(clk)` koşulu yoktur. Duyarlılık listesinde yalnızca `clk` vardır ama içeride `data` okunur — yani **eksik duyarlılık listesine sahip kombinasyonel bir process**. Bu, Bölüm 28.1'de ele alınan durumdur. İkinci (`-- DOĞRU`) process'te atama `rising_edge(clk)` koşuluna bağlıdır; bu yüzden duyarlılık listesinde yalnızca `clk` bulunması yeterlidir.
 
-Sentez aracı bundan flip-flop üretmez; **latch** üretir. Latch, saatle değil seviyeyle çalışan bir hafıza elemanıdır, zamanlama analizinde baş belasıdır ve senkron tasarım metodolojisinin dışına düşer. Üstelik simülasyon ile donanım farklı davranabilir.
+Bu örnekte sentez aracı duyarlılık listesini dikkate almaz ve bu process'ten flip-flop değil kombinasyonel mantık üretir: koşulsuz `led_o <= data;` ataması bir bağlantıya (tele) dönüşür, `led_o` doğrudan `data`'yı izler ve latch çıkmaz. Simülatör ise process'i yalnızca `clk` değiştiğinde çalıştırır; bu yüzden simülasyon ile donanım farklı davranır. Bu hata simülasyon dalga formunda görünmeyebilir; sentez uyarısı bu yüzden önemlidir. Latch ise ayrı bir durumdur: kombinasyonel bir process'te bir sinyale bazı yürütme yollarında hiç değer atanmadığında (örneğin `else` dalı olmayan bir `if`te, öncesinde varsayılan atama da yoksa) çıkarılır; saat kenarına bağlı bir process'te atanmayan sinyal değerini flip-flop'ta korur, latch oluşmaz.
 
-Aracın verdiği mesaj Error değil Warning'dir. Yani derleme tamamlanır, bitstream üretilir, kartı programlarsın ve devre yanlış çalışır.
+Aracın verdiği mesaj Error değil Warning'dir. Yani akış durmaz: sentez tamamlanır, bitstream üretilir, kart programlanır; ama devre tasarlanandan farklı davranabilir.
 
-**Ders: sentez uyarılarını oku.** Özellikle `inferred latch`, `incomplete sensitivity list` ve `signal is never used` içerenleri. GHDL'de karşılığı `ghdl -a` çıktısındaki uyarılar — sen de bunları görmezden gelme.
+**Sentez uyarıları okunmalıdır.** Özellikle latch çıkarımı, eksik duyarlılık listesi ve kullanılmayan sinyal uyarıları dikkat ister; bu uyarıların mesaj metni araca ve sürüme göre değişir. GHDL'de `ghdl -a` ile yapılan analiz adımının uyarıları da okunmalıdır, ancak latch çıkarımı ve eksik duyarlılık listesi gibi sorunlar sentez adımında (bir sentez aracında ya da GHDL'nin sentez akışında) ortaya çıkar; bunların bildirilip bildirilmediği ve uyarı mı hata mı sayıldığı araca ve sürüme göre değişir. Eksik duyarlılık listesi hatasını simülasyon gizleyebilir.
 
 ## 32.2 Testbench yazmamanın bedeli
 
 **Video:** https://www.youtube.com/watch?v=T3Lg8Cn7fO0
-**Ekran:** Vivado + kart *(ve devre çalışmıyor)*
-⚠ Kart gerekiyor
 
-Serinin en öğretici dersi ve bunu hoca kasten mi yaptı belli değil.
+Bu ders (Ders 21), testbench yazmadan karta geçmenin sonucunu doğrudan gösterir.
 
-Block RAM ile UART'ı birleştirip bilgisayardan FPGA'nın belleğine veri yazan bir sistem tasarlıyor. Kodu yazıyor, **testbench yazmıyor**, doğrudan karta gömüyor. Hercules terminalinden veri gönderiyor. Karttan cevap gelmiyor. Devre çalışmıyor.
+Derste Block RAM ile UART birleştirilerek bilgisayardan FPGA'nın belleğine veri yazan ve bellekten okunan veriyi UART üzerinden bilgisayara geri gönderen bir sistem tasarlanır. Kod yazılır, birleştirilen sistem için **testbench yazılmaz**, devre doğrudan karta gömülür. Bilgisayardaki Hercules seri port terminal programından UART üzerinden veri gönderilir. Karttan cevap gelmez; devre çalışmaz.
 
-Dersin sonunda söylediği şey: özellikle yeni öğrenenlerin testbench yazması lazım, bazen şansını denersin ama simülasyon olmadan hata bulmak zordur.
+Dersin sonunda varılan sonuç şudur: özellikle yeni öğrenenlerin testbench yazması gerekir; testbench olmadan şans denemek bazen işe yarasa da simülasyon olmadan hata bulmak zordur.
 
-Ders 22 bu hatayı simülasyonda bulup düzeltmeye ayrılmış.
+Hatanın düzeltilmesi Ders 22'de anlatılır (Bölüm 33).
 
-### Sana bakan tarafı
+### Derslerin çıkarımı
 
-Bu ikili tam olarak senin çalışma biçimini tarif ediyor. Kartın olmadığı için testbench yazmaktan başka seçeneğin yok — ve bu bir kısıt değil, serinin kendi kendine öğrendiği ders.
+Bu iki ders, devreyi karta gömmeden önce yapılması gereken iki ayrı denetimi gösterir: sentez uyarılarını okumak (32.1) ve tasarımı testbench ile simüle etmek (32.2).
 
-Bir devrenin karta gömülüp "çalışmadı" demesi sana hiçbir bilgi vermez. Nerede? Hangi çevrimde? Hangi sinyal yanlış? Kart bunu söylemez, dalga formu söyler. Hoca 21. derste kör kalıyor, 22. derste simülasyona dönünce görüyor.
+Karta gömülen bir devrenin çalışmadığını görmek, hatanın nerede olduğunu söylemez: tasarımdaki bir mantık hatasında hangi çevrimde hangi sinyalin yanlış olduğu çoğu zaman en kolay simülasyon dalga formunda görülür (donanım hata ayıklama araçları da kart üzerindeki sinyallerin gözlenmesine olanak tanır). 32.2'de anlatılan derste (Ders 21) kart üzerindeki gözlem yalnızca devrenin çalışmadığını gösterir; hatanın kaynağını göstermez.
 
-Ders 12, 15, 17, 18, 20, 24, 25, 26, 27, 34, 36, 37, 38 ve 45'te hazır testbench var. Bunlar senin için "bonus dosya" değil, dersin asıl gövdesi.
+Serinin deposunda `VHDL_ile_FPGA_PROGRAMLAMA/` altındaki şu klasörlerde hazır testbench bulunur: ders7, 12, 15, 17, 18, 20, 24, 25, 26, 27, 34, 36, 37, 38 ve 45.
+
+*Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 19 ve 21'ine dayanır. Bu iki dersin kodları github.com/mbaykenar/apis_anatolia deposunda ayrı klasör olarak yer almaz.*
