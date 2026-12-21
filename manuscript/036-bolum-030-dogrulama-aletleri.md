@@ -1,18 +1,18 @@
 # Bölüm 30 — Doğrulama Aletleri
 
-> **Sıra notu:** Bu iki ders serinin sonunda, 45 ve 46 numarada duruyor. Buraya aldım. Ders 45 için gerekçe hocanın kendisinden: bu dersin *"seri numaralamasına girmediğini"* söylüyor, abonelere açtığı filtre yarışmasının kodlarını nasıl test ettiğini göstermek için çekilmiş bağımsız bir ders. Öğrettiği teknik ise senin en çok ihtiyacın olan şey — dosyadan veri okuyup sonucu dosyaya yazarak doğrulama. Bunu UART'a girmeden önce öğrenirsen kalan bütün dersler kolaylaşır. Ders 46 da örneğini Ders 14'ün kodundan aldığı için buraya oturuyor.
+> **Sıra notu:** Bu iki ders serinin sonunda, 45 ve 46 numarada duruyor; bu kitapta burada ele alınıyor. Ders 45, oynatma listesinde 45 numarayı taşısa da serinin akışından bağımsızdır; derste hoca bu dersin *"seri numaralamasına girmediğini"* söylüyor: abonelere açılan filtre yarışmasının kodlarının nasıl test edildiğini göstermek için çekilmiş bir derstir. Öğrettiği teknik — dosyadan veri okuyup sonucu dosyaya yazarak doğrulama — sonraki derslerdeki testbench'leri izlemeyi kolaylaştırır; bu yüzden kitapta UART konusundan önce verilmiştir. Ders 46 da örneğini Bölüm 29.4'teki (Ders 14) koddan aldığı için buraya oturuyor.
 
 ## 30.1 Dosyadan doğrulama
 
 **Video:** https://www.youtube.com/watch?v=Fh9uWnYFyRo
-**Dosya:** `ders45/` — `tb_FIR_LP_50_TAP.vhd`, `sin_noisy.txt`, MATLAB dosyaları
-**Ekran:** Testbench kodu + MATLAB + doğrulama grafiği
+
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders45/` — `tb_FIR_LP_50_TAP.vhd`, `tb_FIR_LP_50_TAP_2.vhd`, `sin_noisy.txt`, `filter_out_noisy.txt`, MATLAB dosyaları
 
 ### Problem
 
-Şimdiye kadarki testbench'lerde çıkışa gözünle baktın. Dört girdi kombinasyonu için bu yeterli. Peki 50 katsayılı bir FIR filtreyi nasıl test edeceksin? Binlerce örnek, her biri 32 bit. Dalga formunda tek tek sayılara bakmak imkânsız.
+Şimdiye kadarki testbench'lerde çıkışlar dalga formu üzerinde gözle incelendi. Yalnızca birkaç girdi kombinasyonu olan küçük tasarımlarda bu yeterlidir. Peki 50 katsayılı bir FIR (finite impulse response, sonlu dürtü yanıtlı) filtre nasıl test edilir? Böyle bir filtrede her çıkış, son 50 giriş örneğinin sabit katsayılarla çarpılıp toplanmasıyla elde edilir. Dersteki `sin_noisy.txt` dosyasında 400 örnek var; her satır, IEEE-754 tek duyarlıklı (32 bit) bir kayan noktalı sayının sekiz haneli onaltılık gösterimidir (ör. `3f000000` = 0,5). Dalga formunda 400 sayıyı tek tek incelemek zahmetli ve hataya açıktır.
 
-Çözüm: test verisini bir dosyadan oku, sonucu başka bir dosyaya yaz, iki dosyayı dışarıda karşılaştır.
+Çözüm: test verisi bir dosyadan okunur, sonuç başka bir dosyaya yazılır ve çıktı dosyası simülasyon dışında beklenen değerlerle (ör. bir yazılım referansının çıktısıyla) karşılaştırılır.
 
 ### Kütüphaneler
 
@@ -21,27 +21,27 @@ use std.textio.all;
 use IEEE.STD_LOGIC_TEXTIO.ALL;
 ```
 
-Ders 4'te bu ikinci satırı yorum içinde görüp "sadece simülasyonda anlamlı" demiştim. İşte kullanım yeri burası.
+Bölüm 26.2'de (Ders 4) bu ikinci satır yorum içinde görülmüştü. Bu paketler esas olarak simülasyonda, testbench'lerde kullanılır; kullanım yeri burasıdır.
 
-`std.textio` metin dosyası okuma/yazmanın temelini verir. `std_logic_textio` ise `std_logic_vector` tipleri için `hread`/`hwrite` gibi onaltılık fonksiyonları ekler.
+`std.textio` metin dosyası okuma/yazmanın temel procedure'lerini (`readline`, `writeline`, `read`, `write`) verir. `std_logic_vector` için onaltılık `hread`/`hwrite` procedure'leri VHDL-93 döneminde standart dışı `IEEE.STD_LOGIC_TEXTIO` paketiyle gelirdi; VHDL-2008'de `IEEE.STD_LOGIC_1164` içine alınmıştır. `use IEEE.STD_LOGIC_TEXTIO.ALL;` satırı eski araçlarla uyumluluk için durur.
 
-### ⚠ İki tuzak
+### ⚠ Dikkat edilecek noktalar
 
-**VHDL-2008 gerekiyor.** Hoca `hread` fonksiyonunun VHDL-93'te sorun çıkardığını, Vivado'nun simülasyon ayarlarından standardın 2008'e çekilmesi gerektiğini tecrübesinden aktarıyor. Sende zaten `--std=08` kullanıyoruz, sorun yok — ama bayrağı düşürürsen bu ders çalışmaz.
+**VHDL-2008 gerekebilir.** Dersi anlatan hocanın Vivado deneyimine göre VHDL-93 ayarında `hread` sorun çıkarabilir ve simülasyon ayarlarından standardın 2008'e çekilmesi gerekebilir. VHDL-93 desteği araca ve kullanılan kütüphaneye bağlıdır. Bu bölümdeki GHDL komutları bu nedenle `--std=08` bayrağıyla verilmiştir.
 
-**Dosya yolları sabit kodlanmış.** Repodaki testbench'te şu satırlar var:
+**Dosya yolları sabit kodlanmış.** Depodaki testbench'te şu satır var:
 
 ```vhdl
 constant C_FILE_NAME_RD : string := "C:\Users\ayken\OneDrive\Documents\...\sin_noisy.txt";
 ```
 
-Hocanın kendi bilgisayarının Windows yolu. Kendi yoluna çevirmen gerekiyor — ya da daha iyisi, göreli yol kullan (`"sin_noisy.txt"`), böylece dosya nerede çalıştırıyorsan orada aranır.
+Bu, hocanın kendi bilgisayarındaki bir Windows yoludur; yazma dosyasının sabiti (`C_FILE_NAME_WR`) de aynı biçimde tam yol içerir. İki yolun da değiştirilmesi gerekir; daha iyisi göreli yol kullanmaktır (`C_FILE_NAME_RD` için `"sin_noisy.txt"`, `C_FILE_NAME_WR` için `"filter_out_noisy.txt"`). Göreli yol simülatörün çalışma dizinine göre çözülür: GHDL'de bu, `ghdl -r` komutunun verildiği dizindir; Vivado'da ise simülasyonun çalıştırıldığı proje alt dizinidir (genellikle `<proje>.sim/sim_1/behav/xsim/`).
 
-**Ayrıca `FIR_LP_50_TAP.vhd` repoda yok.** Sadece iki testbench var, çünkü tasarım yarışma katılımcısının koduydu. Yani bu dersi orijinal haliyle çalıştıramazsın. Aşağıya kendi çalışan örneğimi yazdım.
+**`FIR_LP_50_TAP.vhd` depoda yok.** Klasörde iki testbench, veri ve MATLAB dosyaları, bir PDF belgesi ve iki grafik görüntüsü bulunur; filtre tasarımının kendisi yoktur. Bu nedenle ders orijinal haliyle çalıştırılamaz. Aşağıda, depoda bulunmayan tasarımın yerine kullanılabilecek küçük bir örnek tasarım ve testbench verilmiştir.
 
-### Çalışan şablon
+### Örnek şablon
 
-Tasarım — girdiyi ikiye katlayan basit bir modül:
+Tasarım — girdiyi bir bit sola kaydırarak ikiye katlayan basit bir modül (sonuç 32 bitte kalır; en üst bit taşarsa atılır):
 
 ```vhdl
 library IEEE;
@@ -72,7 +72,7 @@ end process;
 end Behavioral;
 ```
 
-`dataready_o` için Ders 14'teki pulse kalıbı kullanılıyor — başta koşulsuz `'0'`, şart sağlanırsa `'1'`.
+`dataready_o` için Bölüm 29.4'teki (Ders 14) pulse kalıbı kullanılıyor — başta koşulsuz `'0'`, şart sağlanırsa `'1'`.
 
 Testbench:
 
@@ -124,13 +124,17 @@ begin
         hwrite    (L_WR, dataout_o);
         writeline (F_WR, L_WR);
     end loop;
+    file_close(F_RD);
+    file_close(F_WR);
     assert false report "SIM DONE" severity failure;
 end process;
 
 end sim;
 ```
 
-`girdi.txt` dosyası — her satırda bir onaltılık değer:
+Son satır simülasyonu bilinçli olarak durdurur: GHDL'nin bastığı "assertion failure" iletisi ve sıfır olmayan çıkış kodu beklenen davranıştır, testin başarısız olduğunu göstermez. VHDL-2008'de `std.env.finish;` çağrısı temiz bir bitiş seçeneğidir.
+
+`girdi.txt` dosyası — her satırda bir onaltılık değer (buradaki değerler işaretsiz tam sayıdır; `hread` yalnızca bit desenini aktarır, yorum tasarıma aittir):
 
 ```
 00000001
@@ -139,7 +143,7 @@ end sim;
 12345678
 ```
 
-Çalıştır:
+Çalıştırma komutları:
 
 ```bash
 ghdl -a --std=08 dbl.vhd tb_dbl.vhd
@@ -148,7 +152,7 @@ ghdl -r --std=08 tb_dbl
 cat cikti.txt
 ```
 
-Beklenen `cikti.txt`:
+Koda göre beklenen `cikti.txt`:
 
 ```
 00000002
@@ -157,13 +161,13 @@ Beklenen `cikti.txt`:
 2468ACF0
 ```
 
-Test ettim, bu çıktıyı veriyor. Her değer ikiye katlanmış.
+Her değer bir bit sola kaydırılmış, yani ikiye katlanmış olmalıdır. Bu dört satır ayrı bir dosyaya kaydedilirse `cikti.txt` dosyası onunla `diff` komutuyla karşılaştırılabilir.
 
 ### Nasıl çalışıyor
 
-**`file F_RD : text open read_mode is C_FILE_RD;`** — Dosya nesnesi, process'in deklarasyon bölgesinde tanımlanıyor. `read_mode` okuma, `write_mode` yazma için.
+**`file F_RD : text open read_mode is C_FILE_RD;`** — Dosya nesnesi, process'in bildirim bölgesinde tanımlanıyor. `read_mode` okuma, `write_mode` yazma için.
 
-**`line` tipi** — Bir metin satırının işaretçisi. Dosyadan doğrudan sayı okumuyorsun; önce satırı `line`'a alıyorsun, sonra o satırdan değeri ayrıştırıyorsun. İki aşamalı.
+**`line` tipi** — Bir metin satırının işaretçisi. Dosyadan doğrudan sayı okunmaz; önce satır `line` değişkenine alınır, sonra değer o satırdan ayrıştırılır. İşlem iki aşamalıdır.
 
 ```vhdl
 readline (F_RD, L_RD);   -- satırı oku
@@ -177,49 +181,51 @@ hwrite    (L_WR, dataout_o);   -- değeri satıra yaz
 writeline (F_WR, L_WR);        -- satırı dosyaya bas
 ```
 
-**`hread`/`hwrite` yerine `read`/`write`** kullanırsan ikilik veya tam sayı biçiminde okur/yazar. Onaltılık genelde daha okunaklı.
+**`hread`/`hwrite` yerine `read`/`write`** kullanıldığında biçim değişkenin tipine bağlıdır: `read`/`write` `integer` için onluk tam sayı biçiminde çalışır; `std_logic_vector` için her biti bir karakterle (`'0'`, `'1'`; atanmamış ya da belirsiz değerlerde `'U'`, `'X'` gibi) okur ve yazar. `std_logic_vector` sürümleri de `hread`/`hwrite` gibi VHDL-93'te `IEEE.STD_LOGIC_TEXTIO`, VHDL-2008'de `IEEE.STD_LOGIC_1164` ile gelir. `hread`/`hwrite` ise `std_logic_vector` değerlerini onaltılık okur ve yazar. Dosya içeriğinin seçilen biçime uyması gerekir. Onaltılık genelde daha okunaklı.
 
-**`endfile(F_RD)`** — Dosya sonu kontrolü. `while not endfile(...) loop` kalıbı, kaç satır olduğunu bilmeden tüm dosyayı işlemeni sağlıyor.
+**`endfile(F_RD)`** — Dosya sonu kontrolü. `while not endfile(...) loop` kalıbı, satır sayısı bilinmeden tüm dosyanın işlenmesini sağlar.
 
-### Buradaki tuzağı kendim yedim
+### Bu şablondaki tuzak
 
-İlk yazdığımda testbench asıldı, çıktı dosyası boş kaldı. Sebep: `wait until rising_edge(dataready_o);` satırı. Tasarımım tek çevrimde sonuç ürettiği için `dataready_o` daha o satıra gelmeden yükselip düşmüştü; testbench bir daha asla gelmeyecek bir kenarı bekledi.
+Şablonda kenarlar şöyle sıralanır: veri ve `datavalid_i` düşen kenarda sürülür; `dbl` sonraki yükselen kenarda sonucu ve `dataready_o` sinyalini üretir; testbench bir sonraki düşen kenarda `dataout_o` değerini yazar.
 
-Hocanın orijinal testbench'inde bu satır var ve orada çalışıyor — çünkü 50 katsayılı FIR filtrenin gecikmesi uzun, `dataready_o` çok sonra geliyor.
+Bu şablonda ikinci düşen kenardan sonra `wait until rising_edge(dataready_o);` kullanılsaydı `dataready_o` sinyalinin yükselişi bekleme başlamadan gerçekleşmiş olurdu; testbench bir daha gelmeyecek bir kenarı bekleyerek asılı kalırdı.
 
-**Genel ders:** el sıkışma sinyalini `wait until rising_edge(...)` ile beklerken, sinyalin sen beklemeye başlamadan önce gelip geçmiş olabileceğini hesaba kat. Deterministik gecikmeli tasarımlarda kenar beklemek yerine sabit sayıda çevrim beklemek daha güvenli. Yukarıdaki şablonda öyle yaptım.
+Depodaki orijinal testbench'te (`tb_FIR_LP_50_TAP.vhd`) sıra `datavalid_i <= '1'; wait for c_clkperiod; datavalid_i <= '0'; wait until rising_edge(dataready_o);` biçimindedir. Orada bu satırın işe yaraması, tasarımın `dataready_o` sinyalini bekleme başladıktan sonra yükseltmesine bağlıdır: tasarımın gecikmesi bir çevrimden uzunsa bu sıra çalışır. FIR tasarımı depoda olmadığından bu doğrulanamaz.
 
-### Hocanın iki uyarısı
+**Genel ders:** el sıkışma sinyali `wait until rising_edge(...)` ile beklenecekse beklemenin olası yükselişten önce başlaması gerekir; aksi hâlde sinyal bekleme başlamadan gelip geçmiş olabilir. Sabit sayıda çevrim beklemek ise sonucun örnekleme anında geçerli ve kararlı olduğu bilinen arayüzlerde güvenlidir; `dbl` sonucu tek çevrimde üretir ve bir sonraki geçerli girdiye kadar tutar. Yukarıdaki şablon bu nedenle sabit bir çevrim bekler.
 
-**Group delay.** FIR filtreler anında sonuç vermez. İçine veri dolana kadar (50 katsayılı bir filtrede ilk 50 çevrim) çıkışta çöp üretir, ve çıkan sinyal girişe göre zamanda kaymış olur. Simülasyon sonucunu yorumlarken ilk N örneği atman gerekiyor.
+### İki uyarı
 
-**Kayan noktalı sayılar.** Filtre katsayıları küsuratlı. FPGA'da bunlar için IEEE-754 formatında 32/64 bitlik donanım modülleri gerekiyor — ya da sabit noktalı aritmetiğe geçmen. Ders 5'te `real` tipinin sentezlenemediğini söylemiştim; pratikteki karşılığı bu.
+**Grup gecikmesi (group delay).** Bir FIR filtre her giriş örneği için bir çıkış üretir; ancak çıkış başlangıçta bir geçici yanıt içerir ve girişi gecikmeli izler. N katsayılı bir filtrede, sıfır başlangıç durumundan başlandığında ilk N−1 çıkış bu geçici yanıta aittir. Bundan ayrı olarak, doğrusal fazlı (simetrik katsayılı) bir FIR filtrede çıkıştaki sinyal bileşenleri girişe göre (N−1)/2 örnek gecikir; 50 katsayıda bu 24,5 örnektir. Donanımın sonucu kaç saat çevrimi sonra verdiği ise ayrı bir konudur ve gerçeklemeye bağlıdır. Çıkış, aynı katsayıları ve sıfır başlangıç durumunu kullanan bir yazılım modeliyle karşılaştırılıyorsa geçici bölge de eşleşmelidir (sayı biçimi ve yuvarlama aynı değilse son basamaklarda küçük farklar olabilir). Çıkış, girişin bozucu içermeyen kısmıyla (dersteki sinyalde 0,5'lik DC bileşen ile 50 Hz'lik sinüs) karşılaştırılıyorsa ilk N−1 örnek atılır ve çıkış ile referans grup gecikmesi kadar hizalanır; bu, bit bit eşitlik değil, yaklaşık bir karşılaştırmadır. Gecikme tam sayı olmadığında (50 katsayıda 24,5 örnek) çıkış dizisi kaydırılmaz, referans gecikmeli zamanda hesaplanır (dersteki 10 kHz örnekleme hızında t − 2,45 ms).
+
+**Kayan noktalı sayılar.** FIR filtre katsayıları genellikle küsuratlıdır. FPGA'da bu tür sayılar çoğunlukla sabit noktalı aritmetikle temsil edilir; IEEE-754 kayan nokta da kullanılabilir, ancak genellikle ayrı aritmetik blokları ve sabit noktaya göre daha fazla kaynak gerektirir. Bölüm 26.3'te (Ders 5) belirtildiği gibi `real` tipiyle çalışma anında aritmetik yapan bir veri yolu sentezlenemez. Dersteki testbench filtreye tek duyarlıklı kayan noktalı veri besler; filtrenin içeride hangi aritmetiği kullandığı, tasarım depoda olmadığından bilinmez.
 
 ### MATLAB döngüsü
 
-Hocanın kurduğu akış tam bir doğrulama zinciri: MATLAB'da 50 Hz'lik temiz bir sinüsün üzerine 1 kHz gürültü bindirip `sin_noisy.txt` üretiyor → testbench bunu okuyup filtreye besliyor → çıktıyı `filter_out.txt`'ye yazıyor → MATLAB'a geri alıp çiziyor. Gürültülü kırmızı sinyalin pürüzsüz maviye dönüştüğünü grafikte gösteriyor.
+Derste hocanın kurduğu akış, veri üretiminden çizime uzanan bir döngüdür. `data_creation_reading.m` betiği 10 kHz örnekleme hızıyla 400 örnek (40 ms) üretir: birim genlikli 50 Hz'lik sinüs, 0,5 genlikli 1 kHz'lik bozucu sinüs ve 0,5'lik DC bileşen. Betik sonucu `sin_noisy.txt` dosyasına yazar. Testbench bu dosyayı okuyup filtreye besler ve çıktıyı `filter_out_noisy.txt` dosyasına yazar. Betik bu dosyayı geri okur, giriş ile çıkışı aynı grafikte üst üste çizer; bu, görsel bir denetimdir.
 
-MATLAB'ın yoksa aynı işi Python + NumPy + matplotlib ile yaparsın. Repodaki `data_creation_reading.m` ve `hexsingle2num.m` dosyaları ne yapıldığını gösteriyor.
+MATLAB yoksa aynı iş Python + NumPy + matplotlib ile yapılabilir. Depodaki `data_creation_reading.m` ve `hexsingle2num.m` dosyaları ne yapıldığını gösteriyor.
 
-**Bu döngüyü kur.** Kartın olmadığı için elindeki en güçlü doğrulama aracı bu.
+Bu döngü, FPGA kartı gerektirmeden simülasyon çıktısını görsel olarak denetlemenin pratik bir yoludur.
 
 ---
 
 ## 30.2 Package ve function
 
 **Video:** https://www.youtube.com/watch?v=IqYQvOnn0EY
-**Dosya:** `ders46/` — `pck_bcd_2_7segment.vhd`, `top.vhd` ve Ders 14'ün modülleri
-**Ekran:** Kod yazımı + Vivado sentezi (kart testi yok)
+
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders46/` — `pck_bcd_2_7segment.vhd`, `top.vhd` ve Bölüm 29.4'teki (Ders 14) modüller
 
 ### Problem
 
-Ders 14'ün `top.vhd` dosyasında altı tane `bcd_to_sevenseg` örneği var, her biri altı satırlık `port map`. Artı her modülün `component` bloğu. Dosya, asıl mantıktan çok bildirimlerle dolu.
+Bölüm 29.4'teki (Ders 14) `top.vhd` dosyasında altı tane `bcd_to_sevenseg` örneği var, her biri altı satırlık `port map`. Artı her modülün `component` bloğu. Dosya, asıl mantıktan çok bildirimlerle dolu.
 
-Package bunu çözüyor: tekrar eden sabitleri, component bildirimlerini ve matematiksel işlemleri tek bir dosyada topluyorsun.
+Package, tekrar eden sabitleri, component bildirimlerini ve fonksiyonları tek bir ad altında toplar; bu örnekte paketin bildirimi ve gövdesi aynı dosyadadır (`pck_bcd_2_7segment.vhd`).
 
 ### Package'ın yapısı
 
-Hoca C diline benzetiyor: package **declaration** kısmı `.h` başlık dosyası gibi, **body** kısmı `.c` gibi.
+Derste hoca bu yapıyı C diline benzetiyor: package **declaration** kısmı `.h` başlık dosyası gibi, **body** kısmı `.c` gibi.
 
 ```vhdl
 library ieee;
@@ -237,9 +243,14 @@ package pck_bcd_2_7segment is
         ...
     end component;
 
+    -- component bcd_to_sevenseg is   (package içinde yorum satırı)
+    --     ...
+    -- end component;
+
     -- sabitler
-    constant c_clkfreq     : integer := 100_000_000;
-    constant c_timer1mslim : integer := c_clkfreq/1000;
+    constant c_salise_counter_lim : integer := ...;
+    constant c_saniye_counter_lim : integer := ...;
+    constant c_dakika_counter_lim : integer := ...;
 
     -- fonksiyon bildirimi (sadece imza)
     function bcd_2_7segment (bcd : std_logic_vector(3 downto 0))
@@ -251,21 +262,25 @@ package body pck_bcd_2_7segment is
 
     function bcd_2_7segment (bcd : std_logic_vector(3 downto 0))
              return std_logic_vector is
-        variable sevenseg : std_logic_vector(7 downto 0);
+        variable seven_segment : std_logic_vector(7 downto 0);
     begin
+        -- bit sırası: CA CB CC CD CE CF CG DP
         case bcd is
-            when x"0"   => sevenseg := "11000000";
-            when x"1"   => sevenseg := "11111001";
+            when "0000" => seven_segment := "00000011";
+            when "0001" => seven_segment := "10011111";
             ...
-            when others => sevenseg := "11111111";
+            when "1001" => seven_segment := "00001001";
+            when others => seven_segment := "11111111";
         end case;
-        return sevenseg;
+        return seven_segment;
     end function;
 
 end package body;
 ```
 
-**Body ne zaman gerekli?** Sadece sabit ve component tanımlayacaksan gerekmiyor — declaration yeter. İçine çalışan bir fonksiyon koyacaksan, fonksiyonun gövdesi mutlaka body kısmına yazılmalı.
+Bit sırası Bölüm 29.4'teki `bcd_to_sevenseg` ile aynıdır.
+
+**Body ne zaman gerekli?** Yalnızca değerleri bildirimde verilen sabitler ve component bildirimleri varsa body gerekmez; declaration yeter. Bir fonksiyon bildirilmişse gövdesi body kısmına yazılır.
 
 ### Kullanımı
 
@@ -275,29 +290,30 @@ end package body;
 use work.pck_bcd_2_7segment.all;
 ```
 
-`work`, kendi projenin varsayılan kütüphanesi. `IEEE` yerine `work` yazıyorsun çünkü paket senin.
+`work`, tasarım biriminin analiz edildiği geçerli çalışma kütüphanesini gösterir; paket de aynı kütüphaneye analiz edildiği için `use work.pck_bcd_2_7segment.all;` yazılır.
 
-Sonra altı satırlık `port map` blokları tek satıra iniyor:
+`use` satırı paketteki fonksiyonu görünür kılar; altı `bcd_to_sevenseg` örneğinin altı satırlık `port map` blokları, bu fonksiyonu çağıran tek satırlık eşzamanlı atamalara dönüşür:
 
 ```vhdl
 salise_birler_7seg <= bcd_2_7segment(salise_birler);
 salise_onlar_7seg  <= bcd_2_7segment(salise_onlar);
 saniye_birler_7seg <= bcd_2_7segment(saniye_birler);
+-- ... (kalan üç basamak için aynı biçimde)
 ```
 
-Repodaki `ders46/top.vhd`'de eski `component` blokları yorum satırı olarak duruyor — hoca silmemiş, karşılaştırabilesin diye bırakmış. Açıp bak, farkı görmek öğretici.
+Depodaki `ders46/top.vhd` dosyasında eski `component` ve `port map` blokları yorum satırı olarak duruyor; iki yazım biçimi bu dosyada yan yana karşılaştırılabilir.
 
 ### Function kuralları
 
-**Tek dönüş değeri.** Fonksiyon birden fazla girdi alır, tek değer döndürür. Kombinasyonel çalışır, saati yoktur.
+**Tek dönüş değeri.** Fonksiyon sıfır ya da daha fazla girdi alır ve tek değer döndürür. İçinde `wait` kullanılamaz, yani zaman tüketmez. `bcd_2_7segment` gibi bir fonksiyon eşzamanlı atamada çağrıldığında kombinasyonel mantığa karşılık gelir.
 
-**Procedure diye bir şey de var** — birden fazla değer döndürebilir. Ama hoca donanım tasarımcılarının (Xilinx dahil) karmaşıklığı yüzünden neredeyse hiç kullanmadığını, standardın fonksiyon olduğunu söylüyor. Sen de fonksiyonda kal.
+**Procedure diye bir şey de var** — procedure değer döndürmez, ama `out`/`inout` parametreleri üzerinden birden fazla sonuç verebilir; 30.1'de kullanılan `readline`, `hread`, `hwrite` ve `writeline` birer procedure'dür. Bu dersteki gibi tek girdiden tek sonuç hesaplanan dönüşümlerde function daha yalındır.
 
-**İçeride `signal` tanımlayamazsın.** Sadece `variable`, ve atama `:=` ile. Ders 23'teki LFSR'de variable'ın neden gerekli olduğunu konuşmuştuk; burada seçenek bile değil, zorunlu.
+**İçeride `signal` bildirilemez.** Fonksiyonun içinde sinyal ataması ve `wait` de kullanılamaz; ara değerler `variable` (ya da `constant`) ile tutulur ve variable ataması `:=` ile yapılır. Yukarıdaki `seven_segment` değişkeni, `case` sonucunu tutan böyle bir ara değerdir. Variable kullanımı Bölüm 34'te (Ders 23) LFSR örneği üzerinde ayrıca ele alınır.
 
-### Zaten kullandın
+### İleride görülecek bir örnek
 
-Ders 23'ün GHDL düzeltmesinde yazdığım `f_seed` fonksiyonunu hatırla:
+Bölüm 34'te (Ders 23) LFSR'nin GHDL uyarlamasında kullanılan `f_seed` fonksiyonu aynı yapıdadır; orada architecture bildirim bölgesinde bir fonksiyon olarak tanımlanır:
 
 ```vhdl
 function f_seed (n : integer) return std_logic_vector is
@@ -308,8 +324,10 @@ begin
 end function;
 ```
 
-Tam olarak bu dersin anlattığı yapı: tek dönüş değeri, içeride sadece `variable`, `:=` ile atama. O düzeltmeyi uygularken farkında olmadan bu dersi yapmış oldun.
+Bu dersin anlattığı yapının aynısı: tek dönüş değeri, yerel `variable`, `:=` ile atama. Fonksiyonlar architecture ya da process bildirim bölgesinde de tanımlanabilir; package, aynı fonksiyonu birden çok tasarım biriminde paylaşmak için kullanılır.
 
 ### Alıştırma
 
-Ders 14'ün `bcd_to_sevenseg.vhd` dosyasını al, içindeki `case` bloğunu bir package fonksiyonuna taşı, `top.vhd`'yi buna göre sadeleştir ve GHDL'de derle. Kod satır sayısının ne kadar düştüğünü say.
+Bölüm 29.4'teki (Ders 14) `bcd_to_sevenseg.vhd` dosyasının `case` bloğu bir package fonksiyonuna taşınır, `top.vhd` buna göre sadeleştirilir ve GHDL'de derlenir (paket dosyası `top.vhd`'den önce analiz edilmelidir). Ardından kod satır sayısı önceki hâliyle karşılaştırılır.
+
+*Kaynak: VHDL ile FPGA Programlama Dersleri, Ders 45 ve Ders 46. Kodlar: github.com/mbaykenar/apis_anatolia deposu, VHDL_ile_FPGA_PROGRAMLAMA/ders45/ ve ders46/ klasörleri.*
