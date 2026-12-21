@@ -1,30 +1,30 @@
 # Bölüm 31 — UART: Dış Dünyaya Açılmak
 
-Ders 15'e kadar yapılan her şey kartın içine kapalıydı — LED, switch, 7-segment. UART, FPGA'nın bilgisayarla konuştuğu ilk köprü. Serinin geri kalanında Block RAM, SPI ve I2C derslerinin hepsinde bu modül tekrar karşına çıkacak.
+Buraya kadar yapılan her şey kartın içine kapalıydı — LED, switch, 7-segment. UART, FPGA'nın bilgisayarla konuştuğu ilk köprü. Bu modül ilerideki Block RAM (Bölüm 33) ile SPI ve I2C (Bölüm 35) bölümlerinde yeniden kullanılır.
 
 ## 31.1 UART protokolü
 
 **Video:** https://www.youtube.com/watch?v=fpaCG9Sqcmo
-**Dosya:** `ders16/uart_tx.vhd` *(kod bu derste yazılmaya başlanıyor, testi Ders 17'de)*
-**Ekran:** Ağırlıklı olarak slayt ve dalga formu çizimleri
+
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders16/uart_tx.vhd` *(kod bu derste yazılmaya başlanıyor, testi 31.2'de)*
 
 ### UART ile RS-232 farkı
 
 Sıkça karıştırılan iki terim, hoca ayırıyor:
 
-**UART** bir protokoldür — verinin nasıl paketleneceğinin mantığı. **RS-232** ise elektriksel bir standarttır.
+**UART**, asenkron seri çerçeveyi (start, veri ve stop bitleri) üreten ve çözen birimdir. **RS-232** ise bu çerçevenin hangi gerilimlerle taşınacağını tanımlayan elektriksel bir standarttır.
 
-FPGA veya işlemci pininden çıkan UART sinyali TTL seviyesindedir: 0-3.3V ya da 0-5V. RS-232 uzun mesafede sinyali korumak için aynı veriyi +15V / −15V seviyelerine taşır ve bunun için MAX232 gibi bir çevirici entegre gerekir.
+FPGA ya da işlemci pinindeki UART sinyali, aygıtın G/Ç standardındaki lojik seviyededir (ör. 3,3 V LVCMOS, 5 V TTL). RS-232 ise ters mantık kullanır: '1' için −3 V ile −15 V, '0' için +3 V ile +15 V arası. Lojik seviyeden bu seviyelere geçişi MAX232 gibi bir çevirici entegre yapar ve sinyali tersler.
 
-Yani aynı veri, iki farklı voltaj dünyası. Kodun ikisinde de aynı, donanım farklı.
+Yani çerçeve aynı, elektriksel seviyeler farklı. Kod ikisinde de aynıdır; değişen yalnızca donanımdır.
 
 ### Neden "asenkron"
 
-İki cihaz arasında ortak bir saat kablosu yok. SPI'da (Ders 25) ve I2C'de (Ders 27) saat hattı vardır; UART'ta yoktur.
+İki cihaz arasında ortak bir saat kablosu yok. SPI'da ve I2C'de (Bölüm 35) saat hattı vardır; UART'ta yoktur.
 
-Bunun bedeli şu: iki taraf da veriyi **aynı hızda** okumak ve yazmak üzere önceden ayarlanmış olmalı. Bu hıza **baud rate** denir, tipik değeri 115200 bps.
+Bunun bedeli şu: iki taraf da veriyi **aynı hızda** okumak ve yazmak üzere önceden ayarlanmış olmalı. Bu hıza **baud rate** denir; sık kullanılan değerlerden biri 115200 baud'dur (UART'ta her sembol bir bit taşıdığı için bu, 115200 bit/s demektir).
 
-Baud rate uyuşmazsa veri kısmen değil, **tamamen** çöp okunur. Buna framing error denir. Terminal programında anlamsız karakterler görüyorsan ilk bakacağın yer burasıdır.
+Baud hızları belirgin biçimde farklıysa alıcı bitleri yanlış anlarda örnekler ve anlamsız karakterler okunur; birkaç yüzdelik küçük farklar ise tolere edilir. Alıcı, stop bitini beklediği anda hattı '0' örneklerse buna framing error denir; baud uyuşmazlığı bunun yaygın nedenlerinden biridir. Terminalde anlamsız karakterler görülüyorsa ilk bakılacak yer baud ayarıdır.
 
 ### Frame yapısı
 
@@ -44,29 +44,29 @@ boşta   start   d0  d1  d2  d3  d4  d5  d6  d7   [parity]   stop
 
 Protokolün en kolay unutulan kuralı: **ilk gönderilen bit en düşük anlamlı bittir.** `x"A3"` yani `10100011` gönderirken hatta çıkan sıra `1,1,0,0,0,1,0,1` olur.
 
-Kod yazarken bu sıra hem verici hem alıcı tarafında doğru kurulmalı. Ders 17'de hocanın canlı yayında bulduğu hata tam olarak bu sıranın ters kurulmasıydı.
+Kod yazarken bu sıra hem verici hem alıcı tarafında doğru kurulmalı. Bu sıranın kodda nasıl kurulduğu 31.2'de vericinin döndürme satırlarında görülür; derste bulunan hatalardan biri de bu döndürmenin yönüyle ilgilidir.
 
 ### Zamanlamanın tamamı sayaçla
 
-Saat kablosu olmadığına göre bit sınırlarını nasıl bileceksin? Sayarak.
+Saat kablosu olmadığına göre bit sınırları nasıl belirlenir? Sayarak.
 
 ```vhdl
 constant c_bittimerlim : integer := c_clkfreq/c_baudrate;
 ```
 
-100 MHz saat ve 115200 baud için: 100.000.000 / 115.200 = **868 çevrim**. Yani her bit 868 saat vuruşu sürüyor. Verici her 868 çevrimde bir sonraki biti hatta koyuyor.
+100 MHz saat ve 115200 baud için: 100.000.000 / 115.200 ≈ 868,06; tamsayı bölmesi kesri atar, `c_bittimerlim` = **868 çevrim** (8,68 µs). Yani her bit 868 saat vuruşu sürüyor. Verici her 868 çevrimde bir sonraki biti hatta koyuyor.
 
-Ders 10'daki timer mantığının aynısı — sadece amacı LED yakmak değil, bit sınırı belirlemek.
+Bölüm 28.2'deki (Ders 10) timer mantığının aynısı — sadece amacı LED yakmak değil, bit sınırı belirlemek.
 
 ---
 
 ## 31.2 UART Transmitter: kod, simülasyon, hata ayıklama
 
 **Video:** https://www.youtube.com/watch?v=uh0nBQmhbDs
-**Dosya:** `ders17/` — `uart_tx.vhd`, `tb_uart_tx.vhd`, `top.vhd`, `debounce.vhd`
-**Ekran:** Testbench yazımı + canlı debugging + kart testi
 
-Serinin senin açından en önemli derslerinden biri. Hoca burada canlı yayında hata yapıp buluyor, ve bir de doğrudan sana hitap eden bir tavsiye veriyor.
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders17/` — `uart_tx.vhd`, `tb_uart_tx.vhd`, `top.vhd`, `debounce.vhd`
+
+Hoca bu derste canlı yayında hata yapıp buluyor ve kart seçimiyle ilgili bir tavsiye veriyor.
 
 ### Hocanın tavsiyesi
 
@@ -74,7 +74,7 @@ Serinin senin açından en önemli derslerinden biri. Hoca burada canlı yayınd
 
 > İlk aşamada kart almanıza hiç gerek yok. Simülasyon araçlarıyla, bu videodaki gibi dalga formu üzerinden tüm kodunuzu ücretsiz test edebilir ve kendinizi geliştirebilirsiniz.
 
-Senin çalışma biçimini serinin sahibi onaylıyor. Bunu Ders 21'deki testbench yazmama hikâyesiyle birlikte oku.
+Bu tavsiye, Bölüm 32'deki (Ders 21) testbench yazmama hikâyesiyle birlikte okunabilir.
 
 ### Durum makinesi
 
@@ -89,7 +89,7 @@ signal bitcntr  : integer range 0 to 7 := 0;
 signal shreg    : std_logic_vector (7 downto 0) := (others => '0');
 ```
 
-Ders 11'deki debounce ile aynı iskelet: dört durum, bir sayaç. Ama burada sayaç bit sınırı ölçüyor.
+Bölüm 29.1'deki (Ders 11) debounce ile aynı iskelet; burada dört durum ve iki sayaç var: `bittimer` bir bit süresindeki saat çevrimlerini, `bitcntr` sekiz veri biti içindeki konumu sayar.
 
 `c_stopbitlim` ayrı bir sabit çünkü stop biti bir veya iki bit süresi kadar uzun olabiliyor — `c_stopbit` generic'i belirliyor.
 
@@ -108,7 +108,7 @@ when S_IDLE =>
     end if;
 ```
 
-Veri `din_i`'den `shreg`'e kopyalanıyor. Neden doğrudan `din_i` kullanılmıyor? Çünkü gönderim 868×11 çevrim sürüyor; bu süre boyunca `din_i` değişebilir. Kendi kopyanı al.
+Veri `din_i`'den `shreg`'e kopyalanıyor. Neden doğrudan `din_i` kullanılmıyor? Çünkü gönderim 868×11 çevrim (1 start + 8 veri + 2 stop = 11 bit, `c_stopbit = 2` için; tek stop bitiyle 868×10) sürüyor; bu süre boyunca `din_i` değişebilir. Bu yüzden verinin bir kopyası alınır.
 
 **S_DATA — kaydırma:**
 
@@ -118,16 +118,13 @@ shreg(6 downto 0) <= shreg(7 downto 1);
 tx_o              <= shreg(0);
 ```
 
-`shreg(0)` hatta veriliyor — LSB önce kuralı. Sonra yazmaç sağa **döndürülüyor** (rotate), kaydırılmıyor: en alttaki bit en üste gidiyor. 8 tur sonra yazmaç başlangıç haline dönüyor.
+`shreg(0)` hatta veriliyor — LSB önce kuralı. Sonra yazmaç sağa **döndürülüyor** (rotate), kaydırılmıyor: en alttaki bit en üste gidiyor. 8 tur sonra yazmaç başlangıç haline dönüyor. Saatli bir process içinde sinyal atamaları (`<=`) saat kenarında birlikte gerçekleşir ve sağ taraflarda sinyallerin güncellenmeden önceki değerleri okunur. Bu üç satır farklı hedeflere atama yaptığı için aralarındaki sıra sonucu değiştirmez ve `tx_o` döndürmeden önceki `shreg(0)` değerini alır. Aynı sinyale birden çok atama yapıldığında ise (`S_IDLE`'deki `tx_o` gibi) process içindeki son atama geçerli olur.
 
 ### Canlı bulunan iki hata
 
-Hoca testbench'i çalıştırınca dalga formunda verinin 1 bit kaymış çıktığını ve sayacın sıfırlanmadığını görüyor. İki hata:
+Hoca testbench'i çalıştırınca dalga formunda beklenmeyen bir çıktı görüyor. Derste iki hata bulunur: döndürme yönü ve bir sayaç sıfırlaması.
 
-1. **Döndürme yönü ters** — sağa döndürmesi gerekirken sola döndürmüş
-2. **Sayaç sıfırlama satırı unutulmuş**
-
-**Bunun izi repoda duruyor.** `uart_tx.vhd`'yi açtığında yorum satırına alınmış şu satırları göreceksin:
+**Döndürme hatasının izi depoda duruyor.** `uart_tx.vhd` dosyasında yorum satırına alınmış şu satırlar görülür:
 
 ```vhdl
 -- shreg(7 downto 1) <= shreg(6 downto 0);
@@ -136,25 +133,25 @@ Hoca testbench'i çalıştırınca dalga formunda verinin 1 bit kaymış çıkt�
 
 Bu, çalışmayan sola döndürme versiyonu. Hoca silmemiş. Yanlış ve doğru versiyonu yan yana görmek öğretici — ikisi de "mantıklı" görünüyor, biri çalışıyor.
 
-**Alıştırma:** Doğru satırları yorumlayıp yanlış olanları aç, simülasyonu çalıştır, dalga formunda `tx_o`'yu incele. Hatanın nasıl göründüğünü kendi gözünle görmek, hocanın anlattığını dinlemekten daha kalıcı.
+**Alıştırma:** Doğru satırlar yorum satırına alınıp yanlış olanlar açılır, simülasyon çalıştırılır ve dalga formunda `tx_o` incelenir. Hatanın nasıl göründüğünü dalga formunda doğrudan görmek, hocanın anlattığını dinlemekten daha kalıcıdır.
 
-### `rising_edge` yine unutulmuş
+### `rising_edge` unutulmuş
 
-Hoca simülasyonda her şeyin doğru çalıştığını görüyor, ama sentezlemek isteyince Vivado uyarı veriyor: process'e `rising_edge(clk)` yazmayı unutmuş.
+Derste `rising_edge(clk)` koşulunun unutulduğu bir durum gösterilir. Kenar koşulu olmadığında `process(clk)` simülasyonda saatin iki kenarında da çalışır; böyle bir process'teki sayaç her saat periyodunda iki kez ilerler. `if rising_edge(clk) then` güncellemeleri yükselen kenarla sınırlar ve sentez aracının flip-flop çıkarmasını sağlar.
 
-Özeti şu: *simülasyonda yazılım mantığıyla doğru çalışan her şey donanımda doğru çalışacak diye bir kural yoktur.*
+Çıkarılacak ders şu: *simülasyonda yazılım mantığıyla doğru çalışan her şey donanımda doğru çalışacak diye bir kural yoktur.*
 
-Aynı hatayı Ders 19'da bir kez daha yapıyor. Bölüm 32'de ayrıntısını yazdım; iki kez tekrarlanması bunun ne kadar kolay bir hata olduğunu gösteriyor.
+Bu hatanın ayrıntısı Bölüm 32'de anlatılır.
 
 ### TX/RX pin karmaşası
 
-Kart şematiğini okurken dikkat: Digilent ve Xilinx dokümanlarında UART pin isimleri **bilgisayar tarafına göre** verilmiş. Şemadaki `TXD_IN` pini aslında FPGA'nın *gönderdiği* pin. Yanlış bağlarsan haberleşme hiç çalışmaz.
+Kart şematiğini okurken dikkat: dersin kullandığı Nexys 4 DDR (Nexys A7-100T) kartının şematiğinde ve kısıt dosyasında (`Nexys-4-DDR-Master.xdc`) UART pin adları **USB–UART köprüsü (bilgisayar) tarafına göre** verilmiştir. Adında TXD geçen `UART_TXD_IN` hattı köprünün gönderdiği, dolayısıyla FPGA'nın *aldığı* hattır; `_IN`/`_OUT` eki ise yönü FPGA açısından gösterir. FPGA'nın `rx_i` girişi `UART_TXD_IN` hattına, `tx_o` çıkışı `UART_RXD_OUT` hattına bağlanır. Hatlar ters bağlanırsa haberleşme hiç çalışmaz.
 
-Kartsız olduğun için bu seni etkilemiyor ama kural genel: bir arayüz belgesinde "TX" gördüğünde kimin perspektifinden yazıldığını sor.
+Kural genel: bir arayüz belgesinde "TX" görüldüğünde kimin açısından yazıldığına bakılır.
 
 ### Testbench'teki hız numarası
 
-`tb_uart_tx.vhd`'yi açtığında ilginç bir şey göreceksin:
+`tb_uart_tx.vhd` dosyasında ilginç bir ayrıntı görülür:
 
 ```vhdl
 generic (
@@ -164,39 +161,41 @@ c_stopbit  : integer := 2
 );
 ```
 
-Baud rate simülasyon için 10 MHz'e çıkarılmış. Gerçek 115200'de bir bit 868 çevrim sürerken burada 10 çevrim sürüyor — **87 kat hızlanma.** Tüm bayt 3,4 mikrosaniyede bitiyor.
+Baud rate simülasyon için 10 Mbaud'a (10.000.000 baud) çıkarılmış. Gerçek 115200'de bir bit 868 çevrim sürerken burada 10 çevrim sürüyor — **yaklaşık 87 kat hızlanma.** Bir çerçeve (1 start + 8 veri + 2 stop = 11 bit) 11 × 100 ns = 1,1 µs sürer.
 
-Ders 10'da anlattığım generic ezme kalıbının ta kendisi, ama bu sefer saat frekansı yerine baud rate ezilmiş. Hoca kendisi de yapıyor. Simülasyonda zaman pahalı; mantığı test etmek için gerçek hızlara gerek yok.
+Bölüm 28.2'de (Ders 10) anlatılan generic ezme kalıbının ta kendisi, ama bu sefer saat frekansı yerine baud rate ezilmiş. Hoca kendisi de yapıyor. Simülasyonda zaman pahalı; mantığı test etmek için gerçek hızlara gerek yok.
 
-### Çalıştır
+### Çalıştırma
+
+Komutlar deponun kök dizininden çalıştırılır; ilk komut `VHDL_ile_FPGA_PROGRAMLAMA/ders17` klasörüne geçer:
 
 ```bash
-cd ders17
+cd VHDL_ile_FPGA_PROGRAMLAMA/ders17
 ghdl -a --std=08 -fsynopsys uart_tx.vhd debounce.vhd top.vhd tb_uart_tx.vhd
 ghdl -e --std=08 -fsynopsys tb_uart_tx
 ghdl -r --std=08 -fsynopsys tb_uart_tx --wave=t.ghw
 gtkwave t.ghw
 ```
 
-Test ettim, 3415 ns'de "SIM DONE" ile bitiyor.
+Koda göre beklenen: simülasyon "SIM DONE" mesajıyla sona erer. Koda göre beklenen bitiş zamanı 3415 ns'dir: ilk çerçeve 105 ns'deki saat kenarında başlar ve 110 çevrim (1,1 µs) sonra, 1205 ns'de biter; ikinci çerçeve 1315 ns'deki kenarda başlar ve 2415 ns'de biter; testbench `tx_done_tick_o`'nun bu yükselişinden sonra 1 µs daha bekler. Testbench "SIM DONE" mesajını `assert false … severity failure` ile verdiği için GHDL çıktısında bir assertion failure satırı görülür; bu, simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
 
-GTKWave'de `tx_o`, `state` ve `shreg`'i yan yana koy. Testbench `x"A3"` gönderiyor — yani `10100011`. Hatta çıkması gereken sıra: start('0'), sonra `1,1,0,0,0,1,0,1`, sonra stop('1'). Bunu dalga formunda **elle say.** UART'ı gerçekten anlayıp anlamadığını ölçen tek test bu.
+GTKWave'de `tx_o`, `state` ve `shreg` yan yana izlenir. Testbench önce `x"51"`, ardından `x"A3"` gönderir. `x"A3"` yani `10100011` için hatta çıkması gereken sıra: start('0'), sonra `1,1,0,0,0,1,0,1`, sonra stop('1'). Bit sırasını denetlemenin en doğrudan yolu, dalga formunda `tx_o`'yu start bitinden başlayarak 100 ns'lik bit aralıklarıyla izlemektir. Art arda aynı değerli bitlerde geçiş olmadığı için kenarlar değil aralıklar sayılır; stop alanı iki bit (200 ns) sürer.
 
 ---
 
 ## 31.3 UART Receiver
 
 **Video:** https://www.youtube.com/watch?v=Kn6bJ2ClbSg
-**Dosya:** `ders18/` — `uart_rx.vhd`, `tb_uart_rx.vhd`
-**Ekran:** Sıfırdan kod yazımı + simülasyon (kart yok)
 
-Tam olarak yapabileceğin bir ders: kod yazımı ve simülasyon, kart gösterimi yok.
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders18/` — `uart_rx.vhd`, `tb_uart_rx.vhd`
+
+Bu ders yalnızca kod yazımı ve simülasyondan oluşur; kart gerektirmez.
 
 Alıcı vericiden daha zor. Verici zamanlamayı kendi belirler; alıcı ise karşı tarafın ne zaman ne göndereceğini bilmeden, sadece hattaki düşüşü izleyerek senkronize olmak zorunda.
 
 ### Yarım bit numarası
 
-Dersin ve aslında tüm UART alıcı tasarımının kalbi burada:
+Dersin ve bu alıcı tasarımının kalbi burada:
 
 ```vhdl
 when S_START =>
@@ -210,20 +209,19 @@ when S_START =>
 
 Start bitini görünce **tam bit değil, yarım bit** bekleniyor.
 
-Neden: alıcı start bitinin düştüğü anı yakalar, ama tam olarak hangi anda yakaladığı belirsizdir — hattaki geçiş bir saat çevrimi içinde herhangi bir yerde olabilir. Bit sınırında örnekleme yaparsan geçiş anına denk gelme riskin var, ve orada değer belirsizdir.
+Neden: alıcı start bitinin düştüğü anı yakalar, ama tam olarak hangi anda yakaladığı belirsizdir — hattaki geçiş bir saat çevrimi içinde herhangi bir yerde olabilir. Bit sınırında örnekleme yapılırsa geçiş anına denk gelme riski vardır ve orada değer belirsizdir. Ayrıca bitin ortasında örneklemek, iki ucun baud hızları arasındaki küçük farkın çerçeve boyunca birikmesine ve kenar geçişlerindeki belirsizliğe karşı iki yönde de en geniş payı bırakır.
 
-Yarım bit bekleyip sonra tam bit aralıklarıyla ilerlersen, her örneklemeyi **bitin tam ortasında** yapmış olursun. En güvenli nokta orası — sinyal en uzak olduğu iki kenardan.
+Yarım bit beklenip sonra tam bit aralıklarıyla ilerlenirse her örnekleme **bitin yaklaşık ortasında** yapılmış olur. En güvenli nokta orasıdır: bitin ortası, iki kenara da en uzak noktadır.
 
 ```
-hat:     ‾‾‾|___start___|__d0__|__d1__|__d2__
-             ↑          ↑      ↑      ↑
-          düşüşü      yarım   tam    tam
-          gördü        bit    bit    bit
-                        ↑
-                   buradan sonra hep ortadan örnekler
+hat:  ‾‾‾‾|__start__|___d0____|___d1____|___d2____|
+          ↑    ↑         ↑         ↑         ↑
+        düşüş 0,5T      1,5T      2,5T      3,5T
 ```
 
-Bu fikir UART'a özgü değil; saat hattı olmayan her asenkron protokolde aynı mantık kullanılır.
+Algılanan düşüşten yaklaşık 0,5T sonra (T: bir bit süresi) start bitinin ortasına gelinir ve kod burada `S_DATA` durumuna geçer; d0, d1, d2 sırasıyla yaklaşık 1,5T, 2,5T, 3,5T anlarında örneklenir.
+
+Start kenarına hizalanıp bit ortasında örnekleme, bu UART alıcısının kullandığı yöntemdir; benzer bir fikir başka asenkron seri arayüzlerde de görülür.
 
 ### Kaydırma yönü
 
@@ -235,7 +233,7 @@ Gelen bit `rx_i` **en üste** ekleniyor, yazmaç sağa kayıyor.
 
 Neden en üste: LSB önce geliyor. İlk gelen bit önce 7. pozisyona giriyor, sonraki 7 kaydırmayla 0. pozisyona iniyor. Son gelen bit (MSB) ise 7'de kalıyor. Sekiz kaydırma sonunda bayt doğru sırada.
 
-Kâğıda çiz, bir kez izle. Vericideki döndürmeyle simetrik ama aynı değil — orada rotate, burada shift.
+Kaydırmayı kâğıt üzerinde bir kez izlemek yararlıdır. Vericideki döndürmeyle simetrik ama aynı değil — orada rotate, burada shift.
 
 `&` operatörü birleştirme (concatenation). Tek satırda "yeni biti ekle ve kaydır" yapmanın standart yolu.
 
@@ -245,32 +243,36 @@ Kâğıda çiz, bir kez izle. Vericideki döndürmeyle simetrik ama aynı değil
 signal bittimer : integer range 0 to c_bittimerlim*3/2 := 0;
 ```
 
-`*3/2` neden? Ders 5'teki kural gereği `range` yazmak zorundasın ve üst sınır en büyük olası değeri kapsamalı. Yarım bit ve tam bit sayımlarının hepsini karşılamak için bu pay bırakılmış.
+`*3/2` neden? `range` zorunlu değildir; senteze sayacın sınırlarını bildiren bir tasarım alışkanlığıdır (bkz. Bölüm 26.3). Üst sınır, sayacın herhangi bir durumda ulaştığı en büyük değeri kapsamalıdır. Bu alıcıda `bittimer` en çok `c_bittimerlim-1` olur (`S_START`'ta `c_bittimerlim/2-1`, `S_DATA` ve `S_STOP`'ta `c_bittimerlim-1`); `*3/2` üst sınırına hiç ulaşılmaz, kaynak kodda bırakılmış bir güvenlik payıdır.
 
-Sentez aracı bu aralığa bakıp bit genişliğini belirliyor. `range` yazmasaydın 32 bit olurdu.
+Sentez aracı bu aralığa bakıp bit genişliğini belirliyor. `range` yazılmazsa sentez aracı genellikle 32 bitlik bir sayaç varsayar.
 
 ### Bu tasarımın eksikleri
 
-Öğrenme amaçlı sadeleştirilmiş bir alıcı. Üretim kodunda olması gerekenler yok:
+Öğrenme amaçlı sadeleştirilmiş, paritesiz çerçeve için yazılmış bir alıcıdır; şunları yapmaz:
 
-- **Parity kontrolü yok** — hata tespiti yapılmıyor
+- **Parity desteği yok** — parity biti kullanılan bağlantılarda bu denetim gerekir
 - **Framing error tespiti yok** — stop biti '1' değilse fark edilmiyor
-- **Senkronizatör yok** — `rx_i` başka bir saat alanından geliyor, aslında Ders 32'deki gibi bir senkronizatörden geçmeli
+- **Senkronizatör yok** — `rx_i` başka bir saat alanından geliyor, aslında Bölüm 37'deki (Ders 32) gibi bir senkronizatörden geçmeli
 
-Üçüncüsü ciddi ve serinin ilerisinde düzeltiliyor: `ders32/top.vhd` içindeki `uart_rx` bir `synchronizer` modülüyle birlikte kullanılıyor. Ders 32'ye geldiğinde bu bağlantıyı hatırla.
+Üçüncüsü ciddi ve serinin ilerisinde ele alınıyor: `ders32/top.vhd` içinde `uart_rx`'in senkronizatörlü ve senkronizatörsüz iki örneği yer alır; senkronizatör aynı klasördeki `synchonizer.vhd` dosyasındadır. Bu bağlantı Bölüm 37'de yeniden karşılaşılacak bir konudur.
 
-### Çalıştır
+### Çalıştırma
+
+Komutlar deponun kök dizininden çalıştırılır; ilk komut `VHDL_ile_FPGA_PROGRAMLAMA/ders18` klasörüne geçer:
 
 ```bash
-cd ders18
+cd VHDL_ile_FPGA_PROGRAMLAMA/ders18
 ghdl -a --std=08 -fsynopsys uart_rx.vhd tb_uart_rx.vhd
 ghdl -e --std=08 -fsynopsys tb_uart_rx
 ghdl -r --std=08 -fsynopsys tb_uart_rx --wave=r.ghw
 gtkwave r.ghw
 ```
 
-Test ettim, çalışıyor.
+Koda göre beklenen: testbench'in seri olarak gönderdiği baytlar (önce `x"43"`, sonra `x"A5"`) `dout_o` çıkışında görülür. `tb_uart_rx.vhd` dosyasında baud hızı simülasyon için 1 Mbaud'a çekilmiştir (100 çevrim/bit, 1 µs); `c_baud115200` adlı sabit, adına rağmen 1 µs değerindedir. Koda göre simülasyon yaklaşık 50,1 µs'de "SIM DONE" mesajıyla sona erer. Bu testbench de mesajı `assert false … severity failure` ile verir; GHDL çıktısındaki assertion failure satırı, 31.2'de açıklandığı gibi simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
 
-**Alıştırma — ikisini birleştir.** Ders 17'nin `uart_tx`'i ile Ders 18'in `uart_rx`'ini aynı testbench'te yan yana koy, `tx_o`'yu doğrudan `rx_i`'ye bağla. Gönderdiğin baytın karşı tarafta aynen çıkması gerekiyor. `assert dout_o = gonderilen` ile otomatik doğrula.
+**Alıştırma — iki modülün birleştirilmesi.** 31.2'deki `uart_tx` ile 31.3'teki `uart_rx` aynı testbench'te yan yana örneklenir ve `tx_o` doğrudan `rx_i`'ye bağlanır. İki modül aynı `c_clkfreq` ve `c_baudrate` değerleriyle örneklenir. Alıcı `S_STOP`'ta tek bit süresi beklediği için vericinin `c_stopbit` değeri 1 ya da 2 olabilir; ikinci stop biti alıcı açısından boşta geçen süredir. Gönderilen baytın karşı tarafta aynen çıkması gerekir. Karşılaştırma, alıcının alımın tamamlandığını bildiren `rx_done_tick_o` çıkışı beklendikten sonra yapılır; sonuç `assert dout_o = gonderilen` ile doğrulanır.
 
-Bu, kart olmadan yapabileceğin en tatmin edici deney: iki modülün gerçekten konuştuğunu kendi kurduğun döngüde görüyorsun. Ayrıca Ders 45'te öğrendiğin dosyadan okuma tekniğini buraya uygularsan, yüzlerce baytı tek seferde test edebilirsin.
+Kart gerektirmeyen bu deneyde iki modülün gerçekten konuştuğu, kurulan döngüde doğrudan görülür. Bölüm 30.1'de (Ders 45) anlatılan dosyadan okuma tekniğiyle bu test çok sayıda bayta genişletilebilir.
+
+*Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 16, 17 ve 18'ine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders16, ders17 ve ders18 klasörlerindedir.*
