@@ -3,11 +3,12 @@
 ## 27.1 Hiyerarşik tasarım: N-bit toplayıcı
 
 **Video:** https://www.youtube.com/watch?v=Vwq4C9wLrDo
-**Dosya:** `ders6/` — `half_adder.vhd`, `full_adder.vhd`, `nbit_adder.vhd`, `top.vhd`
 
-### Ne öğreniyorsun
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders6/` — `half_adder.vhd`, `full_adder.vhd`, `nbit_adder.vhd`, `top.vhd`
 
-Küçük modüllerden büyük modül kurmayı. Serinin en önemli yapısal dersi: buradaki `component` / `port map` kalıbını anladığın an geri kalan 40 dersin iskeletini anlamış olursun.
+### Bu derste
+
+Bu bölüm küçük modüllerden büyük modül kurmayı ele alır; buradaki `component` / `port map` kalıbı serinin sonraki derslerinde sıkça kullanılır.
 
 ### Hiyerarşi
 
@@ -21,6 +22,15 @@ top                  ← karta bakan katman (switch'ler, LED'ler)
 ### Katman 1 — `half_adder.vhd`
 
 ```vhdl
+-- entity half_adder içinde
+port (
+a_i : in std_logic;
+b_i : in std_logic;
+sum_o : out std_logic;
+carry_o : out std_logic
+);
+-- ...
+
 architecture Behavioral of half_adder is
 begin
 sum_o   <= A_i xor B_i;
@@ -28,9 +38,9 @@ carry_o <= A_i and B_i;
 end Behavioral;
 ```
 
-İki bit topla: toplam XOR, elde AND. `begin` ile `end` arasındaki iki satır **eşzamanlı** (concurrent) — sırayla çalışmıyorlar, ikisi de sürekli olarak devrede duran birer kapı. VHDL'de en temel zihinsel kaymayı burada yapman gerekiyor: bu satırlar komut değil, **kablo tarifi**.
+İki bit toplanır: toplam XOR ile, elde AND ile üretilir. `begin` ile `end` arasındaki iki satır **eşzamanlı** (concurrent) — sırayla çalışmıyorlar, ikisi de sürekli olarak devrede duran birer kapı. VHDL'deki en temel zihinsel kayma burada yapılır: bu satırlar komut değil, **kablo tarifi**.
 
-Küçük bir not: portlar `a_i` küçük harfle tanımlı, gövdede `A_i` yazılmış. VHDL büyük/küçük harf duyarsızdır, sorun değil — ama tutarsızlık.
+Küçük bir not: portlar `a_i` küçük harfle tanımlı, gövdede `A_i` yazılmış. VHDL büyük/küçük harfe duyarsız olduğundan bu bir hata değildir, ancak yazımda tutarsızlıktır.
 
 ### Katman 2 — `full_adder.vhd`
 
@@ -67,26 +77,29 @@ carry_o <= first_carry or second_carry;
 end Behavioral;
 ```
 
-**`component ... end component`** — "Böyle bir modül var, portları bunlar" beyanı. `half_adder`'ın port listesini **birebir** tekrar yazmak zorundasın. Bir harf tutmazsa hata alırsın ve mesaj genelde işaret etmez.
+**`component ... end component`** — "Böyle bir modül var, portları bunlar" beyanı. Component bildirimindeki port adları, yönleri ve türleri `half_adder` entity'siyle uyuşmalıdır (büyük/küçük harf farkı önemsizdir). Uyuşmazlık çoğunlukla analizde değil, bağlama ya da elaborasyon aşamasında ortaya çıkar.
 
-> Modern VHDL'de bu tekrara gerek yok. Doğrudan yazabilirsin:
+> VHDL-93'ten beri bu tekrar zorunlu değildir; entity doğrudan örneklenebilir:
 > ```vhdl
 > first_half_adder : entity work.half_adder
 > port map( a_i => a_i, ... );
 > ```
-> Component bloğu tamamen düşer. Seride bu kullanılmıyor ama kendi kodunda tercih et.
+> Component bloğu tamamen düşer. Seride bu yazım kullanılmaz; component bildirimine özel bir gerek yoksa doğrudan örnekleme tercih edilebilir.
 
-**`first_half_adder : half_adder`** — Soldaki etiket **örnek adı** (instance name), sağdaki modül adı. İki farklı `half_adder` örneği = iki ayrı fiziksel devre. Yazılımdaki "fonksiyonu iki kez çağırmak" gibi değil; **iki kez lehimlemek** gibi.
+**`first_half_adder : half_adder`** — Soldaki etiket **örnek adı** (instance name), sağdaki modül adı. İki farklı `half_adder` örneği iki ayrı donanım örneğidir (mantıksal örnek); her biri kendi mantığını oluşturur. Yazılımdaki "fonksiyonu iki kez çağırmak" gibi değil; kavramsal olarak **iki kez lehimlemek** gibidir. Örneklerin fiziksel kaynaklara nasıl eşlendiği sentez aracına ve hedef FPGA'ya bağlıdır.
 
-**`port map`** — netlist. `=>` solunda modülün kendi port adı, sağında ona bağladığın sinyal. İlk half_adder `a_i` ve `b_i`'yi toplar; ikincisi bu sonucu gelen elde ile toplar. Klasik tam toplayıcı.
+**`port map`** — bağlantı listesi: `=>` solunda örneklenen modülün port adı, sağında bu porta bağlanan sinyal yer alır. İlk half_adder `a_i` ve `b_i`'yi toplar; ikincisi bu sonucu gelen elde ile toplar. Klasik tam toplayıcı.
 
-**`carry_o <= first_carry or second_carry;`** — İki eldeden herhangi biri varsa dışarı elde var. `or` doğru: ikisi aynı anda '1' olamaz.
+**`carry_o <= first_carry or second_carry;`** — İki eldeden herhangi biri '1' ise çıkış eldesi '1' olur; bu nedenle `or` kullanılır. (Girişler kararlıyken iki elde aynı anda '1' olamaz; bu nedenle `xor` da aynı doğruluk tablosunu verirdi.)
 
 ### Katman 3 — `nbit_adder.vhd`
 
 ```vhdl
+-- entity nbit_adder içinde
 generic ( N : integer := 4 );
+-- ... (port listesi)
 
+-- architecture içinde (full_adder component bildiriminden sonra)
 signal temp : std_logic_vector (N downto 0) := (others => '0');
 
 begin
@@ -104,25 +117,25 @@ FULL_ADDER_GEN: for k in 0 to N-1 generate
 end generate;
 ```
 
-Serinin ilk gerçekten zarif kod parçası.
+**`for ... generate`** — Bu bir döngü **değil**. Çalışma zamanında hiçbir şey dönmüyor. Elaborasyon aşamasında (simülasyonda da sentezde de) bu yapı açılır ve N adet eşzamanlı `full_adder` örneği oluşur. Bunlar N ayrı mantıksal örnektir ve hepsi aynı anda çalışır; fiziksel kaynaklara nasıl eşlendikleri sentez aracına ve hedef FPGA'ya bağlıdır.
 
-**`for ... generate`** — Bu bir döngü **değil**. Çalışma zamanında hiçbir şey dönmüyor. Sentez aracı bunu açıp N tane yan yana `full_adder` üretiyor. Fiziksel olarak N adet ayrı devre oluşuyor, hepsi aynı anda çalışıyor.
+**`temp` neden N+1 bit?** Elde zinciri için. `temp(0)` dışarıdan gelen eldedir; `temp(k+1)` k'ıncı toplayıcının çıkardığı eldedir ve bir sonraki toplayıcının girdisi olur; son toplayıcının eldesi `temp(N)` ise `carry_o`ya bağlanır. N tane toplayıcı için N+1 elde noktası gerekir.
 
-**`temp` neden N+1 bit?** Elde zinciri için. `temp(0)` dışarıdan gelen elde, `temp(k+1)` k'ıncı toplayıcının çıkardığı elde ve k+1'incinin girdisi, `temp(N)` en sondaki elde. N tane toplayıcı için N+1 elde noktası gerekir.
+**`(others => '0')`** — "Kalan tüm bitlere 0". Genişlikten bağımsız yazmanın standart yolu; `N` değişince bu ilklendirme satırı değişmeden kalır.
 
-**`(others => '0')`** — "Kalan tüm bitlere 0". Genişlikten bağımsız yazmanın standart yolu; `N` değişince kod bozulmaz.
-
-**Bu tasarımın zayıf noktası** — ismi *ripple carry* (dalgalanan elde). Elde en alt bitten en üst bite sırayla ilerlemek zorunda. N büyüdükçe gecikme doğrusal artar, maksimum saat frekansın düşer. Ders 34'te boru hattı ile bu sorunun çözümünü göreceksin. Şimdiden aklında tut; o dersi bu bilgiyle izlemek çok farklı.
+**Bu tasarımın zayıf noktası** — ismi *ripple carry* (dalgalanan elde). Elde en alt bitten en üst bite sırayla ilerlemek zorunda. En kötü durumda elde N kademeyi sırayla geçer; gecikme N ile yaklaşık doğrusal artar. Toplayıcı iki yazmaç arasındaki kritik yol üzerindeyse bu, ulaşılabilecek en yüksek saat frekansını sınırlar. Uzun birleşimsel yolun saat frekansını sınırlaması sorunu, yolu yazmaçlarla bölen boru hattı yöntemiyle ilgili bölümde (Bölüm 37) ele alınır.
 
 ### Katman 4 — `top.vhd`
 
 ```vhdl
+-- entity top içinde
+generic ( N : integer := 8 );
 port (
 SW   : in  std_logic_vector (15 downto 0);
 BTNL : in  std_logic;
 LED  : out std_logic_vector (8 downto 0)
 );
-...
+-- ... (architecture içinde nbit_adder component bildirimi ve begin)
 nbit_adder_i : nbit_adder
 generic map( N => N )
 port map(
@@ -134,26 +147,32 @@ carry_o => LED(8)
 );
 ```
 
-`top` katmanı hiç mantık içermiyor — sadece kart pinlerini tasarıma bağlıyor. `SW`, `BTNL`, `LED` isimleri `.xdc` dosyasındaki isimlerle eşleşmek zorunda; adlandırma özgür değil.
+`top` katmanı hiç mantık içermiyor — sadece kart pinlerini tasarıma bağlıyor. `SW`, `BTNL`, `LED` adları `.xdc` kısıt dosyasında pinlere atanan port adlarıyla aynı olmalıdır; port adı değiştirilirse `.xdc` dosyası da buna göre güncellenir.
 
-**Bu ayrım kartsız çalışırken senin lehine.** `nbit_adder` ve altı tamamen karttan bağımsız; `top` ise sadece bir bağlantı katmanı. Testbench'ini `top` yerine doğrudan `nbit_adder`'a yazabilirsin, hiçbir şey kaybetmezsin. Serideki neredeyse her derste bu ayrım korunmuş.
+**Bu ayrım, tasarımın kart olmadan simülasyonla sınanmasını kolaylaştırır.** `nbit_adder` ve altı tamamen karttan bağımsız; `top` ise sadece bir bağlantı katmanı. Testbench doğrudan `nbit_adder` için de yazılabilir; bu durumda toplama işlevi sınanır, `top` içindeki port bağlantıları (`SW` dilimleri → `a_i` / `b_i`, `BTNL` → `carry_i`, `carry_o` → `LED(8)`) ve `N` aktarımı sınanmamış olur. `.xdc` dosyasındaki fiziksel pin atamaları ise simülasyonla sınanmaz. Seride bu ayrım sıkça korunur.
 
-**`generic map( N => N )`** — Soldaki `nbit_adder`'ın generic'i, sağdaki `top`'un generic'i. `top`'ta N=8, dolayısıyla 8-bit toplayıcı üretilir; `nbit_adder.vhd` içindeki `:= 4` sadece varsayılan, override ediliyor.
+**`generic map( N => N )`** — Soldaki `nbit_adder`'ın generic'i, sağdaki `top`'un generic'i. `top`'ta N=8, dolayısıyla 8-bit toplayıcı üretilir; `nbit_adder.vhd` içindeki `:= 4` yalnızca varsayılan değerdir; `generic map` ile verilen değer bunun yerine geçer. Gösterilen kart bağlantıları sabit 8 bitlik dilimler (`SW(7 downto 0)`, `SW(15 downto 8)`, `LED(7 downto 0)`) kullandığından `top` düzeyinde N = 8 olmalıdır.
 
 ---
 
 ## 27.2 Testbench ve simülasyon
 
 **Video:** https://www.youtube.com/watch?v=L6oYg3yUfdk
-**Dosya:** `ders7/tb_top.vhd`
 
-### Ne öğreniyorsun
+**Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders7/tb_top.vhd`
 
-**Kartsız bir öğrenci için serinin en kritik dersi bu.** Buradan sonra her tasarımı kendi başına doğrulayabilirsin.
+### Bu derste
+
+Bu bölümden sonra tasarımlar kart olmadan simülasyonla sınanabilir; sonuçların otomatik denetimi için self-checking testbench gerekir.
 
 ### Kod
 
 ```vhdl
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.STD_LOGIC_ARITH.ALL;
+use IEEE.STD_LOGIC_UNSIGNED.ALL;
+
 entity tb_top is
 generic ( N : integer := 8 );
 end tb_top;
@@ -209,52 +228,54 @@ end Behavioral;
 
 ### Açıklama
 
-**`entity tb_top is ... end` — port yok.** Testbench'in dış dünyası yoktur; kendi kendine yeten kapalı bir sistemdir. Sinyalleri kendi üretir, sonucu kendi izler. Port listesi boş olan bir entity gördüğünde "bu bir testbench" diye düşünebilirsin.
+**`entity tb_top is ... end` — port yok.** Testbench'in dış dünyası yoktur; kendi kendine yeten kapalı bir sistemdir. Uyarıcıları kendi üretir; DUT'un çıkışı testbench içindeki sinyallerde gözlenir. Port listesi boş olan bir entity görüldüğünde bunun bir testbench olduğu düşünülebilir.
 
-**`DUT : top`** — DUT = Device Under Test. Evrensel bir isimlendirme geleneği; başkasının testbench'inde de bunu görürsün.
+**`DUT : top`** — DUT (Device/Design Under Test) yaygın bir adlandırmadır; başka testbench'lerde de sıkça görülür.
 
 **Sinyallerin ilk değeri var, çıkışınki yok:**
 ```vhdl
-signal SW   : ... := (others => '0');   -- giriş, sen süreceksin
-signal LED  : std_logic_vector (8 downto 0);  -- çıkış, tasarım sürecek
+signal SW   : ... := (others => '0');   -- giriş, testbench tarafından sürülür
+signal LED  : std_logic_vector (8 downto 0);  -- çıkış, tasarım tarafından sürülür
 ```
-Çıkışa ilk değer verirsen hem sen hem tasarım sürmüş olursun → multiple driven net. Girişlere ilk değer vermezsen dalga formunda `'U'` görürsün.
+Sinyal bildirimindeki ilk değer (`:=`) bir sürücü oluşturmaz; yalnızca simülasyon başlangıcındaki değeri belirler. Çıkış sinyaline ilk değer vermek hata değildir ama gereksizdir, çünkü değeri DUT belirler; ilk değersiz bırakılan çıkışta `'U'` görülmesi, DUT'un o çıkışa henüz belirli bir değer sürmediğini gösterir. Çoklu sürücü, örneğin testbench içinde `LED`'e ayrıca `<=` ile atama yapılırsa oluşur. Girişlerdeki ilk değer ise sürecin ilk atamasına kadarki başlangıç değerini belirler; bu testbench'te ilk atama 0 ns'de yapıldığından fark görülmez. Girişe ilk değer verilmez ve ilk atama bir `wait` sonrasına kalırsa o süre boyunca dalga formunda `'U'` görülür; ilk değer verilmişse aynı sürede verilen değer (`'0'`) görülür.
 
-**`STIMULI : process begin` — duyarlılık listesi yok.** Ders 5'teki `process (s0, state, ...)` ile kıyasla. Duyarlılık listesi olmayan bir process **sürekli döner**; `wait` ifadeleriyle kontrol edilir. Bu yalnızca simülasyon için geçerli bir yazım, sentezlenmez.
+**`STIMULI : process begin` — duyarlılık listesi yok.** Bölüm 26.3'teki `process (s0, state, ...)` ile karşılaştırılabilir. Duyarlılık listesi olmayan bir process **sürekli döner**; `wait` ifadeleriyle kontrol edilir. Bu süreçteki `wait for` ifadeleri simülasyon zamanına dayanır ve sentezlenmez; bu yüzden bu yazım yalnızca simülasyon içindir. (`wait until rising_edge(clk)` kullanan duyarlılık listesiz süreçler ise sentezlenebilir.)
 
-**`wait for 20 ns;`** — Simülasyon zamanını 20 ns ilerlet. Testbench'in temposunu bu belirler.
+**`wait for 20 ns;`** — Simülasyon zamanı 20 ns ilerletilir. Testbench'in temposunu bu belirler.
 
-**`for i in 0 to 255 loop`** — Buradaki döngü Ders 6'daki `generate` döngüsünden **tamamen farklı.** Bu gerçek bir döngü: simülasyonda 256 kez, sırayla çalışır ve her tur 20 ns ilerletir. `generate` donanım üretir, bu ise zaman içinde olay üretir. İkisini karıştırmak yaygın bir kafa karışıklığıdır.
+**`for i in 0 to 255 loop`** — Buradaki döngü 27.1'deki `generate` yapısından **tamamen farklıdır.** Bu gerçek bir döngüdür: simülasyonda 256 kez, sırayla çalışır ve her tur 20 ns ilerletir. Bu döngünün zaman içinde ilerlemesini sağlayan, içindeki `wait for` ifadesidir; sentezlenecek bir process'teki `for loop` ise `generate` gibi açılarak donanıma dönüşür. `generate` elaborasyonda eşzamanlı örnekler kurar; bu döngü ise süreç içinde sıralı çalışır ve her turda `wait for` ile 20 ns bekler. İkisini karıştırmak yaygın bir kafa karışıklığıdır.
 
-**`assert false report "SIM DONE" severity failure;`** — Simülasyonu durdurma numarası. `assert false` her zaman başarısız olur, `severity failure` simülatöre "dur" der. Konsolda "SIM DONE" görürsün. Biraz kaba bir yöntem ama seride hep bu kullanılıyor.
+**`assert false report "SIM DONE" severity failure;`** — Simülasyonu durdurma numarası. `assert false` her zaman başarısız olur; `severity failure` düzeyi GHDL'nin varsayılan ayarında simülasyonu durdurur. Koda göre konsolda "SIM DONE" mesajı beklenir. Biraz kaba bir yöntemdir; Ders 7'deki testbench bu yolla sonlandırılır.
 
 > Modern alternatif (VHDL-2008): `use std.env.all;` ekleyip `finish;` çağırmak. Daha temiz, sahte bir hata mesajı üretmiyor.
 
-**Bu testbench ne yapmıyor?** Sonucu **kontrol etmiyor.** Sadece giriş sürüyor; doğru mu yanlış mı diye bakan bir kod yok — dalga formuna gözünle bakman gerekiyor. Buna *directed test* denir ve öğrenirken tamamen normaldir. Endüstride sonucu otomatik doğrulayan **self-checking** testbench yazılır:
+**Bu testbench ne yapmıyor?** Sonucu **kontrol etmiyor.** Bu testbench'te uyarıcılar elle belirlenmiştir (directed test) ve sonuçlar dalga formunda gözle incelenir; yani kendi kendini denetleyen (self-checking) bir testbench değildir. Self-checking bir eklenti, aynı girdiler için çıkışın beklenen değerle karşılaştırılmasını otomatikleştirir. Öğrenirken elle inceleme tamamen normaldir; endüstride sonucu otomatik doğrulayan **self-checking** testbench'ler yazılır:
 
 ```vhdl
 wait for 20 ns;
-assert LED(7 downto 0) = beklenen_deger
+assert LED = beklenen_deger   -- ikisi de 9 bit: LED(8 downto 0)
 report "HATA: toplama yanlis"
 severity error;
 ```
 
-`severity error` simülasyonu durdurmaz, sadece uyarı basar — böylece test devam eder ve sonunda tüm hataları görürsün. Kendi alıştırman olarak bu testbench'e bir self-check ekle; öğrendiğini en hızlı bu şekilde sağlamlaştırırsın.
+`beklenen_deger` 9 bitlik toplamdır ve 8 bitlik dilimler genişletilmeden toplanırsa elde kaybolur; vektör karşılaştırmasındaki belirsizlik riskinden kaçınmak için karşılaştırma tamsayıyla yapılabilir: süreçte `variable c : integer;` bildirilir, `if BTNL = '1' then c := 1; else c := 0; end if;` ile eldenin değeri alınır ve girişler değiştikten sonra `wait for` ile yerleşmeleri beklenip `assert conv_integer(LED) = conv_integer(SW(7 downto 0)) + conv_integer(SW(15 downto 8)) + c` yazılır (`conv_integer`, `STD_LOGIC_UNSIGNED` paketindendir). Bu yazımın derlenmesi denenmemiştir; koda göre beklenen, toplam yanlış olduğunda "HATA" mesajının basılmasıdır.
+
+`severity error` GHDL'nin varsayılan ayarında simülasyonu durdurmaz, yalnızca hata mesajı basar; böylece test sürer ve tüm hatalar görülür. Durma düzeyi simülatör ayarıyla değiştirilebilir (GHDL'de `--assert-level`). Bu testbench'e bir self-check eklemek, alıştırma olarak denenebilir.
 
 ### Kodda görünmeyen iki tavsiye
 
-Hoca bu derste testbench dışında iki şey daha söylüyor; ikisi de kodda yok ama meslek bilgisi.
+Derste testbench dışında iki tavsiye daha verilir; ikisi de kodda yer almaz ama meslek bilgisidir.
 
-**FPGA'yı doldurma.** Tasarımın çipin LUT ve flip-flop kapasitesinin %60-70'ini geçmemeli. %90'lara çıkarsan Vivado'nun yerleştirme ve yönlendirme aşaması devasa zorlanır — saatlerce çalışıp sonunda hata verir. Ayrıca proje bugün küçük olsa bile beş yıl sonra yeni özellik istenir; kapasiteyi sınırda doldurmak kötü bir mühendislik kararıdır.
+**FPGA'yı doldurmamak.** Derste pratik bir kural olarak verildiği üzere, LUT ve flip-flop kullanımı yaygın bir yaklaşımla çip kapasitesinin %60-70'i civarında tutulur. Kullanım %90'lara yaklaştıkça yerleştirme ve yönlendirmede tıkanıklık artar, zamanlama kısıtlarını karşılamak zorlaşır, araç çalışma süresi uzar ve yönlendirme başarısız olabilir. Sonuç tasarıma ve cihaza bağlıdır; yine de sonradan eklenecek özellikler için pay bırakmak iyi bir alışkanlıktır. LUT ve flip-flop kullanım oranı kaynak kullanım (utilization) raporunda görülür; sentez sonrası rapor tahmini, uygulama (implementation) sonrası rapor kesinleşmiş değerleri verir.
 
-**Pin uyumluluğu.** Kart tasarlarken bir çip seçtiğinde (örneğin Artix-7 15T), aynı fiziksel pakete sahip daha büyük bir model (35T, 50T) var mı diye Xilinx dokümanlarından bak. İleride alan yetmezse kartı baştan üretmek yerine sadece çipi söküp üst modeli takarsın.
-
-Sentez yapmadığın için kullanım oranını göremeyeceksin, ama kural aklında dursun.
+**Pin uyumluluğu.** Kart tasarlanırken bir çip seçildiğinde (örneğin Artix-7 15T), aynı pakette pin uyumlu (footprint-compatible) daha büyük bir model (35T, 50T) olup olmadığı üretici (AMD/Xilinx) belgelerinden denetlenir; AMD'nin 7 serisi genel bakış belgesine (DS180) göre XC7A15T, XC7A35T ve XC7A50T, CPG236, CSG324 ve FGG484 gibi aynı kılıflarda pin uyumludur. Böylece ileride kaynak yetmezse kart yeniden tasarlanmadan sonraki üretimde üst modele geçilebilir; tasarım yeni cihaz için yeniden derlenir, pin ve besleme uyumu belgelerden doğrulanır.
 
 ### Kartsız çalıştırma
 
+Komutlar deponun kök klasöründen başlanarak çalıştırılır.
+
 ```bash
-cd ders6
+cd VHDL_ile_FPGA_PROGRAMLAMA/ders6
 ghdl -a -fsynopsys half_adder.vhd full_adder.vhd nbit_adder.vhd top.vhd
 ghdl -a -fsynopsys ../ders7/tb_top.vhd
 ghdl -e -fsynopsys tb_top
@@ -262,6 +283,10 @@ ghdl -r -fsynopsys tb_top --wave=tb_top.ghw
 gtkwave tb_top.ghw
 ```
 
-Dosya sırası önemli: alt modüller üst modüllerden **önce** analiz edilmeli. `ghdl -r` çalıştığında konsolda "SIM DONE" mesajını ve `failure` seviyesinde bir assertion görmen normaldir — testbench'in kendini böyle sonlandırıyor.
+Komuttaki sıra (alt modüller önce) güvenli bir analiz sırasıdır. `entity work.x` ile doğrudan örnekleme kullanıldığında alt birimin önce analiz edilmesi zorunludur; component bildiriminde ise birimlerin elaborasyon sırasında kütüphanede bulunması yeterlidir. Koda göre beklenen çıktı: `ghdl -r` sonunda konsolda "SIM DONE" mesajı ve `failure` düzeyinde bir assertion bildirimi beklenir; testbench kendini bu yolla sonlandırır.
 
-GTKWave'de `SW`, `BTNL`, `LED` sinyallerini ekle. `LED(7 downto 0)`'ın `SW(7:0) + SW(15:8) + BTNL` olup olmadığını birkaç noktada elle doğrula.
+`-fsynopsys` bayrağı, testbench'in içe aktardığı standart dışı Synopsys paketleri (`STD_LOGIC_ARITH`, `STD_LOGIC_UNSIGNED`) nedeniyle gereklidir; `std_logic_vector` üzerindeki `SW(7 downto 0) + 1` toplamı bunlardan `STD_LOGIC_UNSIGNED` sayesinde derlenir. Standart yol `ieee.numeric_std` paketi ve `unsigned` türüdür. `ders6` dosyaları yalnızca `STD_LOGIC_1164` kullandığından bayrak aslında yalnızca testbench için gerekir, ama aynı `work` kütüphanesinde tutarlılık için tüm adımlarda verilmesi zararsızdır. `std.env.finish` alternatifi kullanılırsa tüm `ghdl` komutlarına `--std=08` eklenmelidir.
+
+GTKWave'de `SW`, `BTNL`, `LED` sinyalleri dalga penceresine eklenir. Birkaç noktada 9 bitlik `LED(8 downto 0)` değerinin `SW(7 downto 0) + SW(15 downto 8) + BTNL` toplamına eşit olduğu elle denetlenir. Örneğin döngüde `SW = x"9274"`, `BTNL = '1'` iken toplam 263'tür; koda göre `LED(8) = '1'` ve `LED(7 downto 0) = x"07"` beklenir.
+
+*Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 6 ve Ders 7'sine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders6/ ve ders7/ klasörlerindedir.*
