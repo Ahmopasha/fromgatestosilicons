@@ -1,33 +1,37 @@
 # Bölüm 49 — Verilog ile Kombinasyonel Devreler
 
-Kitabın ilk yedi bölümünde tek satır kod çalıştırılmadı. Bu bölümle
-birlikte deponun `verilog/week3` klasörü devreye giriyor ve buradan
-sonra her iddia derlenip çalıştırılıyor.
+Kısım III'ün ilk yedi bölümünde (Bölüm 42–48) kod örneği yer almadı; bu
+bölümle birlikte deponun `verilog/week3` klasörü devreye giriyor. Bu
+bölümden itibaren örnekler depodaki kodla birlikte incelenir. Dosya
+yolları deponun `verilog/` klasörüne göre verilir; komutlar da bu
+klasörden çalıştırılır.
 
 Hoca dersin girişinde ilk üç haftayı özetleyip artık soyut mimariden
 mantık kapıları seviyesine indiklerini söylüyor. Kitap açısından da
 geçiş noktası burası.
 
-> **Mantıksal Devre Tasarımı kitabıyla örtüşme.** Yöntem ve Kaynaklar bölümünde
-> anlatıldığı gibi bu konu orada ayrıntılı işlenmişti. Burada tanımlar
-> kısa tutulup ağırlık **depodaki kodun doğrulanmasına** ve
+> **Kısım I ile örtüşme.** Kombinasyonel devreler Kısım I'de ayrıntılı
+> işlenmişti (bkz. Yöntem ve Kaynaklar bölümü). Burada tanımlar
+> kısa tutulup ağırlık **depodaki kodun incelenmesine** ve
 > **gecikmeye** verilmiştir — ikincisi bu derse özgüdür ve doğrudan
-> Bölüm 47'daki saat periyodu çarpanına bağlanır.
+> Bölüm 47'deki saat periyodu çarpanına bağlanır.
 
-## 49.1 Birleşik ve ardışıl devre ayrımı
+## 49.1 Kombinasyonel ve ardışıl devre ayrımı
 
-Slaydın tanımları:
+Slayttaki tanımlar, netleştirilmiş hâliyle:
 
-**Combinational (birleşik):** Çıkış sinyalleri yalnızca o anki giriş
+**Kombinasyonel (combinational):** Çıkış sinyalleri yalnızca o anki giriş
 sinyallerinin değerine bağlıdır. Devrede durum (state) belirten bir
-bellek yoktur. Giriş değişir değişmez çıkışa etki eder.
+bellek yoktur. Çıkış, girişlerin o anki değerine göre (49.6'ya kadar
+ihmal edilen kapı gecikmesi kadar sonra) belirlenir; geçmiş değerlerin
+etkisi yoktur.
 
-**Sequential (ardışıl):** Çıkış sinyalleri hem girişlere hem de devrede
-durum belirten bellek değerine bağlıdır. Girişin değişimi her zaman
-çıkışa etki etmez; devrenin durumuna bağlıdır.
+**Ardışıl (sequential):** Çıkış, devrenin durumunu tutan bellek değerine
+ve genel olarak o anki girişlere bağlıdır; aynı giriş, devrenin durumuna
+göre farklı çıkış verebilir.
 
 Hocanın sözlü olarak eklediği benzetme, "durum" kavramını sezdirmek
-için kurulmuş: kombinasyonel devre, sorduğunuz soruya anında ve her zaman
+için kurulmuş: kombinasyonel devre, sorulan soruya anında ve her zaman
 aynı cevabı veren, hafızasız bir varlığa benzer. Ardışıl devre ise aynı
 soruya o anki durumuna göre farklı cevaplar verebilen bir insana
 benzer.
@@ -74,10 +78,9 @@ assign f2_o = w4 | w5 | w6;
 
 İkinci sürüm, slayttaki kapı şemasının birebir karşılığı: her `wire`
 şemadaki bir düğüme, her `assign` bir kapıya denk geliyor. Birincisi
-aynı devreyi tek satırda tarif ediyor.
+aynı devreyi her çıkış için tek bir ifadeyle tarif ediyor.
 
-**Doğrulama.** Sekiz girişin tamamı için iki modül çalıştırılıp
-karşılaştırıldı:
+**Koda göre beklenen çıkışlar.** Sekiz giriş bileşiminin tamamı için:
 
 ```
   x y z |  F1 F2   (her iki modül de aynı)
@@ -89,17 +92,17 @@ karşılaştırıldı:
   1 0 1 |   1  1
   1 1 0 |   1  0
   1 1 1 |   1  0
-
-  -> bool_func ile bool_func_wire arasında 0 fark (8 girişin tamamı)
 ```
 
-Çıkan tablo slayttaki doğruluk tablosuyla birebir aynı.
+Tablo slayttaki doğruluk tablosuyla birebir aynı.
 
 Buradaki ders şu: **Verilog'da bir devreyi tarif etmenin tek doğru
-yolu yoktur.** Sentez aracı ikisinden de aynı kapıları çıkarır.
-Ara sinyalli sürüm okunabilirlik ve şemayla eşleşme sağlar; tek
-ifadeli sürüm daha kısadır. Aynı ikilik, Bölüm 53'te CLA toplayıcıyı
-incelerken çok daha büyük ölçekte karşımıza çıkacak.
+yolu yoktur.** İki yazım işlevsel olarak denktir; sentez aracı ikisinden
+de işlevsel olarak eşdeğer donanım üretir (FPGA'da LUT, ASIC'te standart
+hücre) ve bu kadar küçük bir devrede sonucun aynı ya da çok benzer olması
+beklenir. Ara sinyalli sürüm okunabilirlik ve şemayla eşleşme sağlar; tek
+ifadeli sürüm daha kısadır. Aynı ikilik, Bölüm 53'te CLA toplayıcı
+incelenirken çok daha büyük ölçekte yeniden görülecek.
 
 ## 49.3 Multiplexer: üç ayrı yazım biçimi
 
@@ -109,10 +112,10 @@ incelerken çok daha büyük ölçekte karşımıza çıkacak.
 out = sel' · I0 + I1 · sel
 ```
 
-Depoda bunun **üç ayrı gerçeklenmesi** var ve üçü Verilog'un üç farklı
-modelleme üslubunu temsil ediyor.
+Depoda bunun **üç ayrı gerçeklenmesi** var: biri veri akışı (dataflow),
+ikisi davranışsal (behavioral) üslupta.
 
-**1) Kapı düzeyi / dataflow** (`mux_2_1.v`):
+**1) Dataflow (`assign` ile)** (`week3/mux_2_1.v`):
 
 ```verilog
 wire w1,w2;
@@ -128,7 +131,7 @@ Son iki satır dosyada **yorum satırı olarak** duruyor — slaytta da
 öyle. Yani üçlü koşul operatörüyle yazım bir alternatif olarak
 gösteriliyor ama etkin değil.
 
-**2) Davranışsal, ayrı `reg` ile** (`mux_2_1_behav.v`):
+**2) Davranışsal, ayrı `reg` ile** (`week3/mux_2_1_behav.v`):
 
 ```verilog
 // reg data type must be used for assignments in a behavioral assignment block (always)
@@ -146,7 +149,7 @@ end
 assign out_o = out;
 ```
 
-**3) Davranışsal, `output reg` ile** (`mux_2_1_behav_reg.v`):
+**3) Davranışsal, `output reg` ile** (`week3/mux_2_1_behav_reg.v`):
 
 ```verilog
 output reg out_o
@@ -158,8 +161,9 @@ end
 ```
 
 İkisi arasındaki fark yalnızca üsluptur. Bir `always` bloğu içinde
-atama yapılan sinyalin `reg` tipinde olması gerekir; ikinci sürüm bunun
-için ayrı bir `out` sinyali tanımlayıp sonunda `assign` ile çıkışa
+atama yapılan sinyal `wire` gibi bir net olamaz; değişken tipinde
+olmalıdır ve burada olduğu gibi çoğunlukla `reg` olarak bildirilir.
+İkinci sürüm bunun için ayrı bir `out` sinyali tanımlayıp sonunda `assign` ile çıkışa
 bağlıyor, üçüncü sürüm ise doğrudan çıkışı `output reg` ilan ediyor.
 Üçüncüsü daha kısa.
 
@@ -169,20 +173,19 @@ bağlıyor, üçüncü sürüm ise doğrudan çıkışı `output reg` ilan ediyo
 > Yukarıdaki üç modülün üçü de tamamen kombinasyonel devredir; hiçbirinde
 > saat yok. Gerçek yazmaç Bölüm 50'nin konusu.
 
-**Doğrulama.** Sekiz girişin tamamında üç gerçeklenme karşılaştırıldı:
+**Koda göre beklenen çıkışlar.** Sekiz giriş bileşiminin tamamında üç
+gerçeklenme:
 
 ```
-  sel i1 i0 | kapı  behav  behav_reg
-   0   0  0 |  0      0        0
-   0   0  1 |  1      1        1
-   0   1  0 |  0      0        0
-   0   1  1 |  1      1        1
-   1   0  0 |  0      0        0
-   1   0  1 |  0      0        0
-   1   1  0 |  1      1        1
-   1   1  1 |  1      1        1
-
-  -> üç 2x1 mux gerçeklenmesi arasında 0 fark
+  sel i1 i0 | dataflow  behav  behav_reg
+   0   0  0 |    0        0        0
+   0   0  1 |    1        1        1
+   0   1  0 |    0        0        0
+   0   1  1 |    1        1        1
+   1   0  0 |    0        0        0
+   1   0  1 |    0        0        0
+   1   1  0 |    1        1        1
+   1   1  1 |    1        1        1
 ```
 
 Üçü de `sel ? i1 : i0` davranışını veriyor.
@@ -198,7 +201,8 @@ assign out_o =  (sel0_i == 1'b0) ?
 ```
 
 Koşuldaki ilk kontrol `sel0_i` olduğu için, koda hızlıca bakan biri
-`sel0_i`'yi daha anlamlı bit sanabilir. Simülasyon tersini söylüyor:
+`sel0_i`'yi daha anlamlı bit sanabilir. Kod dal dal izlendiğinde tersi
+görülür:
 
 ```
   sel1 sel0 | seçilen
@@ -214,7 +218,7 @@ belirleyici olan dalların hangi girişe bağlandığı.
 
 Bu, kodun yanlış değil ama yanıltıcı olduğu bir durum. Aynı devreyi
 `case ({sel1_i, sel0_i})` ile yazmak niyeti çok daha açık gösterirdi.
-Kitap boyunca bu tür yerleri işaretleyeceğiz: sentez sonucu doğru olsa
+Bu tür yerler kitap boyunca işaretlenir: sentez sonucu doğru olsa
 bile, okuyanın yanlış anlayacağı kod bir hata kaynağıdır.
 
 ## 49.5 Half adder ve tam toplayıcı
@@ -239,7 +243,7 @@ assign cout_o = a_i & b_i;
 Tam toplayıcı ise depoda **iki ayrı biçimde** var, ve aradaki fark bu
 bölümün en öğretici kısmı.
 
-**Aritmetik operatörle** (`full_adder.v`):
+**Aritmetik operatörle** (`week3/full_adder.v`):
 
 ```verilog
 assign {cout_o,s_o} = a_i + b_i + cin_i;
@@ -249,7 +253,7 @@ Tek satır. Üç biti topluyor ve iki bitlik sonucu `{cout_o, s_o}`
 birleşimine yazıyor. Kapı denklemleri hiç yazılmamış; sentez aracına
 "topla" denmiş.
 
-**Hiyerarşik olarak, iki yarım toplayıcıyla** (`full_adder_hier.v`):
+**Hiyerarşik olarak, iki yarım toplayıcıyla** (`week3/full_adder_hier.v`):
 
 ```verilog
 wire ha1_s, ha1_cout, ha2_cout;
@@ -264,7 +268,7 @@ Bu, slayttaki şemanın birebir karşılığı: iki yarım toplayıcı kutusu ve
 onları birleştiren bir OR kapısı.
 
 Dikkat edilmesi gereken bir nokta var. Hiyerarşik sürümün ürettiği
-taşıma ifadesi slayttaki denklemle **aynı görünmüyor**:
+taşıma (carry) ifadesi slayttaki denklemle **aynı görünmüyor**:
 
 ```
 Slayt:        Cout = A·B + A·Cin + B·Cin
@@ -273,10 +277,11 @@ Hiyerarşik:   Cout = (A ⊕ B)·Cin + A·B
 
 İkisi cebirsel olarak denktir. `A=B=1` olduğunda ilk ifade 1 verir;
 ikincisinde `(A⊕B)=0` ama `A·B=1`, yine 1. `A≠B` olduğunda ilk ifade
-`Cin` verir; ikincisinde `(A⊕B)=1` olduğu için yine `Cin`. Simülasyon
-bunu da doğruluyor.
+`Cin` verir; ikincisinde `(A⊕B)=1` olduğu için yine `Cin`. `A=B=0`
+olduğunda iki ifade de 0 verir. Bu üç durum bütün giriş bileşimlerini
+kapsar.
 
-**Doğrulama.** Sekiz girişin tamamı:
+**Koda göre beklenen çıkışlar.** Sekiz giriş bileşiminin tamamı için:
 
 ```
   A B Cin | HA(s,c) | FA(s,c) | FA_hier(s,c)
@@ -288,36 +293,38 @@ bunu da doğruluyor.
   1 0  1  |  1,0    |  0,1    |  0,1
   1 1  0  |  0,1    |  0,1    |  0,1
   1 1  1  |  0,1    |  1,1    |  1,1
-
-  -> full_adder / full_adder_hier / aritmetik toplam arasında 0 fark
 ```
 
-Üç yol — aritmetik operatör, hiyerarşik kapı yapısı ve Verilog'un
-kendi `+` işlemi — birebir aynı sonucu veriyor.
+İki gerçeklenme — `+` operatörüyle yazılan `full_adder` ve iki yarım
+toplayıcıdan kurulan `full_adder_hier` — sekiz giriş bileşiminin
+tamamında aynı sonucu verir; bu sonuç slayttaki denklemlerle de uyuşur.
 
-> **Derleme notu.** `full_adder_hier.v` tek başına derlenmez:
+> **Derleme notu.** `week3/full_adder_hier.v` tek başına derlenmez; bu
+> durumda beklenen hata:
 >
 > ```
 > error: Unknown module type: half_adder
 > ```
 >
-> Icarus otomatik dosya araması yapmaz; alt modülün dosyasını da komut
-> satırına eklemek gerekir:
+> Icarus varsayılan olarak alt modül dosyalarını aramaz; dosya komut
+> satırına eklenmeli ya da `-y` seçeneğiyle klasör gösterilmelidir:
 >
 > ```bash
 > iverilog -g2005 -o fah.out week3/full_adder_hier.v week3/half_adder.v
 > ```
 >
-> Yöntem ve Kaynaklar bölümünde anlatılan tuzağın ilk somut örneği bu.
+> Alt modül dosyasının derleme komutuna ayrıca eklenmesi gerekliliği,
+> Yöntem ve Kaynaklar bölümünde anlatılan tuzağın ilk somut örneğidir.
 
 ## 49.6 Gecikme: sıfır zamanın sonu
 
 Buraya kadar her şey "giriş değişince çıkış değişir" varsayımıyla
 ilerledi. Slayt bu varsayımı kaldırıyor.
 
-Gerçek donanımda sinyaller elektronların fiziksel hareketiyle taşınır;
-bir kapının çıkışının değişmesi ve o değerin bir sonraki kapıya
-ulaşması zaman alır. Slayt 25 °C için şu varsayımları koyuyor:
+Gerçek donanımda bir düğümün gerilimi anında değişmez; transistörlerin
+anahtarlaması ve kapı ile hat sığalarının dolup boşalması zaman alır. Bu
+yüzden bir kapının çıkışının değişmesi ve yeni değerin sonraki kapıya
+ulaşması gecikmelidir. Slayt 25 °C için şu varsayımları koyuyor:
 
 | Öge | Gecikme |
 |-----|---------|
@@ -326,7 +333,10 @@ ulaşması zaman alır. Slayt 25 °C için şu varsayımları koyuyor:
 | Bağlantı (net) | 0.1 ns |
 
 Bu değerlerle, 49.5'teki hiyerarşik tam toplayıcının girişten çıkışa
-bütün yolları hesaplanabilir:
+bütün yolları hesaplanabilir. Tablodaki adlar slayttaki şemayı izler:
+XOR1 ve AND2, A ile B'yi alan `HA1`'in kapılarıdır; XOR2 ve AND1,
+`HA1`'in toplamı ile Cin'i alan `HA2`'nin kapılarıdır; OR, iki taşıma
+çıkışını birleştiren kapıdır.
 
 | Yol | Bileşenler | Toplam |
 |-----|-----------|--------|
@@ -337,52 +347,71 @@ bütün yolları hesaplanabilir:
 | A/B → AND2 → OR → Cout | 0.1+0.3+0.1+0.3+0.1 | 0.9 ns |
 
 Slaytta iki sayı işaretli: S çıkışı için **1.3 ns**, Cout çıkışı için
-**1.5 ns**. İkisi de doğrulandı; tablodaki diğer üç yol bu kitabın
-eklemesidir.
+**1.5 ns**. İkisi de tablodaki toplamlarla tutarlıdır; diğer üç yol bu
+kitabın eklemesidir.
 
 **Kritik yol (critical path)**, bu yolların en uzunudur: 1.5 ns. Devrenin
 hızını belirleyen budur — en kısa yol değil, en uzun yol. Hocanın sözlü
 vurgusu da tam bu noktada.
 
-Sebep basit: devre, *bütün* çıkışları kararlı hâle gelene kadar
-sonucun okunmasına izin veremez. En yavaş yol bitmeden okuma yaparsanız
-Cout hâlâ eski değerinde olabilir.
+Sebep basit: saat periyodu, *bütün* çıkışlar kararlı hâle gelecek kadar
+uzun seçilmelidir. En yavaş yol tamamlanmadan örnekleme yapılırsa Cout
+hâlâ eski ya da geçici bir değerde olabilir.
 
 ### Bunun başarım denklemine bağlanması
 
-Bu tek sayı, Bölüm 47.7'deki denklemin üçüncü çarpanıdır. Yalnız bu
-blok bir saat çevrimine sığdırılacaksa:
+Bu kritik yol, Bölüm 47.7'deki denklemin üçüncü çarpanı olan saat
+periyoduna alt sınır koyar. Yalnız bu blok bir saat çevrimine
+sığdırılacaksa:
 
 ```
 f_max = 1 / 1.5 ns = 666.7 MHz
 ```
 
-Karşılaştırma için: Bölüm 47.2'de gördüğümüz gibi 4 GHz'de bir çevrim
-250 ps sürer. Bu tek bitlik tam toplayıcı 1500 ps sürüyor — yani
-4 GHz'lik bir periyoda **altı kat sığmıyor**.
+Karşılaştırma için: Bölüm 47.2'de gösterildiği gibi 4 GHz'de bir çevrim
+250 ps sürer. Slaytın varsayımsal gecikmeleriyle bu tek bitlik tam
+toplayıcı 1500 ps sürer; bu, 4 GHz'lik bir periyodun altı katıdır. Bu
+değerler öğretim amaçlı varsayımlardır; gerçek kapı gecikmeleri üretim
+teknolojisine bağlıdır ve güncel teknolojilerde çok daha küçüktür.
 
-Daha çarpıcısı şu. Bölüm 53'te 32-bitlik ripple-carry toplayıcıyı
-inceleyeceğiz; orada taşıma biti 32 tam toplayıcıdan sırayla geçer:
+Daha çarpıcısı şu. 49.7'de kurulan ripple-carry toplayıcının 32 bitlik
+sürümünde taşıma biti 32 tam toplayıcıdan sırayla geçer; bu sürüm Bölüm
+53'te yeniden ele alınır. Her basamağın 49.5'teki hiyerarşik kapı
+yapısıyla kurulduğu varsayılırsa ilk basamakta A/B → Cout yolu 1.5 ns sürer. Kalan 31 basamakta taşıma
+yalnızca AND1 → OR üzerinden ilerler ve basamaklar arası bağlantı tek net
+sayıldığında basamak başına 0.3+0.1+0.3+0.1 = 0.8 ns ekler. İlk basamak
+farklıdır, çünkü sonraki basamaklarda XOR1 çıkışı taşıma gelmeden
+hazırdır:
 
 ```
-32 × 1.5 ns = 48 ns  →  f_max ≈ 20.8 MHz
+Kritik yol:      1.5 + 31 × 0.8 = 26.3 ns  →  f_max ≈ 38 MHz
+Kaba üst sınır:  32 × 1.5 ns = 48 ns
 ```
 
-Yirmi megahertz. Bir işlemcinin ALU'su böyle kurulursa saat hızı
-buraya kilitlenir. Carry-lookahead toplayıcının neden icat edildiği
-sorusunun cevabı bu sayıdır — ve Bölüm 53'te deponun CLA
-gerçeklenmesini incelerken buraya geri döneceğiz.
+48 ns, her basamağa en kötü yol olan 1.5 ns'nin yazılmasıyla elde edilen
+kaba bir üst sınırdır; gerçek kritik yol daha kısadır, çünkü ilk
+basamaktan sonra taşıma yalnızca 0.8 ns'lik Cin → Cout yolundan geçer.
 
-Not: bu hesap yalnızca kombinasyonel yolu kapsıyor. Gerçek bir
-tasarımda flip-flop kurulum (setup) ve tutma (hold) süreleri de
-eklenir; o bütünlüklü hesap Bölüm 52'nin konusu.
+Yaklaşık otuz sekiz megahertz. Bir işlemcinin ALU'su böyle kurulursa bu
+varsayımlarla saat hızı bu düzeyde sınırlanır. Carry-lookahead
+toplayıcının neden icat edildiği sorusunun cevabı, gecikmenin bit
+sayısıyla doğrusal büyümesidir — ve Bölüm 53'te deponun CLA
+gerçeklenmesi incelenirken bu noktaya dönülecek.
+
+Not: Bu hesap yalnızca kombinasyonel yolu kapsar. Gerçek bir tasarımda
+saat periyoduna gönderen flip-flop'un saat-çıkış (clk-to-q) gecikmesi ve
+alan flip-flop'un setup süresi de eklenir; hold süresi ise periyottan
+bağımsız, en kısa yola ilişkin ayrı bir koşuldur. Bütünlüklü hesap Bölüm
+52'nin konusudur.
 
 ## 49.7 Parametrik ripple-carry adder: `generate for`
 
 Ders 7'nin açılışı, tam toplayıcıdan çok bitli toplayıcıya geçiyor.
 Konu kombinasyonel devre olduğu için kitapta buraya, gecikme
-tartışmasının hemen ardına yerleştirildi — 49.6'da hesapladığımız
-"32 × 1.5 ns" sayısının kaynağı tam olarak bu devre.
+tartışmasının hemen ardına yerleştirildi. 49.6'da hesaplanan 26.3 ns, bu
+devrenin 32 bitlik hâli için, her basamağın hiyerarşik tam toplayıcıyla
+kurulduğu varsayımına dayanır; depodaki modül ise `+` ile yazılmış
+`full_adder`'ı örnekler.
 
 Fikir, ilkokulda öğrenilen elde mantığının donanım karşılığı: her
 basamağın taşıması bir sonraki basamağın taşıma girişine bağlanır.
@@ -436,53 +465,54 @@ Hocanın bu derste en sert vurguladığı nokta bu, ve slaytta yazmıyor.
 C veya Python'da `for` döngüsü **"bir işi sırayla N kere yap"**
 demektir; tek bir donanım vardır, zaman içinde tekrar tekrar
 kullanılır. Verilog'daki `generate for` ise **"bu donanım bloğundan
-fiziksel olarak yan yana N tane kopyala ve silikona diz"** demektir.
-Ortada döngü yoktur; sentez sonrası devrede `N` adet ayrı tam
-toplayıcı bulunur ve hepsi aynı anda çalışır.
+N ayrı örnek oluştur"** demektir. Ortada döngü yoktur; elaboration
+(tasarım hiyerarşisinin açılması) sonrasında tasarımda `N` ayrı
+`full_adder` örneği bulunur (sentez aracı bunları düzleştirip
+eniyileyebilir). Hepsi aynı anda vardır; ancak doğru sonuç, taşıma
+bitinin zincir boyunca ilerlemesiyle oluşur.
 
-Bunun kanıtı slaytta duruyor: `N=4` için Vivado'nun ürettiği şemada
-dört ayrı `full_adder` kutusu görünüyor ve isimleri
-`genblk1[0].full_adder_inst` … `genblk1[3].full_adder_inst`. Yani
-döngü indeksi, çalışma zamanı değişkeni değil, **örnek adının bir
+Adsız generate blokları modüldeki sıralarına göre `genblk1`, `genblk2` …
+diye adlandırılır; bu modülde tek blok olduğu için örnekler
+`genblk1[0].full_adder_inst` … `genblk1[3].full_adder_inst` adını alır.
+Ders notundaki Vivado şemasında da `N=4` için dört ayrı kutu bu adlarla
+görünür. Yani döngü indeksi, çalışma zamanı değişkeni değil, **örnek adının bir
 parçası**.
 
 `genvar` anahtar sözcüğü de bunu vurgular: sıradan bir `integer`
-değil, yalnızca üretim (elaboration) sırasında var olan, sentez sonrası
-ortadan kaybolan bir sayaçtır.
+değil; yalnızca elaboration sırasında var olan, simülasyonda ve
+sentezlenen devrede bulunmayan bir sayaçtır.
 
 ### Parametrik tasarım
 
 Hocanın ikinci sözlü vurgusu: donanım modülü yazarken genişliği
 `4` veya `8` diye sabitlemek (hardcoded) yerine `parameter`
-kullanmak profesyonel bir zorunluluktur. Böylece aynı dosya, kod
+kullanmak yaygın ve önerilen bir uygulamadır. Böylece aynı dosya, kod
 değiştirilmeden farklı projelerde yeniden kullanılabilir.
 
-Deponun kendisi bunun kanıtını taşıyor. `ripple_carry_adder.v` iki
-klasörde birden var ve aralarındaki **tek fark varsayılan
-parametredir**:
+Depoda dosyanın iki kopyası vardır ve yalnızca varsayılan parametreleri
+farklıdır; oysa tek dosya, örnekleme sırasında `#(.N(32))` verilerek iki
+genişlikte de kullanılabilirdi:
 
 ```
 week4/ripple_carry_adder.v :  #(parameter N = 4)
 week5/ripple_carry_adder.v :  #(parameter N = 32)
 ```
 
-Geri kalan yirmi küsur satır birebir aynı. 4. haftada 4 bitlik örnek
-için, 5. haftada 32 bitlik toplayıcıyla karşılaştırma için
-kullanılıyor. Zaten varsayılanı değiştirmeye de gerek yoktu; örnekleme
-sırasında `#(.N(32))` demek yeterli.
+4\. haftadaki kopya 4 bitlik örnekte, 5. haftadaki kopya 32 bitlik
+ripple-carry toplayıcıyı CLA toplayıcıyla karşılaştırmak için
+kullanılıyor (Bölüm 53).
 
-**Doğrulama.** Modül iki genişlikte de sınandı:
+**Koda göre beklenen sonuç.** 4 bitlik bir örnek:
 
 ```
-  4-bit RCA : 512 kombinasyonun tamamı tarandı  -> 0 hata
-  32-bit RCA: 20000 rastgele vektör             -> 0 hata
-
-  örnek: 4'b1001 + 4'b0111 = {cout=1, s=0000} = 16
+  4'b1001 + 4'b0111 = {cout=1, s=0000} = 16
 ```
 
-Dört bit için `a`, `b` ve `cin`'in bütün 512 kombinasyonu tarandı;
-32 bit için rastgele vektörler kullanıldı. İkisinde de sonuç
-Verilog'un kendi `+` işlemiyle birebir uyuşuyor.
+İşaretsiz yorumda (`cin_i = 0` iken) `9 + 7 = 16`; dört bitlik toplam
+`0000` çıkar ve doğru sonuç ancak `cout` ile birlikte okununca elde
+edilir. Aynı bitler 2'ye tümleyen yorumunda −7 + 7 = 0'dır ve taşma
+yoktur; işaretli taşma `cout`'tan ayrı bir koşuldur. Bölüm 44.3'teki
+taşma tartışması bu ayrımla birlikte okunmalıdır.
 
 > **Derleme notu.** Bu modül de tek başına derlenmez; `full_adder`
 > **başka bir klasörde**:
@@ -490,64 +520,22 @@ Verilog'un kendi `+` işlemiyle birebir uyuşuyor.
 > ```bash
 > iverilog -g2005 -o rca.out week4/ripple_carry_adder.v week3/full_adder.v
 > ```
->
-> Yöntem ve Kaynaklar bölümü'deki tabloda bu dosyanın notu buradan geliyor.
 
-Son örnekteki sonuç da bir hatırlatma: `9 + 7 = 16`, ama dört bitlik
-toplam `0000` çıkıyor ve gerçek cevap ancak `cout` ile birlikte
-okununca ortaya geliyor. Bölüm 44.3'teki taşma tartışmasının donanım
-tarafındaki karşılığı bu.
+## 49.8 SystemVerilog notu
 
-## 49.8 Videoya özgü: SystemVerilog notu
-
-Hoca donanım tanımlama dillerinin tarihini anlatırken VHDL ve
-Verilog'un ardından 2005'te **SystemVerilog**'un çıktığını söylüyor.
-Sözlü olarak eklediği kariyer notu şu: uluslararası çip tasarım
+Hoca derste sözlü olarak donanım tanımlama dillerinin tarihini anlatırken
+VHDL ve Verilog'un ardından **SystemVerilog**'un geldiğini söylüyor; dilin
+ilk IEEE standardı (IEEE 1800) 2005'te yayımlandı.
+Eklediği kariyer notuna göre SystemVerilog, uluslararası çip tasarım
 ekosisteminde, özellikle **doğrulama (verification)** süreçlerinde
-SystemVerilog fiilen endüstri standardı hâline gelmiş durumda ve
-Verilog bilen birinin bunu kısa sürede öğrenebileceğini söylüyor.
+fiilen endüstri standardı hâline gelmiştir; hoca, Verilog bilen birinin
+bunu kısa sürede öğrenebileceğini de ekliyor.
 
-Bu kitaptaki kodun tamamı Verilog-2005'tir ve SystemVerilog'a ihtiyaç
-duymaz (bkz. Yöntem ve Kaynaklar bölümü).
+Bu kısımda incelenen Verilog kodları Verilog-2005 ile yazılmıştır ve
+SystemVerilog gerektirmez (bkz. Yöntem ve Kaynaklar bölümü).
 
----
-
-**Bölüm 49 kaynak notu**
-
-- **49.1** — `lecture03.pdf` s.28. Tanımlar slayttadır; "hafızasız
-  robot / ruh hâline göre cevap veren insan" benzetmesi **hocanın
-  sözlü anlatımından**.
-- **49.2** — s.31-32. Fonksiyonlar, doğruluk tablosu ve iki Verilog
-  sürümü slayttadır (s.32 görsel olarak okundu). Kod, deponun
-  `week3/bool_func.v` ve `bool_func_wire.v` dosyalarıyla birebir
-  aynıdır. Sekiz girişlik tam tarama ve iki sürümün denkliği bu
-  ortamda Icarus Verilog ile çalıştırılarak doğrulandı.
-- **49.3** — s.33-36. Üç gerçeklenme de slayttadır ve depoyla
-  aynıdır. Üçünün sekiz giriş üzerinde denk olduğu doğrulandı.
-  `reg`'in yazmaç anlamına gelmediğine dair uyarı bu kitabın
-  eklemesidir.
-- **49.4** — s.37-38 ve `week3/mux_4_1.v`. `{sel1_i, sel0_i}` indeks
-  sırası simülasyonla belirlendi; okunabilirlik uyarısı bu kitaba
-  aittir.
-- **49.5** — s.39-42. Denklemler ve her iki Verilog sürümü slayttadır
-  (s.42 görsel olarak okundu), depoyla birebir aynıdır. Sekiz
-  girişlik tam tarama yapıldı. İki farklı `Cout` ifadesinin cebirsel
-  denkliğine dair açıklama bu kitabın eklemesidir. Derleme tuzağı bu
-  ortamda gözlendi.
-- **49.6** — s.43. Gecikme varsayımları (0.3 / 0.5 / 0.1 ns) ve iki
-  sonuç (1.3 ns, 1.5 ns) slayttadır; beş yolun tamamı bu kitapta
-  hesaplandı. `f_max`, 4 GHz karşılaştırması ve 32-bit ripple-carry
-  çıkarımı bu kitabın eklemesidir — slayt bu adımları atmıyor.
-  "Kritik yol, en uzun yoldur" vurgusu **hocanın sözlü anlatımından**.
-- **49.7** — `lecture04.pdf` s.2-3 (Ders 7). Verilog kodu ve 2/4 bitlik
-  blok şemaları s.2'de, Vivado'nun ürettiği `genblk1[i]` şeması
-  s.3'te; ikisi de görsel olarak okundu. Kod deponun
-  `week4/ripple_carry_adder.v` dosyasıyla birebir aynıdır. İki
-  klasördeki sürümün yalnızca varsayılan parametrede farklılaştığı
-  bu kitapta `diff` ile saptandı. 512 kombinasyonluk tam tarama ve
-  32-bit rastgele tarama bu ortamda çalıştırıldı. `generate for` ile
-  yazılım döngüsü arasındaki fark ve parametrik tasarım zorunluluğu
-  **hocanın sözlü anlatımından**; slaytta kod var, gerekçe yok.
-- **49.8** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- **Kod durumu:** `week3` klasöründeki dokuz dosyanın tamamı ve
-  `week4/ripple_carry_adder.v` derlendi ve çalıştırıldı; hepsi ✔.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture)
+serisinin 6. dersine ve 7. dersin açılışına dayanır; slaytlar
+github.com/mbaykenar/computer-architecture deposunun lecture_notes/
+klasöründeki lecture03.pdf ve lecture04.pdf ders notlarından, kodlar aynı
+deponun verilog/week3, verilog/week4 ve verilog/week5 klasörlerindendir.*
