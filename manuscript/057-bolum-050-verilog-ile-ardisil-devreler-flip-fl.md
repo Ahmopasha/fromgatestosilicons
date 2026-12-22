@@ -12,20 +12,21 @@ Slaydın tanımı:
 > Devredeki belleğin o anki değeri, devrenin **durumu (state)** olarak
 > adlandırılır.
 
-Bölüm 49.1'deki benzetmeyi hatırlayın: kombinasyonel devre her zaman aynı
-cevabı veren hafızasız bir varlık, ardışıl devre ise durumuna göre
-farklı cevap verebilen bir varlıktı. Bu bölümden itibaren ikincisiyle
-çalışıyoruz.
+Bölüm 49.1'deki benzetmeye göre kombinasyonel devre her zaman
+aynı cevabı veren hafızasız bir varlık, ardışıl devre ise durumuna göre
+farklı cevap verebilen bir varlıktı. Bu bölümden itibaren ikincisi ele
+alınır.
 
 Bu, kitabın geri kalanı için dönüm noktası. Bir işlemcinin
-*yapabildiği* her şey — program sayacını ilerletmek, yazmaç dosyasında
+program çalıştırabilmesi — program sayacını ilerletmek, yazmaç dosyasında
 değer tutmak, buyruğu adım adım yürütmek — durum tutabilmesine
 dayanır.
 
 ## 50.2 D flip-flop
 
-Slaydın alıntıladığı tanım, ders kitabından ve altını çizmeye değer
-biçimde ısrarlı:
+Slaytta kaynak belirtilmeden verilen ve Harris & Harris'in *Digital
+Design and Computer Architecture* kitabındaki tanımla örtüşen alıntı,
+altını çizmeye değer biçimde ısrarlı:
 
 > D flip-flop, saatin yükselen kenarında D'yi Q'ya kopyalar ve diğer
 > bütün zamanlarda durumunu korur. Bu tanımı ezberleyene kadar tekrar
@@ -54,18 +55,22 @@ endmodule
 - **`always @(posedge clk)`** — blok artık girişler değiştiğinde değil,
   yalnızca saatin yükselen kenarında tetikleniyor. Bölüm 49.3'teki
   `always@(i0_i or i1_i or sel_i)` ile aradaki fark tam olarak budur:
-  orada duyarlılık listesi bütün girişlerdi ve devre birleşikti;
-  burada yalnızca saat var ve devre bellekli.
+  orada duyarlılık listesi bütün girişleri içeriyordu ve devre
+  kombinasyoneldi; burada listede yalnızca saatin yükselen kenarı
+  (`posedge clk`) var ve devre bellekli.
 - **`<=` (nonblocking atama)** — ardışıl bloklarda kullanılan atama
-  türü. Bölüm 49'deki birleşik bloklarda `=` (blocking) kullanılmıştı.
+  türü. Bölüm 49'daki kombinasyonel bloklarda `=` (blocking) kullanılmıştı.
+  `<=` atamalarında sağ taraflar hemen hesaplanır, sol taraflar ise aynı
+  zaman adımının sonunda birlikte güncellenir; böylece aynı kenarda
+  tetiklenen flip-flop'lar birbirinin eski değerini okur.
 
 Slayt düşen kenarla tetiklenen sürümü de veriyor; tek fark
 `negedge clk`.
 
 ## 50.3 Reset'in dört hâli
 
-Bir flip-flop'un başlangıç değerinin belirli olması gerekir; bunu
-sağlayan sinyal reset'tir. Slayt reset'i **iki bağımsız eksende**
+Durum tutan flip-flop'ların çoğunda başlangıç değerinin belirli olması
+istenir; bunu sağlamanın yaygın yolu reset sinyalidir. Slayt reset'i **iki bağımsız eksende**
 sınıflandırıyor ve dört kombinasyonun dördünü de ayrı ayrı kodluyor.
 
 **Birinci eksen — etkin seviye:**
@@ -95,8 +100,10 @@ Asenkron sürümlerdeki duyarlılık listesine dikkat: aktif-yüksek reset
 için `posedge rst`, aktif-düşük için `negedge rstn`. Yani listede
 **reset sinyalinin etkin hâle geçtiği kenar** yazılır. Bu, kolayca
 gözden kaçan ama sentezi doğrudan etkileyen bir ayrıntıdır.
+(Duyarlılık listesindeki virgül, Bölüm 49.3'teki `or` ile eşdeğerdir;
+kenarlardan herhangi biri bloğu tetikler.)
 
-Depodaki `week4/dff.v` bunlardan birini seçmiş — senkron, aktif-düşük
+Depodaki `verilog/week4/dff.v` bunlardan birini seçmiş — senkron, aktif-düşük
 — ve tipini yorum satırında belirtmiş:
 
 ```verilog
@@ -112,16 +119,20 @@ end
 
 Hocanın sözlü olarak eklediği sektör pratiği tam bu satırla ilgili:
 ortak çalışılan projelerde reset'in tipi **hem sinyal adında hem yorum
-satırında** belli olmalıdır. Aktif-düşükse ada `_n` eki gelir
+satırında** belli olmalıdır. Aktif-düşükse ada `n` ya da `_n` eki gelir
 (`rstn`, `reset_n`), senkron mu asenkron mu olduğu yoruma yazılır.
 Aksi hâlde kodu okuyan bir başka mühendis yanlış varsayımla devam
 eder.
 
 ### Farkı canlı görmek
 
-Senkron ve asenkron reset arasındaki fark, ancak reset saat kenarları
-*arasında* verildiğinde ortaya çıkar. Bu kitap için iki flip-flop
-yan yana çalıştırıldı; 50 MHz saat, yükselen kenarlar 10, 30, 50 ns'de:
+Saat çalışırken senkron ve asenkron reset arasındaki zamanlama farkı,
+reset saat kenarları *arasında* verildiğinde açıkça görülür. Örnekte aktif-yüksek reset
+(`rst`) kullanılır ve `d` girişi sürekli 1'dir. `rst` t=25 ns'de
+etkinleştirilir ve t=50 ns'deki yükselen kenardan önce kaldırılır; iki
+flip-flop da 50 ns kenarında yeniden 1 yükler. İki flip-flop aynı
+girişlerle yan yana çalıştırıldığında koda göre beklenen değerler
+şöyledir (50 MHz saat, yükselen kenarlar 10, 30, 50 ns'de):
 
 ```
    zaman   clk rst | senkron  asenkron
@@ -129,26 +140,36 @@ yan yana çalıştırıldı; 50 MHz saat, yükselen kenarlar 10, 30, 50 ns'de:
     26 ns   0   1  |    1        0     <-- reset verildi, kenar YOK
     29 ns   0   1  |    1        0
     35 ns   1   1  |    0        0     <-- yükselen kenar geldi
-    65 ns   0   0  |    1        1     (reset kalktı, tekrar d=1)
+    65 ns   0   0  |    1        1     (reset kalktı, ikisi de yeniden 1 yükledi)
 ```
 
-t=25 ns'de reset veriliyor, ama bir sonraki yükselen kenar t=30 ns'de.
+Reset verildikten sonraki ilk yükselen kenar t=30 ns'de.
 **Asenkron flip-flop anında sıfırlanıyor; senkron olan beş nanosaniye
 boyunca eski değerini koruyor** ve ancak kenar gelince sıfırlanıyor.
 
-Bu beş nanosaniyelik pencere, gerçek tasarımlarda hangisinin
-seçileceğini belirleyen şeydir. Asenkron reset saat çalışmıyorken bile
-işe yarar — güç açılışında saat henüz kararlı değilken devreyi bilinen
-bir duruma sokmanın tek yolu budur. Senkron reset ise zamanlama
-analizine daha temiz girer ve saat alanları arasında sorun
-çıkarmaz.
+Bu gecikme örnekte 5 ns'dir; reset bir sonraki yükselen kenara kadar
+etkin tutulduğu sürece en fazla bir saat periyodu olur. İki kenar
+arasında verilip kaldırılan bir reset darbesini senkron flip-flop hiç
+görmez. Hangi türün seçileceği ise saatin her zaman çalışıp
+çalışmadığına, hedef teknolojiye ve zamanlama gereksinimlerine bağlıdır.
+Asenkron reset saat çalışmıyorken de etki eder; bu yüzden güç
+açılışında, saat henüz kararlı değilken devreyi bilinen bir duruma
+sokmak için sık kullanılan bir yöntemdir. Asenkron reset'in
+etkinleşmesi saatten bağımsızdır; ancak kaldırıldığı an saat kenarına
+çok yakın olmamalıdır ve bu da zamanlama analizinde denetlenir.
+Senkron reset ise sıradan bir
+veri girişi gibi setup süresi ve hold süresi denetimlerine girer; ancak
+etki etmesi için saatin çalışıyor olması gerekir. Başka bir saat
+alanından gelen reset, türü ne olursa olsun hedef saat alanına
+senkronlanmalıdır.
 
 ## 50.4 N-bitlik yazmaç — ve iki ayrı hata
 
 Flip-flop tek bit tutar. Yazmaç (register), aynı saatle çalışan N
 flip-flop'un yan yana dizilmiş hâlidir. Bir işlemcideki yazmaç
-dosyasının (Register File) yapı taşı budur; Bölüm 63'te tek çevrimli
-işlemciyi kurarken buraya geri döneceğiz.
+dosyası (Register File) da işlevsel olarak böyle N-bitlik yazmaçlardan
+oluşan bir dizidir; Bölüm 63'te tek çevrimli işlemci kurulurken bu
+yapıya geri dönülür.
 
 Slayttaki kod:
 
@@ -173,7 +194,8 @@ end
 endmodule
 ```
 
-Bu kod **derlenmiyor:**
+Bu kod **derlenmez.** Icarus Verilog'un bu durumda vermesi beklenen
+ileti şu biçimdedir:
 
 ```
 error: q_o is not a valid l-value in register.
@@ -181,23 +203,25 @@ error: q_o is not a valid l-value in register.
 ```
 
 Sebep Bölüm 49.3'te anlatılmıştı: bir `always` bloğu içinde atama
-yapılan sinyalin `reg` tipinde olması gerekir. `output` olarak ilan
+yapılan sinyalin net (`wire`) değil, değişken tipinde olması gerekir;
+burada kullanılan tip `reg`'dir. `output` olarak ilan
 edilen bir port varsayılan olarak `wire`'dır, dolayısıyla `q_o <= ...`
 geçersizdir. Doğrusu `output reg [N-1:0] q_o`.
 
-**Depoda ne olmuş?** Git geçmişi ilginç bir hikâye anlatıyor. Dosya
-depoya ilk eklendiğinde (`cc4d5d4`, "Add week4 Verilog codes") slaytla
-birebir aynıydı — `output [N-1:0] q_o`. Daha sonra hoca bir düzeltme
-commit'i atmış (`1dbfc32`, "Update yazmaç.v") ve tek satırı
-değiştirmiş:
+**Depoda ne olmuş?** Git geçmişi ilginç bir hikâye anlatıyor.
+`verilog/week4/register.v` depoya ilk eklendiğinde (`cc4d5d4`, "Add
+week4 Verilog codes") port bildirimi slayttakiyle aynıydı
+(`output [N-1:0] q_o`), ancak koşulda `rstn` yerine `rst` yazılmıştı.
+Daha sonra hoca bir düzeltme commit'i atmış (`1dbfc32`, "Update
+register.v") ve tek satırı değiştirmiş:
 
 ```diff
 -output [N-1:0] q_o
 +output reg [N-1:0] q_o
 ```
 
-Yani hatayı fark edip düzeltmiş. Ama depodaki dosya **hâlâ
-derlenmiyor**, çünkü ikinci bir hata var ve o hiç düzeltilmemiş:
+Yani hatayı fark edip düzeltmiş. Ama depodaki dosya bu hâliyle de
+**derlenmez**, çünkü ikinci bir hata var ve o hiç düzeltilmemiş:
 
 ```verilog
 input rstn,          // port adı: rstn
@@ -205,7 +229,8 @@ input rstn,          // port adı: rstn
     if (!rst) begin  // kullanılan ad: rst
 ```
 
-`rst` diye bir sinyal tanımlı değil. Icarus'un mesajı:
+`rst` diye bir sinyal tanımlı değil. Icarus Verilog'un bu durumda
+vermesi beklenen ileti şu biçimdedir:
 
 ```
 register.v:11: error: Unable to bind wire/reg/memory `rst' in `register'
@@ -216,13 +241,13 @@ Elaboration failed
 Bu ikinci hata dosyanın ilk hâlinden beri orada; düzeltme commit'inde
 gözden kaçmış.
 
-**Üç durumun karşılaştırması** (hepsi bu ortamda derlendi):
+**Üç durumun karşılaştırması** (koda göre beklenen derleme sonucu):
 
-| Sürüm | `q_o` tipi | Koşul | Sonuç |
+| Sürüm | `q_o` bildirimi | Koşul | Sonuç |
 |-------|-----------|-------|-------|
 | Slayttaki | `output` | `if (!rstn)` | ✖ `q_o is not a valid l-value` |
 | Depodaki | `output reg` | `if (!rst)` | ✖ `Unable to bind ... rst` |
-| Düzeltilmiş | `output reg` | `if (!rstn)` | ✔ derleniyor |
+| Düzeltilmiş | `output reg` | `if (!rstn)` | ✔ derlenir |
 
 Düzeltmesi tek karakter:
 
@@ -233,34 +258,14 @@ Düzeltmesi tek karakter:
 > **Bu neden önemli.** Verilog'da bu iki hata da *derleme zamanında*
 > yakalanıyor, yani sessizce yanlış davranan bir devre üretmiyorlar.
 > Ama ikisi de aynı sınıfa giriyor: **kodun söylediği ile portun
-> söylediğinin uyuşmaması.** İkinci hatanın bir düzeltme commit'inden
-> sağ çıkmış olması, hocanın 50.3'te anlattığı isimlendirme
-> disiplininin neden gerekli olduğunu kendiliğinden gösteriyor.
+> söylediğinin uyuşmaması.** İkinci hatanın bir düzeltmeden sonra
+> da kalmış olması, her değişikliğin ardından kodun yeniden derlenmesi
+> gerektiğini gösterir.
 
-Aynı deponun `counter.v` ve `shreg.v` dosyaları doğru yazılmış ve
-sorunsuz derleniyor; hata yalnızca `register.v`'de.
+`verilog/week4/` klasöründeki `counter.v` ve `shreg.v` dosyalarında bu
+tür bir port/ad uyuşmazlığı yoktur; ikisi Bölüm 51'de ele alınır.
 
----
-
-**Bölüm 50 kaynak notu**
-
-- **50.1** — `lecture04.pdf` s.5. Tanım slayttadır.
-- **50.2** — s.6. D flip-flop tanımı slaytta İngilizce alıntı olarak
-  veriliyor; buradaki çeviri bu kitaba aittir. `posedge`/`negedge`
-  sürümleri ve `<=` ile `=` arasındaki fark s.7'nin görselinden
-  okundu.
-- **50.3** — s.7 (görsel olarak okundu). Dört reset varyantının
-  tamamı slayttadır. Tablo bu kitabın düzenlemesidir. Senkron/asenkron
-  fark gösterimi bu kitap için yazılıp bu ortamda çalıştırıldı; slaytta
-  ve videoda dalga formu yok. `_n` eki ve yorum satırı disiplini
-  **hocanın sözlü anlatımından**.
-- **50.4** — s.7 (yazmaç kodu) ve `week4/register.v`. Üç sürümün
-  derleme sonuçları bu ortamda üretildi. Git geçmişi
-  `github.com/mbaykenar/computer-architecture` deposunun tam
-  commit ağacından okundu (`cc4d5d4` ve `1dbfc32`).
-- **Kapsam notu.** Ders 7 burada bitiyor. Sayaç, kaydırmalı yazmaç ve
-  sonlu durum makineleri (`lecture04.pdf` s.8-13) ile durağan zaman
-  analizi (s.14-17) sonraki derslerin konusudur.
-- **Kod durumu:** `week4/dff.v` ✔, `week4/register.v` ✖ (düzeltmesi
-  yukarıda), `week4/counter.v` ve `shreg.v` ✔ (Bölüm 51'de
-  işlendi).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin
+7. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture
+deposunun lecture_notes/ klasöründeki lecture04.pdf ders notundan, kodlar
+aynı deponun verilog/week4 klasöründendir.*
