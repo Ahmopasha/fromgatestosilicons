@@ -7,6 +7,10 @@ kitabın geri kalanının haritası olduğu için baştan işlenmeye değer.
 
 ## 42.1 Dersin kaynakları ve değerlendirmesi
 
+Bu bölümün dayandığı ders, 2022-2023 Bahar döneminde Erciyes
+Üniversitesi'nde BZ403 (ve YZ210) koduyla verilen Bilgisayar Mimarisi
+dersidir; "hoca" sözcüğü dersi veren öğretim elemanını gösterir.
+
 Hoca beş kaynak öneriyor; üçü kitap, ikisi ders videosu serisi.
 
 **Kitaplar:**
@@ -31,14 +35,10 @@ seviyesi bir metin. Üçüncüsü Verilog'la işlemci gerçeklemeye odaklı.
   geniş kapsamlı.
 
 **Değerlendirme:** %30 proje + %25 vize + %45 final, ayrıca %10 bonus
-ödev. Proje dörder kişilik gruplarla yapılıyor. Ders BZ403 ve YZ210
-kodlarıyla açılmış; ders saati Salı 08:30–10:30. Soru-cevap ve ders
-notu paylaşımı için Piazza kullanılıyor.
+ödev. Proje dörder kişilik gruplarla yapılıyor.
 
-> Dersin bu kitaptaki karşılığı açısından önemli bir not: proje
-> %30'luk ağırlıkla en büyük tek kalem, ama depoda proje tanımı ya da
-> proje kodu yok. Slaytta da "İleride açıklayacağım" deniyor. Projenin
-> ne olduğu, videolarda geçmediği sürece bu kitapta yer alamayacak.
+> Dersin proje tanımı ve kodu ders deposunda yer almadığı için proje bu
+> kitapta işlenmemiştir.
 
 ## 42.2 Bilgisayar mimarisi hangi katmanla ilgilenir?
 
@@ -48,17 +48,14 @@ problemden elektronlara uzanan bir katman yığını olarak gösteriyor ve
 
 ```
    Problem
-   Algorithm
-   Program/Language          ┐
-   System Software           │  Computer Architecture
-   SW/HW Interface     ┐     │  (expanded view)
-   Micro-architecture  │     │
-   Logic               │     │
-   Devices             ┘     ┘
+   Algorithm                                      ┐
+   Program/Language                               │
+   System Software                                │  Computer Architecture
+   SW/HW Interface     ┐  Computer Architecture   │  (expanded view)
+   Micro-architecture  ┘  (narrow view)           │
+   Logic                                          │
+   Devices                                        ┘
    Electrons
-        ▲
-        └── Computer Architecture (narrow view):
-            yalnızca SW/HW Interface + Micro-architecture
 ```
 
 **Dar bakış (narrow view)** yalnızca iki katmanı kapsar:
@@ -71,23 +68,23 @@ problemden elektronlara uzanan bir katman yığını olarak gösteriyor ve
   konusu.
 
 Bu ayrım dersin belkemiği. Aynı ISA'nın farklı mikromimarilerle
-gerçeklenebilmesi, hem RISC-V'in var oluş nedeni hem de Bölüm 63-67'da
-tek çevrimli → çok çevrimli → boru hatlı ilerleyişin mantığı.
+gerçeklenebilmesi, Bölüm 63–67'deki tek çevrimli → çok çevrimli → boru
+hatlı ilerleyişin mantığıdır.
 
-**Geniş bakış (expanded view)** algoritmadan cihazlara kadar uzanır ve
-bir performans probleminin çözümünün her katmanda aranabileceğini
-söyler. Bölüm 46'da başarım denklemini kurarken bunun somut karşılığını
-göreceğiz: derleyici buyruk sayısını ve CPI'yı etkiler, mikromimari
-CPI'yı ve saat periyodunu etkiler.
+**Geniş bakış (expanded view)** algoritmadan cihazlara (Devices:
+transistör gibi yarı iletken aygıtlar) kadar uzanır ve bir performans probleminin çözümünün her katmanda aranabileceğini
+söyler. Bölüm 47'de başarım denklemi kurulurken bunun somut karşılığı
+görülecektir: derleyici buyruk sayısını ve CPI'yı (buyruk başına çevrim
+sayısı) etkiler, mikromimari CPI'yı ve saat periyodunu etkiler.
 
-### Bu katmanlara neden ihtiyacımız var?
+### Bu katmanlara neden ihtiyaç var?
 
 Hoca ikinci videoda aynı şemaya dönüp bu kez katmanların *varlık
 sebebini* anlatıyor. Özü şu: donanım tasarımı, sonuçta elektronları
 denetleme işidir; ama atomlara ya da elektronlara dönüp "akımı şuradan
-ilet" diyemeyiz. İnsanın problemi çözme biçimi ile fiziksel elektron
-hareketi arasında bir çeviri zinciri gerekir. Bu zincir tam olarak
-şudur:
+ilet" denemez. İnsanın problemi çözme biçimi ile fiziksel elektron
+hareketi arasında bir çeviri zinciri gerekir. Bu zincirin
+sadeleştirilmiş hali şöyledir:
 
 ```
 C / C++ (yüksek seviye)
@@ -104,8 +101,6 @@ karmaşayı gizler. C yazan kişinin transistörü bilmesi gerekmez, ama
 arada birinin o çeviriyi yapması gerekir. Bu dersin konusu, o zincirin
 ortadaki iki halkasıdır.
 
-Bu anlatım slaytlarda yazmıyor; şema var, gerekçe sözlü.
-
 ## 42.3 Bir bilgisayar sistemi neyden oluşur?
 
 Hoca sistemi dört ana dala ayırıyor:
@@ -113,26 +108,26 @@ Hoca sistemi dört ana dala ayırıyor:
 ```
 Computer system
 ├── Computer
-│   ├── CPU (processor) ── ALUs, FPUs
+│   ├── CPU (processor) ── ALUs, FPUs (kayan nokta birimleri)
 │   │                   ── Register files, control unit
-│   │                   ── Caches, TLBs
+│   │                   ── Caches, TLBs (adres çevirilerini tutan önbellekler)
 │   ├── Memory
 │   └── I/O interfaces
 ├── Software
-│   ├── System software (DOS, Linux, Windows, CentOS…)
+│   ├── System software (DOS, Linux, Windows…)
 │   ├── Utilities (compiler, assembler, linker, debugger…)
 │   └── Applications
 ├── I/O devices (klavye, fare, ekran, disk, ağ denetleyici, kamera…)
 └── Power supply
 ```
 
-Bu ağacın CPU dalındaki her kutu bu kitapta bir bölüme karşılık geliyor:
+Bu ağacın CPU dalındaki kutuların çoğu bu kitapta bir bölüme karşılık geliyor:
 ALU ve FPU → Bölüm 53–56 (aritmetik devreler), Register File ve control
 unit → Bölüm 63–67 (mikromimari), cache → Bölüm 68–71 (bellek sistemi).
 
 Yazılım tarafındaki **utilities** satırı da boş bir liste değil: bu
-kitapta compiler (Yöntem ve Kaynaklar bölümü, 20), assembler (Bölüm 59) ve disassembler
-(Bölüm 61) fiilen kullanılıyor.
+kitapta compiler (Yöntem ve Kaynaklar bölümü ile Bölüm 48), assembler
+(Bölüm 59–60) ve disassembler (Bölüm 60) fiilen kullanılıyor.
 
 Ayrı bir slaytta aynı yapı üç katmanlı soyutlama olarak da veriliyor:
 
@@ -141,21 +136,28 @@ Ayrı bir slaytta aynı yapı üç katmanlı soyutlama olarak da veriliyor:
   loader, device driver
 - **HW** — CPU, bellek, I/O, disk
 
+Bu daha kaba sınıflamada derleyici ve linker gibi yardımcı araçlar da
+sistem yazılımı içinde sayılır.
+
 ## 42.4 Donanım nasıl gerçeklenir: FPGA, ASIC, gömülü sistem
 
 Slaytlar tasarımın üç farklı hedefini ayırıyor.
 
 **FPGA sayısal tasarım.** RTL tasarım bir donanım tanımlama diliyle
 (Verilog, VHDL, SystemVerilog) yazılır ve yeniden yapılandırılabilir
-bir yongaya sentezlenir. Bu kitaptaki bütün Verilog kodunun hedefi
-budur.
+bir yongaya sentezlenir. Bu kitaptaki sentezlenebilir Verilog
+tasarımlarının hedefi de budur; testbench kodları yalnızca simülasyonda
+çalışır.
 
-**ASIC tasarım.** Aynı RTL, bu kez tek amaçlı bir yongaya dönüştürülür.
-Üretim maliyeti yüksek, birim maliyeti düşük.
+**ASIC tasarım.** Büyük ölçüde aynı RTL, bu kez uygulamaya özgü, sabit
+bir yongaya dönüştürülür. Tek seferlik tasarım ve maske maliyeti (NRE) yüksektir;
+yüksek adetli üretimde birim maliyeti FPGA'ya göre düşüktür.
 
-**Gömülü sistemler ve IoT.** Hazır mikrodenetleyici kullanımı.
-Slaytta pazarın oyuncuları ve komut kümeleri veriliyor — bu tablo
-Bölüm 57'daki RISC vs CISC tartışmasının somut zeminidir:
+**Gömülü sistemler ve IoT.** Burada yeni bir yonga tasarlanmaz;
+çoğunlukla hazır bir mikrodenetleyici (MCU) ya da SoC üzerinde yazılım
+geliştirilir. Slaytta pazarın oyuncuları ve kullandıkları çekirdek
+aileleri veriliyor; buyruk kümesi yaklaşımları (RISC ve CISC) Bölüm 57'de
+ele alınır:
 
 | Üretici | MCU çekirdeği |
 |---------|---------------|
@@ -163,11 +165,10 @@ Bölüm 57'daki RISC vs CISC tartışmasının somut zeminidir:
 | Microchip | PIC ve AVR tabanlı (32-bit'te ARM ve MIPS de) |
 | Renesas | Renesas, ARM ve RISC-V tabanlı |
 | ST | ARM tabanlı (8-bit'te ST tabanlı) |
-| Infineon | ARM ve Tricore tabanlı |
+| Infineon | ARM ve TriCore tabanlı |
 
-Listede ARM'ın baskınlığı ve RISC-V'in Renesas üzerinden ticari MCU
-dünyasına girmiş olması, dersin neden RISC-V üzerine kurulduğunu
-kendiliğinden açıklıyor.
+Listede ARM ağırlıktadır; RISC-V de Renesas gibi köklü bir üreticinin
+ürün yelpazesinde yer almaktadır.
 
 Ayrıca örnek CPU ve SoC mimarileri gösteriliyor: **Pulpino SoC**
 (ETH Pulp ekibi), **CVA6 RISC-V CPU** (OpenHW Group), **Xilinx Zynq
@@ -180,49 +181,53 @@ melez yongalar.
 Dersin motivasyon kısmı, bilgisayar mimarisinin neden hâlâ canlı bir
 alan olduğunu üç örnekle kuruyor.
 
-**Google TPU.** Slaytta TPU'nun blok şeması var ve merkezinde
-"Matrix Multiply Unit (64K per cycle)" yazan bir sistolik dizi
-(systolic array) duruyor. Genel amaçlı bir işlemci ya da GPU yerine,
-yalnızca matris çarpımını — yani sinir ağlarının temel işlemi olan
-doğrusal cebiri — hızlandırmak için tasarlanmış özel bir yonga. Şemada
-ayrıca DDR3 arayüzleri, weight FIFO, unified tampon, accumulator ve
-activation blokları görülüyor: veri yolu tasarımının, uygulamanın
-şekline göre nasıl özelleştiğinin ders kitabı örneği.
+**Google TPU.** Slaytta TPU'nun (Tensor Processing Unit) blok şeması var
+ve merkezinde "Matrix Multiply Unit (64K per cycle)" (matris çarpma
+birimi) yazan bir sistolik dizi (systolic array) duruyor. 64K, çevrim
+başına yaklaşık 65 bin (256×256) çarp-topla işlemi demektir; sistolik
+dizide veri, komşu işlem birimleri arasında adım adım aktarılarak
+işlenir. TPU, genel amaçlı bir işlemci ya
+da GPU değil, özel bir yongadır. Birinci nesil TPU, ağırlıklı olarak
+matris çarpımını hızlandırmak için tasarlanmıştır; aktivasyon gibi sinir
+ağı adımları için de ayrı bloklar içerir. Birinci nesil TPU'da bu birimin
+yanında DDR3 arayüzleri, weight FIFO (ağırlık kuyruğu), unified buffer
+(birleşik tampon), accumulator (biriktirici) ve activation (aktivasyon)
+blokları yer alır: veri yolu tasarımının, uygulamanın şekline göre nasıl özelleştiğinin
+ders kitabı örneği.
 
 **NVIDIA Volta GV100.** GPU tarafı. Hocanın sözlü vurgusu şu: GPU'lar
 artık yalnızca oyun ve 3B grafik için değil, Amazon ve Microsoft gibi
 şirketlerin sunucularında yapay zekâ modeli eğitimi (training) için
-kullanılıyor. GPU'yu bu iş için uygun kılan şey, yüzlerce-binlerce
-çekirdekli yapısı sayesinde kayan noktalı (floating-point) çarpımları
-paralel olarak yapabilmesi. Bu, Bölüm 56'da IEEE-754 aritmetiğini
-işlerken tekrar karşımıza çıkacak.
+kullanılıyor. GPU'yu bu iş için uygun kılan başlıca özellik, CPU
+çekirdeklerinden çok daha basit binlerce işlem birimiyle kayan noktalı
+(floating-point) çarpma ve toplamaları paralel yapabilmesidir. Bu, Bölüm 56'da IEEE-754 aritmetiği
+işlenirken yeniden ele alınacaktır.
 
 **Dikey entegrasyon: Tesla ve Apple.** İki ayrı slayt, "kendi çipini
-tasarlayan şirket" olgusuna ayrılmış. Hocanın Apple örneğindeki
-vurgusu, sürecin kademeli olduğu: Apple uzun süre Intel gibi
-şirketlere çip ürettirdi, bu süreçte ciddi bir *know-how* biriktirdi,
-sonra kendi donanım ekibini kurup M1/M2 serisini tamamen kendisi
-tasarladı. Yani dikey entegrasyon bir günde alınan bir karar değil,
-birikmiş bilginin sonucu.
+tasarlayan şirket" olgusuna ayrılmış. Tesla slaytı iki yonga gösteriyor:
+araçlarda Full Self-Driving yazılımını çalıştıran çıkarım (inference)
+yongası FSD Chip ve Dojo sisteminin yapay zekâ eğitimi yongası Dojo
+Chip. Hocanın derste sözlü olarak vurguladığı örnek ise Apple ve sürecin
+kademeli oluşu. Apple uzun süre Mac'lerde Intel işlemcileri kullandı; bu
+sırada iPhone ve iPad için kendi yongalarını tasarlayarak birikim
+edindi, sonra M1 ile Mac'te de kendi tasarımına geçti; yongaların
+üretimini TSMC yapar. Yani dikey entegrasyon bir günde alınan bir karar
+değil, birikmiş bilginin sonucu.
 
 ## 42.6 Türkiye bağlamı: TEKNOFEST Çip Tasarım Yarışması
 
-Slaytlardan biri "KASIRGA'YA TEBRİKLER !!!" başlığını taşıyor ve
-TEKNOFEST birincilik kupasıyla poz veren ekibin fotoğrafı ile
-**TEKNOFEST Çip Tasarım Yarışması** görselini yan yana koyuyor.
-Görselde yarışmanın destekçileri de görünüyor: T.C. Sanayi ve Teknoloji
-Bakanlığı, TÜBİTAK BİLGEM ve YongaTek.
+Derste **TEKNOFEST Çip Tasarım Yarışması** ve yarışmanın 2022 birincisi
+KASIRGA (TOBB ETÜ öğrenci takımı) anılıyor. Yarışmanın destekçileri
+Türkiye Teknoloji Takımı, T.C. Sanayi ve Teknoloji Bakanlığı, TÜBİTAK
+BİLGEM ve YongaTek.
 
 Hocanın buradaki tavsiyesi doğrudan: donanım sektörüne girmek isteyen
 öğrenciler bu yarışmalara **öğrencilik yıllarında** katılmalı. Yarışma
 işlemci tasarımı, sayısal görüntü işleme ve analog gibi ayrı
 kategorilerde yapılıyor.
 
-Bu ders için önemli bir bağlam: hoca 2022'den beri YongaTek
-Microelectronics'te çalışıyor (slayt 2), yani yarışmanın destekçi
-kurumlarından birinde. Anlattığı işlemci tasarımı akışı akademik bir
-tatbikat değil, aynı ekibin ticari olarak yaptığı işin öğretim
-sürümü.
+Dersin verildiği dönemde hoca, 2022'den beri yarışmanın destekçileri
+arasında yer alan YongaTek Microelectronics'te çalışmaktaydı.
 
 ## 42.7 Videoya özgü: 6 Şubat depremi ve mühendislik sorumluluğu
 
@@ -232,35 +237,11 @@ mühendis adayları sorumlulukları yokmuş gibi davranamaz; elektronik,
 savunma, altyapı ve ekonomi alanlarında ülkenin geleceğini bizzat
 onlar inşa edecek.
 
-Bu kısım slaytlarda yok. Dersin 2023 Bahar döneminde, depremden
-haftalar sonra başladığı düşünülürse bağlam anlaşılır oluyor.
+Dersin 2022-2023 Bahar döneminde, depremden haftalar sonra başladığı
+düşünülürse bağlam anlaşılır oluyor.
 
----
-
-**Bölüm 42 kaynak notu**
-
-- **42.1** — Kitap kapakları `lecture01.pdf` s.3-5'ten (slaytlarda metin
-  katmanı yok, sayfalar görüntü olarak okundu). Video serileri s.6-7.
-  Değerlendirme ve ders bilgileri s.8-10, Piazza s.12.
-- **42.2** — Katman şeması ve dar/geniş bakış ayrımı s.32
-  ("DERSİN GENEL ÇERÇEVESİ"). Üç katmanlı soyutlama s.22. Şemanın
-  kaynağı, hocanın kendi belirttiği üzere Onur Mutlu'nun ders
-  slaytlarıdır. "Bu katmanlara neden ihtiyacımız var?" alt başlığı
-  **Ders 2'nin açılışından**, hocanın sözlü anlatımından; slaytta
-  şema var, gerekçe yok. Konu bütünlüğü için video sırası yerine
-  buraya yerleştirildi.
-- **42.3** — Sistem ağacı s.21 ("COMPUTER SYSTEM").
-- **42.4** — FPGA/ASIC s.23-24, gömülü sistemler ve MCU üretici listesi
-  s.25-26, CPU/SoC örnekleri s.17-18.
-- **42.5** — Google TPU blok şeması s.27, NVIDIA Volta GV100 s.28,
-  Tesla s.29, Apple s.30. GPU'nun sunucularda AI eğitimi için
-  kullanımı, Apple'ın know-how biriktirme süreci ve GPU'nun paralel
-  floating-point avantajı **hocanın sözlü anlatımından**; slaytlarda
-  yalnızca görseller var.
-- **42.6** — s.31. Bir düzeltme: video özeti TEKNOFEST konusunu
-  "slaytta yazmayan sözlü vurgu" olarak sınıflandırıyor, ama yarışma
-  görseli ve destekçi kurum logoları slaytta mevcut. Sözlü olan kısım,
-  yarışma kategorilerinin sayılması ve öğrencilere katılım tavsiyesi.
-- **42.7** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- Bu bölümde kod yok; dersin ilk videosunda Verilog, assembly,
-  simülatör ya da dalga formu gösterimi bulunmuyor.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin
+1. dersine ve 2. dersin açılışına dayanır; şekil ve tablolar
+github.com/mbaykenar/computer-architecture deposunun lecture_notes/
+klasöründeki lecture01.pdf ders notundandır. Katman şemasının kaynağı, hocanın belirttiği üzere Onur
+Mutlu'nun ders slaytlarıdır. Bu derste kod yoktur.*
