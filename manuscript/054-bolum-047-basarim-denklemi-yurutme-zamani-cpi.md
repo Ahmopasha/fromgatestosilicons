@@ -1,13 +1,13 @@
 # Bölüm 47 — Başarım Denklemi: Yürütme Zamanı, CPI ve Saat Periyodu
 
 Benchmark bir ölçüm aracıdır; bu bölüm ölçülen şeyin *neyden* oluştuğunu
-kurar. Sonunda elimizde üç çarpanlı bir denklem olacak ve kitabın geri
-kalanı boyunca hangi tasarım kararının hangi çarpana dokunduğunu
-soracağız.
+kurar. Sonunda üç çarpanlı bir denklem ortaya çıkar; kitabın geri
+kalanı boyunca hangi tasarım kararının hangi çarpana dokunduğu
+sorulur.
 
 ## 47.1 Başarım neye göre? Gecikme mi, iş hacmi mi
 
-Slaydın ilk uyarısı: **başarımın tanımı değişkenlik gösterir.**
+**Başarımın tanımı değişkenlik gösterir.**
 
 - Tek kullanıcıya hizmet veren bir bilgisayarda tek bir işin ne kadar
   sürede bittiği (**latency**) önemlidir.
@@ -38,11 +38,11 @@ makinenin *süresi* küçüktür.
 
 ## 47.2 Saat çevrimi, frekans, periyot
 
-Sayısal sistemler bir saat sinyaliyle senkron çalışır. Frekans, saniyede
-gerçekleşen çevrim sayısıdır; periyot onun tersidir ve bir zaman ifade
-eder.
+İşlemciler gibi senkron sayısal sistemler bir saat sinyaliyle çalışır.
+Frekans, saniyede gerçekleşen çevrim sayısıdır; periyot onun tersidir ve
+bir zaman ifade eder.
 
-Slayttaki tablonun tamamı doğrulandı:
+Sık karşılaşılan frekanslar ve karşılık gelen periyotlar:
 
 | Frekans | Periyot | | Frekans | Periyot |
 |---------|---------|---|---------|---------|
@@ -53,11 +53,12 @@ Slayttaki tablonun tamamı doğrulandı:
 | 1 MHz | 1 µs | | | |
 | 100 MHz | 10 ns | | | |
 
-Son satırlar kitabın ilerisi için önemli. 4 GHz'de bir saat çevrimi
-250 pikosaniyedir. Bölüm 52'de durağan zaman analizi yaparken bir
-kombinasyonel yolun gecikmesini tam bu bütçeye sığdırmaya çalışacağız;
-Bölüm 63-64'te tek çevrimli işlemcinin en yavaş buyruğunun bütün saat
-periyodunu belirlemesi de aynı hesabın sonucu olacak.
+GHz düzeyindeki değerler kitabın ilerisi için önemlidir: 4 GHz'de bir
+saat çevrimi 250 pikosaniyedir. Bölüm 52'deki durağan zaman analizinde, kombinasyonel
+yolun gecikmesi flip-flop gecikmesi ve setup süresiyle birlikte
+hedeflenen saat periyoduna sığdırılır; Bölüm 63–64'te tek çevrimli
+işlemcinin en yavaş buyruğunun bütün saat periyodunu belirlemesi de aynı
+hesabın sonucudur.
 
 ## 47.3 İlk denklem ve bir tasarım problemi
 
@@ -66,49 +67,54 @@ sayısı ile çevrim başına geçen zamanın çarpımıdır:
 
 ```
 CPU yürütme zamanı = CPU saat çevrim sayısı × Saat periyodu
+                   = CPU saat çevrim sayısı / Saat frekansı
 ```
 
-Slaydın koyduğu hedef ve çözüm:
+CPU yürütme zamanı, işlemcinin yalnızca bu program için harcadığı
+süredir; giriş/çıkış beklemeleri ve başka programlara ayrılan süre dahil
+değildir. Bu bölümde başarım bu süre üzerinden karşılaştırılır.
+
+Hedef ve çözüm:
 
 > **Amaç:** Program yürütme zamanını en aza indirmek.
 > **Çözüm:** Gereken saat çevrim sayısını azaltmak *ve* saat frekansını
 > artırmak.
 > **Nasıl:** ???
 
-Soru işaretleri slaytta böyle duruyor — bölümün geri kalanı bu "nasıl"ı
-açıyor.
+Bölümün geri kalanı bu "nasıl"ı açıyor.
 
 **Örnek problem.** Bir program, 2 GHz'lik A bilgisayarında 10 saniyede
 çalışıyor. Aynı programı 6 saniyede bitirecek bir B bilgisayarı
-tasarlamak istiyoruz. Tasarımcı saat frekansını epey artırabileceğini,
+tasarlanacak. Tasarımcı saat frekansını epey artırabileceğini,
 ama bunun için işlemci tasarımında değişiklikler gerektiğini, bu
-değişikliklerin de aynı programın **1.2 kat daha fazla saat çevrimi**
-tüketmesine yol açacağını söylüyor. B için hangi frekans hedeflenmeli?
+değişikliklerin de aynı programın **1.2 katı kadar (%20 daha fazla) saat
+çevrimi** tüketmesine yol açacağını söylüyor. B için hangi frekans hedeflenmeli?
 
 ```
-10 s = çevrim(A) / 2×10⁹        → çevrim(A) = 20×10⁹
+10 s = çevrim(A) / (2×10⁹ Hz)   → çevrim(A) = 20×10⁹
 çevrim(B) = 1.2 × 20×10⁹        = 24×10⁹
  6 s = 24×10⁹ / frekans(B)      → frekans(B) = 4 GHz
 ```
 
-Doğrulandı. Bu problem tek başına dersin ana ödünleşimini içeriyor:
+Bu problem tek başına dersin ana ödünleşimini içeriyor:
 frekansı iki katına çıkarmak, çevrim sayısını %20 artırma pahasına
-geliyor ve net kazanç 10 saniyeden 6 saniyeye. Bölüm 63–67'de boru hattı
-tasarımına geçtiğimizde tam bu türden bir takas yapacağız.
+geliyor ve net kazanç 10 saniyeden 6 saniyeye. Bölüm 66–67'deki boru
+hattı tasarımında da bu türden bir takas yapılır.
 
 ## 47.4 "En az buyruk en iyi başarım" hipotezi ve çürütülmesi
 
-Slayt burada bir tuzak kuruyor ve sonra bozuyor.
+Şu hipotez ilk bakışta doğru görünür:
 
 > **Hipotez:** Derleyici, aynı işi yapan en az sayıda buyruk üretirse
 > başarımı maksimize etmiş olur.
 
-Slaydın kendi cevabı: bu ifade **ancak bütün buyruklar eşit sayıda saat
-çevriminde tamamlanıyorsa doğrudur.** Çünkü o durumda en az buyruk, en
-az çevrim demektir.
+Buyruk sayısı çalışma sırasında yürütülen buyruklar olarak alınsa ve
+saat periyodu sabit tutulsa bile, bu ifade **ancak bütün buyruklar eşit
+sayıda saat çevriminde tamamlanıyorsa doğrudur.** Çünkü o durumda en az
+buyruk yürütmek, en az çevrim demektir.
 
-Peki durum bu mudur? Slayt kanıtı gösteriyor: bir **ARM Cortex-M3**
-buyruk kümesi tablosu. Aynı işlemcide:
+Peki durum bu mudur? **ARM Cortex-M3** buyruk kümesi tablosu öyle
+olmadığını gösteriyor. Aynı işlemcide:
 
 | Buyruk | Çevrim |
 |--------|--------|
@@ -121,13 +127,14 @@ buyruk kümesi tablosu. Aynı işlemcide:
 | `SMLAL RdLo, RdHi, Rn, Rm` (uzun işaretli çarp-biriktir) | 4–7 |
 | `MOV PC, Rm` (PC'ye yazma) | 1 + P |
 
-Yedi kata varan fark var — ve `MOV PC, Rm` satırındaki `P`, boru
-hattının yeniden doldurulma cezası. Bölüm 67'de dallanma tehlikelerini
-işlerken bu `P`'nin nereden geldiğini göreceğiz.
+Tablo, kaynaktaki yazımı korur; ARM'ın güncel söz diziminde çarp-topla buyruğu dört işlenenlidir: `MLA Rd, Rn, Rm, Ra` (Rd = Ra + Rn × Rm).
 
-Slayt ayrıca x86 tarafı için Agner Fog'un buyruk gecikme tablolarına
-(`agner.org/optimize/instruction_tables.pdf`) yönlendiriyor ve sonucu
-yazıyor:
+Yedi kata varan fark var — ve `MOV PC, Rm` satırındaki `P`, boru
+hattının yeniden doldurulma cezası. Bu `P`'nin nereden geldiği Bölüm
+67'de, dallanma tehlikeleriyle birlikte ele alınıyor.
+
+x86 tarafı için Agner Fog'un buyruk gecikme tablolarına
+(`agner.org/optimize/instruction_tables.pdf`) bakılabilir. Sonuç:
 
 > Bütün buyruklar eşit saat vuruşunda tamamlanmıyor. Öyleyse tek başına
 > buyruk sayısı, programın gecikmesini hesaplamak için yeterli değil.
@@ -136,9 +143,11 @@ yazıyor:
 
 Buyruklar eşit sürmüyorsa, ortalamasını almak gerekir. **CPI (Clock
 Cycles Per Instruction)**, ortalama olarak bir buyruk için harcanan
-çevrim sayısıdır.
+çevrim sayısıdır. Bu, buyruk türlerinin çevrim sayılarının düz ortalaması
+değil, her türün programda kaç kez yürütüldüğüne göre ağırlıklı
+ortalamasıdır: CPI = toplam çevrim sayısı / yürütülen buyruk sayısı.
 
-Slaydın vurguladığı iki nokta:
+İki nokta önemlidir:
 
 - CPI **programdan programa** değişir (farklı program, farklı buyruk
   karışımı).
@@ -152,7 +161,7 @@ tarafındaki karşılığıdır. ISA aynı kalır, CPI değişir.
 
 ## 47.6 Çözümlü örnek: yüksek frekans mı, düşük CPI mı?
 
-Dersin kapanış sorusu, hocanın en çok vurguladığı yanılgıyı hedefliyor.
+Aşağıdaki soru, hocanın en çok vurguladığı yanılgıyı hedefliyor.
 
 > **Soru.** Aynı ISA'nın iki farklı gerçeklenmesinde A bilgisayarı
 > 4 GHz'de, B bilgisayarı 2 GHz'de çalışıyor. Bir program derlendikten
@@ -165,8 +174,8 @@ Dersin kapanış sorusu, hocanın en çok vurguladığı yanılgıyı hedefliyor
 Saat_Çevrim(A) = BuyrukSayısı × 2
 Saat_Çevrim(B) = BuyrukSayısı × 1.2
 
-Periyot(A) = 1/4 GHz = 250 ps
-Periyot(B) = 1/2 GHz = 500 ps
+Periyot(A) = 1 / (4 GHz) = 250 ps
+Periyot(B) = 1 / (2 GHz) = 500 ps
 
 YürütmeZamanı(A) = BuyrukSayısı × 2   × 250 ps = BuyrukSayısı × 500 ps
 YürütmeZamanı(B) = BuyrukSayısı × 1.2 × 500 ps = BuyrukSayısı × 600 ps
@@ -176,7 +185,7 @@ Başarım(A)   YürütmeZamanı(B)   600 ps
 Başarım(B)   YürütmeZamanı(A)   500 ps
 ```
 
-**A bilgisayarı, B'den 1.2 kat hızlıdır.** Doğrulandı.
+**A bilgisayarı, B'den 1.2 kat hızlıdır.**
 
 Buradaki asıl ders, sayının kendisi değil, kurulan denge. A'nın frekansı
 iki katı, ama CPI'sı da 1.67 kat kötü. İki etki birbirini büyük ölçüde
@@ -189,18 +198,12 @@ vurgusu tam burada:
 > daha hızlı olabilir.
 
 Bu örnekte öyle olmadı — A yine de kazandı — ama az daha kaldı. B'nin
-CPI'sı 1.2 yerine 0.9 olsaydı sonuç tersine dönerdi.
-
-> **Bir düzeltme.** Ders 4 video özeti bu problemin çözümünü doğru
-> sonuçla (A, 1.2 kat hızlı) ama karışık bir gerekçeyle aktarıyor:
-> "daha düşük CPI'ya sahip olan A" ve "yarı frekansta çalışmasına
-> rağmen" ifadeleri makineleri birbirine karıştırıyor. Slayt ve
-> hesaplama net: **yüksek frekanslı olan A'dır (4 GHz), düşük CPI'lı
-> olan B'dir (1.2).** Kazanan A'dır.
+CPI'sı 1.0 olsaydı iki makine eşitlenirdi; 1.0'ın altına inseydi B
+kazanırdı (CPI'nın 1'in altına nasıl inebildiği 47.9'da anlatılıyor).
 
 ## 47.7 Denklemin tam hâli
 
-Dersin son slaydı bütün parçaları bir araya getiriyor:
+Bütün parçalar bir araya geldiğinde:
 
 ```
 CPU yürütme zamanı = CPU saat çevrim sayısı × Saat periyodu
@@ -218,25 +221,31 @@ Başarım(X)   Yürütme zamanı(Y)
 Başarım(Y)   Yürütme zamanı(X)
 ```
 
-Üçüncü satır bu dersin merkezî denklemi. Üç çarpanın her biri farklı
-bir katmana ait ve bu, Bölüm 42.2'deki soyutlama yığınının başarım
-tarafındaki tam karşılığıdır:
+Buradaki buyruk sayısı, program dosyasındaki değil, çalışma sırasında
+yürütülen buyrukların sayısıdır; döngüdeki bir buyruk her dönüşte yeniden
+sayılır.
+
+Üçüncü satır bu dersin merkezî denklemi. Çarpanlar farklı katmanlardan
+etkilenir; bazı katmanlar birden çok çarpana dokunur. Bu, Bölüm 42.2'deki
+soyutlama yığınının başarım tarafındaki karşılığıdır:
 
 | Çarpan | Kim belirler | Kitapta nerede |
 |--------|--------------|----------------|
-| **Buyruk sayısı** | Algoritma, derleyici, ISA | Bölüm 57–62 (Bölüm 57-61) |
-| **CPI** | Mikromimari, ISA | Bölüm 63–67 (Bölüm 63-67), Bölüm 68–71 (Bölüm 68-70) |
-| **Saat periyodu** | Devre tasarımı, üretim teknolojisi | Bölüm 52 (zaman analizi) |
+| **Buyruk sayısı** | Algoritma, derleyici, ISA | Bölüm 57–61 |
+| **CPI** | Mikromimari, ISA, derleyici ve programın buyruk karışımı | Bölüm 63–67, Bölüm 68–71 |
+| **Saat periyodu** | Mikromimari, devre tasarımı, üretim teknolojisi | Bölüm 52 (zaman analizi), Bölüm 66–67 (boru hattı) |
 
-Ve Bölüm 45'in sonucu buraya bağlanıyor: 2004'ten beri **üçüncü çarpan
-kilitli.** Geriye kalan iki çarpanı iyileştirmek, dersin geri kalanının
-tamamıdır.
+Bölüm 45'in sonucu buraya bağlanır: 2004 dolaylarından beri üçüncü
+çarpandaki iyileşme, güç sınırı nedeniyle çok yavaşlamıştır. Bu yüzden
+ilk iki çarpanın önemi artmıştır; saat periyodu ise Bölüm 52'de ve boru
+hattı bölümlerinde bir tasarım değişkeni olarak yeniden ele alınır.
 
-Hocanın sözlü eklediği son nokta da bu tabloyu tamamlıyor: başarım
-sadece donanımın işi değildir. C/C++ kodunu makine koduna çeviren
-derleyicinin ürettiği buyruk sayısı denklemin ilk çarpanıdır. En az
-buyruk üreten derleyici ile buyruk başına en az çevrim harcayan
-mikromimari, başarımı birlikte belirler.
+Hocanın derste eklediği son nokta da bu tabloyu tamamlıyor: başarım
+sadece donanımın işi değildir. Derleyici hem yürütülen buyruk sayısını
+hem de seçtiği buyruklar üzerinden ortalama CPI'yı etkiler. Başarımı
+tek bir katman değil, algoritmadan üretim teknolojisine kadar bütün
+katmanların etkilediği üç çarpanın (buyruk sayısı, CPI, saat periyodu)
+çarpımı belirler.
 
 ## 47.8 Çözümlü problem: üç işlemci
 
@@ -249,7 +258,7 @@ Ders 5 denklemi üç şıklı bir problemle pekiştiriyor. Aynı ISA'yı
 | P2 | 2.5 GHz | 1.0 |
 | P3 | 4.0 GHz | 2.2 |
 
-**a) Saniyede işlenen buyruk sayısına göre kıyaslayın.**
+**a) Saniyede işlenen buyruk sayısına göre işlemciler nasıl sıralanır?**
 
 Kullanılan dönüşüm, denklemin tersten okunmuş hâli:
 
@@ -261,18 +270,23 @@ Saniye    Çevrim     Saniye    CPI
 
 | İşlemci | Hesap | Sonuç |
 |---------|-------|-------|
-| P1 | (1/1.5) × 3.0×10⁹ | 2.00 milyar buyruk/sn |
-| P2 | (1/1.0) × 2.5×10⁹ | **2.50 milyar buyruk/sn** |
-| P3 | (1/2.2) × 4.0×10⁹ | 1.82 milyar buyruk/sn |
+| P1 | (1/1.5) × 3.0×10⁹ | 2.00 milyar buyruk/s |
+| P2 | (1/1.0) × 2.5×10⁹ | **2.50 milyar buyruk/s** |
+| P3 | (1/2.2) × 4.0×10⁹ | 1.82 milyar buyruk/s |
 
-**P2 > P1 > P3.** Doğrulandı.
+**P2 > P1 > P3.**
+
+Üç işlemci aynı ISA'yı çalıştırdığından, aynı derlenmiş program için
+yürütülen buyruk sayısı üçünde de aynıdır; bu yüzden buyruk/s sıralaması
+burada başarım sıralamasıyla örtüşür. Buyruk sayıları farklı olsaydı
+buyruk/s tek başına yeterli bir ölçü olmazdı.
 
 Bu, Bölüm 47.6'daki yanılgının daha keskin hâli: **en yüksek frekanslı
 işlemci (P3, 4 GHz) sonuncu, en düşük frekanslı işlemci (P2, 2.5 GHz)
 birinci.** CPI farkı frekans farkını tamamen götürüyor.
 
-**b) Üçü de bir programı 10 saniyede yürütüyorsa, buyruk ve çevrim
-sayıları nedir?**
+**b) Her işlemci 10 saniye süren birer program yürütüyorsa, bu sürede
+yürütülen buyruk ve çevrim sayıları nedir?**
 
 | İşlemci | Buyruk sayısı | Çevrim sayısı |
 |---------|---------------|---------------|
@@ -280,14 +294,15 @@ sayıları nedir?**
 | P2 | 25.00 milyar | 25 milyar |
 | P3 | 18.18 milyar | 40 milyar |
 
-Doğrulandı. Şıkkın gizli dersi şu: aynı süre, üç ayrı iş miktarı
+Şıkkın gizli dersi şu: aynı süre, üç ayrı iş miktarı
 anlamına geliyor. P2 on saniyede 25 milyar buyruk işlerken P3 ancak
-18 milyar işleyebiliyor — ama bunu yapmak için 40 milyar çevrim
-harcıyor. Aynı işi bitirmek için harcanan çevrim sayısı P2'de 25,
-P3'te 40 milyar.
+18.18 milyar işleyebiliyor. P3, aynı 10 saniyede P2'den daha çok çevrim
+(40 milyara karşı 25 milyar) harcadığı hâlde daha az buyruk tamamlar.
+P2'nin yürüttüğü 25 milyar buyruğu yürütmesi istenseydi 25 × 2.2 = 55
+milyar çevrime, yani 13.75 saniyeye ihtiyaç duyardı.
 
-**c) Yürütme zamanını %30 azaltmak istiyoruz, ama bu değişiklik CPI'yı
-%20 artırıyor. Frekans ne oranda artmalı?**
+**c) Yürütme zamanının %30 azaltılması isteniyor, ama bu değişiklik
+CPI'yı %20 artırıyor. Frekans ne oranda artmalı?**
 
 ```
 YürütmeZamanı(Eski)   10   Buyruk × CPI(Eski) / Frekans(Eski)
@@ -301,44 +316,50 @@ Frekans(Yeni)   10        12
 Frekans(Eski)    7          7
 ```
 
-Frekans **1.714 kat** artmalı. Doğrulandı.
+Frekans eski değerinin **1.714 katına** çıkmalı, yani yaklaşık %71
+artmalı.
 
 Bu şık, Bölüm 47.3'teki tasarım probleminin genelleştirilmiş hâli:
-CPI'da kaybettiğinizi frekansta fazlasıyla kazanmanız gerekir. %30
-zaman kazanmak isterken CPI'da %20 kaybediyorsanız, frekansı %71
-artırmanız gerekiyor.
+CPI'daki kaybın frekansta fazlasıyla geri kazanılması gerekir. %30
+zaman kazanmak isterken CPI'da %20 kaybediliyorsa, frekansın yaklaşık
+%71 artırılması gerekir.
 
 ## 47.9 CPI'dan IPC'ye: bir çevrimde birden çok buyruk
 
-Slaydın kenarında duran not, CPI kavramının sınırını çiziyor.
+CPI'nın alt sınırı, işlemcinin bir çevrimde en fazla kaç buyruk
+tamamlayabildiğine bağlıdır.
 
-Eski nesil işlemcilerde teorik olarak bir çevrimde en fazla bir buyruk
-tamamlanabiliyordu. Bu yüzden **CPI pratikte her zaman 1'den büyük
-olmak zorundaydı.** Yeni nesil **superscalar** ve **out-of-order**
-işlemcilerde ise aynı anda birden çok buyruk işlenebiliyor ve bir
-çevrimde birden fazla buyruk tamamlanabiliyor. Bu durumda CPI 1'in
-altına düşer ve okunması zorlaşır; onun yerine tersi olan **IPC
+Çevrim başına en fazla bir buyruk tamamlayabilen (skaler) işlemcilerde
+CPI 1'in altına inemez (CPI ≥ 1); çok çevrim süren buyruklar ve boru
+hattındaki beklemeler nedeniyle pratikte çoğu zaman 1'in üzerindedir.
+**Superscalar** işlemcilerde ise bir çevrimde birden fazla buyruk tamamlanabiliyor. Bu durumda CPI
+1'in altına düşebilir ve okunması zorlaşır; onun yerine tersi olan **IPC
 (Instructions Per Cycle)** kullanılır.
 
 ```
 IPC = 1 / CPI
 ```
 
-Hocanın sözlü eklediği kısım mekanizmayı veriyor: bu, işlemcinin
-içinde birden çok ALU bulunmasıyla ve buyrukların program sırasından
-bağımsız (out-of-order) yürütülebilmesiyle mümkün oluyor.
+Hoca derste bunu birden çok ALU ve program sırasından bağımsız
+(**out-of-order**) yürütmeyle açıklıyor. Asıl koşul, işlemcinin her
+çevrimde birden çok buyruğu getirip çözebilmesi, birden çok yürütme
+birimine (ör. birden çok ALU'ya) gönderebilmesi ve tamamlayabilmesidir
+(superscalar). Out-of-order yürütme zorunlu değildir; bağımlılık yüzünden
+bekleyen buyrukların arkasındakileri öne alarak bu birimlerin daha dolu
+kullanılmasını sağlar.
 
 > **Kapsam notu.** Yöntem ve Kaynaklar bölümünde görüldüğü gibi superscalar ve
-> out-of-order execution, dönem içinde syllabus'tan düşen "ileri mimari
+> out-of-order execution, dönem içinde ders izlencesinden düşen "ileri mimari
 > konuları" haftasının içeriğiydi. Derste ayrıca işlenmiyor; burada
 > yalnızca CPI/IPC ayrımını açıklamak için geçiyor.
 
 ## 47.10 Amdahl Yasası: iyileştirmenin tavanı
 
-Bölüm 47 boyunca "şunu iyileştirirsek şu kadar kazanırız" hesapları
-yaptık. Amdahl Yasası bu hesapların **tavanını** koyuyor.
+Bölümün önceki örneklerinde değişiklik programın tamamını etkiliyordu.
+Değişiklik programın yalnızca bir parçasını hızlandırdığında elde
+edilebilecek kazancın **tavanını** Amdahl Yasası verir.
 
-Gene Amdahl'ın (1922–2015) ifadesi, slayttan:
+Gene Amdahl'ın (1922–2015) adıyla anılan yasa şöyle ifade edilir:
 
 > Bir sistemin tek bir parçasını iyileştirerek elde edilen toplam
 > başarım kazancı, o parçanın fiilen kullanıldığı zaman oranıyla
@@ -354,11 +375,12 @@ Yürütme zamanı(sonra) = ─────────────────�
                         İyileştirmeden etkilenmeyen kısmın süresi
 ```
 
-**Slayttaki örnek — ve slaydın kendi anlattığı hikâye:**
+İyileştirme oranı, etkilenen kısmın kaç kat hızlandığıdır; gecikmenin %50
+azalması 2 kat hızlanma demektir.
 
-Bir program 100 saniyede yürütülüyor. Müşteri bunun en çok 80 saniye
-olmasını istiyor. Programdaki çarpma işlemleri toplam yürütme
-zamanının %10'unu oluşturuyor. Proje yöneticisi, Amdahl yasasından
+**Örnek.** Bir program 100 saniyede yürütülüyor. Müşteri bunun en çok 80
+saniye olmasını istiyor. Programdaki çarpma işlemleri toplam yürütme
+zamanının %10'unu oluşturuyor. Proje yöneticisi, Amdahl Yasası'ndan
 habersiz olduğu için, proje maliyetini sarsacak bir maaşla çok iyi bir
 çarpma donanımı tasarımcısı işe alıyor. Tasarımcı da işini yapıyor ve
 çarpma işleminin gecikmesini **%50 azaltmayı** başarıyor.
@@ -367,12 +389,12 @@ habersiz olduğu için, proje maliyetini sarsacak bir maaşla çok iyi bir
 Yeni yürütme zamanı = 10/2 + 90 = 95 saniye
 ```
 
-Doğrulandı. Müşteri 80 saniye istiyordu, 95 saniye aldı. Slaydın kendi
-cevabı: *"Müşteri memnun değil. Proje yöneticisi bilgisayar mimarisi
+Müşteri 80 saniye istiyordu, 95 saniye aldı. Derste verilen
+cevap: *"Müşteri memnun değil. Proje yöneticisi bilgisayar mimarisi
 dersinde uyumuş."*
 
-Örneği bir adım ileri götürmeye değer. Çarpma donanımını %50 değil,
-**sonsuz** hızlandırsaydık ne olurdu?
+Örneği bir adım ileri götürmeye değer. Çarpma donanımı 2 kat değil,
+**sonsuz** kat hızlandırılsaydı ne olurdu?
 
 ```
 Yürütme zamanı = 10/∞ + 90 = 90 saniye
@@ -381,53 +403,17 @@ Yürütme zamanı = 10/∞ + 90 = 90 saniye
 Yani çarpma işlemi tamamen bedava hâle gelseydi bile program 90
 saniyenin altına inemezdi. Elde edilebilecek **maksimum hızlanma
 1.111 kattır** ve müşterinin istediği 80 saniye (1.25 kat hızlanma)
-bu tavanın üzerindedir. Proje, işe alım yapılmadan önce zaten
-imkânsızdı.
+bu tavanın üzerindedir. 80 saniye hedefine yalnızca çarpmayı
+hızlandırarak ulaşmak baştan imkânsızdı; zamanın %90'ını tutan kısma
+bakılması gerekirdi.
 
-Amdahl Yasasının pratik özeti bu: **iyileştirmeye başlamadan önce,
-iyileştireceğiniz parçanın toplam zamandaki payına bakın.** Payı küçük
-olan bir parçayı ne kadar hızlandırırsanız hızlandırın, kazanç o payla
-sınırlıdır.
+Amdahl Yasası'nın pratik özeti bu: **iyileştirmeye başlamadan önce,
+iyileştirilecek parçanın toplam zamandaki payına bakılmalıdır.** Payı
+küçük olan bir parça ne kadar hızlandırılırsa hızlandırılsın, kazanç o
+payla sınırlıdır.
 
-Bu yasa kitabın ilerisinde iki yerde belirleyici olacak. Bölüm 66'da
-boru hattının neden bütün buyrukları değil, en yavaş aşamayı hedef
-aldığını; Bölüm 68'de ise önbelleğin neden bu kadar önemli olduğunu
-(çünkü bellek erişimi toplam zamanın büyük bir payını tutar) Amdahl'ın
-mantığıyla açıklayacağız.
+Aynı mantık Bölüm 68'deki bellek hiyerarşisi için de geçerlidir: bellek
+erişimi toplam zamanın büyük bir payını tuttuğunda önbelleğin kazancı da
+büyük olabilir.
 
----
-
-**Bölüm 47 kaynak notu**
-
-- **47.1** — `lecture02.pdf` s.17-18. Latency/throughput ayrımı, başarım
-  oranı formülü ve 10s/15s örneği slayttadır.
-- **47.2** — s.19. Frekans-periyot tablosundaki on satırın tamamı bu
-  kitapta yeniden hesaplanarak doğrulandı.
-- **47.3** — s.20-21. "Amaç / Çözüm / Nasıl ???" kalıbı slaytın kendi
-  ifadesidir. 2 GHz → 4 GHz tasarım problemi ve çözümü slayttadır;
-  hesap bağımsız olarak doğrulandı.
-- **47.4** — s.22-25. Hipotez ve çürütülmesi slaytın kurgusudur.
-  Cortex-M3 buyruk tablosu s.23'ün görselinden okundu (metin katmanı
-  yok). Agner Fog bağlantısı s.24'te. `1 + P` gösterimindeki P'nin
-  boru hattı cezası olduğu yorumu bu kitaba aittir; slayt tabloyu
-  olduğu gibi alıntılıyor.
-- **47.5** — s.26 üst kısım.
-- **47.6** — s.26-27. Soru ve çözüm slayttadır; hesap bağımsız olarak
-  doğrulandı. "GHz yanılgısı" vurgusu **hocanın sözlü anlatımından**.
-  Video özetindeki gerekçe karışıklığı metin içinde düzeltilmiştir.
-- **47.7** — s.28 (görsel olarak okundu, metin katmanı yok). Üç çarpanın
-  hangi katmana ait olduğu tablosu bu kitabın düzenlemesidir.
-  Derleyicinin rolüne dair vurgu **hocanın sözlü anlatımından**.
-- **47.8** — `lecture03.pdf` s.2-5 (Ders 5). Üç şıklı problem ve
-  çözümlerinin tamamı slayttadır; her sayı bu kitapta bağımsız olarak
-  yeniden hesaplandı ve tutuyor. "En yüksek frekanslı işlemci sonuncu"
-  vurgusu bu kitabın yorumudur.
-- **47.9** — s.3'ün kenar notu. CPI ≥ 1 sınırı, superscalar/out-of-order
-  ile bunun aşılması ve IPC'ye geçiş slayttadır. Birden çok ALU
-  bulunması mekanizması **hocanın sözlü anlatımından**.
-- **47.10** — s.6. Amdahl'ın ifadesi, formül ve 100 saniyelik örnek
-  (95 saniye sonucu dahil) slayttadır; hesap doğrulandı. "Sonsuz
-  hızlandırma da 90 saniyenin altına inemez / maksimum hızlanma 1.111
-  kat / proje baştan imkânsızdı" analizi bu kitabın eklemesidir —
-  slayt bu adımı atmıyor.
-- Bu bölümde de kod yok.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 4. dersine ve 5. dersin başına dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture02.pdf ve lecture03.pdf ders notlarındandır; Cortex-M3 tablosu ARM belgelerindendir. Bu derslerde kod yazılmaz.*
