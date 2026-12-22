@@ -1,51 +1,60 @@
 # Bölüm 45 — Mikroişlemci Tarihi, Moore Yasası ve Power Wall
 
-Dersin ikinci yarısı sayılardan donanım tarihine geçiyor. Bu bölüm
-teknik bir hesap içermiyor ama kitabın geri kalanının *neden* böyle
-olduğunu açıklıyor: modern işlemcilerin neden çok çekirdekli olduğu,
-neden boru hattı gibi mimari numaralara başvurulduğu, sorunun neden
-artık "daha hızlı saat" olmadığı.
+Bu bölümün konusu, transistörden çok çekirdekli işlemcilere uzanan
+donanım tarihidir. Bölüm teknik bir hesap içermiyor ama sonraki
+bölümlerdeki konuların arka planını veriyor: modern işlemcilerin neden
+çok çekirdekli olduğu, boru hattı ve önbellek gibi mimari tekniklerin
+neden bu kadar önem kazandığı, başarım artışının neden artık yalnızca
+"daha hızlı saat" ile sağlanamadığı.
 
 ## 45.1 Transistörden tümleşik devreye
 
-Slayt iki tarihle başlıyor:
+Bu geçişin iki kilometre taşı vardır:
 
 - **1947** — ilk transistör. John Bardeen, Walter Brattain ve William
   Shockley; 1956 Nobel Fizik Ödülü.
-- **1958** — ilk çalışan tümleşik devre. Jack Kilby'nin 12 Eylül 1958'de gösterdiği ilk devre bir faz kaydırmalı osilatördü; tümleşik flip-flop aynı ay içinde, 19 Eylül'de gerçeklendi. Jack Kilby;
-  2000 Nobel Fizik Ödülü.
+- **1958** — ilk çalışan tümleşik devre. Jack Kilby'nin 12 Eylül'de
+  gösterdiği devre bir faz kaydırmalı osilatördü. Kilby, 2000 Nobel
+  Fizik Ödülü'nü paylaştı.
 
-Ardından kapı (gate), transistör ve yerleşim (layout) düzeyleri
-gösteriliyor: aynı mantık kapısının şematik gösterimi, transistör
-karşılığı ve fiziksel yerleşimi. Bölüm 42.2'deki katman yığınının en alt
-üç basamağı — Logic, Devices, Electrons — burada somutlaşıyor.
+Bir mantık kapısı üç düzeyde gösterilebilir: kapı (gate) düzeyinde
+şematik simgesiyle, transistör düzeyinde onu oluşturan transistörler ve
+bağlantılarla, yerleşim (layout) düzeyinde katmanların geometrik
+çizimiyle. Bölüm 42.2'deki katman yığınının Logic ve Devices basamakları
+burada somutlaşır; yerleşim ise bu devrelerin silikon üzerindeki
+fiziksel karşılığıdır.
 
-Mikroişlemciler bölümünde Intel 4004'ün (1971) ve sonraki kuşakların
-kalıp (die) fotoğrafları var. 4004'ün fotoğrafında devre tek tek
-izlenebiliyor; birkaç kuşak sonrasında aynı ölçekte hiçbir şey seçmek
-mümkün değil. Slayt bunu söylemeden gösteriyor.
+Intel 4004 mikroişlemcisinin (1971) kalıp (die) fotoğrafında devrenin
+parçaları seçilebilir; sonraki kuşaklarda aynı büyütmede tek tek
+transistörler ve bağlantılar ayırt edilemez.
 
 ## 45.2 Moore Yasası
 
-> **1965 — Moore Yasası:** transistör sayısı her 18 ayda bir ikiye
-> katlanıyor.
+> **Moore Yasası:** bir tümleşik devredeki transistör sayısı yaklaşık
+> her iki yılda bir ikiye katlanır (Moore'un 1965'te bileşen sayısı için
+> yaptığı ilk öngörü yıllıktı; 1975'te iki yıla güncellendi).
 
-Slaytın kendi ifadesi bu. (Moore'un 1965'teki özgün öngörüsü yıllıktı,
-1975'te iki yıla revize edildi; "18 ay" sonradan yaygınlaşan bir
-formülasyondur. Ders bu ayrıntıya girmiyor.)
+Derste de kullanılan "her 18 ayda bir" biçimi sonradan yaygınlaşmıştır;
+bu süre, Intel yöneticisi David House'a atfedilen ve transistör sayısını
+değil yonga başarımını konu alan bir öngörüden gelir.
 
-İkinci slayt, 1971-2008 arası Intel işlemcilerinin **saat hızını**
-logaritmik ölçekte gösteriyor: 4004, 8008, 8080, 8086, 80286,
+Transistör sayısı artarken saat hızı da uzun süre arttı.
+1971-2008 arası Intel işlemcilerinin (4004, 8008, 8080, 8086, 80286,
 Intel386, Intel486, Pentium, Pentium Pro/II/III, Pentium 4,
-Pentium M, Core 2 Duo. Eğri 1971'de 1 MHz'in altından başlayıp
-2000'lerin başında 3000 MHz'e çıkıyor — sonra **düzleşiyor**.
+Pentium M, Core 2 Duo) **saat hızı** 1971'de 1 MHz'in altından başlayıp
+2000'lerin başında 3000 MHz'in üzerine çıktı — sonra **düzleşti**.
+Düzleşmeden önceki artış, logaritmik dikey eksende yaklaşık bir doğru
+boyunca yükselir; bu, üstel artış anlamına gelir. Düzleşen, transistör sayısı değil saat
+hızıdır; transistör sayısı bu dönemde artmayı sürdürdü ve ek
+transistörler giderek daha çok çekirdek ve önbellek için kullanıldı.
 
-Bu düzleşme, bir sonraki slaydın konusu.
+Saat hızındaki düzleşmenin başlıca nedeni olan güç sınırı, 45.3'ün
+konusudur.
 
 ## 45.3 Power Wall: sayılarla
 
-Dersin en çarpıcı grafiği bu. Aynı eksende hem saat hızı hem güç
-tüketimi veriliyor:
+Aşağıdaki tablo, 1982-2018 arasından seçilmiş Intel işlemcilerinin saat
+hızını ve güç tüketimini yan yana verir:
 
 | İşlemci | Yıl | Saat (MHz) | Güç (W) |
 |---------|-----|-----------|---------|
@@ -62,64 +71,69 @@ tüketimi veriliyor:
 | Core i5 Skylake | 2016 | 3500 | 91 |
 | Core i5 Coffee Lake | 2018 | 3600 | 95 |
 
-Tablodan çıkan üç sayı, hocanın anlattığı hikâyeyi tek başına
-özetliyor:
+*Değerler ders notundaki grafikten alınmıştır ve seçilmiş 12 Intel
+modelini temsil eder; aynı grafik Patterson ve Hennessy'nin Computer
+Organization and Design RISC-V Edition kitabında yer alır. Saat ve güç
+sütunları grafikteki değerleri (MHz ve W) verir; yıllar grafikteki örnek modellere aittir.*
+
+Tablodan üç sonuç çıkar:
 
 - **1982 → 2004 (22 yıl):** saat hızı 288 kat, güç 31 kat arttı.
-- **2004 → 2018 (14 yıl):** saat hızı **1.00 kat** — yani hiç artmadı.
-  2004'teki 3600 MHz'e ancak 2018'de geri dönülebildi. Arada
-  2007'de 2667 MHz'e **düşüldü**.
-- 2004 sonrası güç, 84-103 W bandında sıkışıp kaldı.
+- **2004 → 2018 (14 yıl):** tablodaki örneklerde 2004 ile 2018
+  satırlarının saat hızı aynıdır (3600 MHz); aradaki satırlar bu değerin
+  altındadır. 2007 örneğinde saat hızı 2667 MHz'e **düştü**. Başka
+  modellerde 4 GHz ve üzerine çıkılmıştır, ama 1982-2004 arasındaki üstel
+  tırmanış sürmemiştir.
+- Tabloda 2004'teki 103 W'lık tepeden sonraki örneklerin gücü 84-95 W
+  aralığında kaldı.
 
-Hocanın sözlü anlattığı hikâye tam da bu: 2004 civarında Pentium 4
-serisinde frekans 3-4 GHz'e itilmeye çalışılırken 100 W barajı aşıldı,
-işlemciler soğutulamaz hâle geldi — "Power Wall'a toslandı". Soğutma
-sorunu aşılamayınca **saat frekansını artırmaktan vazgeçildi** ve
-endüstri zorunlu olarak çok çekirdekli (multi-core) mimarilere geçti.
+Derste anlatıldığı üzere, 2004 civarında Pentium 4 serisinde frekans
+3-4 GHz'e itilmeye çalışılırken güç tüketimi 100 W düzeyine ulaştı; bu
+ısıyı makul maliyetle uzaklaştırmak giderek zorlaştı — "Power Wall"a
+(güç duvarı) toslandı. **Saat frekansını aynı hızla artırmak
+sürdürülemedi**; bu, endüstrinin çok çekirdekli (multi-core) mimarilere
+yönelmesinin başlıca nedenlerinden biri oldu.
 
-Tablodaki 2007 satırı bu geçişin tam da kendisidir: Core 2 Kentsfield,
-2667 MHz ile bir önceki kuşaktan **daha yavaş** ama dört çekirdeklidir.
-Yani saat hızından vazgeçilip çekirdek sayısına yatırım yapılmıştır.
-(Yaygın bir yanılgıya düşmemek gerekir: "Core 2"deki 2, çekirdek sayısı
-değil, Intel'in ürün ailesi adıdır — Kentsfield dört çekirdeklidir.)
+Tablodaki 2007 satırı bu geçişi yansıtan bir örnektir: Core 2 Kentsfield,
+2667 MHz ile tablodaki bir önceki örnekten daha düşük saat frekansında
+çalışır. Düşük frekans düşük başarım demek değildir: yeni mikromimari
+çevrim başına daha çok iş yapar ve işlemcide dört çekirdek vardır.
+(Yaygın bir yanılgıya düşmemek gerekir: "Core 2" adındaki 2 çekirdek
+sayısını göstermez; "Core 2" Intel'in ürün ailesinin adıdır — Kentsfield
+dört çekirdeklidir.)
 
-Bu, bu kitabın geri kalanının gerekçesidir. Saat hızını artırarak
-başarım kazanmak masadan kalktığında geriye kalan yol, aynı saat
-hızında **çevrim başına daha çok iş** yapmaktır — boru hattı
-(Bölüm 65-66), önbellek (Bölüm 67-69) ve paralellik. Bölüm 46'da
-kuracağımız başarım denklemi, bu üç parametrenin (buyruk sayısı, CPI,
-saat periyodu) hangisine dokunulabildiğini formel hâle getirecek.
+Saat hızındaki bu sınır, sonraki bölümlerde işlenen mimari tekniklerin
+neden önemli olduğunu anlamaya yardımcı olur. Saat hızını artırmak tek
+başına yeterli bir yol olmaktan çıkınca mimari tekniklerin ve
+paralelliğin önemi arttı. Boru hattı (Bölüm 66-67) ve önbellek
+(Bölüm 68-71) Power Wall'dan çok önce de kullanılıyordu. Boru hattı
+kritik yolu bölerek saat periyodunu kısaltır; önbellek, bellek
+beklemelerini azaltarak buyruk başına çevrim sayısını (cycles per
+instruction, CPI) düşürür. Saat hızı dışındaki kazanç yolları CPI'yı
+düşürmek, paralellikten yararlanmak ve buyruk sayısını azaltmaktır.
+Bölüm 47'de kurulan başarım denklemi üç parametre içerir: buyruk sayısı,
+CPI ve saat periyodu. Denklem, tek bir işlemcide çalışan bir program
+için, bir tekniğin bu parametrelerden hangisini etkilediğini incelemeye
+yarayan bir çerçeve sunar.
 
 > **Kapsam notu.** Yöntem ve Kaynaklar bölümünde anlatıldığı gibi, çok çekirdekli
-> mimariler dersin syllabus'ından düşmüştür. Power Wall'un sonucu olan
-> multi-core geçişi burada motivasyon olarak anlatılıyor, ama derste
-> ayrıca işlenmiyor.
+> mimariler dersin izlencesinden düşmüştür. Power Wall'un başlıca
+> nedenlerinden biri olduğu çok çekirdekli mimarilere geçiş burada
+> motivasyon olarak anlatılıyor, ama derste ayrıca işlenmiyor.
 
 ## 45.4 Videoya özgü: TOGG ve ekosistem meselesi
 
 Hoca çip üretimi ve *know-how* sahibi olmanın önemini anlatırken TOGG
-örneğini veriyor. Argümanı şu: Türkiye'de yıllardır başka markaların
-montajı yapıldı, ama asıl katma değer ve yan sanayi oluşumu, mülkiyet
-haklarına sahip olunan tasarımlarla mümkün. Bir çip üretim fabrikası
-da benzer bir ekosistem yaratır.
+örneğini veriyor. Derste savunulan görüşe göre, Türkiye'de yıllardır
+başka markaların montajı yapıldı; tasarımın mülkiyetine sahip olmak ise
+katma değeri ve yan sanayiyi güçlendirir. Aynı görüşe göre bir çip üretim
+fabrikası da benzer bir ekosistem yaratabilir.
 
-Bu kısım slaytlarda yok. Bölüm 42.5'teki Apple örneğiyle aynı argümanın
-yerel versiyonu: dikey entegrasyon, birikmiş bilginin sonucudur ve
-etrafında bir ekosistem büyütür.
+Tasarım mülkiyeti açısından benzer bir durum Bölüm 42.5'teki Apple
+örneğinde de görülür: Apple çiplerinin üretimini dışarıya yaptırır, ama
+tasarım bilgisi ve fikrî mülkiyet kendi bünyesinde birikir.
 
----
-
-**Bölüm 45 kaynak notu**
-
-- **45.1** — `lecture02.pdf` s.5-8. Tarihler, isimler ve Nobel yılları
-  slayttan.
-- **45.2** — s.9-10. "Her 18 ayda ikiye katlanma" ifadesi slaytın kendi
-  ifadesidir; parantez içindeki tarihsel not bu kitaba aittir.
-  Saat hızı grafiği s.10, 4004'ten Core 2 Duo'ya.
-- **45.3** — s.11. Tablodaki 12 satırın tamamı grafik üzerinden
-  okundu. Kat hesapları (288×, 1.00×, 84-103 W bandı) bu kitapta
-  yapıldı. Power Wall hikâyesinin anlatımı — 100 W barajı,
-  soğutulamama, multi-core'a mecburi geçiş — **hocanın sözlü
-  anlatımından**; slaytta yalnızca grafik var.
-- **45.4** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- Bu bölümde de kod yok.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin
+3. dersinin ikinci kısmına dayanır; slaytlar
+github.com/mbaykenar/computer-architecture deposunun lecture_notes/
+klasöründeki lecture02.pdf ders notundandır. Bu derste kod yoktur.*
