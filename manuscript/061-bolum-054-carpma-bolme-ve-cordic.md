@@ -1,6 +1,7 @@
 # Bölüm 54 — Çarpma, Bölme ve CORDIC
 
-Toplama ve çıkarma bir XOR kapısı farkıyla aynı devreye sığıyordu.
+Toplama ve çıkarma, ikinci operandın her bitine eklenen bir XOR kapısı
+ve elde girişi sayesinde aynı devreye sığıyordu.
 Çarpma öyle değil: hem çok daha pahalı, hem de RV32I'nın temel buyruk
 kümesinde **hiç yok**. Bu bölüm, o maliyetin nereden geldiğini ve
 FPGA'ların bu işi nasıl kolaylaştırdığını gösteriyor.
@@ -10,18 +11,22 @@ FPGA'ların bu işi nasıl kolaylaştırdığını gösteriyor.
 Slaydın açılış tespiti temel bir kısıt: **32-bit × 32-bit = 64-bit.**
 Sonuç, çarpanların iki katı genişliktedir.
 
-Ama RISC-V'te yazmaçlar 32 bit. Bu yüzden `M` uzantısı çarpmayı tek
+Ama RV32'de yazmaçlar 32 bit. Bu yüzden `M` uzantısı çarpmayı tek
 bir buyruğa sığdırmak yerine dört ayrı buyruğa bölüyor:
 
 | Buyruk | Ne yazar | Operandlar |
 |--------|----------|-----------|
-| `mul` | Sonucun **alt** 32 biti | — |
+| `mul` | Sonucun **alt** 32 biti | fark etmez (alt 32 bit iki yorumda da aynı) |
 | `mulh` | Sonucun **üst** 32 biti | ikisi de işaretli |
 | `mulhu` | Sonucun üst 32 biti | ikisi de işaretsiz |
-| `mulhsu` | Sonucun üst 32 biti | biri işaretli, biri işaretsiz |
+| `mulhsu` | Sonucun üst 32 biti | `rs1` işaretli, `rs2` işaretsiz |
 
-Tam 64 bitlik sonuca ihtiyacı olan bir program, aynı çarpmayı iki kez
-yapar: bir kez `mul`, bir kez `mulh`. Bu, Bölüm 47.7'deki başarım
+Tam 64 bitlik sonuca ihtiyacı olan bir program iki buyruk kullanır:
+üst yarı için operandların işaretine göre `mulh`, `mulhu` ya da
+`mulhsu`, alt yarı için `mul`. RISC-V belirtimi bu çiftin üst yarı
+buyruğu önce gelecek biçimde yazılmasını önerir; bazı işlemciler art
+arda gelen bu iki buyruğu tek bir çarpma işleminde birleştirebilir.
+Tek bir sonuç için iki buyruk gerekmesi, Bölüm 47.7'deki başarım
 denkleminin ilk çarpanının — buyruk sayısının — ISA tasarımıyla nasıl
 şekillendiğinin somut bir örneği.
 
@@ -30,28 +35,30 @@ denkleminin ilk çarpanının — buyruk sayısının — ISA tasarımıyla nas�
 Slayt algoritmayı ilkokul çarpmasıyla anlatıyor. Dört bit × dört bit:
 
 ```
-        1 1 1 0     (14)
-    ×   1 0 1 0     (10)
-    ─────────────
-        0 0 0 0
-      1 1 1 0
-    0 0 0 0
-+ 1 1 1 0
+          1 1 1 0     (14)
+      ×   1 0 1 0     (10)
+    ───────────────
+          0 0 0 0
+        1 1 1 0
+      0 0 0 0
++   1 1 1 0
   ─────────────────
-  1 0 0 0 1 1 0 0   (140)
+  1 0 0 0 1 1 0 0     (140)
 ```
 
 Her kısmi çarpım (partial product), çarpanın bir bitiyle çarpılanın
 AND'lenmesi ve sonucun o bitin konumu kadar sola kaydırılmasıdır.
 Sonra hepsi toplanır.
 
-Slaydın genişlik hesabı: dört bitlik iki işaretsiz sayı 0–15
+Genişlik hesabı: dört bitlik iki işaretsiz sayı 0–15
 aralığındadır, en büyük çarpım 15 × 15 = **225**'tir ve
-`ceil(log₂(225)) = 8` bit gerekir. Doğrulandı. Genel kural: N bit ×
-N bit için 2N bit.
+0–225 aralığında 226 farklı değer olduğundan `ceil(log₂(226)) = 8`
+bit gerekir. Genel kural: N bit × N bit için 2N bit her zaman
+yeterlidir.
 
-`week5/multu.v`'nin `USE_DSP` tanımsız olduğundaki gövdesi tam olarak
-bu algoritmayı yazıyor:
+`week5/multu.v` iki gövde içerir; hangisinin derleneceğini `USE_DSP`
+makrosu belirler (Bölüm 54.3). Makro tanımsızken seçilen gövde tam
+olarak bu algoritmayı yazıyor:
 
 ```verilog
 integer i, j;
@@ -74,60 +81,70 @@ assign mul_o = temp;
 
 Dış döngü çarpanın bitlerinde, iç döngü kısmi çarpımın bitlerinde
 dolaşıyor. `pp << i` satırı, Bölüm 43.3'teki "sola kaydırma = ikiyle
-çarpma" kuralının doğrudan kullanımı.
+çarpma" kuralının doğrudan kullanımı. Bu algoritmayla N bitlik bir
+çarpma, N² AND işlemini ve N kısmi çarpımın toplanmasını gerektirir;
+32 bit için bu, 1024 AND işlemi ve 32 kısmi çarpım demektir.
 
 ### Bu `for`, Bölüm 49.7'deki `generate for` değil
 
 Önemli bir ayrım. Bölüm 49.7'de `generate for`'un yazılım döngüsü
-olmadığını, "bu bloktan N tane kopyala" demek olduğunu vurgulamıştık.
+olmadığı, "bu bloktan N tane kopyala" demek olduğu vurgulanmıştı.
 Buradaki `for` ise **`generate` içinde değil, `always@*` bloğunun
 içinde** — yani sıradan bir prosedürel döngü.
 
-Farkı şu: prosedürel döngüde `temp = temp + pp` satırı **blocking**
-atamayla yazılmış ve döngü, tek bir zaman adımı içinde sırayla
-işleniyor. Yani `temp`'in her turdaki değeri bir öncekine bağlı.
-Sentez aracı bunu N adet toplayıcının **kaskad** bağlanmış hâline
-dönüştürür — paralel değil, ardışık bir toplayıcı zinciri.
+Fark, döngünün ne zaman ve nasıl açıldığındadır: `generate for`
+ayrıntılandırma (elaboration) sırasında N ayrı örnek/atama üretir;
+prosedürel `for` ise tek bir `always` bloğunun içinde sentez aracınca
+açılır. Yapıyı veri bağımlılığı belirler: iç `j` döngüsünün turları
+birbirinden bağımsızdır ve yan yana AND kapılarına dönüşür; dış `i`
+döngüsünde ise **blocking** atamayla yazılan `temp` her turda bir
+önceki değerine bağlıdır, yani kod kısmi çarpımların sırayla
+biriktirildiği bir toplamayı tanımlar. Sentez aracı işlevi koruyarak
+toplayıcıları yeniden düzenleyebilir; sonuç saat içermeyen,
+kombinasyonel bir devredir.
 
 İki döngü türünü ayırt etmenin pratik kuralı:
 
 | | `generate for` | `always` içindeki `for` |
 |---|---|---|
-| Nerede | `generate ... endgenerate` | prosedürel blok içinde |
+| Nerede | modül düzeyinde, prosedürel blokların dışında (`generate ... endgenerate` sözcükleri isteğe bağlı) | prosedürel blok içinde |
 | Sayaç tipi | `genvar` | `integer` |
 | Ne üretir | N ayrı modül/atama örneği | tek bir blok içinde açılmış mantık |
 | Örnek | Bölüm 49.7, ripple-carry | bu bölüm, `multu` |
 
-İkisi de sentezlenebilir ve ikisi de donanıma dönüşür; ama kod
-okurken hangisine baktığınızı bilmek gerekir.
+İkisi de donanıma dönüşür; prosedürel `for` için koşul, tur sayısının
+sentez sırasında sabit olarak belirlenebilmesidir (burada sınır, N
+parametresidir). Kod okurken hangisine bakıldığını bilmek gerekir.
 
-**Doğrulama.** Kaydır-topla gövdesi ve `*` operatörü gövdesi ayrı ayrı
-derlenip karşılaştırıldı:
+**Koda göre beklenen sonuçlar.** Kaydır-topla gövdesi ile `*`
+operatörü gövdesi aynı işlevi tanımlar; aşağıdaki değerler N = 32 için
+her ikisinde de geçerlidir. `max`, 32 bitlik en büyük işaretsiz
+sayıdır: 2³² − 1 = 4294967295.
 
 ```
-  multu (kaydır-topla): 10 x 4 = 40,  1556 x 20489 = 31880884
-                        max x max = 18446744065119617025  ✔
-                        -> 0 mismatch over 5000 random vectors
-
-  multu (DSP / '*'):    aynı sonuçlar, 0 mismatch
+  10 x 4       = 40
+  1556 x 20489 = 31880884
+  max x max    = 18446744065119617025
 ```
 
-Slayttaki dört bitlik el örneği de modülle yeniden üretildi:
+Dört bitlik el örneği için koda göre beklenen sonuç:
 
 ```
   14 x 10 = 140   (ikilik: 10001100)
 ```
 
-Slayttaki uzun çarpma tablosunun sonucuyla birebir aynı.
+El çarpmasının sonucuyla aynıdır.
 
 ## 54.3 DSP blokları: 1069 LUT'tan 47 LUT'a
 
 Bölüm 53.3'te toplayıcılar için yaptığı deneyi, hoca çarpıcılar için
 de yapıyor — ve buradaki fark çok daha çarpıcı.
 
-`multu` iki kez sentezlenmiş: bir kez kaydır-topla gövdesiyle (saf
-LUT mantığı), bir kez `*` operatörüyle. İkincisinde Vivado, FPGA'nın
-içindeki hazır **DSP** bloklarını kullanıyor.
+`multu`, Vivado'da iki kez sentezlenip implementation aşamasından
+geçirilmiş: bir kez kaydır-topla gövdesiyle (DSP bloğu kullanmayan,
+LUT tabanlı mantık), bir kez `*` operatörüyle. İkincisinde Vivado, FPGA'nın
+içindeki hazır **DSP** bloklarını kullanıyor. Hedef cihaz: Xilinx
+Artix-7 xc7a100tcsg324-1.
 
 | Ölçüt | Kaydır-topla (LUT) | `*` operatörü (DSP) | Oran |
 |-------|-------------------|---------------------|------|
@@ -139,20 +156,28 @@ içindeki hazır **DSP** bloklarını kullanıyor.
 | Mantık katmanı | 19 | 17 | 0.89× |
 | Kritik yol | 25.161 ns | 21.154 ns | 0.84× |
 
-**LUT kullanımı 22.7 kat azalıyor** — 1069'dan 47'ye — ve devre üstelik
-%19 daha hızlı oluyor (39.7 MHz → 47.3 MHz). Bedeli, dört adet DSP
-bloğu.
+**LUT kullanımı 22.7 kat azalıyor** — 1069'dan 47'ye — ve bu raporda
+kritik yol da yaklaşık %16 kısalıyor (25.161 ns → 21.154 ns; kaba 1/T
+hesabıyla 39.7 MHz → 47.3 MHz). Bedeli, dört adet DSP bloğu.
 
 Bu tablo Bölüm 53.3'tekinden farklı bir ders veriyor. Orada gerçek bir
-takas vardı: hız istiyorsan alan ver. Burada takas neredeyse yok —
-DSP kullanmak hem küçültüyor hem hızlandırıyor. Tek "maliyet", sınırlı
-sayıdaki DSP bloğundan dördünü harcamak (bu cihazda 240 tane var).
+takas vardı: hız için alandan ödün verilir. Bu ölçümde takas neredeyse
+görünmüyor: `*` operatörlü sürüm çok daha az LUT kullanıyor, kritik
+yolu da daha kısa. Gecikmedeki kazanç mantık gecikmesinden değil, net
+gecikmesinin (hücreler arasındaki bağlantı hatlarının gecikmesi)
+azalmasından geliyor (alt bölümün sonundaki nota bakılabilir); zamanlama kısıtı verilmiş bir tasarımda fark
+değişebilir. Tek "maliyet", sınırlı
+sayıdaki DSP bloğundan dördünü harcamak (bu cihazda 240 DSP bloğu
+vardır).
 
-Sebebi Bölüm 53.3'teki CARRY4 açıklamasıyla aynı: modern FPGA'lar saf
-mantık dizisi değildir; içlerinde çarpma, toplama ve biriktirme için
+LUT sayısındaki düşüşün sebebi Bölüm 53.3'teki CARRY4 açıklamasıyla
+aynı: modern FPGA'lar saf mantık dizisi değildir; içlerinde çarpma, toplama ve biriktirme için
 tasarlanmış sabit fonksiyonlu **sert bloklar (hard blocks)** vardır.
-Sentez aracına `*` yazarak niyetinizi söylediğinizde bu blokları
-kullanır; elle kapı kapı yazarsanız kullanamaz.
+`*` operatörü, sentez aracına çarpmayı DSP bloğuna eşleme olanağı
+verir; araç bu kararı operand genişliğine ve ayarlara göre alır.
+Kısmi çarpımları ve toplamaları tek tek yazılmış bir çarpıcı ise
+(Bölüm 54.2'deki kaydır-topla gövdesi gibi) genellikle LUT'larla
+gerçeklenir.
 
 Deponun bu tercihi `defines.vh`'de yapılmış:
 
@@ -160,16 +185,23 @@ Deponun bu tercihi `defines.vh`'de yapılmış:
 `define USE_DSP
 ```
 
-Yani depo, varsayılan olarak DSP sürümünü seçiyor.
+`USE_DSP` deponun kendi makrosudur; tanımlı olduğunda `*` operatörlü
+gövde seçilir.
 
-> Bu tablodaki değerler de **slayttan alınmıştır ve bu ortamda
-> doğrulanamamıştır** (Vivado yok). Icarus ile yapılan doğrulama iki
-> gövdenin *işlevsel* olarak denk olduğunu gösterir; kaynak kullanımı
-> ve zamanlama farkı yalnızca sentezle ölçülebilir.
+> Bu tablodaki kaynak ve zamanlama değerleri dersteki Vivado
+> implementation raporlarından alınmıştır; cihaza, araç sürümüne ve
+> ayarlara göre değişir. Gecikmeler, zamanlama kısıtı verilmemiş
+> yollarda (Unconstrained Paths) giriş pininden çıkış pinine kadardır;
+> frekanslar yalnızca kaba bir 1/T göstergesidir. DSP sürümünde mantık
+> gecikmesi 8.266 ns'den 11.341 ns'ye çıkar, net gecikmesi 16.895
+> ns'den 9.813 ns'ye iner. Simülasyon yalnızca iki gövdenin *işlevsel*
+> olarak denk olduğunu gösterebilir; kaynak kullanımı ve zamanlama
+> farkı yalnızca hedef FPGA için sentez ve implementation ile ölçülür.
 
 ## 54.4 İşaretli çarpma
 
-`week5/mults.v` işaretsiz sürümün aksine tek satır:
+`week5/mults.v`, `multu`'nun kaydır-topla gövdesinin aksine çarpmayı
+tek bir `*` satırıyla yazıyor:
 
 ```verilog
 module mults
@@ -185,14 +217,22 @@ assign mul_o = a_i * b_i;
 endmodule
 ```
 
-Fark, `signed` anahtar sözcüğünde. Verilog'da bir sinyal `signed`
-ilan edilirse, aritmetik işlemler 2'ye tümleyen kurallarına göre
-yapılır ve genişletmeler **işaret genişletmesi (sign extension)**
-olur. `signed` olmasaydı aynı bitler işaretsiz sayı gibi yorumlanır
-ve negatif operandlarda sonuç tamamen değişirdi.
+`multu`'nun `*` operatörlü gövdesinden farkı, `signed` anahtar
+sözcüğüdür. Verilog'da bir aritmetik ifade, ancak bütün operandları `signed` ise işaretli (2'ye tümleyen
+kurallarıyla) değerlendirilir ve genişletmeler **işaret genişletmesi
+(sign extension)** olur. Buradaki genişletme şudur: `mul_o` 64 bit
+olduğundan 32 bitlik operandlar çarpmadan önce 64 bite genişletilir;
+ifade işaretliyse işaret bitiyle, işaretsizse sıfırla doldurulur.
+Operandlardan biri bile işaretsizse ifadenin
+tamamı işaretsiz sayılır; `mults` modülünde `a_i` ve `b_i`
+girişlerinin ikisinin de `signed` ilan edilmesinin nedeni budur.
+`signed` olmasaydı aynı bitler işaretsiz sayı gibi yorumlanırdı;
+sonucun alt 32 biti aynı kalır, üst 32 biti ise negatif operandlarda
+farklı çıkabilirdi. Bölüm 54.1'de alt yarı için tek bir `mul`, üst
+yarı için ayrı `mulh`/`mulhu`/`mulhsu` bulunmasının nedeni de budur.
 
-Slayttaki `tb_mults` testbench'i sekiz vektör deniyor. Aynı vektörler
-bu ortamda yeniden çalıştırıldı:
+Slayttaki `tb_mults` testbench'i sekiz vektör deniyor. Bu vektörler
+için koda göre beklenen sonuçlar:
 
 ```
      a       b   |  mul_o (onluk) |  mul_o (hex)
@@ -206,17 +246,16 @@ bu ortamda yeniden çalıştırıldı:
   -1556   20489  |      -31880884 | fffffffffe19894c
 ```
 
-Slayttaki Vivado dalga formundaki değerlerle birebir aynı. (Dalga
-formunda yedi bölme görünüyor, sekiz değil; çünkü ardışık iki `−40`
-tek bir segment olarak birleşiyor.)
+Bu değerler derste gösterilen dalga formundakilerle örtüşür.
 
-Dört işaret kombinasyonunun dördü de doğru: `(−)×(+)` ve `(+)×(−)`
-negatif, `(−)×(−)` pozitif.
+Beklenen sonuçlarda dört işaret kombinasyonu da kurala uyar:
+`(+)×(+)` ve `(−)×(−)` pozitif, `(−)×(+)` ve `(+)×(−)` negatif.
 
 ## 54.5 Bölme, karekök ve CORDIC — isim düzeyinde
 
-Slaytlar bu üç konuyu tanıtıyor ama gerçeklemiyor; algoritma adları
-veriliyor ve geçiliyor. Depoda da bunlara ait kod yok.
+Slaytlar, alternatif çarpıcı algoritmalarının yanı sıra bölme, karekök
+ve CORDIC'i de tanıtıyor ama gerçeklemiyor; algoritma adları veriliyor
+ve geçiliyor. Depoda da bunlara ait kod yok.
 
 **Farklı çarpıcı algoritmaları:** Wallace Tree Multiplier, Dadda
 Multiplier, Booth's Multiplication Algorithm.
@@ -224,8 +263,8 @@ Multiplier, Booth's Multiplication Algorithm.
 **Bölme (Division):** Goldschmidt, Newton-Raphson, restoring ve
 non-restoring bölme.
 
-**Karekök (Square Root):** aynı üç aile — Goldschmidt,
-Newton-Raphson, restoring/non-restoring.
+**Karekök (Square Root):** bölmedekiyle aynı yöntem adları —
+Goldschmidt, Newton-Raphson, restoring ve non-restoring.
 
 **CORDIC (Coordinate Rotation Digital Computer):** tek bir kaydır-topla
 çekirdeğiyle çok sayıda işlevi hesaplayabilen algoritma ailesi:
@@ -236,36 +275,42 @@ Newton-Raphson, restoring/non-restoring.
 - Üstel fonksiyonlar
 - Logaritma
 
-CORDIC'in donanım açısından çekiciliği, hiç çarpıcı kullanmamasıdır:
-yalnızca kaydırma, toplama ve önceden hesaplanmış bir açı tablosuyla
-çalışır. Bölüm 54.3'teki DSP tablosuna bakıldığında bunun neden
-önemli olduğu görülür — çarpıcı pahalıdır, kaydır-topla ucuzdur.
+CORDIC'in donanım açısından çekiciliği, yineleme adımlarında genel
+amaçlı çarpıcı gerektirmemesidir: her adım kaydırma, toplama/çıkarma
+ve önceden hesaplanmış bir açı tablosuyla çalışır; ortaya çıkan sabit
+ölçek çarpanı çoğu zaman başlangıç değeri önceden ölçeklenerek
+giderilir. CORDIC'in bir adımı yalnızca birkaç toplayıcı ve kaydırma
+gerektirir; Bölüm 54.3'teki 1069 LUT'luk devre ise 32 kısmi çarpımı
+tek bir kombinasyonel devrede toplayan tam bir çarpıcıdır. CORDIC, tek
+adımlık donanımını yineleyerek kullanabilir; bedeli daha çok adımdır.
 
-Hoca dersi bu noktada "CORDIC, çarpma ve bölme dahil bütün aritmetik
-işlemlerden bahsetmiş olduk, aritmetik kısmını kapattık" diyerek
-bitiriyor.
+Hoca aritmetik konusunu "CORDIC, çarpma ve bölme dahil bütün aritmetik
+işlemlerden bahsetmiş olduk, aritmetik kısmını kapattık" sözleriyle
+kapatıyor.
 
-## 54.6 Videoya özgü: canlı Vivado oturumu
+## 54.6 Canlı Vivado oturumu
 
-Bu ders, serideki ilk **canlı kodlama** dersi. Önceki dokuz ders
-tamamen slayt üzerindeyken, burada hoca Vivado'yu açıp `add_sub`
+Bu kısım slaytlarda yer almaz; hocanın derste canlı olarak gösterdiği
+konudur. Ders, canlı kodlamanın öne çıktığı bir derstir: hoca Vivado'yu açıp `add_sub`
 modülünü sıfırdan yeniden yazıyor: önce `defines.vh` başlık dosyasını
-oluşturuyor, sonra `` `include ``, `` `ifdef ``, `` `elsif `` ve
-`` `else `` bloklarını satır satır kuruyor.
+oluşturuyor, sonra bu dosyayı `` `include `` ile kaynak dosyaya dahil
+edip `` `ifdef ``, `` `elsif `` ve `` `else `` dallarını satır satır
+kuruyor.
 
 İki şey slaytlarda yok ve kaydetmeye değer.
 
 **Birincisi, derleyici direktiflerinin sektördeki değeri.** Hocanın
-vurgusu: aynı kodun içine `` `define ``/`` `ifdef `` makroları koymak,
+vurgusu: aynı kodun içine `` `define ``/`` `ifdef `` direktifleri koymak,
 ASIC ve FPGA projelerinde tasarımcının modülün gövdesine ya da
 örneklendiği yerlere hiç dokunmadan, yalnızca başlık dosyasındaki bir
 satırı değiştirerek hedef teknolojiye uygun mimariyi seçmesini sağlar
 — 130 nm ASIC için bir gövde, Xilinx FPGA için başka bir gövde.
 
-Bölüm 53.3'teki CARRY4 bulgusu bu tezin kanıtı: `+` operatörü FPGA'da
-en hızlısıydı, çünkü CARRY4 bloklarına eşleniyordu. ASIC'te böyle bir
-blok olmadığı için aynı sıralama geçerli olmayabilir. Aynı modülün
-iki gövdesi olması bu yüzden gereklidir.
+Bölüm 53.3'teki CARRY4 açıklaması bu yaklaşımın FPGA tarafındaki
+gerekçesine bir örnektir: `+` operatörü FPGA'da hazır CARRY4
+bloklarına eşlenebilir. ASIC'te böyle sabit bir taşıma bloğu yoktur,
+sentez aracı toplayıcıyı standart hücrelerle kurar; hedefe göre
+seçilebilen iki gövde bu durumda yararlı olur.
 
 **İkincisi, canlı hata ayıklama.** Hoca `+` operatörlü gövdeyi
 yazarken bir `carry_out` hatası alıyor, Vivado arayüzünde hatayı bulup
@@ -276,37 +321,4 @@ kadar devam ediyor. Kendi ifadesiyle: sektörde de tam olarak böyle
 Bu, kitabın Bölüm 50.4'teki `register.v` bulgusuyla aynı çizgide:
 derleyici hatası utanılacak bir şey değil, akışın normal parçası.
 
----
-
-**Bölüm 54 kaynak notu**
-
-- **54.1** — `lecture05.pdf` s.17. 32×32=64 bit tespiti ve
-  `mul`/`mulh`/`mulhu`/`mulhsu` ayrımı slayttadır.
-- **54.2** — s.18 (görsel olarak okundu). Dört bitlik el örneği,
-  genişlik hesabı (`ceil(log2(225)) = 8`) ve Verilog kodu slayttadır;
-  kod deponun `week5/multu.v` dosyasının `USE_DSP` tanımsız
-  gövdesiyle birebir aynıdır. 5000 vektörlük tarama, `max × max`
-  sınaması ve slayttaki `14 × 10` örneğinin yeniden üretimi bu
-  ortamda yapıldı. `generate for` ile prosedürel `for` arasındaki
-  karşılaştırma tablosu bu kitabın eklemesidir.
-- **54.3** — s.19 ve s.21 (Vivado ekran görüntüleri, görsel olarak
-  okundu). Bütün kaynak ve zamanlama değerleri slayttan okunmuştur,
-  **bu ortamda doğrulanamamıştır**. Oranlar ve frekans karşılıkları
-  bu kitapta hesaplanmıştır. Sert blok (hard block) açıklaması
-  Bölüm 53.3'teki CARRY4 anlatımının devamıdır.
-- **54.4** — s.22 (görsel olarak okundu). Kod ve testbench slayttadır,
-  depodaki `mults.v` ile aynıdır. Sekiz vektörün tamamı bu ortamda
-  yeniden çalıştırılıp slayttaki dalga formuyla karşılaştırıldı.
-- **54.5** — s.23-27. Bütün algoritma adları slayttan alınmıştır;
-  hiçbiri derste gerçeklenmiyor ve depoda kodu yok. CORDIC'in çarpıcı
-  kullanmamasına dair yorum bu kitabın eklemesidir.
-- **54.6** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- **Kapsam notu.** Ders 10'un video özeti, başlığında "Multipliers"
-  geçmesine rağmen ağırlığı Vivado sentez karşılaştırmasına vermiş ve
-  çarpıcı bölümünü ayrıntılandırmamıştır. Bu bölümün 13.1-13.5
-  kısımları büyük ölçüde **slaytlardan ve depodaki koddan**
-  kurulmuştur; hocanın bu slaytlar üzerindeki sözlü anlatımı kitaba
-  yansımamış olabilir.
-- **Kod durumu:** `week5/multu.v` (her iki gövde) ve `mults.v`
-  derlendi ve çalıştırıldı ✔. Bölme, karekök ve CORDIC için depoda kod
-  yok (—).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 10. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture05.pdf ders notundan, kodlar aynı deponun verilog/week5 klasöründendir.*
