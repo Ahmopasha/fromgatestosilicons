@@ -353,8 +353,8 @@ Vivado olmadan doğrudan derlenemez.
 Modülün çevresindeki mantığı — yükleme, `valid` üretimi ve testbench'in
 sonucu `ready_o` ile beklemesi — çalıştırılabilir kılmak için bu kitap için **davranışsal bir
 yerine-koyma (stand-in) modeli** yazıldı: `fp_addsub_model.v`. Model,
-AXI-Stream el sıkışmasını ve IEEE-754 single precision toplama/
-çıkarmasını taklit ediyor; dört çevrimlik bir boru hattı içeriyor.
+AXI-Stream arayüzünü ve IEEE-754 single precision toplama/
+çıkarmasını basitleştirilmiş biçimde taklit ediyor; dört çevrimlik bir boru hattı içeriyor.
 Modelin tam kaynak kodu **Ek G.1'dedir**; `fpu.v` ve testbench ile
 birlikte şöyle derlenip çalıştırılır:
 

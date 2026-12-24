@@ -1,33 +1,48 @@
 # Ek G — Bu Kitap İçin Yazılan Yardımcı Kodlar
 
-Kitaptaki bütün Verilog ve assembly kodu, aksi belirtilmedikçe
-`mbaykenar/computer-architecture` deposundan alınmıştır. Bu ek,
-**depoda ya da derste karşılığı olmayan**, yalnızca doğrulamayı
-mümkün kılmak için bu kitap için yazılmış kodları toplar. Bunlar
-dersin bir parçası değildir; okurun doğrulamayı kendi ortamında
-tekrarlayabilmesi için verilmiştir.
+Kısım III'teki Verilog ve assembly kodu, aksi belirtilmedikçe
+`mbaykenar/computer-architecture` deposundan alınmıştır. Bu ek, o kısım
+için yazılmış ve **depoda ya da derste karşılığı olmayan** iki yardımcı
+kodu verir. Bunlar dersin bir parçası değildir; okurun örnekleri kendi
+bilgisayarında sınayabilmesi içindir. Dosya yolları deponun kök dizinine
+göredir; komutlar kök dizinde, bu ekteki iki dosya (`fp_addsub_model.v` ve
+`rv32i.py`) oraya kaydedilmiş varsayılarak verilmiştir.
 
 ## G.1 `fp_addsub_model.v` — Xilinx FP IP'si için yerine-koyma modeli
 
-Deponun `week6/fpu.v` dosyası, Vivado IP Catalog'un ürettiği
+Deponun `verilog/week6/fpu.v` dosyası, Vivado IP Catalog'un ürettiği
 `fp_addsub` bloğuna bağımlıdır. O blok depoda bulunmadığı için
 `fpu.v` olduğu gibi derlenmez (bkz. Bölüm 56.5). Aşağıdaki modül,
-gerçek IP'nin yerine geçerek AXI-Stream el sıkışmasını ve IEEE-754
-single precision toplama/çıkarma işlemini taklit eder ve deponun
-kendi testbench'inin (`week6/tb_fpu.v`) çalıştırılmasına imkân verir.
+gerçek IP'nin yerine geçerek AXI-Stream arayüzünü basitleştirilmiş
+biçimde, IEEE-754 tek duyarlıklı toplama/çıkarma işlemini de yaklaşık
+olarak taklit eder; deponun kendi
+testbench'i (`verilog/week6/tb_fpu.v`) onunla çalıştırılabilir. Beklenen
+sonuçlar Bölüm 56.5'tedir.
 
 Çalıştırma:
 
 ```bash
-iverilog -g2005 -o fpu.out week6/fpu.v week6/tb_fpu.v fp_addsub_model.v
+iverilog -g2005 -o fpu.out verilog/week6/fpu.v verilog/week6/tb_fpu.v fp_addsub_model.v
 ./fpu.out
 ```
 
 **Sınırları.** Bu model gerçek Xilinx IP'si değildir. Boru hattı
 derinliği, yuvarlama modu ve özel değer (NaN / Inf / subnormal)
-davranışı birebir modellenmemiştir. Doğruladığı şey `fpu.v`'nin çevre
-mantığıdır — yükleme kalıbı, `valid` darbeleri ve `ready` ile
-senkronizasyon — IP'nin kendi iç davranışı değil.
+davranışı birebir modellenmemiştir. Model sonucu yuvarlamaz, fazla
+bitleri keser; tam gösterilemeyen sonuçlar, IEEE-754'ün varsayılan
+yuvarlamasından son basamakta bir birim farklı olabilir ve elde yayılırsa
+onaltılık gösterimde birden çok bit değişir (ör. `0x3FC00000` yerine
+`0x3FBFFFFF`). Model üs aralığını denetlemez:
+sonuç tek duyarlıklı aralığı aşarsa ya da normal aralığın altına düşerse
+üretilen bit örüntüsü geçersizdir; NaN ve Inf girişleri de sıradan sayı
+gibi işlenir. Sıfır olan her sonuç +0 olarak üretilir; sıfırın işareti
+korunmaz. `tready` çıkışları bilerek hep 1'dir ve kanallar ayrı ayrı
+tamponlanmaz. Sonuç yalnızca `a`, `b` ve `operation` kanallarının `tvalid`
+işaretleri aynı saat kenarında 1 ise üretilir; ayrı çevrimlerde gelen veri
+kaybolur. Bu, AXI-Stream aktarım kuralının tam modeli değildir; `tready` = 0
+iken bekleme davranışı da bu modelle sınanamaz. Model, `fpu.v`'nin çevre mantığını (yükleme kalıbı, `valid` darbeleri, sonucun
+`ready_o` ile beklenmesi) denemeye yarar; IP'nin iç davranışını
+doğrulamaz.
 
 ```verilog
 // -----------------------------------------------------------------------
@@ -37,13 +52,16 @@ senkronizasyon — IP'nin kendi iç davranışı değil.
 // Depodaki fpu.v, Vivado IP Catalog'dan uretilen "fp_addsub" bloguna
 // bagimlidir ve o blok depoda bulunmadigi icin fpu.v tek basina
 // derlenmez. Bu dosya, KITAP ICIN yazilmis davranissal bir yerine-koyma
-// (behavioral stand-in) modelidir: AXI-Stream el sikismasini ve IEEE-754
-// single precision toplama/cikarma islemini taklit eder.
+// (behavioral stand-in) modelidir: AXI-Stream arayuzunu basitlestirilmis
+// bicimde (tready hep 1; uc tvalid ayni saat kenarinda 1 olmalidir),
+// IEEE-754 single precision toplama/cikarma islemini de yaklasik olarak
+// taklit eder.
 //
 // Amac, fpu.v'nin cevresindeki mantigi (yukleme, valid uretimi, ready
 // bekleme) calistirilabilir hale getirmektir. Gercek IP'nin boru hatti
-// derinligi, yuvarlama modu ve ozel deger (NaN/Inf) davranisi burada
-// birebir modellenmemistir.
+// derinligi, yuvarlama modu (model yuvarlamaz, fazla bitleri keser) ve
+// ozel deger (NaN/Inf/subnormal) davranisi burada birebir
+// modellenmemistir.
 // -----------------------------------------------------------------------
 `timescale 1ns/1ps
 
@@ -151,13 +169,13 @@ endmodule
 
 ## G.2 `rv32i.py` — RV32I yorumlayıcısı
 
-Depodaki `assembly/` klasöründeki programlar RARS, Ripes ya da Venus
-gibi bir simülatörde çalıştırılmak üzere yazılmıştır (bkz. Bölüm 48.1).
-Bu kitabın doğrulama ortamında grafik arayüzlü bir simülatör
-bulunmadığı için, programların yazmaç ve bellek etkilerini adım adım
-izleyebilmek üzere küçük bir RV32I yorumlayıcısı yazıldı. Kitapta
-gösterilen bütün yazmaç dökümlerinin kaynağı budur; sonuçlar ayrıca
-elle de doğrulanmıştır.
+Depodaki `assembly/` klasöründeki programlar derste Venus gibi bir
+simülatörde çalıştırılır; Bölüm 48'de Ripes ve Venus tanıtılır. Aşağıdaki
+küçük yorumlayıcı, bir programın yazmaç değişimlerini komut satırından
+adım adım izlemek ve belleğin son durumunu görmek için yazılmıştır. Bölüm
+59 ve 61'deki beklenen yazmaç değerleri bu yorumlayıcıyla ve elle izlenerek
+bulunmuştur; Bölüm 61.4'teki `procedure.asm` örneğinde, orada verildiği
+gibi 39 buyruk yürütülür ve `a0 = 50` olur.
 
 Kullanımı, GNU araç zinciriyle birlikte:
 
@@ -165,15 +183,34 @@ Kullanımı, GNU araç zinciriyle birlikte:
 riscv64-unknown-elf-as -march=rv32i -mabi=ilp32 -o prog.o prog.asm
 riscv64-unknown-elf-objcopy -O binary --only-section=.text prog.o prog.bin
 python3 rv32i.py prog.bin                      # son yazmaç durumu
-python3 rv32i.py prog.bin --trace               # adım adım
-python3 rv32i.py prog.bin --mem 0x120:4         # bellek dökümü
+python3 rv32i.py prog.bin --trace               # adım adım (sıfırdan farklı yazmaçlar)
+python3 rv32i.py prog.bin --mem 0x120:4         # bellek dökümü (0x120'den başlayarak 4 sözcük)
 ```
 
-**Sınırları.** Yalnızca RV32I temel buyruk kümesini kapsar; `M`, `C`
-ve diğer uzantılar yoktur. `ecall` gerçek bir sistem çağrısı yapmaz,
-programı durdurur. CSR buyrukları desteklenmez. Bellek düz bir dizi
-olarak modellenmiştir; sayfalama, hizalama denetimi ve kesme
-mekanizması yoktur.
+**Sınırları.** RV32I temel buyruk kümesini `fence` dışında kapsar; `M`,
+`C` ve diğer uzantılar yoktur. `ecall` ve `ebreak` gerçek bir çağrı
+yapmaz, programı durdurur; `fence`, CSR ve uzantı buyrukları
+desteklenmeyen buyruk olarak programı durdurur. Yürütme varsayılan olarak
+10000 buyrukta kesilir; sınır `--max N` ile değiştirilir. Yürütme bitince
+yazdırılan özet satırı (`[... instructions executed ...]`) yürütülen buyruk
+sayısını ve durma nedenini gösterir; `--trace` kullanılırsa bu satır adım
+satırlarından sonra gelir. Bellek 32
+MB'lık (2^25 bayt) düz bir dizidir; sayfalama, hizalama denetimi ve kesme mekanizması
+yoktur. Kod bu belleğe 0 adresinden başlayarak yerleştirilir ve yazmaya karşı
+korunmaz; veri için kodun bittiği yerden sonraki adresler kullanılmalıdır. Yürütme 0 adresinden, `sp` dahil bütün yazmaçlar 0 iken başlar;
+yığın kullanan program önce `sp`'yi bellek içinde bir adrese kurmalıdır
+(ör. `li sp, 0x10000`). Bellek dışına yapılan bir yükleme ya da saklama,
+programı hata iletisiyle durdurur; bu durumda özet satırı yazdırılmaz. Kodun
+dışındaki bir adrese yapılan atlama ise hata iletisi vermez; olağan bitiş
+gibi `end of code` olarak bildirilir. Dosya bağlanmadığı için bu yol, yalnızca aynı dosyadaki
+etiketlere `jal` ve dallanma kullanan programlarda geçerlidir; derste
+verilen dosyalar böyledir. `call`, `la` ya da `%hi/%lo` içeren bir program
+bu yolla doğru çalışmaz; böyle programlar bu ekteki komut dizisinin kapsamı
+dışındadır.
+Yalnızca `.text` bölümü yüklenir; `.data` gibi öbür bölümlerdeki başlangıç
+değerleri belleğe alınmaz. Bu verileri okuyan bir program tanımlanan
+değerleri bulamaz: adres bellek içinde ve kodun dışındaysa 0 okunur, bellek
+dışındaysa program hata iletisiyle durur.
 
 ```python
 #!/usr/bin/env python3
@@ -204,11 +241,21 @@ class CPU:
         self.halted = False
         self.ecall = False
 
+    def check(self, a, n):
+        if a + n > len(self.mem):
+            sys.exit(f"memory access out of range: {a:#010x} (pc={self.pc:#06x})")
+
     def ld(self, a, n):
+        self.check(a, n)
         return int.from_bytes(self.mem[a:a + n], "little")
 
     def st(self, a, n, v):
+        self.check(a, n)
         self.mem[a:a + n] = (v & ((1 << (8 * n)) - 1)).to_bytes(n, "little")
+
+    def illegal(self, pc, ins):
+        self.halted = True
+        return ("illegal", pc, ins)
 
     def step(self):
         pc = self.pc
@@ -228,6 +275,8 @@ class CPU:
         w = None      # (reg, value)
 
         if op == 0x33:                                   # R-type
+            if f7 not in (0, 0x20) or (f7 == 0x20 and f3 not in (0, 5)):
+                return self.illegal(pc, ins)             # M extension etc.
             sh = b & 31
             if   f3 == 0: w = (rd, (a - b) if f7 == 0x20 else (a + b))
             elif f3 == 1: w = (rd, a << sh)
@@ -240,6 +289,8 @@ class CPU:
         elif op == 0x13:                                 # I-type ALU
             imm = sx(ins >> 20, 12)
             sh = (ins >> 20) & 31
+            if (f3 == 1 and f7 != 0) or (f3 == 5 and f7 not in (0, 0x20)):
+                return self.illegal(pc, ins)
             if   f3 == 0: w = (rd, a + imm)
             elif f3 == 1: w = (rd, a << sh)
             elif f3 == 2: w = (rd, 1 if sx(a, 32) < imm else 0)
@@ -249,6 +300,8 @@ class CPU:
             elif f3 == 6: w = (rd, a | imm)
             elif f3 == 7: w = (rd, a & imm)
         elif op == 0x03:                                 # loads
+            if f3 not in (0, 1, 2, 4, 5):
+                return self.illegal(pc, ins)
             adr = (a + sx(ins >> 20, 12)) & M32
             if   f3 == 0: w = (rd, sx(self.ld(adr, 1), 8))
             elif f3 == 1: w = (rd, sx(self.ld(adr, 2), 16))
@@ -256,10 +309,14 @@ class CPU:
             elif f3 == 4: w = (rd, self.ld(adr, 1))
             elif f3 == 5: w = (rd, self.ld(adr, 2))
         elif op == 0x23:                                 # stores
+            if f3 > 2:
+                return self.illegal(pc, ins)
             imm = sx((f7 << 5) | rd, 12)
             adr = (a + imm) & M32
             self.st(adr, {0: 1, 1: 2, 2: 4}[f3], b)
         elif op == 0x63:                                 # branches
+            if f3 in (2, 3):
+                return self.illegal(pc, ins)
             imm = sx((((ins >> 31) & 1) << 12) | (((ins >> 7) & 1) << 11) |
                      (((ins >> 25) & 0x3F) << 5) | (((ins >> 8) & 0xF) << 1), 13)
             sa, sb = sx(a, 32), sx(b, 32)
@@ -280,13 +337,12 @@ class CPU:
             w = (rd, ins & 0xFFFFF000)
         elif op == 0x17:                                 # auipc
             w = (rd, pc + (ins & 0xFFFFF000))
-        elif op == 0x73:                                 # ecall / ebreak
+        elif ins in (0x00000073, 0x00100073):            # ecall / ebreak
             self.ecall = True
             self.halted = True
             return ("ecall", pc, ins)
-        else:
-            self.halted = True
-            return ("illegal", pc, ins)
+        else:                                            # fence, CSR, ...
+            return self.illegal(pc, ins)
 
         if w and w[0] != 0:
             self.x[w[0]] = w[1] & M32
@@ -315,12 +371,22 @@ if __name__ == "__main__":
     code = open(path, "rb").read()
     cpu = CPU(code)
     n = 0
+    r = None
     while not cpu.halted and n < maxn:
         r = cpu.step()
         n += 1
         if trace and r:
             print(f"  pc={r[1]:04x} ins={r[2]:08x}  {dump(cpu)}")
-    print(f"[{n} instruction executed, pc={cpu.pc:#06x}, ecall={cpu.ecall}]")
+    if r and r[0] == "illegal":
+        n -= 1                                           # not executed
+        why = f"unsupported instruction {r[2]:#010x}"
+    elif cpu.ecall:
+        why = "ecall/ebreak"
+    elif cpu.halted:
+        why = "end of code"
+    else:
+        why = f"limit of {maxn} instructions"
+    print(f"[{n} instructions executed, pc={cpu.pc:#06x}, stopped by: {why}]")
     print("registers:", dump(cpu))
     for i, a in enumerate(sys.argv):
         if a == "--mem":
