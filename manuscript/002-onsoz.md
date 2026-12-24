@@ -19,8 +19,8 @@ bir yol olacak şekilde beş kısma yerleştirildi.
 
 Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 
-**Teknik iddialar, kaynakların izin verdiği ölçüde bağımsız olarak doğrulandı.** Ekranda geçen kod parçaları, mümkün olan her yerde bulunup çalıştırıldı. Depolar klonlandı, kaynak dosyalar okundu,
-testbench'ler çalıştırıldı, sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Doğrulanamayan şeyler
+**Teknik iddialar, kaynakların izin verdiği ölçüde bağımsız olarak doğrulandı.** Depolar klonlandı, kaynak dosyalar okundu, kodun bir bölümü çalıştırıldı,
+sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verildi. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
 **Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üretici dokümanlarında bu sürüm itibarıyla toplam 62 hata ve tutarsızlık bulundu. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
@@ -31,7 +31,7 @@ Bu bir eleştiri listesi değil; materyali kullanacak bir sonraki kişi için va
 
 **İki dil arasında köprü kuruldu.** Kaynak seriler bir yerde Verilog, bir
 yerde VHDL kullanıyor.
-Ek D aynı devreyi iki dilde yan yana veriyor ve oradaki test girdileri için ikisinin de aynı çıktıları ürettiğini simülasyonla gösteriyor.
+Ek D aynı devreyi iki dilde yan yana veriyor; oradaki test girdileri için ikisinden de aynı çıktılar beklenir.
 
 ## Bu kitabın olmadığı şey
 

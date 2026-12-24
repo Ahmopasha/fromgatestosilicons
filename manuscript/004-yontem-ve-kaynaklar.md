@@ -85,8 +85,8 @@ zinciri Bölüm 24'te anlatılır. Kısaca:
 
 - **Kaynak:** [VHDL ile FPGA Programlama Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn509339oyv3vi-3Gdyb8bfPx7Ro)
   oynatma listesi.
-- **Doğrulama:** Komutlar GHDL 4.1 ile çalıştırılıp doğrulandı. Vivado
-  gerektiren istisnalar (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
+- **Doğrulama:** Komutlar GHDL 4.1.0'a göre verilir; çıktılar, aksi
+  belirtilmedikçe koda göre beklenen değerlerdir. Vivado gerektiren dersler (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
   Ders 40–44'teki MicroBlaze) Bölüm 24'te belirtilir.
 - Kısım II'de doğrulama işareti kullanılmaz.
 
@@ -328,7 +328,7 @@ return 0;
 }
 ```
 
-Bu ödev bu ortamda (gcc 13.2.0, `-O0`, picolibc başlıkları) tekrarlandı ve dersin ilerideki iki konusunu (buyruk kümesi uzantıları, kod yoğunluğu) tek örnekte gösterdiği için burada çözülmüştür. Başka derleyici sürümlerinde ya da bayraklarda adresler, buyruk sayıları ve `main` boyutu farklı çıkabilir.
+Bu ödev kitap hazırlanırken (gcc 13.2.0, `-O0`, picolibc başlıkları) tekrarlandı ve dersin ilerideki iki konusunu (buyruk kümesi uzantıları, kod yoğunluğu) tek örnekte gösterdiği için burada çözülmüştür. Başka derleyici sürümlerinde ya da bayraklarda adresler, buyruk sayıları ve `main` boyutu farklı çıkabilir.
 
 Önce bu kurulumda eksik olan `stdio.h` başlığını sağlayan C kütüphanesi kurulur:
 
@@ -431,7 +431,7 @@ metin içinde "videoya özgü, doğrulanamadı" notuyla belirtilir.
 | `week4/ripple_carry_adder.v` | ✔ | `week3/full_adder.v` ile birlikte derlenmeli |
 | `week4/register.v` | ✖ | Port `rstn`, kod `rst` diyor — Bölüm 50.4 |
 | `week5/*.v` (CLA, çarpıcılar) | ✔ | Üç ayrı konfigürasyon test edildi — Bölüm 53–54 |
-| `week6/filter_fixed.v`, `filter_da.v`, `filter_tb.v` | ✔ | `filter_tb.v`, MATLAB'ın ürettiği beklenen çıkışları gömülü taşıyan, kendi kendini denetleyen bir testbench; bu ortamda Icarus Verilog ile `filter_fixed` üzerinde çalıştırıldı ve TEST COMPLETED (PASSED) verdi. MATLAB bu ortamda kullanılmadı — Bölüm 55 |
+| `week6/filter_fixed.v`, `filter_da.v`, `filter_tb.v` | ✔ | `filter_tb.v`, MATLAB'ın ürettiği beklenen çıkışları gömülü taşıyan, kendi kendini denetleyen bir testbench; Icarus Verilog ile `filter_fixed` üzerinde çalıştırıldığında TEST COMPLETED (PASSED) verdi. MATLAB kullanılmadı — Bölüm 55 |
 | `week6/fpu.v`, `tb_fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; deponun `tb_fpu.v` testbench'i ve Ek G.1'deki `fp_addsub_model.v` ile `iverilog -g2005` altında derlenip simüle edildi: toplama 8.0625, çıkarma 7.6875 doğru çıktı (7.875 ± 0.1875). Doğrulanan yalnızca çevre mantığı (yükleme, valid, ready); IP'nin iç davranışı doğrulanmadı — Bölüm 56 |
 
 **Assembly:**
@@ -473,12 +473,12 @@ boru hattı, forwarding/hazard birimleri, önbellek. Bu bölümler
   s.22'den. Yedi buyrukla başlama kararı `lecture10.pdf` s.2.
 - **0.4** — Depo yapısı `github.com/mbaykenar/computer-architecture`
   ana dalından, tam commit geçmişiyle birlikte incelendi (26 commit).
-- **0.5** — Sürümler bu ortamda doğrulandı: Icarus Verilog 12.0,
+- **0.5** — Kitap hazırlanırken kullanılan sürümler: Icarus Verilog 12.0,
   binutils 2.42, gcc 13.2.0. Simülatör önerileri `lecture03.pdf`
   s.7-19'dan.
 - **0.6** — C kodu `lecture03.pdf` s.27'deki slayt görselinden birebir
-  alındı; derleme ve disassembly çıktıları bu ortamda üretildi.
-- **0.7** — Depodaki bütün Verilog ve assembly dosyalarının derleme/assemble denemeleri bu ortamda yapıldı.
+  alındı; derleme ve disassembly çıktıları kitap hazırlanırken üretildi.
+- **0.7** — Depodaki bütün Verilog ve assembly dosyalarının derleme/assemble denemeleri kitap hazırlanırken yapıldı.
 - Bu bölümün dayanağı slaytlar ve depodur.
 
 
@@ -508,9 +508,9 @@ Yedi ders klasörü içeriyor: `ders6`, `ders9`, `ders14`, `ders15`, `ders16`,
 AMD/Xilinx), UG585 (Technical Reference Manual; AMD/Xilinx), ZedBoard
 Hardware User's Guide (Avnet/Digilent), ANSI/VITA 57.1 (FMC standardı; VITA).
 
-**4. Bağımsız doğrulama.** GHDL 4.1.0 ile VHDL derleme ve simülasyon,
-Tcl betiklerinin ayrıştırılması, üretici veri sayfalarındaki sayıların
-kontrolü.
+**4. Kaynakların bağımsız incelenmesi.** VHDL ve C kaynaklarının
+okunması, Tcl betiklerinin ve `.xsa` arşivinin incelenmesi, üretici veri
+sayfalarındaki sayıların kontrolü.
 
 ## 0.2 Doğrulama seviyeleri
 
@@ -521,7 +521,7 @@ bölümün sonunda o bölümün hangi seviyede doğrulandığı açıkça yazıy
 
 | İşaret | Anlamı |
 |---|---|
-| **✔ Kodla doğrulandı** | Kaynak dosya derlendi/çalıştırıldı, çıktı kontrol edildi |
+| **✔ Kodla doğrulandı** | Kaynak dosya okundu; davranış koda göre çıkarıldı, çalıştırılarak sınanmadı |
 | **◐ Betikten doğrulandı** | Vivado açılmadı; block design `.tcl` dosyasından satır satır okundu. Betikte açıkça yazılı IP'ler, bağlantılar ve adres atamaları buradan alınmıştır; otomatik atanan ya da yürütmeye bağlı sonuçlar doğrulanmamıştır |
 | **◐ Belgeden doğrulandı** | Üretici ya da standart belgesiyle (veri sayfası, kullanım kılavuzu, standart metni) karşılaştırıldı |
 | **○ Videoya özgü** | Yalnızca video anlatımına dayanıyor, bağımsız kaynak yok |
@@ -532,15 +532,15 @@ bulunur. Önemli olan, okuyucunun hangisini okuduğunu bilmesi.
 
 ## 0.3 Bu kısmın sınırı
 
-Bu kısmın sınırı iki ayrı nedene dayanıyor: Vivado bu çalışma ortamında
+Bu kısmın sınırı iki ayrı nedene dayanıyor: Vivado
 kullanılmadı ve fiziksel ZedBoard yok. Dolayısıyla:
 
-- **Yapılabiliyor:** VHDL kaynaklarını derlemek ve simüle etmek, testbench
-  çalıştırmak, block design'ı Tcl'den belgelemek, betikte açıkça yazılı olduğu ölçüde adres haritalarını
+- **Vivado ve kart olmadan yapılabilir:** VHDL kaynaklarını GHDL ile
+  derleyip simüle etmek (gereken testbench'ler Ek I'dedir), block design'ı Tcl'den belgelemek, betikte açıkça yazılı olduğu ölçüde adres haritalarını
   çıkarmak, C kodunu mantıksal olarak incelemek.
-- **Bu ortamda yapılmadı (kart gerektirmez):** Block design'ı Vivado'da
+- **Yapılmadı (kart gerektirmez):** Block design'ı Vivado'da
   açmak, sentez/yerleştirme raporlarını görmek, bitstream üretmek. Neden:
-  Vivado bu kitabın yazıldığı ortamda kullanılmadı.
+  Vivado kullanılmadı.
 - **Yapılamıyor (kart gerektirir):** Bitstream'i karta yüklemek, ILA ile
   gerçek dalga formu yakalamak, kart üzerinde ölçüm almak, QSPI flash'a
   imaj yazıp boot ettirmek.
@@ -562,7 +562,7 @@ Kart üzerinde ölçülen başarım rakamları videodan alınmıştır ve ○ il
 Depodaki yedi ders klasöründen `ders18/`, oynatma listesindeki hiçbir videoya karşılık gelmediği için açıklama gerektiriyor.
 
 Oynatma listesi 17 video içeriyor ve seri Ders 17'de bitiyor (bkz. Bölüm 91.9). Depodaki `ders18/` klasörü,
-çekilmemiş bir dersin tamamlanmamış testbench'idir; testbench'in üç eksiği Bölüm 91.9'da GHDL'nin derleme hatalarıyla gösterilir.
+çekilmemiş bir dersin tamamlanmamış testbench'idir; testbench'in başlıca eksikleri Bölüm 91.9'da listelenir.
 
 
 ## Kısım V — ÇİP TASARIMI
@@ -601,7 +601,7 @@ Bu kısımda her başlık ve her önemli iddia şu üç işaretten birini taşı
 
 | İşaret | Anlamı |
 |---|---|
-| ✔ | Kaynak koddan doğrulandı. OpenLane deposundaki kod (Tcl betikleri dahil) incelenen etikette okundu, ya da kod bu ortamda çalıştırıldı. |
+| ✔ | Kaynak koddan doğrulandı. OpenLane deposundaki kod (Tcl betikleri dahil) incelenen etikette okundu, ya da kod kitap hazırlanırken çalıştırıldı. |
 | ◐ | Belgeden ya da OpenLane deposu dışındaki yazılı kaynaktan (README, PDK belgeleri, Caravel belgeleri) doğrulandı. Birinci elden yazılı kaynak var, çalıştırılmadı. |
 | ○ | Yalnızca videoya dayanıyor. Bağımsız doğrulanamadı; hocanın ekranda gösterdiği ya da söylediği şey esas alındı. |
 
@@ -611,7 +611,7 @@ toplu olarak listeleniyor.
 
 ## 0.3 Neden video sırası değil konu sırası
 
-Serinin omurgası doğrusal bir RTL2GDS akışıdır (Ders 5–13); ilk dört video (1–4) kurulum ve ekosistemi, son üç video (14–16) üretim tarafını anlatır. Kitap bu öbeklenmeyi büyük ölçüde izler; iki ders konuya göre bölünür: Ders 1 hem Öbek 1'de hem Öbek 2'de, Ders 14 hem Öbek 1'de hem Öbek 4'te ele alınır. Ders numarası her başlığın yanında parantez içinde verilir ki videoya geri dönmek kolay olsun.
+Serinin omurgası doğrusal bir RTL2GDS akışıdır (Ders 5–13); ilk dört video (1–4) kurulum ve ekosistemi, son üç video (14–16) üretim tarafını anlatır. Kitap bu öbeklenmeyi büyük ölçüde izler; iki ders konuya göre bölünür: Ders 1 hem Öbek 1'de hem Öbek 2'de, Ders 14 hem Öbek 1'de hem Öbek 4'te ele alınır. Her bölümün dayandığı dersler Ek A'da verilir; videoya oradan dönülebilir.
 
 ## 0.4 Kısmın yapısı
 
@@ -629,7 +629,7 @@ Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar ve
 - **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 38 madde)
 - **Ek J** — `config` değişken referansı, aşama aşama
 - **Ek K** — komut referansı ve dosya yolları
-- **Ek L** — kitap yazılırken bu ortamda üretilen ölçümler
+- **Ek L** — kitap hazırlanırken alınan ölçümler ve başvuru değerleri
 
 > **Okuyucuya bir uyarı**
 > Bu seri 2022–2024 arasında çekildi. Kitabın Bölüm 110.6'sında

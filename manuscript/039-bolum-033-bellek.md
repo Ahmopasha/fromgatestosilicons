@@ -30,7 +30,7 @@ ghdl -a --std=08 -frelaxed block_ram.vhd tb_block_ram.vhd
 function clogb2( depth : in natural) return integer is
 ```
 
-İkincisi tercih edilmeli: gövdeye `in` eklendiğinde gövde bildirime birebir uyar ve sorun kaynağında giderilir. `-frelaxed` bayrağının bu özel uyumsuzluğu kapsayıp kapsamadığı GHDL sürümüne bağlıdır; bu kitap için kayıtlı bir çalıştırma yoktur.
+İkincisi tercih edilmeli: gövdeye `in` eklendiğinde gövde bildirime birebir uyar ve sorun kaynağında giderilir. GHDL 4.1.0'ın belgesine göre `-frelaxed` bu uyumsuzluğu da kapsar ve hatayı uyarıya çevirir. Bayrak `--std`'den sonra yazılmalıdır; `--std` onu sıfırlar.
 
 `-frelaxed` bayrağı akılda tutulmaya değer: GHDL'nin bazı kuralları başka araçlarla uyum için gevşetmesini sağlar ve benzer uyumsuzluklarda da işe yarayabilir.
 
