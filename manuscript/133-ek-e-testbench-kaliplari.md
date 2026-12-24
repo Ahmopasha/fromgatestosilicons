@@ -1,8 +1,8 @@
 # Ek E — Testbench Kalıpları
 
-Kitap boyunca dağınık olarak anlatılan kalıpların tek sayfalık özeti. Kendi testbench'ini yazarken buraya bak.
+Kitapta dağınık olarak anlatılan VHDL testbench kalıplarının kısa özeti. Ayrıntılar için, gösterildiği yerlerde ilgili bölüme bakılabilir.
 
-## İskelet
+## E.1 İskelet
 
 ```vhdl
 library IEEE;
@@ -10,7 +10,7 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
 entity tb_tasarim is
-end tb_tasarim;                      -- port YOK, testbench kapalı bir sistemdir
+end tb_tasarim;                      -- port yok: testbench en üst birimdir
 
 architecture sim of tb_tasarim is
 
@@ -18,15 +18,15 @@ constant c_clkperiod : time := 10 ns;              -- 100 MHz
 
 signal clk    : std_logic := '0';
 signal giris  : std_logic_vector(7 downto 0) := (others => '0');
-signal cikis  : std_logic_vector(7 downto 0);      -- çıkışa ilk değer VERME
+signal cikis  : std_logic_vector(7 downto 0);      -- ilk değer gerekmez
 
 begin
 
 DUT : entity work.tasarim
-generic map ( c_clkfreq => 1000 )                  -- simülasyon için ez
+generic map ( c_clkfreq => 1000 )                  -- simülasyon için küçük değer
 port map ( clk => clk, giris_i => giris, cikis_o => cikis );
 
-clk <= not clk after c_clkperiod/2;                -- sonsuz saat
+clk <= not clk after c_clkperiod/2;                -- saat
 
 P_STIMULI : process begin
     wait for 100 ns;
@@ -37,19 +37,19 @@ end process;
 end sim;
 ```
 
-**Çıkış sinyaline ilk değer verme.** Hem sen hem tasarım sürersen `multiple driven net` alırsın.
+**Çıkış sinyaline ilk değer verilmez.** Bildirimdeki ilk değer (`:=`) bir sürücü oluşturmaz, bu yüzden hata da değildir; ama gereksizdir. Porta bağlı bir sinyalin değerini tasarım belirler: port sürülmüyorsa sinyal `'U'` görünür ve eksiklik fark edilir (Bölüm 27.2). İlk değer yalnızca bağlantısı unutulmuş bir sinyalde görünür kalır ve bu eksikliği gizleyebilir. Testbench içinden bu sinyale atama yapılması ise ikinci bir sürücü oluşturur.
 
-**`entity work.tasarim`** yazımı `component` bloğunu gereksiz kılıyor. Seride `component` kullanılıyor ama modern yazım bu.
+**`entity work.tasarim`** yazımı `component` bildirimini gereksiz kılar. Seride `component` kullanılır; iki yazım da geçerlidir.
 
-## Saat üretimi
+## E.2 Saat üretimi
 
 ```vhdl
 clk <= not clk after c_clkperiod/2;
 ```
 
-Tek satır, sonsuz saat. `after` sadece simülasyonda anlamlı, sentezlenmez.
+Bu satır simülasyon boyunca süren bir saat üretir; çalışması için `clk` sinyaline ilk değer verilmiş olmalıdır. `after` yalnızca simülasyonda anlamlıdır; sentezde yok sayılır.
 
-Alternatif (seride kullanılan, aynı işi yapar):
+Seride kullanılan yazım aynı işi yapar:
 
 ```vhdl
 P_CLKGEN : process begin
@@ -58,37 +58,38 @@ P_CLKGEN : process begin
 end process;
 ```
 
-## Generic ezme — en önemli kalıp
+## E.3 Generic değerini küçültmek
 
-Gerçek değerlerle simülasyon yapma. 100 MHz'de bir saniyeyi simüle etmek 100 milyon çevrim demek.
+Zamanı sayaçla ölçen bir tasarımın gerçek değerlerle simülasyonu çok uzun sürebilir: 100 MHz'de bir saniye 100 milyon saat çevrimidir. Sayaç sınırını belirleyen generic, testbench'te sınırı küçültecek yönde değiştirilir: saat frekansı küçültülür, baud hızı büyütülür:
 
 ```vhdl
 generic map ( c_clkfreq => 1000 )         -- 100_000_000 yerine
-generic map ( c_baudrate => 10_000_000 )  -- 115_200 yerine (Ders 17)
+generic map ( c_baudrate => 10_000_000 )  -- 115_200 yerine (Bölüm 31.2)
 ```
 
-Hoca kendisi de yapıyor. Mantığı test etmek için gerçek hızlara gerek yok.
+Tasarımın yapısı aynı kalır; değişen, sayaç sınırları ve bunlardan türetilen değerlerdir. Küçük değer, türetilen sınırlar 1'den büyük kalacak biçimde seçilir (E.8); gerçek değere özgü sorunlar (sayaç genişliği, bölme yuvarlaması) bu simülasyonda görülmez.
 
-## Sinyal sürme ve örnekleme
+## E.4 Sinyal sürme ve örnekleme
 
 ```vhdl
-wait until falling_edge(clk);    -- düşen kenarda sür
+wait until falling_edge(clk);    -- düşen kenarda sürülür
 giris <= x"A3";
-wait until falling_edge(clk);    -- bir çevrim geçir
--- yükselen kenarda tasarım örnekledi, çıkış artık geçerli
+wait until falling_edge(clk);    -- bir çevrim geçer
+-- aradaki yükselen kenarda tasarım girişi örnekledi;
+-- tek çevrimlik tasarımda çıkış artık okunabilir
 ```
 
-Düşen kenarda sürüp yükselen kenarda örnekletmek setup/hold sorunlarından kaçınmanın en basit yolu.
+Girişler düşen kenarda değiştirildiğinde, tasarımın yükselen kenarda örneklediği değer kararlıdır ve dalga formunda hangi kenarın hangi değeri aldığı açıkça görülür.
 
-## Sonlandırma
+## E.5 Sonlandırma
 
 ```vhdl
 assert false report "SIM DONE" severity failure;
 ```
 
-Kaba ama seride hep bu kullanılıyor. Konsolda hata görürsün, normaldir.
+Seride kullanılan yöntem budur. Simülatör bunu hata olarak bildirir; `SIM DONE` iletisi görülüyorsa bu beklenen durumdur.
 
-Modern alternatif (VHDL-2008):
+VHDL-2008'de hata bildirmeden bitirmek için `std.env` paketi kullanılır:
 
 ```vhdl
 use std.env.all;
@@ -96,73 +97,77 @@ use std.env.all;
 finish;
 ```
 
-Testbench kendini sonlandırmıyorsa komut satırından durdur:
+Kendini sonlandırmayan bir testbench, GHDL'de süre sınırıyla durdurulur:
 
 ```bash
 ghdl -r --std=08 tb_x --stop-time=2ms
 ```
 
-Ders 15, 26 ve 37'nin testbench'leri böyle — `--stop-time` vermezsen sonsuza koşarlar.
+Saat sinyali sürekli değiştiği için, sonlandırma satırı ve süre sınırı olmayan bir simülasyon kendiliğinden bitmez.
 
-## Self-checking
+## E.6 Kendini denetleyen testbench
 
-Gözle dalga formuna bakmayı bırak, testbench doğrulasın:
+Sonuç dalga formunda gözle aranmak yerine testbench'e denetletilir (Bölüm 27.2):
 
 ```vhdl
 wait for 20 ns;
 assert cikis = beklenen
     report "HATA: toplama yanlis"
-    severity error;              -- error: durdurmaz, uyarı basar
+    severity error;
 ```
 
-`severity` seviyeleri: `note` < `warning` < `error` < `failure`. Sadece `failure` simülasyonu durdurur. Test devam etsin ve tüm hataları görsün istiyorsan `error` kullan.
+`severity` düzeyleri `note`, `warning`, `error` ve `failure`'dır. GHDL varsayılan ayarda yalnızca `failure` düzeyinde durur (`--assert-level` ile değiştirilebilir); bu yüzden `error` kullanılırsa test sürer ve bütün hatalar tek çalıştırmada görülür.
 
-## ⚠ El sıkışma tuzağı
+## E.7 ⚠ El sıkışma tuzağı
 
 ```vhdl
-wait until rising_edge(hazir_o);    -- TEHLİKELİ
+wait until rising_edge(hazir_o);    -- dikkat
 ```
 
-Sinyal sen beklemeye başlamadan **önce** gelip geçmişse sonsuza kadar beklersin. Ders 45'te bunu bizzat yaşadım.
+Sinyal, bekleme başlamadan **önce** yükselmişse bu satır o kenarı kaçırır. Sinyal yeniden yükselmezse process burada takılı kalır: saat işlemeyi sürdürür, ama test adımları ilerlemez; yeniden yükselirse satır sonraki işlemin kenarını yakalar (Bölüm 30.1). Beklemenin olası yükselişten önce başlaması gerekir.
 
-Tasarımın gecikmesi belliyse kenar bekleme, sabit sayıda çevrim bekle:
+Tasarımın gecikmesi biliniyorsa sabit sayıda çevrim beklenebilir:
 
 ```vhdl
 wait until falling_edge(clk);
-wait until falling_edge(clk);       -- 2 çevrim, deterministik
+wait until falling_edge(clk);       -- düşen kenardan başlandıysa 2 çevrim
 ```
 
-## Pulse üretme (Ders 14)
+## E.8 Tek çevrimlik darbe
 
 ```vhdl
 process (clk) begin
 if (rising_edge(clk)) then
-    tick <= '0';                    -- her çevrim koşulsuz sıfırla
+    tick <= '0';                    -- her çevrimde varsayılan değer
     if (sayac = c_limit-1) then
-        tick <= '1';                -- sadece bu çevrimde 1
+        sayac <= 0;
+        tick  <= '1';               -- yalnızca bu çevrimde 1
+    else
+        sayac <= sayac + 1;
     end if;
 end if;
 end process;
 ```
 
-`else` yazmaya gerek yok. Sinyal tam bir çevrim 1 kalır.
+`tick` için ayrıca `else` dalı yazmak gerekmez: aynı process'te sonra gelen atama öncekinin yerini alır. `c_limit` 1'den büyükken darbe tam bir çevrim sürer (Bölüm 29.4).
 
-## Kenar yakalama (Ders 12)
+## E.9 Kenar yakalama
 
 ```vhdl
-onceki <= simdiki;
-if (simdiki = '1' and onceki = '0') then
-    -- yükselen kenar, tek çevrim
+if (rising_edge(clk)) then
+    onceki <= simdiki;
+    if (simdiki = '1' and onceki = '0') then
+        -- yükselen kenar: bu koşul tek çevrim sağlanır
+    end if;
 end if;
 ```
 
-`rising_edge()` sadece saat sinyalleri için. Veri sinyalinin kenarını böyle yakalarsın.
+Tasarım kodunda `rising_edge()` yalnızca saat sinyalleri için kullanılır; veri sinyalinin kenarı böyle, saatle örneklenerek yakalanır (Bölüm 29.2). `simdiki` başka bir saat alanından ya da dışarıdan geliyorsa önce senkronizatörden geçirilir (Bölüm 37.1).
 
-## Dosyadan okuma (Ders 45)
+## E.10 Dosyadan okuma
 
 ```vhdl
 use std.textio.all;
-use IEEE.STD_LOGIC_TEXTIO.ALL;
 ...
 P_STIMULI : process
     variable L_RD : line;
@@ -173,31 +178,38 @@ P_STIMULI : process
 begin
     while not endfile(F_RD) loop
         readline (F_RD, L_RD);
-        hread    (L_RD, V_RD);      -- hex; read = ikilik/tamsayı
+        hread    (L_RD, V_RD);      -- onaltılık; read ikilik okur
         ...
         hwrite    (L_WR, cikis);
         writeline (F_WR, L_WR);
     end loop;
+    wait;                       -- yalnızca bu process durur; sonlandırma için E.5
 end process;
 ```
 
-VHDL-2008 gerekiyor (`hread` için). Göreli yol kullan, mutlak yol yazma.
+VHDL-2008'de `hread` ve `hwrite`, `std_logic_1164` paketinin içindedir; daha eski standartlarda `IEEE.STD_LOGIC_TEXTIO` paketi gerekir. Dosya yolu göreli yazılır; GHDL göreli yolu `ghdl -r` komutunun verildiği dizine göre çözer (Bölüm 30.1).
 
-## Zayıf yüksek — `'H'` (Ders 27)
+## E.11 Zayıf yüksek: `'H'`
 
-I2C gibi pull-up dirençli hatlarda:
+I2C gibi pull-up dirençli hatlarda boştaki hat zayıf 1 değerini alır (Bölüm 35.3):
 
 ```vhdl
-signal SDA : std_logic := 'H';       -- '1' değil
+signal SDA : std_logic := 'H';
+signal SCL : std_logic := 'H';
 ...
-wait until SCL = 'H';                -- '1' yazarsan asla gerçekleşmez
+SDA <= 'H';                          -- pull-up modeli: sürekli zayıf 1
+SCL <= 'H';                          -- SCL için de aynı model
+...
+wait until SCL = 'H';                -- hat yalnızca pull-up ile yükseliyorsa '1' koşulu sağlanmaz
 ```
 
-## Dalga formunda ne görürsen ne demek
+`to_x01(SCL) = '1'` karşılaştırması `'1'` ve `'H'` değerlerinin ikisini de kabul eder; hattı `'1'` ile süren bir sürücü olduğunda da çalışır.
 
-| Görüntü | Anlamı |
+## E.12 Dalga formundaki özel değerler
+
+| Görüntü | Olası anlamı |
 |---|---|
-| `'U'` | Sinyale hiç değer atanmamış — ilk değer ver |
-| `'X'` | Birden fazla sürücü çakışıyor — multiple driven net |
-| `'Z'` | Yüksek empedans — `inout` hatlarında normal |
-| `'H'` / `'L'` | Zayıf 1 / zayıf 0 — pull-up/pull-down |
+| `'U'` | Sinyale henüz değer atanmamış: ilk değer, sıfırlama ya da bağlantı eksik; ya da kaynağındaki bir `'U'` yayılıyor |
+| `'X'` | Sürücüler çelişiyor ya da girişteki bir belirsizlik yayılıyor |
+| `'Z'` | Yüksek empedans: sürücüler `'Z'` vererek hattı bırakmış; `inout` hatlarında olağandır |
+| `'H'` / `'L'` | Zayıf 1 / zayıf 0: pull-up ya da pull-down |
