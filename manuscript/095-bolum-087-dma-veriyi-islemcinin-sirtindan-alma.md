@@ -3,16 +3,11 @@
 Teorik bir ders; ekranda TRM ve blok şemalar var, kod yok. Ama anlattığı
 şey, kitabın Bölüm 79.4'ten beri biriken bir sorunun adını koyuyor.
 
-> **Seri hakkında bir not.** Ders 12 ile Ders 13 arasında bir yıl var
-> (Mayıs 2022 – Ocak 2023). Hoca aranın sebebini açıklıyor: iş
-> değişikliği (Bölüm 84.1'de sözü edilen YongaTek geçişi) ve TOBB
-> ETÜ'de verdiği mantıksal tasarım dersleri. Bu ara, Bölüm 85.2'de
-> `.xsa` dosyasında bulduğum sürüm sıçramasını da açıklıyor: 2020.1
-> ile başlayan seri, aradan sonra 2021.1 ile devam etmiş.
+> **Seri hakkında bir not.** Seriye bu dersten önce ara verilmiş, araç sürümü 2020.1'den 2021.1'e geçmiştir (Bölüm 85.2).
 
 ## 87.1 Sorun: bin iterasyonluk `for` döngüsü
 
-Hocanın kurduğu senaryo: RAM'dan 1000 veri alıp bir çevre birimine
+Hocanın kurduğu senaryo: RAM'dan 1.000 veri alıp bir çevre birimine
 yazmak. C'de bunu yazmanın doğal yolu bir döngüdür:
 
 ```c
@@ -20,9 +15,9 @@ for (int i = 0; i < 1000; i++)
     Xil_Out32(PERIPH_ADDR, buffer[i]);
 ```
 
-İşlemci bu döngü boyunca kilitlenir. Kesme işleyemez, hesap yapamaz,
-başka hiçbir faydalı iş göremez. Sadece veri taşır — ki bu, bir
-işlemcinin yapabileceği en değersiz iştir.
+Burada `buffer` 32 bitlik sözcüklerden oluşan bir dizidir; `PERIPH_ADDR` çevre biriminin veri yazmacıdır, bu yüzden her turda aynı adrese yazılır.
+
+Çekirdek bu iş boyunca meşgul kalır: araya giren kesmeleri işleyebilir, ama ana akış döngü bitene kadar başka iş yapamaz. Yalnızca veri taşır; büyük veri blokları için bu, işlemci zamanının verimsiz bir kullanımıdır.
 
 Bu, Bölüm 79.4'teki yoklama sorununun kardeşi. Orada işlemci **bekleyerek**
 boşa harcanıyordu; burada **taşıyarak**. İkisinin de çözümü aynı fikirde:
@@ -30,181 +25,109 @@ işi işlemcinin dışına çıkarmak.
 
 ## 87.2 DMA'nın fikri
 
-DMA (Direct Memory Access) araya konan bir yardımcı işlemcidir. Alışveriş
+DMA (Direct Memory Access, doğrudan bellek erişimi), verinin işlemci tek tek taşımadan aktarılmasıdır; bu işi DMA denetleyicisi adlı özel bir donanım birimi yapar. Alışveriş
 şöyle değişir:
 
 | | `for` döngüsü | DMA |
 |---|---|---|
-| İşlemcinin verdiği komut | 1000 ayrı yazma | "Şu adresten şu kadar veriyi şuraya taşı" |
-| İşlemci bu sırada | Kilitli | Serbest, başka iş yapıyor |
-| Bitiş bildirimi | Döngü bitince | **Kesme (interrupt)** |
+| İşlemcinin verdiği komut | 1.000 ayrı okuma ve yazma | "Şu adresten şu kadar veriyi şuraya taşı" |
+| İşlemci bu sırada | Taşımayla meşgul | Serbest, başka iş yapabilir |
+| Bitiş bildirimi | Döngü bitince | **Kesme (interrupt)** ya da durum yoklaması |
 
-Son satır önemli. DMA işi bitirince işlemciye kesme gönderir. Bölüm 76.4'teki depo taramasında `IRQ_F2P` portunun sekiz yerde kullanıldığını
-görmüştük — o kullanımların çoğu tam olarak bu bildirim içindir.
+DMA işi bitirince işlemciye kesme gönderebilir. Kesmenin yolu DMA'nın yerine bağlıdır: PS'deki DMA denetleyicisinin (PS DMAC, Bölüm 87.5) kesmesi PS içinde doğrudan kesme denetleyicisine (GIC) gider; PL'deki bir DMA IP'sinin, örneğin Bölüm 89'daki AXI CDMA'nın, kesmesi ise `IRQ_F2P` portu üzerinden gelir.
 
 Yani Bölüm 79.4'te "profesyonel projelerde kesme kullanılmalı" diye
 bırakılan konu ile bu ders aynı yere çıkıyor: işlemciyi meşgul etmemek.
 
 ## 87.3 Zynq'te dört yol
 
-Hoca PS'den PL'ye veri aktarmanın dört yöntemini sıralıyor:
+Hoca, Zynq'te PS, PL ve bellek arasında veri aktarmanın dört yöntemini sıralıyor:
 
 | Yöntem | Nerede | Kullanım alanı |
 |---|---|---|
 | **CPU programmed I/O** (AXI4-Lite) | İşlemcinin kendisi | Ayar ve kontrol |
 | **PS DMAC** | PS içinde, sert blok | Orta ölçekli aktarım |
-| **AXI CDMA** | PL içinde, IP olarak | Bellekten belleğe |
-| **AXI HP portu + AXI DMA / VDMA** | PL içinden doğrudan DDR'ye | Video, Ethernet, yüksek hız |
+| **AXI CDMA** (Central DMA) | PL içinde, IP olarak | Bellekten belleğe |
+| **AXI HP portu + AXI DMA / VDMA** (Video DMA) | PL içinden doğrudan DDR'ye | Video, Ethernet, yüksek hız |
 
-Bu liste kitabın önceki bölümleriyle birebir örtüşüyor. Birincisi Bölüm 79 ve 8'de kullanıldı. İkincisi Bölüm 76.2'de sayılan sekiz kanallı DMA
-denetleyicisi. Dördüncüsü Bölüm 76.4'teki HP portları — depo taramasında
-`S_AXI_HP0`'ın sekiz yerde kullanıldığını görmüştük.
+Bu yöntemlerin bir kısmı önceki bölümlerde geçti. Birincisi Bölüm 79 ve 81'de kullanıldı. İkincisi Bölüm 76.2'de sayılan sekiz kanallı DMA denetleyicisidir. Üçüncüsü, AXI CDMA, Bölüm 89'da ele alınacak. Dördüncüsü Bölüm 76.4'teki HP portlarına dayanır; depoda `S_AXI_HP0` yalnızca Bölüm 89'un tasarımında kullanılır. Orada HP portuna bağlanan IP, dördüncü satırdaki AXI DMA/VDMA değil, AXI CDMA'dır. İkisini ayıran HP portu değildir: AXI CDMA bellek eşlemeli iki adres arasında, AXI DMA ve VDMA ise bellek ile AXI4-Stream arayüzlü bir IP arasında veri taşır.
 
 ## 87.4 Rakamların büyüklük mertebesi
 
-Video, birinci yöntem için **25 MB/s** gibi bir kapasite veriyor. Bu tek
-sayı bağlamsız kaldığında pek bir şey söylemiyor; merdivenin tamamını
-kurmak için kalan basamakları hesapladım.
+Video, birinci yöntem için Xilinx belgelerine dayanan kaba bir tahmin olarak **25 MB/s** veriyor. Bu tek sayı bağlamsız kaldığında pek bir şey söylemiyor; karşılaştırma için öbür basamaklar aşağıda hesaplanmış ya da belgelerden aktarılmıştır.
 
-**Üst basamak — DDR'nin kendisi.** ZedBoard'un DDR yapılandırması depodaki
-Tcl'de duruyor:
+**Üst basamak — DDR'nin kendisi.** ZedBoard'un DDR yapılandırması, depodaki `ders14` klasörünün Tcl betiğinde duruyor:
 
 ```
 CONFIG.PCW_UIPARAM_DDR_FREQ_MHZ {525}
 CONFIG.PCW_UIPARAM_DDR_PARTNO  {MT41K128M16 JT-125}
-CONFIG.PCW_DDR_RAM_HIGHADDR    {0x1FFFFFFF}
 ```
 
-525 MHz DDR saati, çift veri hızı, 32 bit veri yolu:
+525 MHz DDR saati, çift veri hızı, 32 bit veri yolu (kartta 16 bitlik iki yonga yan yana bağlıdır; parça adındaki `M16` tek yonganın genişliğidir):
 
 ```
 525 MHz × 2 × 4 bayt = 4.200 MB/s
 ```
 
-(Üçüncü satır ayrıca 512 MB'ı **dördüncü** kez doğruluyor:
-`0x1FFF_FFFF` üst adres.)
-
-**Alt basamak — AXI4-Lite.** Bölüm 82.3'te kendi simülasyonumla bir
-AXI4-Lite işleminin **3 saat çevrimi** sürdüğünü ölçmüştüm. 100 MHz'de:
+**Alt basamak — AXI4-Lite.** Bölüm 82.3'teki IP'de bir AXI4-Lite işleminin, RTL koduna göre **3 saat çevrimi** sürmesi beklenir. 100 MHz'de:
 
 ```
 4 bayt / 30 ns = 133 MB/s
 ```
 
-Bu, IP sınırındaki **teorik üst sınır**. Videonun verdiği 25 MB/s bunun
-%19'u. Aradaki fark nereden geliyor? İşlemcinin her aktarım için buyruk çözmesi, AXI Interconnect'in gecikmesi, PS'nin iç ara bağlantısı ve —en
-önemlisi— işlemcinin bu işlemleri boru hattına sokamaması. Yani 25 MB/s
-protokolün değil, **yöntemin** sınırı.
+Bu, işlemler arada boş çevrim olmadan art arda gelirse Bölüm 82.3'teki IP'nin 100 MHz'de ulaşması beklenen değerdir; AXI4-Lite protokolünün genel tavanı değildir. Videonun verdiği 25 MB/s bunun
+%19'u. Fark; döngünün buyruk yükünden, ara bağlantı gecikmelerinden ve çevre birimi adreslerine (ARM'da 'Device' ya da 'Strongly-ordered' türü bellek bölgesi) erişimlerin sırayla yapılmasından kaynaklanabilir: işlemci her erişimin tamamlanmasını beklemek zorunda kalabilir.
 
-**Orta basamaklar — HP portu.** Bölüm 76.4'te HP portlarının 64 bit
-olduğunu belgelemiştim. 100 MHz'de teorik tavan 800 MB/s. Xilinx'in
-kendi ölçümünde (ZC702 kartında, HD video trafiğiyle) dört HP portunun
-her biri **376 MB/s** sürdürülebilir aktarım sağlamış, toplam 1.510
-MB/s — ve bu, DDR bant genişliğinin %35'i olarak raporlanmış. O
-orandan geriye hesaplayınca DDR'nin 4.314 MB/s olduğu çıkıyor; benim
-ZedBoard için hesapladığım 4.200 MB/s ile aynı mertebede. İki bağımsız
-yoldan aynı sayıya varılıyor.
+**Orta basamaklar — HP portu.** Bölüm 76.4'te tanıtılan HP portları 32 ya da 64 bit olarak yapılandırılabilir; burada 64 bit alınmıştır. Bu genişlikte ve 100 MHz'de yön başına kuramsal tavan 800 MB/s'dir; saat yükseltilirse bu değer artar. Xilinx'in eğitim belgesi ZC702 için DDR'nin kuramsal tavanını 4.264 MB/s olarak verir (1.066 milyon aktarım/s × 4 bayt). Aynı belgedeki örnekte dört HP portunun her birinden sıkıştırılmamış 1080p60 video için **376 MB/s** istenmiş ve bu hız sürdürülmüştür; belgenin verdiği toplam 1.510 MB/s, bu tavanın yaklaşık %35'idir. Aynı belgenin zorlama testinde dört HP portu, okuma ve yazma birlikte, toplam 3.254 MB/s'ye (aynı kuramsal tavanın %76'sı) ulaşmıştır. ZedBoard için hesaplanan 4.200 MB/s ayrı bir kartın, aynı türden kuramsal tepe değeridir.
 
-Merdiven şöyle:
+Basamaklar aşağıdaki tabloda toplanmıştır. İlk iki satır ayrı yöntemler değildir; ikisi de AXI4-Lite üzerinden programlı G/Ç yoludur: 25 MB/s işlemcinin yürüttüğü aktarımın bütünü için kaba tahmin, 133 MB/s ise yalnızca Bölüm 82.3'teki IP'nin arayüzü için beklenen değerdir.
 
 | Basamak | MB/s | Kaynak |
 |---|---|---|
-| CPU programmed I/O | ~25 | video |
-| AXI4-Lite teorik tavanı | 133 | Bölüm 82.3 simülasyonundan hesaplandı |
-| HP portu (biri, sürdürülebilir) | ~376 | Xilinx ZC702 ölçümü |
-| HP portu (biri, teorik) | 800 | 64 bit × 100 MHz |
-| DDR toplam | ~4.200 | ZedBoard Tcl'inden hesaplandı |
+| CPU programmed I/O | ~25 | video (kaba tahmin) |
+| AXI4-Lite (Bölüm 82.3'teki IP, işlem başına 3 çevrim, 100 MHz) | 133 | RTL koduna göre beklenen |
+| HP portu (biri, istenen ve sürdürülen video trafiği) | ~376 | Xilinx ZC702 eğitim belgesi |
+| HP portu (biri, kuramsal, yön başına, 100 MHz'de) | 800 | 64 bit × 100 MHz |
+| DDR (kuramsal tepe) | ~4.200 | ZedBoard betiğinden hesaplandı |
 
-En alttan en üste **170 kat**. Dersin bütün mesajı bu tabloda:
-veriyolu seçimi bir üslup tercihi değil, iki mertebe farkı.
+CPU programmed I/O için verilen kaba tahmin (~25 MB/s) ile DDR'nin kuramsal tepe değeri (~4.200 MB/s) arasında yaklaşık **170 kat** vardır. Bu, bir yöntemden öbürüne geçince elde edilecek hızlanma değildir; biri bir yöntem tahmini, öbürü belleğin üst sınırıdır. Yine de aktarım yolunun seçiminin başarımı belirgin biçimde etkileyebileceğini gösterir.
 
 > Bu rakamlar farklı kaynaklardan ve farklı koşullardan geliyor;
-> birbirine karşı ölçülmüş bir dizi değil. Ders 14 ve 15'te aynı kart
-> üzerinde, aynı yöntemle alınmış gerçek ölçümler gelecek.
+> birbirine karşı ölçülmüş bir dizi değil.
+> PS DMAC ve AXI CDMA için burada değer verilmemiştir; Bölüm 88 ve 89'da ikisi için de aynı kartta ve aynı yöntemle alınmış, videodan aktarılan ölçümler yer alır.
 
 ## 87.5 PS DMAC nedir?
 
-Bölüm 76.2'de DS190'dan "8 kanallı DMA denetleyicisi, dördü PL'ye
-ayrılmış" diye almıştım. Bu birimin kimliği ARM'ın **PrimeCell PL330**
-DMA denetleyicisi — yani Bölüm 82.1'de anlatılan AMBA ailesinin bir
-üyesi. Cortex-A9 gibi o da ARM tasarımı, Xilinx'in silikona gömdüğü bir
+Bölüm 76.2'de DS190'dan aktarıldığı gibi PS'deki DMA denetleyicisi 8 kanallıdır ve bunların dördü PL'ye ayrılmıştır. Bu birim, ARM'ın **PrimeCell DMA-330 (PL330)** çekirdeğidir: Bölüm 82.1'de anlatılan AMBA belirtimlerine uyumlu, AXI arayüzlü bir ARM IP'si. Cortex-A9 gibi o da ARM tasarımı, Xilinx'in silikona gömdüğü bir
 sert blok.
 
-Sekiz kanalın dördünün PL'ye ayrılmış olması, PL'deki bir IP'nin PS
-DMAC'den aktarım isteyebilmesi anlamına geliyor. Ders 14'ün konusu tam
-olarak bu.
+PL'deki bir IP, PS DMAC'den aktarımı, denetleyicinin PL'ye açılan dört çevre birimi istek arayüzü (peripheral request interface) üzerinden isteyebilir. Bölüm 88'de ise bu yol kullanılmaz; orada aktarımı işlemci başlatır ve veri bellekten belleğe taşınır.
 
 ## 87.6 Scatter-gather
 
 Videoda geçen kavram. Basit bir DMA aktarımı tek bir bitişik blok taşır:
-"şuradan şuraya, bu kadar bayt". Gerçek sistemlerde veri genellikle
-bitişik değildir — bellekte dağınık parçalar halinde durur.
+"şuradan şuraya, bu kadar bayt". Gerçek sistemlerde veri her zaman bitişik değildir; bellekte dağınık parçalar halinde durabilir.
 
 Scatter-gather, DMA'ya tek bir aktarım yerine bir **tanımlayıcı
-(descriptor) listesi** vermeyi sağlar. Her tanımlayıcı bir kaynak, bir
-hedef ve bir uzunluk taşır; DMA listeyi baştan sona kendi işler.
+(descriptor) listesi** vermeyi sağlar. Bellekten belleğe aktarımda her tanımlayıcı bir kaynak, bir hedef ve bir uzunluk taşır; DMA listeyi baştan sona kendi işler.
 İşlemci listeyi bir kez kurar ve sonuna kadar karışmaz.
 
-Ağ paketleri ve video kareleri için vazgeçilmezdir: bir paketin başlığı
-bir yerde, gövdesi başka yerde olabilir; scatter-gather ikisini tek
-aktarımda birleştirir.
+Özellikle ağ paketlerinde yararlıdır: bir paketin başlığı bir yerde, gövdesi başka yerde olabilir; scatter-gather ikisini ek bir kopyalama yapmadan tek bir tanımlayıcı listesiyle taşır.
 
 ## 87.7 Hocanın sektörel uyarısı
 
-Bu derste teknik olmayan ama serinin en dikkat çekici yorumlarından biri
-geliyor. Hoca sektörde "millî işlemci", "kendi işlemcimizi yapalım"
-türü söylemlerin yalnızca CPU odaklı olmasını eleştiriyor: işlemci,
-bellek ve I/O olmadan tek başına hiçbir işe yaramayan bir yapıdır.
-Dünya yarı iletken cirosunun dörtte birinin bellek pazarından geldiğini
-hatırlatarak, donanım mühendislerinin işlemci kadar bellek ve veriyolu
-mimarilerine de hakim olması gerektiğini savunuyor.
+Hoca, "millî işlemci" söyleminin yalnızca CPU'ya odaklanmasını eleştirir: bellek ve G/Ç olmadan işlemci tek başına işe yaramaz. Bellek pazarının yarı iletken cirosundaki büyük payına da dikkat çekerek donanım mühendisinin bellek ve veriyolu mimarilerine de hâkim olması gerektiğini savunur.
 
-Ciro payı rakamı hocanın verdiği bir sayı; bellek pazarının payı
-yıldan yıla ciddi biçimde dalgalandığı için burada bir doğrulama
-yapılmadı. Ama argümanın teknik omurgası bu kitabın kendi bulgularıyla
-destekleniyor: Bölüm 87.4'teki merdivende işlemcinin doğrudan yaptığı
-aktarım en alt basamakta. İşlemciyi hızlandırmak o tabloyu değiştirmez;
-değiştiren şey veriyolu ve bellek mimarisidir.
+Bölüm 87.4'teki tablo bu görüşle uyumludur: yalnızca işlemciyi hızlandırmak, veriyolu ve bellek kaynaklı sınırları tek başına ortadan kaldırmaya genellikle yetmez; veriyolu ve bellek mimarisi de belirleyicidir.
 
-Aynı fikrin bu kitaptaki diğer izleri: Bölüm 77'de işlemcisiz bir tasarım
-aynı işi 10 nanosaniyede yapıyordu, Bölüm 79'daki işlemcili sürüm
-mikrosaniyelerde. Bölüm 81.8'de "en iyi yöntem yok, işe bağlı" demiştik.
+Yöntem seçiminin sonucu etkilediği bu kitapta daha önce de görülmüştü: Bölüm 77'deki işlemcisiz tasarım en çok bir saat çevriminde (10 ns) yanıt verir; Bölüm 79'daki işlemcili sürüm için kaba tahmin birkaç yüz nanosaniye düzeyindedir (Bölüm 79.6). Bölüm 81.8'de belirtildiği gibi en iyi yöntem yoktur; seçim işe bağlıdır.
 
 ## 87.8 Sıradaki: ölçüm
 
-Hoca önümüzdeki derslerde bu yöntemleri tek tek Vivado'da uygulayıp
-**hız ölçümü** yapacaklarını söylüyor.
+Hoca sonraki derslerde bu yöntemlerin Vivado'da uygulanıp **hız ölçümü** yapılacağını söylüyor; Bölüm 88 PS DMAC'yi, Bölüm 89 AXI CDMA'yı ele alır.
 
-Ölçüm düzeneği Bölüm 86.4'te zaten bulunmuştu: linker script'teki
-`.mba_ocm_section` ve `.mba_bram_section` bölümleri, aynı tamponu üç
-farklı fiziksel belleğe yerleştirmek için. Depoda `ders14` (PS DMA) ve
-`ders15` (AXI CDMA) klasörleri hazır bekliyor.
+Ölçüm düzeneği Bölüm 86.4'te tanıtılmıştı: özel bir linker bölümü (section) belirtilmeyen tampon varsayılan olarak DDR'de durur; linker script'teki `.mba_ocm_section` ve `.mba_bram_section` adlı section'larla OCM'ye ya da BRAM'a da yerleştirilebilir. Böylece aynı tampon üç farklı bellekte denenebilir. Bu section'lar Bölüm 88'in tasarımında kullanılır; Bölüm 89'un kodu OCM ve BRAM için sabit adresler kullanır. Depoda `ders14` (PS DMA, Bölüm 88) ve `ders15` (AXI CDMA, Bölüm 89) klasörleri hazır bekliyor.
 
-Bölüm 76.5'teki uyarıyı üçüncü kez tekrarlamak gerekiyor: o ölçümler
-`Xil_DCacheDisable()` ile, veri önbelleği kapalıyken alınacak.
-Yöntemleri birbiriyle karşılaştırmak için geçerli olacaklar; mutlak
-sistem başarımı olarak değil.
+Bölüm 76.5'teki uyarı burada da geçerlidir: ölçümler `Xil_DCacheDisable()` ile, veri önbelleği kapalıyken alınır. Bu ölçümler yöntemleri yalnızca bu koşulda karşılaştırır; önbellek açıkken hem mutlak değerler hem de yöntemler arasındaki oranlar değişebilir.
 
----
-
-## Bölüm 87 kaynak notu
-
-- **87.1, 87.2** — ○ Videoya özgü. Bölüm 79.4'le kurulan bağ bana ait.
-- **87.3** — ○ Videoya özgü (dört yöntem listesi) + ◐/✔ önceki
-  bölümlerin doğrulanmış bulgularıyla eşleştirildi.
-- **87.4** — **Karma; her satırın kaynağı tabloda.** 25 MB/s videodan,
-  doğrulanmadı. 133 MB/s Bölüm 82.3'teki kendi simülasyon ölçümümden
-  hesaplandı. DDR 4.200 MB/s `ders16/system.tcl`'deki
-  `PCW_UIPARAM_DDR_FREQ_MHZ {525}` ve 32 bit veri yolundan hesaplandı.
-  376 MB/s ve 1.510 MB/s Xilinx'in kendi ZC702 ölçümünden (Embedded
-  Design Tutorials); o ölçüm **başka bir kart** üzerinde yapılmış,
-  ZedBoard değil.
-- **87.5** — ◐ Belgeden doğrulandı. Sekiz kanal / dördü PL'ye ayrılmış
-  bilgisi DS190'dan (Bölüm 76.2); PS DMAC'nin ARM PrimeCell PL330 olduğu
-  bağımsız kaynaktan.
-- **87.6** — ○ Videoya özgü (kavram). Ayrıntılı açıklama benim eklemem.
-- **87.7** — ○ Videoya özgü. **Ciro payı rakamı doğrulanmadı**; bellek
-  pazarının payı yıllara göre büyük dalgalanma gösterdiği için tek bir
-  sayı olarak aktarılmadı. Argümanın kitabın kendi bulgularıyla
-  desteklenmesi benim değerlendirmem.
-- **87.8** — ○ Videoya özgü + ✔ Bölüm 86.4'teki linker script bulgusu.
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 13. dersine dayanır. ◐ Belgeden ya da betikten doğrulandı: PS DMA denetleyicisinin kimliği (UG585) ve kanal yapısı (DS190), ZedBoard DDR saat ayarı (depodaki `ders14` klasörünün betiği) ve veri yolu genişliği (ZedBoard Hardware User's Guide), ZC702 bant genişliği değerleri (Xilinx Embedded Design Tutorials). ○ Videoya özgü: dört yöntem listesi, 25 MB/s tahmini (videoda Xilinx belgelerine dayandırılır), sektöre ilişkin değerlendirme.*
