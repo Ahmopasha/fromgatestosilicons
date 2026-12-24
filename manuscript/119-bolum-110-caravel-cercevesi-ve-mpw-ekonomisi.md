@@ -1,13 +1,11 @@
 # Bölüm 110 — Caravel çerçevesi ve MPW ekonomisi
 
-Ders 13 GDS dosyasını üretti. Ders 14 şunu söylüyor: o dosya tek başına
-fabrikaya gönderilemez. Bu bölüm eksik halkayı — Caravel'i — anlatıyor
+Bölüm 109'da GDS dosyasının üretimi anlatıldı. O dosya tek başına fabrikaya gönderilemez. Bu bölüm eksik halkayı — Caravel'i — anlatıyor
 ve kitabın Bölüm 96'da bıraktığı Open MPW konusunu tamamlıyor.
 
 ## 110.1 Neden GDS tek başına yetmez ○
 
-Hocanın gerekçesi doğru. Bölüm 109.4'te ürettiğimiz
-`results/signoff/<tasarım>.gds` yalnızca çekirdek. Fabrikaya gidebilmesi
+Derste verilen gerekçe şudur: Bölüm 109.4'te anlatılan `results/signoff/<tasarım>.gds` yalnızca çekirdeği içerir. Fabrikaya gidebilmesi
 için etrafında olması gerekenler:
 
 - **I/O pad'leri** — dış dünyaya bağlantı, tel bağlama (bonding) alanları
@@ -15,12 +13,13 @@ için etrafında olması gerekenler:
 - **Güç pad'leri ve besleme yapıları**
 - **Paketleme için gereken çerçeve**
 
-Bunlar analog tasarım bilgisi isteyen, standart hücre kütüphanesiyle
-yapılamayan yapılar. Caravel bu çerçeveyi hazır veriyor.
+Bu yapılar standart hücre kütüphanesinde bulunmaz; özel I/O hücreleri ve ayrı bir yerleşim çalışması gerektirir. Caravel bu çerçeveyi hazır veriyor.
 
 ## 110.2 Caravel'in yapısı ✔
 
-Depodan doğruladığım boyutlar (`efabless/caravel`,
+Caravel çipi, dışta I/O halkasından ve içte `caravel_core` bloğundan oluşur; `caravel_core` içinde yönetim SoC'u ile kullanıcı tasarımına ayrılan `user_project_wrapper` alanı bulunur.
+
+Depodan doğrulanan boyutlar (`efabless/caravel`,
 `openlane/chip_dimensions.txt` ve `openlane/caravel_core/config.tcl`):
 
 | Blok | Boyut | Alan |
@@ -36,29 +35,28 @@ Kaynak: `caravel_user_project/openlane/user_project_wrapper/config.json`:
 "DIE_AREA": "0 0 2920 3520"
 ```
 
-**Videodaki "10 mm² kullanıcı alanı" birebir doğrulandı** ✔ — gerçek
-değer 10,28 mm².
+**Videodaki "10 mm² kullanıcı alanı" depoyla uyumlu** ✔ — yuvarlanmış bir değer; hesaplanan alan 10,28 mm².
 
-Ölçek duygusu için: Bölüm 102.5'te ölçtüğüm I2C tasarımı 7.126 µm²,
-yani **0,007 mm².** Kullanıcı alanının yaklaşık binde yedisi. Caravel'in
-sunduğu yer, bu seride tasarlanan devrenin bin katından fazlası.
+Ölçek duygusu için: Bölüm 102.5'teki I2C tasarımının sentez sonrası hücre alanı 7.126 µm², yani **0,007 mm².** Kullanıcı alanının yaklaşık on binde yedisi (≈ %0,07). Caravel'in sunduğu yer, bu hücre alanının yaklaşık 1.440 katı.
 
-Çipin geri kalanı (18,61 − 10,28 = 8,33 mm²) yönetim SoC'u, I/O
-halkası ve çevresel yapılara ait.
+Çipin tamamı ile kullanıcı alanı arasındaki fark 18,61 − 10,28 = 8,33 mm²'dir; yönetim SoC'u, I/O halkası, çevresel yapılar ve aradaki boşluklar bu farkın içindedir.
 
 ## 110.3 Kullanıcı alanının dış dünyayla arayüzü ✔
 
-`verilog/rtl/__user_project_wrapper.v` port listesinden birebir:
+`efabless/caravel` deposundaki `verilog/rtl/__user_project_wrapper.v` port listesindeki başlıca sinyaller (besleme uçları dışında):
 
-| Arayüz | Genişlik | Ne için |
+| Arayüz | Sinyaller | Ne için |
 |---|---|---|
+| Saat ve sıfırlama | `wb_clk_i`, `wb_rst_i`, `user_clock2` | Wishbone saati ve sıfırlaması; bağımsız kullanıcı saati |
 | Wishbone slave | `wbs_adr_i[31:0]`, `wbs_dat_i[31:0]`, `wbs_dat_o[31:0]`, `wbs_sel_i[3:0]`, `wbs_stb_i`, `wbs_cyc_i`, `wbs_we_i`, `wbs_ack_o` | Yönetim işlemcisinin kullanıcı tasarımına yazmaç erişimi |
-| Logic Analyzer | `la_data_in[127:0]`, `la_data_out[127:0]`, `la_oenb[127:0]` | **128 prob** — çip içi hata ayıklama |
+| Logic Analyzer (LA) | `la_data_in[127:0]`, `la_data_out[127:0]`, `la_oenb[127:0]` | **128 prob** — çip içi hata ayıklama |
 | GPIO | `io_in`, `io_out`, `io_oeb`, her biri `[37:0]` | **38 pin** — dış dünya |
-| Analog | `analog_io[28:0]` | 29 analog hat |
+| Analog | `analog_io[28:0]` | 29 analog hat; ek pin değil, GPIO pad'lerinin bir bölümüne (GPIO 7–35) doğrudan bağlantı |
 | Kesme | `user_irq[2:0]` | 3 kullanıcı kesmesi |
 
-**"38 GPIO" doğrulandı** ✔ — `verilog/rtl/defines.v`:
+Adlardaki in/out kullanıcı tasarımına göredir; `io_oeb` etkin-düşük çıkış iznidir (0 iken pad çıkış olarak sürülür), `la_oenb` da etkin-düşüktür: bit 0 iken yönetim SoC'u ilgili `la_data_in` hattını sürer (bkz. Bölüm 111.3).
+
+**"38 GPIO" doğrulandı** ✔ — aynı depodaki `verilog/rtl/defines.v`:
 
 ```verilog
 `define MPRJ_IO_PADS_1 19   /* user1 tarafındaki GPIO sayısı */
@@ -66,23 +64,20 @@ halkası ve çevresel yapılara ait.
 `define MPRJ_IO_PADS (`MPRJ_IO_PADS_1 + `MPRJ_IO_PADS_2)
 ```
 
-19 + 19 = 38, çipin iki yanına eşit dağıtılmış.
+19 + 19 = 38; GPIO'lar iki gruba (user1 ve user2) eşit bölünmüş.
 
-Videoda sayı verilmeden geçilen Logic Analyzer probları **128 adet** —
-kullanıcı tasarımının içindeki herhangi bir sinyali yazılımdan okumaya
-veya sürmeye yarıyor. Fiziksel bir çipte oscilloscope tutulamayacağı
-düşünülürse bu, hata ayıklamanın tek yolu.
+Videoda sayı verilmeden geçilen Logic Analyzer probları **128 adet** — tasarımcının RTL'de LA hatlarına (`la_data_in` / `la_data_out`) bağladığı sinyalleri yönetim işlemcisinin yazılımından okumaya veya sürmeye yarıyor; hangi sinyallerin bağlanacağı üretimden önce belirlenir. Üretilmiş çipte iç düğümlere osiloskopla doğrudan erişilemediği için, GPIO ve Wishbone üzerinden yapılan gözlemin yanında LA hatları da önemli bir hata ayıklama aracıdır.
 
 ## 110.4 Management SoC ✔ ○
 
-Videoda anlatılan yapı depodan kısmen doğrulanıyor:
+Yönetim SoC'unun gerçeklemesi ayrı bir depodadır (`efabless/caravel_mgmt_soc_litex`). Aşağıdaki tablo, videoda anlatılan özellikleri ve bunların bu depo ile `caravel` deposundaki dayanaklarını gösterir:
 
 | İddia | Durum |
 |---|---|
-| RISC-V tabanlı yönetim işlemcisi | ✔ README: "RISC-V based SoC ... timers, uart, gpio" |
-| ~2 KB RAM | ◐ `defines.v`: `RAM_BLOCKS 1`, `DFFRAM_WSIZE 4` — tek DFFRAM bloğu |
-| ROM yok, SPI Flash'tan boot | ○ Depoda `spi/` dizini ve `buff_flash_clkrst.v` var, tutarlı |
-| UART, SPI, Wishbone | ✔ |
+| RISC-V tabanlı yönetim işlemcisi | ✔ README: "RISC-V based SoC ... timers, uart, gpio"; çekirdek VexRiscv (`caravel_mgmt_soc_litex`) |
+| ~2 KB RAM | ✔ `mgmt_core.v`: 1 KB + 512 bayt DFFRAM, toplam 1,5 KB; videoda ~2 KB deniyor ○ |
+| ROM yok, SPI Flash'tan boot | ○ videoda anlatılıyor |
+| UART, SPI, Wishbone | ◐ UART: yukarıdaki README alıntısı; Wishbone: 110.3'teki `wbs_*` portları; SPI: videoya göre |
 
 `defines.v`'de dikkat çeken bir satır daha var:
 
@@ -91,17 +86,11 @@ Videoda anlatılan yapı depodan kısmen doğrulanıyor:
 `define USE_CUSTOM_DFFRAM
 ```
 
-OpenRAM seçeneği yorum satırına alınmış; kullanılan bellek **DFFRAM**,
-yani flip-flop'lardan kurulu bellek. Bölüm 95.7'deki tartışma tam olarak
-buraya bağlanıyor: 6T SRAM bit hücresi on kat daha verimli olduğu halde
-Caravel yönetim SoC'unda flip-flop tabanlı bellek kullanılıyor. Sebebi
-büyük olasılıkla küçük kapasitede (2 KB) OpenRAM makrosunun sabit çevre
-devre maliyetinin kazancı yemesi — Bölüm 95.7'de ölçtüğüm %89–92'lik
-çevre devre payı.
+`caravel` deposundaki `defines.v`, OpenRAM seçeneğini yorum satırına alıp **DFFRAM** seçeneğini, yani SRAM bit hücresi yerine standart hücrelerden (flip-flop ya da latch) kurulan belleği etkinleştiriyor. Tek portlu 6T SRAM bit hücresi, yalnızca saklama hücreleri karşılaştırıldığında bir flip-flop hücresinden yaklaşık on kat küçük olduğu halde (Bölüm 95.7) `defines.v` standart hücre tabanlı belleği seçiyor. Depoda bu seçimin gerekçesi belirtilmiyor; olası bir neden, küçük kapasitede OpenRAM makrosunun çevre devre payının yüksek olmasıdır (bkz. Bölüm 95.7'deki %89–92'lik pay).
 
-## 110.5 MPW ekonomisi ○
+## 110.5 MPW ekonomisi ◐ ○
 
-Videodaki rakamlar:
+chipIgnite, efabless'in ücretli MPW programıydı; Open MPW ise Bölüm 96'da anlatılan ücretsiz programdı. Videodaki rakamlar:
 
 | Değer | Video |
 |---|---|
@@ -110,60 +99,27 @@ Videodaki rakamlar:
 | Wafer başına proje | ~40 ○ |
 | Açık kaynak Open MPW | 0 USD ○ |
 
-Bu rakamları bağımsız doğrulayamadım; ama ChipFoundry'nin bugünkü
-chipIgnite SSS sayfası da benzer bir yapı tarif ediyor (bir Caravel
-değerlendirme kartı, gönderimden teslime yaklaşık beş ay).
+Tablodaki bütün değerler videoya ve videonun çekildiği döneme aittir (○); efabless'in kapanması nedeniyle (bkz. 110.6) güncel fiyat ya da seçenek olarak okunmamalıdır. ChipFoundry sitesine göre Aralık 2026 itibarıyla ücret tapeout başına 14.950 USD'dir; karşılığında 100 QFN (bir çip paketi türü) örnek ve bir değerlendirme kartı verilir. Güncel bilgi için chipfoundry.io'ya bakılmalıdır.
 
-Bölüm 96'da bıraktığım MPW mantığı burada tamamlanıyor: bir wafer'ın
-maliyeti tek tasarım için karşılanamaz, çok sayıda küçük tasarım aynı
-wafer'a yerleştirilerek maliyet paylaşılır. Caravel bu paylaşımı
-standartlaştıran şey — herkes aynı çerçeveyi kullandığı için
-fabrikasyon tarafı tek bir tasarımla uğraşıyor.
+Bölüm 96'da başlanan MPW mantığı burada tamamlanıyor. Maske seti ve wafer üretiminin sabit maliyeti, az sayıda çip isteyen tek bir tasarım için çok yüksektir; MPW'de çok sayıda küçük tasarım aynı maske setini ve wafer'ı paylaşarak bu maliyeti bölüşür. Caravel bu paylaşımı standartlaştıran şey — Caravel çerçevesini kullanan projelerde çip boyutu ve pad yerleşimi aynıdır; projeden projeye esas olarak kullanıcı alanının içeriği değişir.
 
 ## 110.6 Önemli güncelleme: efabless kapandı ✔
 
-**Bu kitabın okuyucusuna verilmesi gereken en kritik bilgi.** Ders 14'ün
-çekilmesinden yaklaşık bir yıl sonra:
+Efabless, finansman sorunu nedeniyle faaliyetlerini durdurduğunu Mart 2025'in başında duyurdu. O sırada, küçük tasarımları ortak bir çipte toplayan ve üretimini o dönemde efabless üzerinden yürüten Tiny Tapeout projesinin TT08 üretim turu paketlenmeyi bekliyordu, TT09 ise SkyWater'daydı. ChipFoundry adıyla faaliyet gösteren Umbralogic Technologies LLC, Eylül 2025'te efabless'in varlıklarını 15 patent ve 3 patent başvurusuyla birlikte satın aldı.
 
-Efabless, Series B turunu kapatamadığını duyurarak faaliyetlerini durdurdu ve ekibini işten çıkardı. Şirketin CEO'su Mike Wishart, fon turunu tamamlayamadıklarını ve bu nedenle operasyonların ikinci bir duyuruya kadar durdurulduğunu belirtti. Kapanma **Mart 2025**'te gerçekleşti.
-
-Kapanmanın anında etkisi büyük oldu: Tiny Tapeout gibi efabless altyapısına dayanan projeler belirsizliğe düştü. TT08 paketleme aşamasında, TT09 ise hâlâ SkyWater fabrikasında bekliyordu; bu iki koşuda sırasıyla 135 ve 369 proje bulunuyordu.
-
-Ancak hikâye burada bitmiyor. Eylül 2025'te ChipFoundry adıyla faaliyet gösteren Umbralogic Technologies LLC, efabless'in fikri mülkiyet ve teknoloji varlıklarını — 15 tescilli patent ve 3 başvuru dahil — satın aldığını duyurdu.
-
-Bugünkü durum:
+Aralık 2026 itibarıyla durum (bilgi değişebilir; güncel durum için chipfoundry.io):
 
 | Konu | Durum |
 |---|---|
-| Caravel deposu | Yaşıyor. `chipfoundry/caravel` olarak sürdürülüyor; `efabless/caravel` de erişilebilir |
-| chipIgnite programı | ChipFoundry altında devam ediyor |
-| Shuttle takvimi | Seyrekleşti: 2025'te iki, 2026'da üç shuttle — efabless dönemindeki üç aylık düzenin yerine |
-| Yeni seçenekler | Caravel Mini (36 GPIO, ~2 mm² kullanıcı alanı) ve Frigate (Hazard3 RISC-V çekirdekli yeni nesil platform) |
-| Kullanıcı alanı | Değişmedi — ChipFoundry da tasarımların 10 mm²'lik Caravel kullanıcı alanına sığmasını şart koşuyor |
-| Tiny Tapeout | ChipFoundry shuttle'larıyla devam ediyor |
+| Hizmet sağlayıcı | ChipFoundry (Umbralogic Technologies LLC) |
+| Ücret | Tapeout başına 14.950 USD |
+| Teslim | 100 QFN örnek ve değerlendirme kartı |
+| Duyurulan tapeout tarihleri | 7 Aralık 2026 (dolu), 19 Mayıs 2027, 22 Eylül 2027 |
 
-**Kitabın okuyucusuna tavsiyesi:** Ders 14–16'daki teknik içerik
-geçerliliğini koruyor — Caravel mimarisi, `user_project_wrapper`
-arayüzü, 38 GPIO, 128 LA probu, 10 mm² alan hiçbiri değişmedi. Değişen
-şey **hizmet sağlayıcı ve takvim.** Videolardaki efabless bağlantıları
-ve fiyatlar güncel değil; başvuru yapacak biri ChipFoundry tarafına
-bakmalı.
+**Kitabın okuyucusuna tavsiyesi:** Bu bölümdeki mimari değerler incelenen `efabless/caravel` ve `efabless/caravel_user_project` depolarına aittir. Bu değerler ve Bölüm 111–112'deki teknik içerik, Caravel'i öğrenmek için geçerliliğini korur. Başvurudan önce güncel arayüz, alan, fiyat ve takvim koşulları chipfoundry.io'dan kontrol edilmelidir. Bu bölümde değiştiği belirtilen kalemler: **hizmet sağlayıcı, fiyat, teslim kapsamı ve takvim.** Videolardaki efabless bağlantıları ve fiyatlar güncel değil.
 
-Bir de daha genel bir ders var. Bölüm 94.1'de açık kaynak yığının üç
-ayağını saymıştım: RTL, EDA, PDK. Üçü de açık kaynak olduğu için
-yaşamaya devam ediyor — Caravel, OpenLane ve SKY130 bugün de erişilebilir.
-**Kırılgan olan dördüncü ayaktı: üretim hizmeti.** O ticari bir şirkete
-bağlıydı ve şirket düşünce hizmet de durdu. Açık kaynak donanım
-ekosisteminin en zayıf halkasının nerede olduğunu bundan iyi gösteren
-bir örnek yok.
+Bir de daha genel bir ders var. Bölüm 94.1'de açık kaynak yığının üç ayağı sayılmıştı: RTL, EDA, PDK. Üçü de açık kaynak olduğu için erişilebilir kaldı: Caravel, OpenLane ve SKY130. **Kırılgan olan dördüncü ayaktı: üretim hizmeti.** O ticari bir şirkete bağlıydı; şirket kapanınca hizmet kesintiye uğradı ve daha sonra başka bir şirket (ChipFoundry) altında yeniden sunulmaya başladı. Bu olay, açık kaynak RTL, EDA ve PDK erişilebilir kalsa bile üretim hizmetinin ticari bir sağlayıcıya bağlı olduğunu gösteriyor.
 
-## 110.7 Bu bölümde neyi üretemedim ◐
+## 110.7 Bu bölümün sınırları ◐
 
-Caravel akışı OpenLane, Docker ve tam PDK gerektiriyor; bu ortamda
-çalıştıramadım. Doğrulamalar `efabless/caravel` ve
-`efabless/caravel_user_project` depolarının kaynak dosyaları ile
-web araştırması üzerinden yapıldı.
-
-Video zaten terminal veya kod içermiyor; bu bölümde asıl kazanç,
-videoda söylenen mimari rakamların depodan birebir doğrulanabilmesi
-oldu.
+Caravel akışı çalıştırılmadı. Boyut, arayüz, işlemci ve bellek bilgileri `efabless/caravel`, `efabless/caravel_user_project` ve `efabless/caravel_mgmt_soc_litex` depolarının kaynak dosyalarına (`main` dalı, Aralık 2026) dayanır. Fiyat ve adet bilgileri ile yönetim SoC'una ilişkin bazı ayrıntılar videoya özgüdür. Efabless'in kapanışına ve varlık devrine ilişkin bilgiler Tiny Tapeout'un "Efabless shuts down" duyurusuna (tinytapeout.com, Mart 2025) ve ChipFoundry'nin 3 Eylül 2025 tarihli basın duyurusuna (GlobeNewswire) dayanır. Güncel hizmet bilgileri ChipFoundry sitesinden (Aralık 2026) alınmıştır ve değişebilir.
