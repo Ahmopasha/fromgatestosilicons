@@ -73,7 +73,7 @@ klonlandı, testbench'ler çalıştırıldı, ölçümler yeniden yapıldı. Her
 düzeyde doğrulandığı `✔`, `◐` ve `○` işaretleriyle gösterilir; anlamları kitabın
 "Yöntem ve Kaynaklar" bölümünde.
 
-**Bulunan hatalar.** Kaynak materyalde bulunan 62 hata ve tutarsızlık gizlenmedi,
+**Bulunan hatalar.** Kaynak materyalde bulunan 38 hata ve tutarsızlık gizlenmedi,
 kaynağı ve doğrusuyla birlikte **Ek C**'de listelendi.
 
 **Terimler.** Kavramın yerleşik Türkçesi varsa Türkçe (yazmaç, buyruk, boru hattı),

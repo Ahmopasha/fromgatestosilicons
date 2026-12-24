@@ -18,4 +18,4 @@ uzanan çip akışı anlatılır.
 | Ek | 12 |
 | Kaynak video | 132 |
 | Video eşlemesi kayıtlı bölüm | 108 / 112 |
-| Bulunan hata ve tutarsızlık | 62 yapılı kayıt (Ek C; ayrıca 19 alt bölümlük dizin) |
+| Bulunan hata ve tutarsızlık | 38 kayıt (Ek C; ayrıca 15 alt bölümlük dizin) |

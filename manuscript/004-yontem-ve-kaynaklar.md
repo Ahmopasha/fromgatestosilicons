@@ -632,7 +632,7 @@ Serinin omurgası doğrusal bir RTL2GDS akışıdır (Ders 5–13); ilk dört vi
 
 Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar verilmiştir:
 
-- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 38 madde)
+- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 24 kayıt)
 - **Ek J** — `config` değişken referansı, aşama aşama
 - **Ek K** — komut referansı ve dosya yolları
 - **Ek L** — kitap hazırlanırken alınan ölçümler ve başvuru değerleri

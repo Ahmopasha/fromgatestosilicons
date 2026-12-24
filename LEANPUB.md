@@ -20,7 +20,7 @@ Kitabın ayırt edici yanı doğrulama disiplinidir. Ekranda geçen kod,
 mümkün olan her yerde bulunup çalıştırıldı; depolar klonlandı,
 testbench'ler çalıştırıldı, ölçümler yeniden yapıldı. Her iddianın hangi
 düzeyde doğrulandığı üç işaretle gösteriliyor. Kaynak materyalde bulunan
-62 tutarsızlık gizlenmedi, ayrı bir ekte kataloglandı.
+38 hata ve tutarsızlık gizlenmedi, ayrı bir ekte kataloglandı.
 
 112 bölüm, 12 ek, 590 sayfa. Ücretsizdir.
 

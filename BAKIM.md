@@ -34,7 +34,8 @@ bölünmeleri yok; onlara yapılan atıflar bölüm aralığına çevrildi.
 - 386 Türkçe ekin tamamı doğru (Bölüm N'de/da/te/ta)
 - 124 iç bağlantı çalışıyor, kırık yok
 - PDF'te sıfır eksik karakter
-- Ek C: 62 kayıt, kaynağına göre 4 gruba ayrılmış
+- Ek C: 38 kayıt; video özetlerindeki hatalar ve kitabın kendi eski hataları çıkarıldı
+  (25 Aralık 2026)
 - Olgusal düzeltmeler: Kilby 1958, DRAM tazeleme, RV32I sürüm ayrımı,
   C veri tipleri, MicroBlaze, FPGA sabit donanım
 

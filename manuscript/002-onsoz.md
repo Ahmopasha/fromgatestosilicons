@@ -23,7 +23,7 @@ Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verildi. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
-**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üretici dokümanlarında bu sürüm itibarıyla toplam 62 hata ve tutarsızlık bulundu. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
+**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 38 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
 listelendi.
 Bu bir eleştiri listesi değil; materyali kullanacak bir sonraki kişi için var.
 
