@@ -93,10 +93,14 @@ verildiği için `FP_CORE_UTIL 45` satırının etkisi yoktur.
 die fazlasıyla geniş.
 
 Videodaki I2C tasarımında ise `FP_CORE_UTIL 45` ve `FP_ASPECT_RATIO 1`
-kullanılıyor ○ — kareye yakın bir çekirdek, %45 doluluk hedefi. Tasarımın
-`relative` kipte olduğu varsayılırsa bu iki değer alanı gerçekten
-belirler ◐. OpenLane varsayılanı 50; yani hoca varsayılandan biraz daha
-bol bırakmış.
+kullanılıyor ○ — kareye yakın bir çekirdek, %45 doluluk hedefi. OpenLane
+varsayılanı 50; yani hoca varsayılandan biraz daha bol bırakmış.
+Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırması
+(`designs/i2c_master_top/config.tcl`, Ocak 2024) aynı iki değeri taşır,
+ama kipi `absolute`, `DIE_AREA`'sı 300 × 300 µm'dir; bir üstteki
+`relative` satırı yoruma alınmıştır ✔. Yoruma alınmış bu satır, önceki
+bir çalışmada alanın doluluk hedefinden hesaplandığını düşündürüyor;
+videodaki çalışmanın hangi kipte olduğu buradan kesinleşmez ◐.
 
 ## 104.4 "33 pin" — birebir doğrulandı ✔ ○
 
@@ -180,6 +184,12 @@ bağlanacağı yere bakan kenarına konur; başka bir blokla haberleşen
 pinler o bloğa bakan kenara, dış dünyaya çıkacak pinler çipin ilgili IO
 tarafına bakan kenara. Bu üç desen `arst_i` portunu kapsamaz; dosyada onun için ayrıca
 bir satır gerekir.
+
+Hocanın `mbaykenar/openlane-designs` deposundaki I2C `pin_order.cfg`
+dosyası farklı bir düzen kullanır ve pinleri tek tek sayar ✔: `scl_*`,
+WISHBONE denetim pinleri ve kesme çıkışı kuzeyde; saat, reset'ler
+(`arst_i` dahil), adres ve `sda_*` güneyde; `wb_dat_o` doğuda, `wb_dat_i`
+batıdadır.
 
 ## 104.6 Tap ve decap hücreleri ✔
 
@@ -296,6 +306,12 @@ gerekiyor (kenar ~126 µm). İki değer aynı mertebededir, ama yaklaşık
 olabilir ya da ölçülen uzaklık pitch olmayabilir; floorplan log'u olmadan
 ayırt edilemez ◐.
 
+Depodaki I2C yapılandırması (104.3) bu ölçümü açıklamaz: 300 × 300 µm'lik
+kalıpta çekirdek genişliği yaklaşık 289 µm'dir, bu değer VOFFSET + VPITCH
+toplamından (169,92 µm) büyüktür ve otomatik ayar devreye girmez; dosya
+PDN aralıklarını da değiştirmez. Videodaki 35,07 µm bu yüzden daha küçük
+bir çekirdekle yapılmış başka bir çalışmaya ait görünüyor ◐.
+
 > **Pratik sonuç**
 > `FP_PDN_AUTO_ADJUST` açıkken çekirdek varsayılan pitch için küçükse,
 > strap pitch ve offset değerleri PDK varsayılanı değil, OpenLane'in
@@ -309,11 +325,11 @@ ayırt edilemez ◐.
 
 Videoda PDK'nin 5 metal katmanı olduğu, ancak tasarımda üst sınırın
 `met4` yapıldığı söyleniyor ○. İlki PDK belgesinde doğrulandı; ikincisiyle
-aynı ayar hocanın deposundaki picorv32 yapılandırmasında da var:
+aynı ayar hocanın depolarındaki picorv32 ve I2C yapılandırmalarında da var:
 
 - Beş katman: PDK belgeleri süreç yığınını "5 levels of metal (`p` —
   penta)" diye tanımlıyor (Bölüm 95.2, `docs/rules/background.rst`).
-- Hocanın deposundaki `config.tcl` (picorv32):
+- Hocanın `config.tcl` dosyaları (picorv32 ve I2C):
   `set ::env(RT_MAX_LAYER) "met4"`.
 
 `met5` aynı zamanda PDN'nin üst katmanıdır (`FP_PDN_UPPER_LAYER`).
@@ -326,7 +342,10 @@ yönlendirmesi için bu sınır gereklidir; yoksa makronun met5 sinyal
 yolları bu hatlarla kısa devre yapabilir. `RT_MAX_LAYER` yalnızca sinyal
 yönlendirmesini sınırlar; makronun kendi güç hatlarının katmanını PDN
 ayarları belirler. Hocanın
-dosyasında sınırın neden met4 seçildiği belirtilmemiştir. Ayrıntısı ve katman
+yapılandırma dosyalarında sınırın neden met4 seçildiği belirtilmemiştir;
+`mbaykenar/openlane-designs` deposunun README dosyası, değişken
+tanımlanmadığında IR düşümü adımının hata verdiğini ve SKY130 için `met4`
+yazılması gerektiğini not eder. Ayrıntısı ve katman
 paylaşımı tablosu Bölüm 107.4'te.
 
 ## 104.9 GUI'de neden hiçbir kapı görünmüyor ○ ✔
@@ -345,8 +364,8 @@ konusudur.
 
 Bu bölümde OpenROAD akışı çalıştırılmadı. Bilgiler OpenLane ve
 OpenROAD kaynak koduna, OpenLane belgesine, `open_pdks`
-yapılandırmasına, PDK belgelerine, hocanın deposundaki yapılandırma
-dosyasına ve tasarımın Verilog koduna dayanır; 104.7'deki hücre alanı
+yapılandırmasına, PDK belgelerine, hocanın depolarındaki yapılandırma
+dosyalarına ve tasarımın Verilog koduna dayanır; 104.7'deki hücre alanı
 kitap hazırlanırken Yosys 0.33 ile alınmıştır (Bölüm 102.5). Videodan
 gelen değerler ○ ile işaretlidir. 104.7'deki yaklaşık 140 µm'lik
 çekirdek genişliği bir çıkarımdır; `init_floorplan` log'undaki

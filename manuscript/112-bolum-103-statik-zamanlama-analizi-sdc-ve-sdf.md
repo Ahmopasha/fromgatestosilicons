@@ -108,6 +108,13 @@ bilinçli bir sadeleştirme olabilir, ama etkisi büyük: STA yalnızca
 register-to-register yollarını denetler; giriş ve çıkışlardaki olası
 ihlaller raporda görünmez.
 
+Videoda kullanılan I2C tasarımının `mbaykenar/openlane-designs`
+deposundaki SDC dosyası da aynı iki satırdan oluşur, ama periyodu 10
+ns'dir; aynı tasarımın `config.tcl` dosyasında `CLOCK_PERIOD` ise 100
+ns'dir. `BASE_SDC_FILE` tanımlı olduğundan STA 100 ns'yi değil, SDC'deki
+10 ns'yi kullanır (Bölüm 100.6). İki değer birlikte güncellenmelidir;
+yoksa sentez ile STA farklı hedeflere göre çalışır.
+
 `base.sdc` kullanıldığında geçerli olan ilgili varsayılanlar (OpenLane
 2023.09.21, `configuration/synthesis.tcl`):
 

@@ -575,9 +575,12 @@ Bu kısım dört ayrı kaynak katmanından derleniyor. Aynı sürüm ve aynı ya
    yakın sürüm etiketine `git checkout` edilerek okunur. Her ders için kullanılan etiket ilgili bölümlerin metninde ve kaynak notlarında yazılıdır (ör. `2022.06.11_01.51.35`, `2022.07.14_01.36.48`). Bir yol, bir
    değişken adı veya bir varsayılan değer söz konusuysa incelenen etiket için belirleyici kaynak budur.
    İncelenen etiket videoda kullanılan sürümle aynı olmayabilir; bu yüzden sonuç o etiketin davranışı olarak verilir.
-2. **Hocanın kendi deposu** — `mbaykenar/apis_anatolia` içindeki
+2. **Hocanın kendi depoları** — `mbaykenar/apis_anatolia` içindeki
    `OPEN_SOURCE_ASIC_DESIGN/rtl/` klasörü (10 dosya: `picorv32.v` ve alt
-   modülleri, `config.tcl`, `picorv32.sdc`, `pin_order.cfg`, `counter.v`).
+   modülleri, `config.tcl`, `picorv32.sdc`, `pin_order.cfg`, `counter.v`);
+   `mbaykenar/openlane-designs` (aralarında derslerdeki I2C tasarımının da
+   bulunduğu OpenLane tasarımları ve sık görülen hataların listesi);
+   `mbaykenar/caravel-test` (I2C makrosunun Caravel yapılandırması).
 3. **Birinci elden dokümantasyon** — SkyWater PDK, efabless Caravel,
    OpenROAD ve Yosys belgeleri.
 4. **Video kaydı ve transkripti** — [Çip Tasarımı Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn50933bLMsXUxmsQMSdaIjEMRcB)
@@ -590,9 +593,12 @@ Bu sıralama OpenLane'e ilişkin iddialar için geçerlidir; PDK ve Caravel'e il
 Devre Tasarımı, VHDL ile FPGA Programlama, Bilgisayar Mimarisi, Zynq SoC)
 derste yazılan kodun önemli bir bölümü depoda duruyordu ve derlenip çalıştırılarak doğrulanabiliyordu; bunun istisnaları vardı (ör. Kısım II'nin Vivado gerektiren dersleri, Kısım III'ün işlemci bölümleri, Kısım IV'ün block design'ları ile C kodu). Her kısmın tam doğrulama kapsamı kendi yerinde verilir (Kısım II için Bölüm 24; bu bölümde Kısım III 0.7 ve Kısım IV 0.2–0.3). Burada durum tersine dönüyor. Serinin Ders 5'ten
 itibaren üzerinde çalıştığı tasarım OpenCores'un `i2c_master_top`
-modülü, Ders 4'ünki yine OpenCores'un FPU'su — ikisi de depoda yok.
-Depodaki `picorv32` projesi ise hocanın seriye paralel yürüttüğü ayrı bir
-çalışma. Dolayısıyla **derslerde gösterilen sayısal sonuçlar hocanın deposundaki kodla doğrulanamıyor; videodan aktarılan sayılar ○ ile işaretlenir.** Bu kısımda doğrulama işareti bu yüzden diğer
+modülü, Ders 4'ünki yine OpenCores'un FPU'su — ikisi de ders deposunda
+(`apis_anatolia`) yok. Oradaki `picorv32` projesi hocanın seriye paralel
+yürüttüğü ayrı bir çalışma. I2C tasarımının kaynağı ve yapılandırması
+hocanın sonradan açtığı `openlane-designs` ve `caravel-test` depolarında
+bulunuyor; ama bu dosyalar derslerdeki her çalışmanın ayarını taşımaz ve
+çalışma çıktılarını içermez. Dolayısıyla **derslerde gösterilen sayısal sonuçlar hocanın depolarındaki dosyalarla doğrulanamıyor; videodan aktarılan sayılar ○ ile işaretlenir.** Bu kısımda doğrulama işareti bu yüzden diğer
 kısımlardan daha kritik.
 
 ## 0.2 Doğrulama seviyeleri

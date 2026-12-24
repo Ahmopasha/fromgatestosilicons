@@ -107,7 +107,11 @@ set ::env(QUIT_ON_LINTER_ERRORS) 1
 
 Depodaki bu dosya picorv32 projesine aittir ve 2 Ocak 2024 tarihlidir;
 `QUIT_ON_LINTER_ERRORS` burada 1'dir. Videoda 0 yapılan ayar I2C
-projesine aittir, bu yüzden bu dosyada görülmez.
+projesine aittir. O projenin hocanın sonradan açtığı iki depodaki
+yapılandırmaları farklıdır: `mbaykenar/caravel-test` içindekinde
+(`openlane/i2c_master_top/config.json`) değer 0,
+`mbaykenar/openlane-designs` içindekinde
+(`designs/i2c_master_top/config.tcl`) 1'dir.
 
 ## 101.4 Log dosyası ✔
 
@@ -178,7 +182,11 @@ Kullanılan sürüm: OpenCores SVN rev 76 ile eşitlenmiş hal
 işaretlemeleri hâlâ duruyor; deponun `master` dalında ise 19 Ekim 2013
 tarihli "remove time delay annotations" commit'iyle temizlenmişler.
 Videoda bu gecikmelere ilişkin hatalar görüldüğüne göre hocanın kullandığı
-dosyalar bu temizliği içermiyor. `<= #1`, atanan değerin simülasyonda bir
+dosyalar bu temizliği içermiyor. Hocanın Ocak 2024'te açtığı
+`mbaykenar/openlane-designs` deposundaki I2C kaynakları da bunu
+doğruluyor: iki kontrolcü dosyası bu revizyonla birebir aynıdır; üst
+modüle yalnızca koşullu güç pinleri (`USE_POWER_PINS`) eklenmiş, iki
+`include` satırı yoruma alınmıştır. `<= #1`, atanan değerin simülasyonda bir
 zaman birimi sonra görünmesini sağlar; Verilog'da geçerli bir yazımdır,
 ama sentezde karşılığı yoktur (Bölüm 101.8).
 
