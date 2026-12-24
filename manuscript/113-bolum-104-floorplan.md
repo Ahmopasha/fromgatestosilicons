@@ -252,9 +252,14 @@ PDK'nin verdiği PDN sabitleri:
 | `FP_PDN_CORE_RING_VWIDTH` / `HWIDTH` | **1,6 µm** |
 | `FP_PDN_VSPACING` / `HSPACING` | 1,7 µm |
 | `FP_PDN_VPITCH` / `FP_PDN_HPITCH` | 153,6 µm / 153,18 µm (OpenLane belgesi, `pdk_configuration.md`) |
-| `FP_PDN_RAILS_LAYER` | met1 |
-| `FP_PDN_LOWER_LAYER` | met4 |
-| `FP_PDN_UPPER_LAYER` | met5 |
+| `FP_PDN_RAIL_LAYER` | met1 |
+| `FP_PDN_VERTICAL_LAYER` | met4 |
+| `FP_PDN_HORIZONTAL_LAYER` | met5 |
+
+Son üç ad, open_pdks `dd7771c` sürümündeki adlardır; eski sürümlerde
+sırasıyla `FP_PDN_RAILS_LAYER`, `FP_PDN_LOWER_LAYER` ve
+`FP_PDN_UPPER_LAYER` diye geçer. OpenLane `2023.09.21` eski adları da
+kabul eder.
 
 Videoda core ring genişliği olarak ölçülen 1,6 µm ○, PDK'nin hem halka
 (`FP_PDN_CORE_RING_VWIDTH`) hem strap (`FP_PDN_VWIDTH`) genişliğiyle
@@ -332,7 +337,7 @@ aynı ayar hocanın depolarındaki picorv32 ve I2C yapılandırmalarında da var
 - Hocanın `config.tcl` dosyaları (picorv32 ve I2C):
   `set ::env(RT_MAX_LAYER) "met4"`.
 
-`met5` aynı zamanda PDN'nin üst katmanıdır (`FP_PDN_UPPER_LAYER`).
+`met5` aynı zamanda PDN'nin üst katmanıdır (`FP_PDN_HORIZONTAL_LAYER`).
 Yönlendirmenin `met4` ile sınırlanması tek başına üretilen bir blok için
 **zorunlu değil** — PDK'nin varsayılanı `RT_MAX_LAYER` = met5'tir, yani
 sinyaller normalde beş katmanı da kullanabilir. Blok, üst düzeyinde met5

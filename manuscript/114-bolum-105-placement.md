@@ -163,7 +163,7 @@ Bir kitaplığın olağan standart hücreleri **aynı yükseklikte** (Bölüm 95
 ve genişlikleri site adımının (0,46 µm) katları. Bu yüzden satırlara
 hizalanabiliyorlar.
 
-Satırlar floorplan'da site ölçüsüne göre kurulur; met1 güç rayları (`FP_PDN_RAILS_LAYER`, Bölüm 104.7) bu satırların üst ve alt kenarlarını izler.
+Satırlar floorplan'da site ölçüsüne göre kurulur; met1 güç rayları (`FP_PDN_RAIL_LAYER`, Bölüm 104.7) bu satırların üst ve alt kenarlarını izler.
 Her hücrenin `VPWR` ve
 `VGND` pinleri satırın üst ve alt kenarına denk geliyor; hücre satıra
 oturduğu anda beslemeye bağlanmış oluyor.
