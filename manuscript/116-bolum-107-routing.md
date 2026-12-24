@@ -1,21 +1,21 @@
 # Bölüm 107 — Routing
 
 Hücreler yerinde, saat ağacı kuruldu. Routing bu parçaları metal
-yollarla birbirine bağlıyor — akışın hem en uzun süren hem de en çok
-şey ters gidebilen aşaması.
+yollarla birbirine bağlıyor; derste akışın en uzun süren aşaması olarak
+anlatılır.
 
 ## 107.1 `run_routing` sekiz adım ✔
 
 Videoda global ve detaylı yönlendirme diye iki aşama anlatılıyor. Doğru,
 ama `run_routing` bunlardan ibaret değil
-(`scripts/tcl_commands/routing.tcl`, satır 394):
+(OpenLane 2023.09.21, `scripts/tcl_commands/routing.tcl`, satır 394):
 
 ```tcl
 proc run_routing {args} {
-    run_resizer_design_routing      ;# 1. global öncesi tasarım eniyilemesi
-    run_resizer_timing_routing      ;# 2. global öncesi zamanlama eniyilemesi
-    io_diode_insertion              ;# 3. anten diyotları (DIODE_ON_PORTS)
-    heuristic_diode_insertion       ;#    (RUN_HEURISTIC_DIODE_INSERTION)
+    run_resizer_design_routing      ;# 1. global öncesi tasarım eniyilemesi (GLB_RESIZER_* değişkenlerine bağlı)
+    run_resizer_timing_routing      ;# 2. global öncesi zamanlama eniyilemesi (GLB_RESIZER_* değişkenlerine bağlı)
+    io_diode_insertion              ;# 3. anten diyotları (DIODE_ON_PORTS), varsayılanda kapalı
+    heuristic_diode_insertion       ;#    (RUN_HEURISTIC_DIODE_INSERTION), varsayılanda kapalı
     add_route_obs                   ;# 4. yönlendirme engelleri
     global_routing                  ;# 5. FastRoute
     ins_fill_cells                  ;# 6. dolgu hücreleri (RUN_FILL_INSERTION)
@@ -27,17 +27,22 @@ proc run_routing {args} {
 
 İki nokta dikkat çekici:
 
-- **Anten diyotları burada ekleniyor,** sign-off'ta değil. Ders 12'de
-  anten ihlali konusu geldiğinde bu önemli olacak: ihlallerin çoğu
-  routing sırasında zaten onarılıyor (`GRT_REPAIR_ANTENNAS`, varsayılan 1).
+- **Anten önlemleri sign-off'a (üretim öncesi son denetimler, Bölüm 108)
+  bırakılmaz, routing sırasında alınır.** Anten ihlali, bir transistör kapısına bağlı metal alanının kapı alanına oranının PDK'deki sınırı aşmasıdır; üretim sırasında bu metalde biriken yük kapıya zarar verebilir.
+  Ayrıntısı Bölüm 108.6'dadır.
+  `io_diode_insertion` ve `heuristic_diode_insertion` varsayılanda
+  çalışmaz (`DIODE_ON_PORTS` "none", `RUN_HEURISTIC_DIODE_INSERTION` 0).
+  Varsayılanda etkin olan, global yönlendirmedeki anten onarımıdır (`GRT_REPAIR_ANTENNAS`, 1); bu adım diyotu baştan her yere değil, yalnızca ihlal saptanan ağlara ekler.
+  İhlaller routing sırasında böylece onarılmaya çalışılır; kalanlar sign-off'taki anten denetiminde raporlanır.
 - **Dolgu hücreleri global ile detaylı yönlendirme arasına giriyor.**
-  Bölüm 105.8'de LEF'ten baktığım `fill_1` hücreleri (`CLASS CORE SPACER`)
-  tam bu adımda yerleşiyor.
+  Bölüm 105.8'de LEF tanımı incelenen `fill_1` gibi dolgu hücreleri
+  (`FILL_CELL`) ve decap hücreleri (`DECAP_CELL`) bu adımda
+  yerleştirilir.
 
 ## 107.2 İki router: FastRoute ve TritonRoute ✔
 
 Videoda söylenen araç adları doğrulandı
-(`configuration/routing.tcl`):
+(OpenLane 2023.09.21, `configuration/routing.tcl`):
 
 ```tcl
 set ::env(GLOBAL_ROUTER)   fastroute
@@ -48,25 +53,30 @@ set ::env(DETAILED_ROUTER) tritonroute
 hangi bölgeden geçeceğini planlıyor, detaylı router o planı gerçek metal
 geometrisine çeviriyor ve DRC kurallarına uyduruyor.
 
-İlgili varsayılanlar:
+İlgili varsayılanlar (OpenLane 2023.09.21):
 
-| Değişken | Varsayılan | Hocanın değeri | İşlevi |
+| Değişken | Varsayılan | Hocanın değeri (picorv32) | İşlevi |
 |---|---|---|---|
-| `GRT_ADJUSTMENT` | 0,3 | — | Yönlendirme kapasitesini %30 azaltarak pay bırakır |
-| `GRT_OVERFLOW_ITERS` | 50 | — | Global router'ın taşma giderme denemesi |
+| `GRT_ADJUSTMENT` | 0,3 | — | Genel kapasite azaltması (%30); katman bazlı değer verilmişse o geçerlidir (107.3) |
+| `GRT_OVERFLOW_ITERS` | 50 | — | Global router'ın taşma (yönlendirme tıkanıklığı, Bölüm 105.4) giderme turu üst sınırı |
 | `GRT_ALLOW_CONGESTION` | **0** | **1** | Tıkanıklığa rağmen devam et |
 | `DRT_OPT_ITERS` | **64** | **20** | Detaylı router'ın eniyileme turu üst sınırı |
-| `ROUTING_CORES` | 2 | 4 | Paralel iş parçacığı |
-| `GRT_ANT_ITERS` | 15 | — | Anten onarım turu |
+| `ROUTING_CORES` | 2 | 4 | Detaylı yönlendirmede iş parçacığı sayısı |
+| `GRT_ANT_ITERS` | 15 | — | Anten onarım turu üst sınırı |
 
-Hocanın `DRT_OPT_ITERS`'ı 64'ten 20'ye çekmesi süreyi kısaltıyor, ama
-karşılığı var: TritonRoute 20 turda sıfıra inemezse ihlallerle
-duruyor. Videoda dört turda sıfıra inildiği için sorun çıkmamış.
+Hocanın değerleri `mbaykenar/apis_anatolia` deposundaki picorv32 yapılandırmasından (`OPEN_SOURCE_ASIC_DESIGN/rtl/config.tcl`) alınmıştır; `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında bunlardan yalnızca `DRT_OPT_ITERS` farklıdır (10). Tablodaki "—" işareti, değişkenin picorv32 yapılandırmasında ayarlanmadığını, yani varsayılanın geçerli olduğunu gösterir.
+
+`ROUTING_CORES`, ortamda daha önce tanımlanmamışsa 2 olarak atanır.
+
+`DRT_OPT_ITERS` sınırının 64'ten 20'ye çekilmesi yalnızca en kötü
+durumdaki süreyi sınırlar; karşılığında, ihlaller 20 turda bitmezse
+TritonRoute ihlallerle durur.
+Videoda dört turda sıfıra inildiği için ne picorv32 yapılandırmasındaki 20 ne de I2C yapılandırmasındaki 10 sınırına ulaşılmıştır.
 
 ## 107.3 Metal katman yönleri — birebir doğrulandı ✔
 
 Videoda GUI'de met2'nin dikey, met3'ün yatay yollar çektiği gösteriliyor.
-Bu, PDK'nin teknoloji LEF dosyasında sabit:
+Bu yön tercihi PDK'nin teknoloji LEF dosyasında tanımlıdır:
 
 | Katman | Tercih edilen yön |
 |---|---|
@@ -81,57 +91,59 @@ Kaynak: `sky130_fd_sc_hd/tech/sky130_fd_sc_hd.tlef`, `DIRECTION`
 alanları.
 
 Videodaki gözlem birebir tutuyor ✔. Katmanların dönüşümlü yön alması
-standart bir yaklaşım: bir yolun yön değiştirmesi gerektiğinde via ile
-komşu katmana atlıyor. Bu yüzden yoğun bir tasarımda via sayısı hızla
-artıyor.
+standart bir yaklaşım: bir yolun yön değiştirmesi gerektiğinde genellikle
+via ile komşu katmana geçilir. Bu yüzden yön değiştiren her yol ek via gerektirebilir.
 
-Bir de sky130'a özgü bir ayrıntı var: **`li1` (local interconnect)** de
-bir yönlendirme katmanı, met1'in altında. Ama PDK onu pratikte kapatıyor:
+Bir de sky130'da dikkat edilmesi gereken bir ayrıntı var: **`li1` (local interconnect)** de
+bir yönlendirme katmanı, met1'in altında. Ama PDK'nin iki ayarı onu
+sinyal yönlendirmesine pratikte kapatıyor. İlki kapasite azaltmasıdır
+(`sky130/openlane/config.tcl`, OpenLane 2023.09.21'in sabitlediği
+open_pdks `dd7771c`):
 
 ```tcl
-set ::env(GLB_RT_LAYER_ADJUSTMENTS) "0.99,0,0,0,0,0"
+set ::env(GRT_LAYER_ADJUSTMENTS) "0.99,0,0,0,0,0"
 ```
 
-Altı değer sırasıyla li1, met1…met5 için kapasite azaltması. li1'in
-kapasitesi %99 kısılmış — yani genel yönlendirmeye açık değil, yalnızca
-hücre içi bağlantılar için kullanılıyor.
+Altı değer sırasıyla li1, met1…met5 için kapasite azaltması; li1'in global yönlendirme kapasitesi %99 azaltılmıştır.
+İkincisi `RT_MIN_LAYER` değerinin `met1` olmasıdır (107.4): sinyal yönlendirmesi met1'den başlar.
+İki ayar birlikte li1'i hücre içi bağlantılara bırakır.
+Bu katman bazlı değerler genel `GRT_ADJUSTMENT` değerinin yerine geçer; sky130'da listede altı katmanın hepsi bulunduğundan genel %30'luk değer bu PDK'de etkisiz kalır.
 
 ## 107.4 met5 kısıtı hocanın tercihi, PDK'nin değil ✔
 
-Bölüm 104.8'de `RT_MAX_LAYER met4` ayarını PDN ile çakışmayı önlemeye
-bağlamıştım. Buradaki araştırma bunu düzeltmemi gerektiriyor:
+`RT_MAX_LAYER met4` ayarı PDK'den gelmez; hocanın picorv32 ve I2C yapılandırmalarındaki (107.2) tercihidir. PDK'nin
+varsayılanı şöyledir:
 
 ```tcl
-# open_pdks/sky130/openlane/config.tcl
+# sky130/openlane/config.tcl (open_pdks dd7771c)
 set ::env(RT_MIN_LAYER) "met1"
 set ::env(RT_MAX_LAYER) "met5"
 ```
 
 **PDK'nin varsayılanı met5'tir** — yani sinyaller varsayılan olarak beş
-katmanın hepsini kullanabilir. `met4` sınırı hocanın kendi tercihi.
+katmanın hepsini kullanabilir.
 
-Doğru resim şu:
+Katmanların kullanımı (değişken adları open_pdks `dd7771c`; eski sürümlerde `FP_PDN_RAILS_LAYER`, `FP_PDN_LOWER_LAYER`, `FP_PDN_UPPER_LAYER`):
 
 | Katman | Kim kullanıyor |
 |---|---|
-| `met1` | Sinyal + güç rayları (`FP_PDN_RAILS_LAYER`) |
-| `met2`, `met3` | Yalnızca sinyal |
-| `met4` | Sinyal + dikey PDN strap'leri (`FP_PDN_LOWER_LAYER`) |
-| `met5` | Yatay PDN (`FP_PDN_UPPER_LAYER`); hocanın ayarında sinyale kapalı |
+| `met1` | Sinyal + güç rayları (`FP_PDN_RAIL_LAYER`) |
+| `met2`, `met3` | Sinyal (güç ağı yalnızca via geçişleriyle) |
+| `met4` | Sinyal + dikey PDN strap'leri (`FP_PDN_VERTICAL_LAYER`) |
+| `met5` | Sinyal (PDK varsayılanı) + yatay PDN (`FP_PDN_HORIZONTAL_LAYER`); hocanın ayarında sinyale kapalı |
 
-Yani met4 ve met5 sinyalle güç arasında **paylaşılan** katmanlar; PDN
-kendi geometrisini engel (obstruction) olarak bildiriyor ve router
-etrafından dolaşıyor. `RT_MAX_LAYER met4` yapmak met5'i tamamen güce
-bırakmak demek — daha temiz ama yönlendirme kaynağını azaltıyor.
-
-> **Düzeltme** ✔
-> Bölüm 104.8'de "met5'i kapatmanın sebebi PDN" demiştim. Daha doğrusu:
-> PDN met5'i kullanıyor ama kapatmayı zorunlu kılmıyor; kapatma
-> tasarımcı tercihi.
+PDK varsayılanında met1, met4 ve met5 sinyalle güç arasında
+**paylaşılır**; hocanın `RT_MAX_LAYER met4` ayarında met5 yalnızca güce
+kalır. Bu seçimin bedeli, sinyal için yönlendirme kaynağının azalmasıdır.
+PDN şekilleri tasarımda sabit metal olarak durur; router bunların
+etrafından dolaşır. PDN met5'i kullanır, ama bu katmanın sinyale
+kapatılmasını zorunlu kılmaz; tek başına ele alınan bir tasarımda kapatma bir tasarımcı tercihidir.
+Üst düzey güç ağı met5'ten geçen bir tasarıma makro olarak yerleştirilen bloklarda durum farklıdır (Bölüm 104.8).
 
 ## 107.5 `detailed.log` ve iterasyonlar ✔ ○
 
-Videoda okunan dosya doğrulandı (`routing.tcl` satır 128):
+Videoda okunan dosya doğrulandı (OpenLane 2023.09.21,
+`scripts/tcl_commands/routing.tcl`, satır 128):
 
 ```tcl
 set log [index_file $::env(routing_logs)/detailed.log]
@@ -141,59 +153,65 @@ Yani `runs/<tag>/logs/routing/<n>-detailed.log` — Bölüm 98.6'daki sayı
 önekiyle.
 
 Videoda okunan ihlal dizisi ○: 25 → 45 → 18 → 0, dört turda temizlenmiş.
-Bu sayılar videoya özgü, doğrulanamadı. Ama **dalgalanmanın kendisi
-beklenen bir davranış** ve açıklaması var: TritonRoute her turda
-ihlalli bölgeleri söküp yeniden yönlendiriyor. Bir ihlali çözmek için
-açılan yol komşu bölgede yeni ihlal doğurabiliyor, bu yüzden sayı geçici
-olarak artabiliyor. Önemli olan tek tek turlar değil, dizinin sıfıra
+Bu sayılar videoya özgü, doğrulanamadı. Ama **sayının turlar
+arasında geçici olarak artması mümkündür** ve açıklaması vardır:
+OpenLane 2023.09.21'in sabitlediği OpenROAD sürümünde (`0a6d0fd`, `src/drt/src/dr/FlexDR.cpp`) TritonRoute ilk turlarda (0–2) tasarımın genelini yönlendirir; sonraki turlarda ağırlıklı olarak ihlalli bölgeleri söküp yeniden yönlendirir.
+İlk turlarda yolların geneli yeniden çizildiği için yeni ihlaller oluşabilir; sonraki turlarda da bir ihlali çözmek için açılan yol komşu bölgede yeni ihlal doğurabilir.
+Bu yüzden sayı geçici olarak artabilir. Önemli olan tek tek turlar değil, dizinin sıfıra
 yakınsaması.
 
 `DRT_OPT_ITERS` bu turların üst sınırı. Yakınsama olmazsa router sınıra
-dayanıp ihlallerle duruyor — Ders 12'deki sign-off bu durumda başarısız
-olur.
+dayanıp ihlallerle durur; `QUIT_ON_TR_DRC` açıkken (varsayılan) akış da
+burada kesilir ve sign-off'a (Bölüm 108) geçilmez.
 
-## 107.6 "Alan israfı" itirafı — sayılarla kontrol ettim ✔ ◐
+## 107.6 "Alan israfı" gözlemi — sayılarla kontrol ✔ ◐
 
-Videonun en dürüst anı: hoca GUI'yi açınca metal yolların alanın
+Videoda dikkat çeken bir gözlem: hoca GUI'yi açınca metal yolların alanın
 küçücük bir kısmını kapladığını görüp "aslında 250×250 mikron değil de
 120×120 mikrona da rahat sığarmış" diyor.
 
-Bölüm 102.5'te bu tasarımın hücre alanını **7.126 µm²** ölçmüştüm. Farklı
-çekirdek boyutlarında bunun ne kadar doluluk yapacağı:
+Bölüm 102.5'te I2C tasarımının sentez sonrası hücre alanı **7.126 µm²**
+olarak ölçülmüştü.
+Bu değer kitap hazırlanırken Yosys 0.33 ile alınan çıktıdır; videodaki OpenLane çalışmasının kendi sentezi farklı bir alan vermiş olabilir.
+Doluluk, bu hücre alanının çekirdek alanına oranıdır; resizer'ın ve saat ağacının eklediği tamponlar ile tap hücreleri hesaba dahil değildir.
+Tablodaki 140 × 140 µm, Bölüm 104.7'de strap aralığından çıkarılan tahmindir; aşağıda ele alınır.
 
 | Çekirdek | Alan | Doluluk |
 |---|---|---|
-| 120 × 120 µm | 14.400 µm² | **%49** |
-| 140 × 140 µm | 19.600 µm² | %36 |
-| 250 × 250 µm | 62.500 µm² | %11 |
+| 120 × 120 µm | 14.400 µm² | **%49,5** |
+| 140 × 140 µm | 19.600 µm² | %36,4 |
+| 250 × 250 µm | 62.500 µm² | %11,4 |
 
-Hocanın kendi belirlediği hedef `FP_CORE_UTIL` = 45. **"120×120 rahat
-sığar" sezgisi %49'a denk geliyor — kendi hedefiyle neredeyse birebir.**
-Sezgi doğru.
+Hocanın kendi belirlediği hedef `FP_CORE_UTIL` = 45.
+Bu hedef, 7.126 µm²'lik hücre alanı için yaklaşık 126 × 126 µm'lik bir çekirdeğe karşılık gelir.
+120 × 120 µm, %49,5 dolulukla %45 hedefine yakındır, ama onun biraz üstündedir; hesaba katılmayan tampon ve tap hücreleri eklenince doluluk daha da artar.
+Hocanın 120 × 120 µm sezgisi yine de makul görünür; ancak bu boyutta bir akış çalıştırılarak sınanmamıştır.
 
-Ama burada kitabın kendi içinde bir gerilim var ve açıkça yazmam
-gerekiyor. Bölüm 104.7'de, videoda cetvelle ölçülen 35,07 µm'lik strap
-aralığından geriye doğru çekirdek genişliğini **~140 µm** olarak
-çıkarmıştım. Bu, 250 µm ile bağdaşmıyor: 250 µm'lik bir çekirdekte
-otomatik ayarlanan strap aralığı ~60 µm olurdu, 35 değil.
+250 × 250 µm (%11,4) ise bu hedefle uyuşmaz.
+Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `FP_SIZING` absolute ve `DIE_AREA` 300 × 300 µm'dir; `FP_SIZING relative` satırı ise yoruma alınmıştır, yani etkin değildir ✔.
+Boyut mutlak verildiğinde `FP_CORE_UTIL` çekirdek boyutunu belirlemez; bu yüzden aynı dosyadaki 45 değeri burada boyutu belirleyen bir ayar değil, yalnızca bir karşılaştırma ölçütüdür.
+Depodaki 300 × 300 µm derste söylenen 250 × 250 µm ile aynı değildir; dosya videodaki çalışmanın birebir yapılandırması olmayabilir.
+Videodaki çalışmada da boyut mutlak verildiyse düşük doluluk bununla açıklanır ◐.
+Derste 250 × 250 µm'nin çekirdek mi die mı olduğu belirtilmez; tablodaki %11,4 bu ölçü çekirdek kabul edilerek hesaplanmıştır.
+Die ölçüsüyse çekirdek biraz daha küçük, doluluk da biraz daha yüksek olur, ama %45 hedefinin yine çok altında kalır.
+Aynı belirsizlik 120 × 120 µm için de geçerlidir ve orada etkisi daha büyüktür: die ölçüsüyse OpenLane 2023.09.21'in varsayılan kenar paylarıyla çekirdek yaklaşık 109 × 98 µm'ye iner, doluluk yaklaşık %67 olur ve %45 hedefine yakınlık değerlendirmesi geçerli olmaz.
 
-Üç olasılık var ve hangisi olduğunu belirleyemiyorum ◐:
+Derste söylenen 250 × 250 µm değeri Bölüm 104.7'deki tahminle doğrudan
+uyuşmaz. Orada, videoda cetvelle ölçülen 35,07 µm'lik strap aralığından
+çekirdek genişliği yaklaşık 140 µm olarak çıkarılmıştı.
+OpenLane (2023.09.21), `FP_PDN_AUTO_ADJUST` açıkken (varsayılan), çekirdek genişliği `FP_PDN_VOFFSET` + `FP_PDN_VPITCH` toplamını ya da yüksekliği `FP_PDN_HOFFSET` + `FP_PDN_HPITCH` toplamını (sky130 varsayılanlarıyla ikisi de yaklaşık 170 µm) aşmadığında strap aralıklarını genişliğin ve yüksekliğin dörtte birine indirir; 140 × 140 µm'lik bir çekirdek için bu yaklaşık 35 µm eder.
+250 × 250 µm'lik bir çekirdekte varsayılan ayarlarla küçültme devreye girmez ve 35 µm'lik bir aralık beklenmez; depodaki 300 × 300 µm'lik die'ın çekirdeğinde de koşul sağlanmaz.
+Derste söylenen 250 µm ile yaklaşık 140 µm'lik tahmin arasındaki fark, değerlerin farklı çalışmalara ait olmasından kaynaklanıyor olabilir: depodaki dosyada yoruma alınmış `FP_SIZING relative` satırı, önceki bir çalışmada alanın %45 hedefinden hesaplandığını düşündürüyor (Bölüm 109.5).
+Bu açıklama sayılarla tam örtüşmez: 7.126 µm² ve %45 hedefi, kare bir çekirdek varsayıldığında yaklaşık 126 µm'lik bir genişlik ve yaklaşık 31,5 µm'lik bir aralık verir; 140 µm, o çalışmada hücre alanının, hedefin ya da en-boy oranının farklı olmasıyla açıklanabilir, ama bu belirlenemiyor ◐.
+120 × 120 µm yalnızca bir sığma hesabıdır; kullanılan çekirdek boyutunu göstermez.
 
-1. Ders 11'deki "250×250" ezberden söylenmiş yuvarlak bir rakam olabilir.
-2. Ders 10'da hoca akışı baştan çalıştırmıştı; parametreler Ders 8'den
-   bu yana değişmiş olabilir.
-3. Ders 8'deki cetvel ölçümü strap aralığı değil başka bir mesafe
-   olabilir.
+## 107.7 Routing neden uzun sürer ○ ◐
 
-Elimdeki iki sayı (35,07 µm ve %49 sezgisi) birbiriyle tutarlı ve
-~140 µm'lik çekirdeği işaret ediyor; "250×250" ise ikisiyle de
-tutmuyor. Kitap bu yüzden 140 µm tahminini koruyor ama kesin
-saymıyor.
+Hocaya göre routing akışın en uzun süren aşamasıdır. Yapılandırma bununla
+uyumludur: routing tek bir geçiş değildir; global ve detaylı yönlendirme
+kendi yinelemeli döngülerini art arda çalıştırır.
 
-## 107.7 Neden en uzun süren aşama ○ ✔
-
-Hocanın vurgusu doğru ve nedeni yapılandırmada görünüyor: routing tek
-bir geçiş değil, iç içe geçmiş eniyileme döngüleri.
+İlgili tur sınırlarının varsayılanları (OpenLane 2023.09.21; hocanın yapılandırmalarında `DRT_OPT_ITERS` picorv32 için 20, I2C için 10'dur, 107.2):
 
 ```
 GRT_OVERFLOW_ITERS  = 50    global taşma giderme
@@ -201,27 +219,26 @@ GRT_ANT_ITERS       = 15    anten onarımı
 DRT_OPT_ITERS       = 64    detaylı yönlendirme eniyilemesi
 ```
 
-Her tur tüm tasarımı yeniden ele alıyor. Milyonlarca hücreli bir
-tasarımda bu iş saatler değil günler alabiliyor. `ROUTING_CORES` bu
-yüzden var — hocanın 4'e çekmesi de bu yüzden.
+Bu sayılar tur üst sınırlarıdır; ihlal ya da taşma kalmayınca durulur.
+Detaylı yönlendirmede ilk turlardan sonra ağırlıklı olarak ihlalli bölgeler sökülüp yeniden yönlendirilir (107.5).
+Büyük tasarımlarda süre belirgin biçimde uzar.
+`ROUTING_CORES` detaylı yönlendirmeyi (TritonRoute) birden çok iş parçacığına böler; hoca bu değeri 4 yapmıştır.
 
-Ders 1'deki "enter'a basıp kahve içmeye gidin" uyarısı (Bölüm 93.3) asıl
-bu aşama için geçerli.
+Bölüm 93.3'teki "enter'a basıp kahve içmeye gidin" uyarısı bu aşama için
+de geçerlidir.
 
-## 107.8 Silikonda düzeltme şansı yok ○
+## 107.8 Silikonda düzeltme neredeyse olanaksız ○
 
 Hocanın PCB karşılaştırması: kartta kopan yol bıçakla kazınıp tel
-atlanarak onarılabilir, silikonda böyle bir imkân yok. Bölüm 93.2'de
-kurulan asimetrinin en somut ifadesi bu.
+atlanarak onarılabilir; silikonda buna denk, pratik ve ucuz bir onarım
+yolu yoktur. Bölüm 93.2'de kurulan asimetrinin en somut ifadesi bu.
+Laboratuvarda tek tek örneklere uygulanan sınırlı ve pahalı yöntemler vardır, ama bunlar seri üretime çözüm olmaz.
 
-Kitap açısından bağlantısı: Ders 12'deki sign-off adımlarının sayısı ve
-titizliği bir tercih değil, bu geri dönüşsüzlüğün doğrudan sonucu.
+Kitap açısından bağlantısı: Bölüm 108'deki sign-off adımlarının sayısı ve titizliği, büyük ölçüde düzeltmenin bu denli zor olmasından kaynaklanır.
 
-## 107.9 Bu bölümde neyi üretemedim ◐
+## 107.9 Bu bölümün sınırları ◐
 
-Routing OpenROAD ve TritonRoute gerektiriyor; ikisi de bu ortamda yok
-(Bölüm 103.8, 104.10, 106.8). Doğrulamalar OpenLane kaynağı, PDK
-yapılandırması ve teknoloji LEF üzerinden yapıldı.
-
-Üretilemeyen: gerçek `detailed.log`, ihlal iterasyon dizisi, via
-sayıları ve toplam kablo uzunluğu (`check_wire_lengths` çıktısı).
+Routing akışı (OpenROAD içindeki FastRoute ve TritonRoute)
+çalıştırılmadı.
+Bilgiler OpenLane ve OpenROAD kaynağına, PDK yapılandırmasına, teknoloji LEF dosyasına ve hocanın depolarındaki tasarım yapılandırmalarına dayanır; hücre alanı Bölüm 102.5'teki sentez ölçümünden alınmıştır.
+İhlal dizisi, derste söylenen boyutlar (250 × 250 ve 120 × 120 µm) ve cetvelle ölçülen strap aralığı videodan alınmıştır; `detailed.log` içeriği, via sayıları ve kablo uzunlukları doğrulanmamıştır.
