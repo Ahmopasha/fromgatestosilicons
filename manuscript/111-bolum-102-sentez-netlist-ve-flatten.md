@@ -1,37 +1,43 @@
 # Bölüm 102 — Sentez, netlist ve flatten
 
-Ders 5'te kod temizlendi (0. aşama), Ders 6'da o kod standart hücrelere
-dönüşüyor (1. aşama). Videonun ilk on dakikası slayt, kalanı `-interactive`
+Bölüm 101'de kod temizlendi (0. aşama); bu bölümde (Ders 6) o kod standart hücrelere dönüşüyor (1. aşama).
+Netlist, tasarımın hücreler ve aralarındaki bağlantılar olarak yazılmış listesidir.
+Flatten (düzleştirme), alt modüllerin içeriğini üst modüle açarak modül sınırlarını kaldırma işlemidir.
+Videonun ilk on dakikası slayt, kalanı `-interactive`
 kipinde canlı sentez ve rapor okuma.
 
 ## 102.1 ASIC sentezi ile FPGA sentezi arasındaki fark ○
 
-Hocanın en net ayrımlarından biri, ve VHDL/FPGA kitabından buraya
+Hocanın en net ayrımlarından biri, ve kitabın VHDL ve FPGA kısımlarından buraya
 geçenler için kritik:
 
 | | Hedef kütüphane | Sonuç |
 |---|---|---|
-| **FPGA sentezi** | LUT, flip-flop, BRAM, DSP dilimi | Bitstream |
+| **FPGA sentezi** | LUT, flip-flop, BRAM, DSP dilimi | FPGA ilkellerinden (LUT, FF, BRAM, DSP) oluşan netlist |
 | **ASIC sentezi** | PDK'nin standart hücreleri (NAND, NOR, inverter…) | Gate-level netlist |
 
-FPGA'da sentezleyici mantığı LUT'lara *paketler*; ASIC'te fiziksel
-transistör çizimleri olan hücrelere *eşler* (technology mapping). Bölüm 95.4'teki 163 hücre tipi ve 437 fiziksel varyant tam olarak bu eşlemenin
-hedef kümesi.
+Bitstream sentezin değil, yerleştirme-yönlendirmeden sonraki adımın çıktısıdır.
+
+Her iki akışta da teknoloji eşlemesi (technology mapping) yapılır; fark hedeftedir.
+FPGA'da mantık çipte hazır bulunan LUT'lara, ASIC'te ise fiziksel transistör çizimleri olan standart hücrelere eşlenir.
+Eşleme, Bölüm 95.4'teki standart hücre kitaplığından (163 hücre tipi, 437 fiziksel varyant) seçim yapar; dolgu, tap ve decap gibi yalnızca fiziksel amaçlı hücreler ile akışın sentez dışında tuttuğu hücreler eşlemede kullanılmaz.
 
 ## 102.2 Etkileşimli kip ✔
 
-Videoda kullanılan üç komut:
+Videoda kullanılan üç komut; ilki kabukta, öbür ikisi açılan Tcl konsolunda yazılır:
 
 ```bash
 ./flow.tcl -interactive          # Tcl konsolunu açar
-prep -design <tasarım>           # yapılandırmayı okur, runs/ dizinini kurar
-run_synthesis                    # yalnızca sentez adımını çalıştırır
+```
+
+```tcl
+prep -design <tasarım>           ;# yapılandırmayı okur, runs/ dizinini kurar
+run_synthesis                    ;# Yosys sentezini ve ardından ilk STA'yı çalıştırır (2023.09.21)
 ```
 
 `prep` Bölüm 100.2–100.3'te anlatılan çözümlemeyi yapar; `run_synthesis`
-arka planda Yosys'i ve onun içinden ABC'yi çağırır. Ders 5'teki
-`Ctrl+C` yönteminin (Bölüm 101.9) temiz karşılığı budur: akış aşama aşama
-yürütülür, her adımdan sonra raporlara bakılabilir.
+arka planda Yosys'i ve ABC'yi (Yosys'in mantık optimizasyonu ve eşleme için çağırdığı araç), ardından da ilk STA'yı (statik zamanlama analizi, Bölüm 103) çağırır.
+Bölüm 101.9'daki `Ctrl+C` yönteminin temiz karşılığı budur: akış aşama aşama yürütülür, her adımdan sonra raporlara bakılabilir.
 
 ## 102.3 Yosys akışının iskeleti ✔
 
@@ -56,6 +62,11 @@ abc -D <periyot> -constr <sdc> -liberty <lib> -script <strateji>
 setundef -zero / hilomap / splitnets / insbuf
 tee -o <n>-synthesis.<strateji>.stat.rpt stat -top <tasarım> -liberty <lib>
 write_verilog -noattr -noexpr -nohex -nodec -defparam <netlist>
+                                  ↓ yalnızca SYNTH_NO_FLAT = 1 ise
+<netlist> → <tasarım>.hierarchy.nl.v olarak kopyalanır
+read_verilog <netlist>
+synth -top <tasarım> -flatten
+<strateji> yeniden çalıştırılır   ← nihai netlist; .stat.rpt aynı adla yeniden yazılır
 ```
 
 Kritik satır 274:
@@ -66,14 +77,14 @@ if { $::env(SYNTH_NO_FLAT) != 1 } {
 }
 ```
 
-`flatten` **teknoloji eşlemesinden önce**, optimizasyon zincirinin
-başında çalışıyor. Bu yüzden etkisi yalnızca netlist görünümüyle sınırlı
-değil — sonraki bütün optimizasyon adımları modül sınırlarını görmeden
-çalışıyor.
+OpenLane `2023.09.21` sürümünde `SYNTH_NO_FLAT` varsayılanı `0`'dır.
+Değişken 0 iken `flatten` **teknoloji eşlemesinden önce**, optimizasyon zincirinin başında çalışır ve sonraki bütün optimizasyon adımları modül sınırlarını görmez.
+1 iken (`2023.09.21`) tasarım önce hiyerarşi korunarak sentezlenir ve `<tasarım>.hierarchy.nl.v` yazılır; düzleştirme sentez ve eşlemeden sonra uygulanıp strateji yeniden çalıştırılır.
+Yani sentez yalnızca `SYNTH_NO_FLAT = 0` iken baştan düz tasarım üzerinde yapılır; 1 iken ilk aşamada modül sınırları korunur. Nihai netlist iki durumda da düzdür.
 
 ## 102.4 Sentez stratejileri ✔
 
-`SYNTH_STRATEGY` varsayılanı **`"AREA 0"`**. Seçenekler
+OpenLane `2023.09.21` sürümünde `SYNTH_STRATEGY` varsayılanı **`"AREA 0"`**. Seçenekler
 `AREA 0-3` ve `DELAY 0-4`, yani toplam dokuz strateji. Her biri ABC'ye
 verilen farklı bir komut zinciri; `synth.tcl` içinde `area_scripts` ve
 `delay_scripts` listelerinde tanımlı.
@@ -82,79 +93,77 @@ verilen farklı bir komut zinciri; `synth.tcl` içinde `area_scripts` ve
 
 ```
 read_constr → fx → mfs → strash → refactor → resyn2 →
-retime(-M,5) → scleanup → choice2 → amap → retime → &dch → &nf → buffer/upsize/dnsize
+retime(-M,5) → scleanup → choice2 → amap → retime → &dch → &nf → [buffer/upsize/dnsize]
 ```
 
-`amap` (area mapping) ve `choice2` (fraig tabanlı seçenek üretimi) bu
-stratejinin alan odaklı olmasını sağlayan iki adım.
+`choice2` eşleyiciye seçenek üretir, `amap` alan öncelikli eşleme yapar. Zincirin sonundaki `&dch` ve `&nf` yeni seçenekler üretip eşlemeyi yeniden yapar.
+Köşeli ayraçtaki son halka yapılandırmaya bağlı ince ayardır: `SYNTH_BUFFERING` 1 iken üç komut da, yalnızca `SYNTH_SIZING` 1 iken `upsize` ve `dnsize` çalışır, ikisi de 0 iken halka boştur; `2023.09.21` varsayılanında (sırasıyla 1 ve 0) üçü de yer alır.
+`amap` DELAY 3 zincirinde de geçer; stratejileri ayıran tek bir adım değil, adımların bütünü ve sırasıdır.
 
-Videoda hoca slaytta bu tabloyu gösteriyor ama ekranda değiştirdiği
-değişken `SYNTH_STRATEGY` değil, `SYNTH_NO_FLAT`. Dokuz stratejinin
+Videodaki slaytta strateji listesi gösteriliyor, ancak ekranda değiştirilen değişken `SYNTH_STRATEGY` değil, `SYNTH_NO_FLAT`.
+Dokuz stratejinin
 karşılaştırması OpenLane'de ayrı bir kip: `SYNTH_EXPLORE` açıldığında
 hepsi tek tek çalıştırılıp `reports/synthesis/exploration_analysis.html`
 üretiliyor (Bölüm 99.1).
 
-## 102.5 Flatten deneyini yeniden ürettim ✔
+## 102.5 Flatten deneyi ◐
 
-Videonun ölçülebilir tek iddiası bu, dolayısıyla test ettim.
+Videoda flatten'in hücre sayısını düşürdüğü söyleniyor. Bu, videonun ölçülebilir iddialarından biri; kitap hazırlanırken sınandı.
 
-**Kurulum:** Ders 5'te doğrulanan aynı tasarım (OpenCores I2C master,
+**Kurulum:** Bölüm 101'de doğrulanan aynı tasarım (OpenCores I2C master,
 SVN rev 76), Yosys 0.33, `sky130_fd_sc_hd__tt_025C_1v80.lib`,
-OpenLane'in `synth.tcl` adım sırası ve `AREA 0` ABC zinciri, PDK'nin
+OpenLane `2023.09.21` sürümündeki `synth.tcl` adım sırası ve `AREA 0` ABC zinciri, PDK'nin
 kendi sürücü hücresi (`sky130_fd_sc_hd__inv_2`) ve 33,442 fF yük.
 
 | | Hücre | Alan |
 |---|---|---|
 | `SYNTH_NO_FLAT = 0` (flatten) | 769 | **7.125,58 µm²** |
-| `SYNTH_NO_FLAT = 1` (hiyerarşik) | 748 | **7.284,49 µm²** |
+| `SYNTH_NO_FLAT = 1` (hiyerarşik sentez, yalnızca ilk aşama) | 748 | **7.284,49 µm²** |
 | Fark | −21 | **+158,91 µm² (%+2,2)** |
 
-Flip-flop sayısı iki durumda da aynı: **154**. Beklenen — flatten
-sıralı elemanları değiştirmez, yalnızca kombinasyonel mantığın
-optimizasyon alanını genişletir.
+Hücre sayısına ilişkin iddia bu ölçümde doğrulanmadı: flatten 769, hiyerarşik ilk aşama 748 hücre verdi; flatten 21 hücre fazla, ama daha az alan kaplıyor (ayrıntısı 102.6'da).
 
-**Hocanın sonucu doğrulanıyor: hiyerarşiyi korumak alana mal oluyor.**
-%2,2 küçük görünebilir, ama bu 234 satırlık bir çevre biriminde; büyük
-tasarımlarda modül sınırı sayısı arttıkça fark büyür.
+Bu tasarımda flip-flop sayısı iki durumda da aynı: **154**; hücre sayısındaki fark kombinasyonel mantıktan geliyor.
+Başka tasarımlarda düzleştirme, sınır ötesinde sabit kalan, kullanılmayan ya da yinelenen flip-flop'ların silinmesine yol açarak bu sayıyı da değiştirebilir.
+
+**Bu ölçümde hiyerarşi korunarak yapılan ilk aşama sentezi %2,2 daha fazla alan kaplıyor; OpenLane'in ikinci (düzleştirme ve strateji) geçişi ölçülmediğinden akışın nihai sonucu farklı olabilir.**
+Bu oran üç kaynak dosyada toplam 1.220 satırlık bir çevre biriminde ölçüldü; farkın büyüklüğü tasarıma bağlıdır, modül sınırlarının ne kadar optimizasyonu engellediğine göre daha büyük ya da daha küçük olabilir.
+Bu ölçüm genel bir oran vermez.
 
 ## 102.6 Ama sayılar birebir tutmadı — ve bu önemli ◐
 
-Videoda verilen rakamlar 691 (flatten) ve 774 (hiyerarşik). Benim
-ölçtüğüm 769 ve 748.
+Videoda I2C master tasarımı için verilen rakamlar 691 (`SYNTH_NO_FLAT = 0`) ve 774 (`SYNTH_NO_FLAT = 1`).
+Kitap hazırlanırken Yosys 0.33 ile alınan ölçümde 769 ve 748 çıktı.
+774 iki aşamalı akışın nihai sonucu olabilir; buradaki 748 ise yalnızca ilk aşamaya aittir.
 
 Büyüklük mertebesi aynı, ama **yön farklı**: videoda flatten hücre
-sayısını *düşürüyor*, bende *yükseltiyor*. Alan tarafında ise ikimiz de
-aynı yöndeyiz.
+sayısını *düşürüyor*, buradaki ölçümde *yükseltiyor*.
+Videoda alan ölçümü verilmiyor; alanın da azaldığı sonucuna hücre sayısından varılıyor.
+Buradaki ölçümde flatten ile alan azalıyor, hücre sayısı ise artıyor.
 
-Neyi denediğimi ve elediğimi yazayım:
+Denenen ve elenen olasılıklar:
 
-- **Saat periyodu değil.** 10, 20, 50 ve 100 ns için çalıştırdım; dört
-  değerde de sonuç birebir aynı (769 / 748). Tasarım küçük olduğu için
-  ABC alan odaklı zincirde aynı noktaya yakınsıyor.
-- **Okunan rapor değil.** Teknoloji eşlemesi öncesi `_pre.stat`
-  sayımına da baktım: flatten 971, hiyerarşik 931 — yön yine aynı.
-- **Geriye Yosys/ABC sürümü kalıyor.** OpenLane `2023.09.21`
-  sürümünde Yosys'i kendi sabitlediği commit'ten derliyor; bende
-  Debian paketinden gelen Yosys 0.33 var. `share -aggressive` ve
-  `amap` gibi adımların davranışı sürümler arasında değişebiliyor.
+- **Saat periyodu değil.** 10, 20, 50 ve 100 ns için çalıştırıldı; dört değerde de sonuç birebir aynı (769 / 748).
+- **Yalnızca PDK hücrelerine eşleme değil.** PDK hücrelerine eşlemeden önceki `_pre.stat` sayımında da flatten daha yüksek: 971'e karşı 931; bu ölçümdeki yön eşlemeden önce ortaya çıkıyor. Videonun bu aşamadaki sayıları bilinmediğinden bu sayım videoyla doğrudan karşılaştırılamaz.
+
+**Sınanmamış olası nedenler.** (1) OpenLane'in `SYNTH_NO_FLAT = 1` iken yaptığı ikinci geçiş (düzleştirme ve strateji) bu ölçümde yoktur; 774/748 farkına ve yön değişimine katkısı olabilir, ancak bu geçiş zaten standart hücrelere eşlenmiş netlist üzerinde çalıştığından etkisi sınırlı kalabilir. İkinci geçişin çalışmadığı `SYNTH_NO_FLAT = 0` durumundaki 691/769 farkını açıklamaz. (2) Yosys/ABC sürümleri farklıdır: OpenLane `2023.09.21` Yosys'i kendi sabitlediği commit'ten derler, buradaki çıktı ise kitap hazırlanırken Yosys 0.33 ile alınmıştır; bu, iki durumu da etkileyebilir. Yapılandırma değişkenleri, sentez dışında tutulan hücre listesi, OpenLane sürümü, PDK sürümü ve RTL sürümü gibi başka farklar da dışlanmadı. Videoda kullanılan OpenLane sürümü doğrulanmadı; ikinci geçişe dayanan açıklama, o sürümün de `2023.09.21` gibi davrandığı varsayımına bağlıdır. Hangisinin belirleyici olduğu sınanmadı.
 
 **Buradan çıkan asıl ders şu:** hücre sayısı ile alan aynı şey değil.
-Benim ölçümümde hiyerarşik sürüm *daha az* hücre kullanıyor ama *daha
-fazla* alan kaplıyor — çünkü sentezleyici daha az ama daha büyük,
-yüksek sürücülü hücreler seçiyor. Videoda hücre sayısına bakılarak alan
-hakkında çıkarım yapılıyor; bu genelde işe yarar ama garanti değil.
-Karar verirken bakılması gereken sayı `.stat.rpt` dosyasının en altındaki
-`Chip area` satırı.
+Buradaki ölçümde hiyerarşik sürüm *daha az* hücre kullanıyor ama *daha
+fazla* alan kaplıyor:
+hücre başına ortalama alan daha büyük (yaklaşık 9,74 µm²'ye karşı 9,27 µm²); bu, daha karmaşık ya da daha yüksek sürücülü hücrelerin seçilmesinden kaynaklanabilir, hücre dağılımı incelenmedi.
+Hücre sayısı alan için kaba bir ipucu olabilir, ancak bu ölçümde olduğu gibi ters yönü de gösterebilir.
+Alan karşılaştırılırken bakılması gereken değer, `.stat.rpt` dosyasının en altındaki `Chip area` satırıdır.
+Bu değer yonganın fiziksel (die) alanı değil, netlist'teki standart hücre alanlarının toplamıdır.
 
 > **Not** ◐
-> Videodaki 691/774 rakamlarının yanlış olduğunu söylemiyorum —
-> kendi ortamında ölçülmüş gerçek sayılar. Söylediğim, bu deneyin
-> araç sürümüne duyarlı olduğu ve tek bir ölçümün genel kural olarak
-> alınamayacağı.
+> Buradaki sonucun farklı çıkması, videodaki 691/774 değerlerinin yanlış olduğunu göstermez; bunlar videonun kendi ortamında alınmış, burada yeniden elde edilemeyen değerlerdir.
+> Sonuç, akışın nasıl çalıştırıldığına ve olasılıkla araç sürümüne bağlıdır; tek bir ölçüm genel kural sayılmamalıdır.
 
-## 102.7 Netlist'te ne değişiyor ✔
+## 102.7 Netlist'te ne değişiyor ◐
 
-Asıl gözle görülür fark `results/synthesis/` altındaki `.v` dosyasında.
+`results/synthesis/` altındaki nihai netlist iki durumda da tek modüldür; üç modüllü görünüm, `SYNTH_NO_FLAT = 1` iken ilk aşamanın çıktısı olan `<tasarım>.hierarchy.nl.v` dosyasındadır.
+Aşağıdaki örnekler kısaltılmıştır; hücre ve alan sayıları OpenLane çalıştırmasından değil, 102.5'teki ölçümden (kitap hazırlanırken Yosys 0.33 ile alınan çıktı) gelir.
 
 **Flatten (varsayılan):** tek bir modül tanımı.
 
@@ -164,25 +173,26 @@ module i2c_master_top(wb_clk_i, wb_rst_i, arst_i, wb_adr_i, ...);
 endmodule
 ```
 
-**`SYNTH_NO_FLAT = 1`:** üç modül tanımı ve gerçek örneklemeler.
+**`SYNTH_NO_FLAT = 1`, ilk aşama çıktısı (`<tasarım>.hierarchy.nl.v`):** üç modül tanımı ve gerçek örneklemeler.
 
 ```verilog
 module i2c_master_bit_ctrl(clk, rst, nReset, ena, clk_cnt, cmd, ...);
+  ...
+endmodule
+
 module i2c_master_byte_ctrl(clk, rst, nReset, ena, clk_cnt, start, ...);
+  ...
+  i2c_master_bit_ctrl bit_controller ( ... );
+endmodule
+
 module i2c_master_top(wb_clk_i, wb_rst_i, arst_i, ...);
   ...
-  i2c_master_bit_ctrl  bit_controller  ( ... );   // satır 3550
-  i2c_master_byte_ctrl byte_controller ( ... );   // satır 5153
+  i2c_master_byte_ctrl byte_controller ( ... );
 endmodule
 ```
 
-Hiyerarşik netlist ayrıca daha küçük: 91.326 bayta karşılık 112.946
-bayt. Tekrar eden alt modüller bir kez tanımlanıp örneklendiği için.
-Bu tasarımda her alt modül birer kez kullanılıyor, ama aynı modülün
-onlarca örneği olan bir tasarımda fark çok büyür.
-
-Hiyerarşik sürümde `stat` her modülü ayrı ayrı raporluyor — hangi alt
-modülün ne kadar alan yediğini görmek istiyorsanız tek yol bu:
+`<tasarım>.hierarchy.nl.v` üzerinde çalıştırılan `stat` her modülü ayrı ayrı raporlar (yöntem 102.8'de); hangi alt modülün ne kadar alan kapladığını görmenin en kolay yolu budur.
+Yaklaşık dağılım:
 
 | Modül | Hücre | Alan |
 |---|---|---|
@@ -190,39 +200,35 @@ modülün ne kadar alan yediğini görmek istiyorsanız tek yol bu:
 | `i2c_master_byte_ctrl` | 145 | 1.296,24 µm² |
 | `i2c_master_top` (kendi mantığı) | 229 | 2.414,82 µm² |
 
-Alanın yarısına yakınını bit kontrolcüsü yiyor. Flatten edilmiş
-netlist'te bu bilgi tamamen kayboluyor.
+Tablonun toplamı (744 hücre; 7.291,99 µm²) 102.5'teki hiyerarşik toplamla (748 hücre; 7.284,49 µm²) birebir tutmaz; ölçüm yinelenmedi, farkın nedeni bilinmiyor; değerler yaklaşık dağılım olarak okunmalıdır.
+
+Alanın yarısına yakınını bit kontrolcüsü yiyor.
+Düz netlist'in `stat` raporunda, dolayısıyla OpenLane'in nihai `.stat.rpt` dosyasında modül başına bu döküm yer almaz.
 
 ## 102.8 Ne zaman hiyerarşi korunur ○ ✔
 
-Videoda flatten'in üstünlüğü vurgulanıyor ve haklı olarak. Yine de
-`SYNTH_NO_FLAT = 1`'in gerekli olduğu durumlar var:
+Videoda flatten'in üstünlüğü vurgulanıyor. Yine de `SYNTH_NO_FLAT = 1` bir durumda yararlıdır: alanın hangi modüle gittiğini görmek (102.7'deki tablo).
+Modül başına alan dökümü, `.hierarchy.nl.v` dosyası Yosys'te okunup `stat -liberty <lib>` çalıştırılarak alınır.
+Bu döküm ilk aşamaya aittir; nihai netlist'in alan dağılımı olarak okunmamalıdır, toplamı nihai `.stat.rpt` dosyasındaki `Chip area` değeriyle birebir tutmayabilir.
 
-- **Hata ayıklama.** Alanın nereye gittiğini görmek için (yukarıdaki
-  tablo).
-- **Makro üretimi.** Bir alt modül ayrı bir bloke (hard macro) olarak
-  sertleştirilecekse sınırının korunması gerekir.
-- **Eşdeğerlik kontrolü.** `LEC_ENABLE` ile yapılan mantıksal
-  eşdeğerlik kontrolü hiyerarşi korunduğunda daha okunaklı sonuç verir.
-
-Hocanın kendi `config.tcl`'i (picorv32) varsayılanı koruyor:
+Hocanın kendi `config.tcl`'i (picorv32) iki değişkende de `2023.09.21` sürümündeki varsayılanı koruyor:
 
 ```tcl
 set ::env(SYNTH_NO_FLAT) 0
 set ::env(SYNTH_FLAT_TOP) 0
 ```
 
-Buradaki ikinci değişkene dikkat: `SYNTH_FLAT_TOP` ayrı bir şey ve
-`scripts/yosys/elaborate.tcl` içinde, **elaborasyon sırasında** en üst
-modülü düzleştiriyor. `SYNTH_NO_FLAT` ise sentez sırasındaki genel
-`flatten` adımını kontrol ediyor. İkisi karıştırılmamalı.
+Buradaki ikinci değişkene dikkat, ayrı bir şey:
+`SYNTH_FLAT_TOP`, `scripts/yosys/elaborate.tcl` içinde (`2023.09.21`), **elaborasyon sırasında** en üst modülü düzleştirir; bu betik akışta yalnızca `SYNTH_ELABORATE_ONLY` açıkken, ayrıca bağımsız `verilog_elaborate` komutuyla çalışır.
+`SYNTH_NO_FLAT` ise sentez sırasındaki genel `flatten` adımını kontrol ediyor; 1 yapıldığında düzleştirmeyi kaldırmaz, sentez ve eşlemeden sonraya erteler (`2023.09.21`).
+İkisi karıştırılmamalı.
 
-## 102.9 PVT köşeleri — Ders 7 fragmanı ○ ✔
+## 102.9 PVT köşeleri — Bölüm 103'e ön bakış ○ ✔
 
-Videonun sonunda hoca çok köşeli STA'ya değiniyor: çipin en kötü
-senaryoda (düşük gerilim, yüksek sıcaklık) da çalışması gerektiği.
+Videonun sonunda hoca çok köşeli STA'ya değiniyor: çip yalnızca tipik koşulda değil, yavaş ve hızlı köşelerde de çalışmalıdır. Yavaş köşe (yavaş transistörler, düşük gerilim, yüksek sıcaklık) genellikle setup süresi, hızlı köşe (hızlı transistörler, yüksek gerilim, düşük sıcaklık) genellikle hold süresi için belirleyicidir.
+PVT; süreç (process), gerilim (voltage) ve sıcaklık (temperature) sözcüklerinin kısaltmasıdır; köşe adlarındaki `ss`, `tt` ve `ff` ön ekleri süreç köşesini (yavaş, tipik, hızlı) gösterir.
 
-Bölüm 95.6'da saydığım 16 zamanlama köşesi tam olarak bunun için var.
+PDK'de 16 zamanlama köşesi bulunur (Bölüm 95.6); OpenLane `2023.09.21` sürümünde `sky130_fd_sc_hd` için çok köşeli STA varsayılan olarak bunlardan üçünü kullanır: `tt_025C_1v80`, `ff_n40C_1v95` ve `ss_100C_1v60`.
 Sentez aşamasında yalnızca tipik köşe (`tt_025C_1v80`) kullanılıyor —
-yukarıdaki bütün ölçümler de o köşede. Ders 7'de STA işlenirken diğer
-köşelerin ne zaman devreye girdiği görülecek.
+yukarıdaki bütün ölçümler de o köşede.
+Bölüm 103'te STA işlenirken öbür iki köşenin ne zaman devreye girdiği görülecek.
