@@ -166,8 +166,9 @@ içindeki `ps7_init.c` ile uygulanır (Bölüm 85.3).
 Bu tuzağın kökeni Bölüm 77.5'te belgelenmişti. ZedBoard'da **iki
 osilatör** var: PS için 33,333 MHz, PL için bağımsız 100 MHz (Y9 pini).
 Bölüm 77'deki tasarım ikinciyi kullandığı için işlemciye hiç ihtiyaç
-duymuyordu. Bu tasarım ise PS'den türetilen saati kullanıyor — Bölüm 78.3'te "artık işlemciyi uyandırmamak bir seçenek değil" diye
-belirtilen durumun somut sonucu.
+duymuyordu. Bu tasarım ise PS'den türetilen saati kullanıyor;
+Bölüm 78.3'te belirtildiği gibi PL, PS yapılandırılmadan çalışamaz. ILA'nın
+görünmemesi bunun somut sonucudur.
 
 Öneri: PL'de PS'den bağımsız çalışması gereken bir tasarım bölümü varsa,
 o bölümün saati PL tarafındaki osilatörden gelmelidir. Yalnız ILA'nın
