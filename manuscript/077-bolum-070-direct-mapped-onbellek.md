@@ -17,26 +17,30 @@ kontrol edilir.
 Eşleme kuralı bir mod işlemi:
 
 ```
-Önbellek adresi = Ana bellek adresi mod N
-                  (N = önbellekteki blok sayısı)
+Index = Blok adresi mod N
+        (N = önbellekteki blok sayısı)
 ```
 
-N ikinin kuvveti olduğu için bu, pratikte **adresin alt bitlerini
-almak** demektir. Bölüm 43.3'teki kaydırma kuralının bir başka
-görünümü: 2ⁿ'e bölmenin kalanı, alt n bittir.
+Blok adresi, bayt adresinin blok boyutuna bölümünün tam kısmıdır; yani
+byte offset bitleri atılmış adrestir.
+
+N pratikte ikinin kuvveti seçilir (N = 2ⁿ); bu durumda mod işlemi
+**blok adresinin alt n bitini almak** demektir. Bölüm 43.3'teki
+kaydırma kuralının bir başka görünümü: 2ⁿ'ye bölmenin kalanı, alt n
+bittir.
 
 Slayttaki örnek — 8 bloklu bir önbellek (yani index 3 bit):
 
-| Ana bellek adresleri | Önbellekteki tek yeri |
-|---------------------|----------------------|
+| Ana bellek blok adresleri | Önbellekteki tek yeri |
+|--------------------------|----------------------|
 | `00001`, `01001`, `10001`, `11001` | index `001` |
 | `00101`, `01101`, `10101`, `11101` | index `101` |
 
 Dört farklı adres aynı yere düşüyor. Bu, direct-mapped'in hem
 basitliği hem zayıflığı.
 
-Slaydın kendi değerlendirmesi: başarımı daha karmaşık gerçeklemelere
-göre düşüktür. Önbellekte boş ya da uzun süredir erişilmeyen bir
+Slaydın kendi değerlendirmesi: hit oranı, aynı boyuttaki daha karmaşık
+gerçeklemelere göre genellikle daha düşüktür. Önbellekte boş ya da uzun süredir erişilmeyen bir
 blok olsa bile, verinin bulunabileceği yer sabit olduğundan hep aynı
 yere yazılmak zorunda.
 
@@ -47,11 +51,14 @@ verinin **hangisi** olduğu nasıl anlaşılacak?
 
 Slaydın cevabı: adresin kalan üst bitleri, önbellekte **tag (etiket)**
 adı verilen alanda tutulur. Erişim sırasında adresin üst bitleri
-tag ile karşılaştırılır; eşleşiyorsa veri odur.
+tag ile karşılaştırılır; eşleşiyorsa ve aşağıda anlatılan valid biti
+de 1 ise aranan veri odur.
 
 Bir de **valid (geçerli)** biti var: o bloktaki verinin geçerli ve
-kullanılabilir olup olmadığını belirtiyor. Güç açıldığında bütün
-valid bitleri sıfırdır, dolayısıyla önbellek boştur.
+kullanılabilir olup olmadığını belirtiyor. Güç açıldığında bellek
+hücrelerinin içeriği belirsizdir; bu yüzden valid bitleri reset
+sırasında (ya da başlatma yazılımıyla) sıfırlanır ve önbellek boş kabul
+edilerek başlar.
 
 Adresin üç parçaya ayrılması:
 
@@ -63,7 +70,9 @@ Adresin üç parçaya ayrılması:
    (kim?)         (nerede?)     hangi bayt
 ```
 
-Ve bir önbellek satırının içeriği:
+Önbellekte bir bloğu, tag'i ve valid bitiyle birlikte tutan yere
+**satır** denir; direct-mapped önbellekte satır sayısı 70.1'deki N'ye
+eşittir. Bir satırın içeriği:
 
 ```
  ┌───────┬──────────┬────────────────────┐
@@ -80,10 +89,14 @@ hit = valid AND (adres_tag == saklanan_tag)
 ## 70.3 Erişim izi örneği
 
 Slaytlar 8 bloklu bir önbellek ve 32 bloklu bir bellek üzerinde dokuz
-erişimlik bir iz veriyor. Adresler 5 bit: üst 2 bit tag, alt 3 bit
-index.
+erişimlik bir iz veriyor. 5 bitlik adresler blok adresidir; byte offset
+gösterilmemiştir. Üst 2 bit tag, alt 3 bit index.
 
-İz bu kitapta adım adım simüle edildi:
+Önbellek başlangıçta boştur (bütün valid bitleri 0). Her miss'te
+istenen blok alt katmandan getirilip index'in gösterdiği satıra
+yazılır, tag güncellenir ve valid biti 1 yapılır; satırda başka bir
+blok varsa onun yerini alır. Eşleme kuralı ize adım adım
+uygulandığında şu tablo ortaya çıkar:
 
 | # | Adres | Index | Tag | Sonuç | Not |
 |---|-------|-------|-----|-------|-----|
@@ -94,7 +107,7 @@ index.
 | 5 | `10000` | 000 | 10 | miss | boş |
 | 6 | `00011` | 011 | 00 | miss | boş |
 | 7 | `10000` | 000 | 10 | **hit** | |
-| 8 | `10010` | 010 | 10 | **miss** | **çakışma** — index 010'da tag 11 vardı |
+| 8 | `10010` | 010 | 10 | **miss** | **çakışma** — index 010'daki tag 11 çıkarıldı |
 | 9 | `10000` | 000 | 10 | **hit** | |
 
 Dokuz erişimde 4 hit, 5 miss → **hit oranı %44.**
@@ -102,29 +115,26 @@ Dokuz erişimde 4 hit, 5 miss → **hit oranı %44.**
 Sekizinci erişim öğretici: `10010` boş bir yere gitmiyor, index
 010'da duran `11010`'un yerini alıyor. Önbellek dolu değil — index
 001, 100, 101, 111 hâlâ boş — ama direct-mapped kuralı gereği
-`10010` yalnızca index 010'a yerleşebilir. Bu, 70.1'de slaydın
-bahsettiği zayıflığın somut örneği ve **conflict miss** adıyla
-bilinir.
+`10010` yalnızca index 010'a yerleşebilir. Bu, 70.1'deki zayıflığın
+somut örneği: boş satırlar varken `11010` çıkarılıyor. Erişimin kendisi
+`10010` bloğuna ilk erişim olduğu için zaten miss olurdu
+(zorunlu/compulsory miss); ama `11010` yeniden istenseydi yalnızca bu
+çakışma yüzünden miss olurdu. Böyle miss'lere **conflict miss** denir.
+Tablodaki beş miss'in beşi de zorunludur; her biri bir bloğa ilk
+erişimdir.
 
-> **Slaytta bir tutarsızlık.** Slaydın sol sütunundaki liste son iki
-> erişimi `10010 hit` ve `10000 miss` olarak gösteriyor. Bu yanlış;
-> doğrusu `10010 miss` ve `10000 hit`. İki gerekçe:
->
-> 1. Slaydın **kendi tablosu** bunu doğruluyor. Sağdaki tabloda index
->    010 satırının tag'i mavi renkle `10` olarak gösterilmiş, yani
->    `11010` çıkarılıp `10010` yerleştirilmiş — bu bir miss demek.
->    Tablonun altındaki açıklama da `10010 miss` yazıyor.
-> 2. Dokuzuncu erişim `10000`, index 000'a gidiyor ve orada tag 10
->    duruyor (5. erişimde yerleşmişti, 8. erişim index 010'u
->    etkilediği için değişmedi). Dolayısıyla hit.
->
-> Yani slaydın sol sütunu ile sağ tablosu birbiriyle çelişiyor;
-> tablo doğru, liste yanlış.
+> **Slaytta bir tutarsızlık.** Ders slaydındaki listede son iki erişim
+> `10010 hit`, `10000 miss` diye yazılmıştır; doğrusu yukarıdaki
+> tablodaki gibi `10010 miss`, `10000 hit` olmalıdır. Slaydın kendi
+> önbellek tablosu da bu sonucu gösterir: sekizinci erişim yalnızca
+> index 010'u değiştirdiği için index 000'daki tag 10 yerinde kalır ve
+> dokuzuncu erişim hit olur.
 
 ## 70.4 Önbellek gerçekte kaç bit?
 
-Slaytlar iki boyutlandırma hesabı yapıyor. İkisi de bu kitapta
-yeniden hesaplandı ve tutuyor.
+Slaytlar iki boyutlandırma hesabı yapıyor. Adımları aşağıdadır. Bu
+bölümde kB ve kb, bellek boyutlarında yaygın olan 1024 tabanıyla
+kullanılır; IEC gösterimiyle KiB ve Kibit'tir.
 
 ### Örnek 1: 1024 blok, blok = 1 word, 32-bit adres
 
@@ -133,41 +143,44 @@ Satır sayısı = 1024              → index  = 10 bit
 Blok = 1 word = 4 bayt           → offset =  2 bit
 Tag = 32 − 10 − 2                          = 20 bit
 
-Data   : 1024 × 32 = 32 768 bit
+Data   : 1024 × 32 = 32 768 bit (= 4 kB)
 Tag    : 1024 × 20 = 20 480 bit
 Valid  : 1024 ×  1 =  1 024 bit
 ─────────────────────────────────
 Toplam :             54 272 bit = 53 kb = 6.625 kB
 ```
 
-**"4 kB önbellek" dediğimiz şey silikonda 6.625 kB yer kaplıyor.**
-Veri dışı bitler toplamın **%80.6'sı**; veri boyutuna göre ek yük
+**"4 kB önbellek" diye anılan yapı, bu örnekte silikonda 6.625 kB yer kaplıyor.**
+Veri dışı bitler toplamın **%39.6'sı**; veri boyutuna göre ek yük
 **%65.6**.
 
 ### Örnek 2: 16 kB veri, blok = 4 word, 64-bit adres
 
 ```
 Blok = 4 word = 16 bayt
-Satır sayısı = 16 × 1024 / 16 = 1024        → index  = 10 bit
-                                            → offset =  4 bit
-Tag = 64 − 10 − 4                                    = 50 bit
+Satır sayısı = 16 kB / 16 bayt = (16 × 1024) / 16 = 1024  → index  = 10 bit
+                                                          → offset =  4 bit
+Tag = 64 − 10 − 4                                                  = 50 bit
 
-Data   : 1024 × 128 = 131 072 bit
+Data   : 1024 × 128 = 131 072 bit (= 16 kB)
 Tag    : 1024 ×  50 =  51 200 bit
 Valid  : 1024 ×   1 =   1 024 bit
 ──────────────────────────────────
 Toplam :              183 296 bit = 179 kb = 22.375 kB
 ```
 
-**"16 kB önbellek" silikonda 22.375 kB.** Ek yük %39.8.
+**"16 kB önbellek" silikonda 22.375 kB.** Veri dışı bitler toplamın
+%28.5'i; veri boyutuna göre ek yük %39.8.
 
 Hocanın sözlü vurgusu tam bu noktada: bir işlemcinin "16 kB
-önbelleği var" denildiğinde bu yalnızca **data** kısmıdır. Donanım
-mimarı 16 kB veri sunabilmek için silikona 22 kB SRAM döşemek
-zorunda.
+önbelleği var" denildiğinde bu yalnızca **data** kısmıdır. Bu örnekteki
+düzenlemede (64 bit adres, 4 word'lük blok) 16 kB veri sunabilmek için
+yaklaşık 22.4 kB SRAM gerekir; kesin değer adres genişliğine, blok
+boyutuna ve ek durum bitlerine bağlıdır.
 
-Ve bu SRAM, Bölüm 68.3'e göre bit başına **6 transistör** ve GB
-başına **100 dolar** olan en pahalı bellek teknolojisi.
+Ve bu SRAM, Bölüm 68.3'te karşılaştırılan teknolojiler içinde bit
+başına en pahalı olanıdır: tipik hücre **6 transistör**, slayttaki
+yaklaşık değerle GB başına **100 dolar**.
 
 ### İki örneği karşılaştırmak
 
@@ -176,40 +189,23 @@ başına **100 dolar** olan en pahalı bellek teknolojisi.
 | Blok boyutu | 1 word | **4 word** |
 | Adres genişliği | 32 bit | 64 bit |
 | Tag genişliği | 20 bit | 50 bit |
-| Veri dışı bit oranı | %39.6 | **%28.5** |
+| Veri dışı bitlerin toplam içindeki payı | %39.6 | **%28.5** |
+| Veriye göre ek yük | %65.6 | %39.8 |
 
-İkinci örnekte tag daha uzun (64-bit adres yüzünden) ama ek yük
-oranı **daha düşük**. Sebebi blok boyutu: bir tag artık 32 bit değil
+İkinci örnekte tag daha uzun (64-bit adres yüzünden) ama veri dışı
+bitlerin payı da veriye göre ek yük de **daha düşük**. Sebebi blok boyutu: bir tag artık 32 bit değil
 128 bit veriyi etiketliyor, yani tag'in maliyeti dört kat fazla veriye
 yayılıyor.
 
 Bu, blok boyutunu büyütmenin ilk faydası. İkincisi Bölüm 69.1'deki
 spatial locality: büyük blok, komşu verileri de getiriyor.
 
-Ama sınırsız büyütülemez. Blok büyüdükçe aynı toplam boyutta daha az
-satır kalır, satır sayısı azalınca çakışma (conflict miss) olasılığı
-artar — 70.3'teki sekizinci erişim gibi. Bu ödünleşimin ölçülmesi,
+Ama sınırsız büyütülemez. Birincisi, blok büyüdükçe aynı toplam boyutta
+daha az satır kalır; satır sayısı azalınca çakışma olasılığı,
+dolayısıyla conflict miss olasılığı genellikle artar. 70.3'teki
+sekizinci erişimde `11010`'un çıkarılması böyle bir çakışmadır.
+İkincisi, blok büyüdükçe her miss'te alt katmandan taşınacak veri de
+artar; yani her miss'in bedeli yükselir. Bu ödünleşimin ölçülmesi,
 Bölüm 69.3'te sözü edilen benchmark analizlerinin işidir.
 
----
-
-**Bölüm 70 kaynak notu**
-
-- **70.1** — `lecture13.pdf` s.12. Tanım, mod formülü ve iki adres
-  grubu örneği slayttadır. Mod işleminin alt bitleri almak demek
-  olduğu yorumu bu kitabın eklemesidir.
-- **70.2** — s.13. Tag ve valid tanımları slayttadır. Adres
-  bölümlenmesi şeması ve `hit = valid AND tag eşleşmesi` formülü bu
-  kitabın düzenlemesidir.
-- **70.3** — s.14-16 (görsel olarak okundu). Dokuz erişimlik iz ve
-  önbellek durum tabloları slayttadır. **İz bu kitapta adım adım
-  simüle edilmiştir.** Slaydın sol sütunundaki son iki etiketin
-  (`10010 hit`, `10000 miss`) yanlış olduğu, slaydın kendi tablosu ve
-  tablo altı açıklamasıyla çeliştiği bu kitapta saptanmıştır. Hit
-  oranı ve conflict miss adlandırması bu kitabın eklemesidir.
-- **70.4** — s.17-18. Her iki hesap da slayttadır ve **bu kitapta
-  bağımsız olarak yeniden yapılmıştır**; bütün ara değerler ve
-  toplamlar tutuyor. Ek yük yüzdeleri, iki örneğin karşılaştırması ve
-  blok boyutu ödünleşimi bu kitabın eklemesidir. "16 kB için 22 kB
-  SRAM" vurgusu **hocanın sözlü anlatımından**.
-- **Kod durumu:** Depoda kod **yok** (—).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 25. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture13.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*
