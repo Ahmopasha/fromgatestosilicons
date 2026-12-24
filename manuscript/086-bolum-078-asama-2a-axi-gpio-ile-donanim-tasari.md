@@ -5,14 +5,6 @@
 her şey Vivado IP Integrator'da sürükle-bırak ile kuruluyor ve sonunda
 yazılımcıya teslim edilecek bir `.xsa` dosyası üretiliyor.
 
-> **Doğrulama notu.** Depoda `ders4` klasörü yok. Ancak bu bölümdeki
-> yapısal iddiaların çoğu, serinin ilerleyen derslerine ait Tcl
-> betiklerinden doğrulanabildi: `ders14/system.tcl`,
-> `ders15/system.tcl` ve `ders16/system.tcl`. Bu üç dosya da aynı kartı
-> hedefliyor ve aynı block design iskeletini kuruyor, yalnızca
-> ortadaki işlevsel IP farklı. Yani "Ders 4'ün dosyası budur"
-> denmiyor; "bu adımların ürettiği şey şudur" deniyor.
-
 ## 78.1 Block design'ın dört parçası
 
 Tasarıma elle eklenen iki IP, otomatik gelen iki IP var:
@@ -24,8 +16,10 @@ Tasarıma elle eklenen iki IP, otomatik gelen iki IP var:
 | `AXI Interconnect` | Connection Automation | PS'nin master portunu slave IP'lere dağıtır |
 | `Processor System Reset` | Connection Automation | Saat alanına uygun reset üretir |
 
-Bu dörtlü, serinin geri kalanında değişmeyen bir iskelet. Depodaki
-`ders16/system.tcl`'in IP listesi bunu doğruluyor:
+Bu kalıp (PS, bir AXI ara bağlantı IP'si, bir reset IP'si ve bir işlevsel
+IP) depodaki sonraki tasarımlarda da görülür. IP adı değişebilir: Bölüm 89
+ve 90'ın tasarımlarında AXI Interconnect, Bölüm 88'inkinde SmartConnect
+(`axi_smc`) vardır. Örnek olarak `ders16/system.tcl` betiğinin IP listesi:
 
 ```
 xilinx.com:ip:processing_system7
@@ -35,7 +29,7 @@ xilinx.com:ip:axi_fifo_mm_s        <- işlevsel IP
 xilinx.com:ip:ila                  <- hata ayıklama için ek
 ```
 
-İlk üçü Ders 4'tekiyle aynı; yalnızca dördüncü sıradaki işlevsel IP
+İlk üçü bu bölümdekiyle aynı; yalnızca dördüncü sıradaki işlevsel IP
 değişmiş (AXI GPIO yerine AXI-Stream FIFO). **Öğrenilecek şey tek bir
 IP değil, bu kalıp.**
 
@@ -43,11 +37,13 @@ IP değil, bu kalıp.**
 
 Hocanın en çok vurguladığı nokta, proje kurulurken kart olarak
 "ZedBoard" seçmenin sağladığı kolaylık: Zynq PS eklenip "Run Block
-Automation" dendiğinde DDR, UART, Ethernet, USB gibi çevre birimlerine
-giden 54 MIO pininin tamamı Xilinx tarafından doğru yapılandırılıyor.
+Automation" dendiğinde Digilent'in ZedBoard board dosyasındaki hazır
+değerler uygulanıyor: UART, Ethernet, USB, SD ve QSPI gibi çevre
+birimlerine giden 54 MIO pini yapılandırılıyor. Aynı adım, MIO'yu değil
+kendi ayrılmış pinlerini kullanan DDR'nin ayarlarını da kuruyor.
 
-Bu iddia doğrudan ölçülebilir. Depodaki Tcl dosyalarında proje şöyle
-kuruluyor:
+Bu kolaylığın ölçeği depodaki betiklerden görülebilir. Depodaki Tcl
+dosyalarında proje şöyle kuruluyor:
 
 ```tcl
 create_project project_1 myproj -part xc7z020clg484-1
@@ -55,44 +51,54 @@ set_property BOARD_PART digilentinc.com:zedboard:part0:1.1 [current_project]
 ```
 
 İlk satır Bölüm 75.1'de belgelenen çipi birebir doğruluyor:
-`xc7z020clg484-**1**` — CLG484 paketi, -1 hız sınıfı. İkinci satır ise
+`xc7z020clg484-1` — CLG484 paketi, -1 hız sınıfı. İkinci satır ise
 hocanın bahsettiği board file.
 
-Bunun sonucunda üretilen PS yapılandırmasını saydım:
+Sonraki derslerin betiklerinde PS yapılandırmasının dökümü şöyledir
+(sayılar `ders16/system.tcl` betiğinden; ders14'te 383, ders15'te 386
+satır):
 
 | Ölçüm | Sayı |
 |---|---|
-| PS IP'sine yazılan toplam `CONFIG.PCW_*` satırı | **385** |
+| PS IP'sine yazılan toplam `CONFIG.PCW_*` satırı | **yaklaşık 385** |
 | Bunlardan MIO ile ilgili olanlar | **218** |
-| Otomatik etkinleştirilen çevre birimi | ENET0, QSPI, SD0, TTC0, UART1, USB0 |
+| Etkin çevre birimleri | ENET0, QSPI, SD0, TTC0, UART1, USB0, GPIO (MIO) |
 
-385 satırlık bir yapılandırma, tek bir açılır menüden kart seçip bir
-düğmeye basmakla geliyor. Hocanın "nimet" nitelemesi abartı değil.
+Bu satırlar board dosyasından gelen değerlerin yanı sıra tasarımcının
+seçimlerini ve IP'nin hesapladığı değerleri de içerir. Sayı, elle
+girilecek ayar sayısı değildir; PS yapılandırmasının ne kadar ayrıntılı
+olduğu hakkında fikir verir. Board dosyası bunun bir bölümünü hazır
+getirir; hocanın "nimet" nitelemesi bu açıdan anlaşılır.
 
 Bu satırların ne kadar ince ayrıntı taşıdığını görmek için bir örnek —
 MIO pinlerinin gerilim standartları tek tek belirleniyor:
 
 ```
-CONFIG.PCW_MIO_0_IOTYPE  {LVCMOS 3.3V}     <- QSPI, USB, SD tarafı
+CONFIG.PCW_MIO_0_IOTYPE  {LVCMOS 3.3V}  <- MIO 0–15 (Bank 500): QSPI, PS Pmod, LD9
 ...
-CONFIG.PCW_MIO_16_IOTYPE {HSTL 1.8V}       <- Ethernet RGMII tarafı
+CONFIG.PCW_MIO_16_IOTYPE {HSTL 1.8V}    <- MIO 16–27 (Bank 501): Ethernet RGMII
+...
+CONFIG.PCW_MIO_28_IOTYPE {LVCMOS 1.8V}  <- MIO 28–53 (Bank 501): USB, SD, UART1, butonlar
 ```
 
-Elle yapılsa, 54 pinin her biri için tipi, yön kontrolünü ve pull-up
-ayarını doğru seçmek gerekirdi. Bir tanesinde hata, kartın Ethernet'inin
-ya da SD kartının çalışmaması demek — ve bu hata sentezde değil, ancak
-kart üzerinde ortaya çıkar.
+Elle yapılsa, hangi çevre biriminin hangi MIO pinlerine atanacağını, bank
+gerilimlerini ve gereken pinlerde G/Ç tipi ile pull-up ayarını doğru
+seçmek gerekirdi. Bu ayarlardaki bir hata, ilgili çevre
+biriminin (ör. Ethernet ya da SD kart) çalışmamasına yol açabilir — ve
+böyle bir hata sentezde değil, ancak kart üzerinde ortaya çıkar.
 
 Bir de somut ayrıntı: seri terminal olarak kullanılan UART, MIO 48–49'a
-atanmış (`PCW_UART1_UART1_IO {MIO 48 .. 49}`). Ders 5'te Vitis'ten gelen
-`printf` çıktılarının hangi yoldan bilgisayara ulaştığı bu satırda
-yazıyor.
+atanmış (`PCW_UART1_UART1_IO {MIO 48 .. 49}`). Bölüm 79'da ARM üzerinde
+çalışan programın `printf` çıktılarının hangi yoldan bilgisayara ulaştığı
+bu satırda yazıyor.
 
 ## 78.3 Saatler: FCLK_CLK0 = 100 MHz nereden geliyor?
 
-PS'den PL'ye gidecek saat FCLK_CLK0 için 100 MHz ayarlanıyor. Bu sayı
-doğrudan verilmiyor, bölmeyle üretiliyor. Depodaki Tcl'den ilgili
-satırlar:
+PS'den PL'ye gidecek saat FCLK_CLK0 için 100 MHz ayarlanıyor. Bu dersin
+depoda klasörü yoktur; aşağıdaki satırlar aynı kart için kurulmuş sonraki
+tasarımların betiklerindendir. Bu betiklerde istenen frekans doğrudan 100
+olarak yazılıdır; donanımda bu saat IO PLL çıkışının bölünmesiyle
+üretilir:
 
 ```
 CONFIG.PCW_IO_IO_PLL_FREQMHZ          {1000.000}
@@ -116,10 +122,10 @@ Ve kaynağın kaynağı, Bölüm 77.5'te belgelenen kart osilatörü:
 CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {33.333333}
 ```
 
-Yani zincir şöyle: kart üzerindeki 33,333 MHz kristal → PS içindeki IO
-PLL 1000 MHz → iki kademeli bölme → PL'ye 100 MHz.
+Yani zincir şöyle: kart üzerindeki 33,333 MHz osilatör → PS içindeki IO
+PLL (× 30 = 1000 MHz) → iki kademeli bölme (÷ 5 ÷ 2) → PL'ye 100 MHz.
 
-**Burada bir ayrım var, dikkat gerektiriyor.** Ders 3'teki tasarım da
+**Burada bir ayrım var, dikkat gerektiriyor.** Bölüm 77'deki tasarım da
 100 MHz'de çalışıyordu, ama saati kart üzerindeki **ayrı** PL osilatöründen
 (Y9 pini) alıyordu. Bu tasarımdaki 100 MHz aynı frekans ama **farklı
 kaynak** — PS'den türetiliyor. Sonuç: bu tasarımda PL, PS
@@ -128,29 +134,31 @@ değil.
 
 ## 78.4 Bir sapma: APU 666 MHz mi, 650 MHz mi?
 
-Ders 3'te hoca işlemcinin 33,333 MHz'i PLL ile 666 MHz'e çıkardığını
-söylemişti; Bölüm 77.5'te bunu 33,333 × 20 = 666,67 olarak doğrulamıştım.
+Ders 3'te (Bölüm 77) hoca işlemcinin 33,333 MHz'i PLL ile 666 MHz'e
+çıkardığını söylemişti; Bölüm 77.5'te bu, 33,333 × 20 = 666,67 MHz olarak
+hesaplanmıştı (20 burada PLL çarpanı değil, toplam orandır).
 
-Depodaki gerçek yapılandırma başka bir şey söylüyor:
+Depodaki sonraki tasarımların yapılandırması başka bir değer gösteriyor:
 
 ```
 CONFIG.PCW_APU_PERIPHERAL_FREQMHZ   {650}
 CONFIG.PCW_CPU_PERIPHERAL_DIVISOR0  {2}
 ```
 
-**650 MHz.** Yani ARM PLL 1300 MHz'de koşuyor (33,333333 × 39 = 1300) ve
+**650 MHz.** Yani ARM PLL 1300 MHz'de çalışıyor (33,333333 × 39 = 1300) ve
 ikiye bölünüyor.
 
-İkisi de yanlış değil, ama farklı şeyler söylüyorlar:
+İki sayı farklı şeyleri gösterir:
 
-- **666,67 MHz** — çipin -1 hız sınıfı için DS190'ın verdiği azami
-  frekans. Teorik tavan.
-- **650 MHz** — Vivado'nun ZedBoard board file'ının fiilen kurduğu
-  yapılandırma. Pratikte çalışan değer.
+- **666,67 MHz** — DS190'ın -1 hız sınıfı için verdiği 667 MHz üst
+  sınırına karşılık gelen değer.
+- **650 MHz** — Digilent'in ZedBoard board dosyasının kurduğu APU ayarı;
+  koda göre işlemcinin çalışması beklenen frekans.
 
-Aradaki fark %2,5. Bir başarım hesabı yapılacaksa (Ders 14–15'te
-yapılacak) doğru payda 650 MHz'dir. Bu ayrımı burada not ediyorum,
-o bölümlerde tekrar gerekecek.
+Aradaki fark %2,5. Bir başarım hesabında (Bölüm 88–89'da yapılacak)
+işlemci çevrimi süreye çevrilirken 666,67 değil 650 MHz esas alınır; ölçüm
+başka bir sayaçla yapılıyorsa o sayacın kendi saat frekansı kullanılır. Bu
+ayrım o bölümlerde yeniden gerekecek.
 
 ## 78.5 Master ve slave: okların yönü
 
@@ -160,21 +168,25 @@ gösteriyor.
 
 - **Master** işlemi başlatan taraftır. Adres verir, "oku" ya da "yaz"
   der.
-- **Slave** yanıt veren taraftır. Kendiliğinden hiçbir şey yapmaz.
+- **Slave** yanıt veren taraftır; o AXI arayüzü üzerinden kendiliğinden
+  okuma ya da yazma işlemi başlatamaz.
 
-Bu tasarımda PS master, AXI GPIO slave. Ok PS'den PL'ye doğru çizilir.
-Bunun somut anlamı şudur: **anahtarın konumu değiştiğinde AXI GPIO
-işlemciye haber veremez.** İşlemci gidip sormak zorundadır. Ders 5'teki
-C kodunun neden sonsuz bir döngü içinde sürekli okuma yaptığı buradan
+Bu tasarımda PS master, AXI GPIO slave. Ok, işlemi başlatan taraftan yanıt
+veren tarafa, yani PS'den AXI GPIO'ya doğrudur; veri yönünü göstermez,
+okumada veri AXI GPIO'dan PS'ye akar.
+Bunun somut anlamı şudur: AXI GPIO, AXI üzerinden işlemciye kendiliğinden
+veri gönderemez. IP'nin isteğe bağlı bir kesme çıkışı vardır, ancak **bu
+tasarımda açılmadığı için anahtarın konumu değiştiğinde işlemciye haber
+gitmez**; işlemci değeri yoklayarak (polling) okur. Bölüm 79'daki C
+kodunun neden sonsuz bir döngü içinde sürekli okuma yaptığı buradan
 anlaşılır.
 
-(Haber verme yolu yok değil — kesme hattı var, `IRQ_F2P`. Depodaki
-tasarımlarda bu port sekiz yerde kullanılıyor. Ama bu, AXI'nin veri
-kanalından ayrı bir mekanizmadır.)
+(Kesme istenirse bu çıkış IP ayarında açılıp PS'nin `IRQ_F2P` girişine
+bağlanır; kesme, AXI işlemlerinden ayrı bir hattır.)
 
-Bölüm 76.4'teki port tablosuna dönersek: kullanılan port **M_AXI_GP0**,
-32 bit genişliğinde, PS master. Depodaki taramada bu portun 21 kez
-kullanıldığını, GP1'in ise hiç kullanılmadığını görmüştük — kalıp burada
+Bölüm 76.4'teki port tablosuna göre kullanılan port **M_AXI_GP0**'dır: 32
+bit genişliğinde, PS master. Aynı tabloda yer alan üç tasarımın (Bölüm 88,
+89 ve 90) üçü de M_AXI_GP0 kullanır; GP1 hiçbirinde yoktur — kalıp burada
 başlıyor.
 
 ## 78.6 Adres: `0x4120_0000` ve 64K
@@ -188,13 +200,14 @@ axi_gpio_0    : 0x4120_0000 – 0x4120_FFFF   (64 KB)
 ```
 
 Pencerenin başlangıcından 18 MB içeride, tam olarak öngörülen bölgede.
-Bu adres Ders 5'te `xparameters.h` dosyasında
-`XPAR_AXI_GPIO_0_BASEADDR` olarak karşımıza çıkacak — yani C kodundaki
+Bu adres Bölüm 79'da `xparameters.h` dosyasında
+`XPAR_AXI_GPIO_0_BASEADDR` olarak görülecek — yani C kodundaki
 o sabit, buradaki sürükle-bırak işleminin ürünü.
 
 64K aralık cömert görünüyor; AXI GPIO'nun tüm yazmaçları ilk 300 bayta
-sığıyor. Sebep hizalama: Vivado adresleri büyük ve düzgün sınırlara
-oturtur, böylece adres çözme mantığı ucuzlar.
+sığıyor. 64K, derste Address Editor'ün bu IP'ye atadığı aralıktır ve
+oradan değiştirilebilir. İkinin kuvveti boyutunda, hizalı aralıklar adres
+çözme mantığını basitleştirir.
 
 ## 78.7 AXI GPIO'nun çift kanal yapısı
 
@@ -217,80 +230,60 @@ kılavuzunda (PG144) tanımlı:
   etkinleştirilmişse** vardır. Tek kanallı yapılandırmada o adreslere
   yazmak hiçbir şey yapmaz.
 - `TRI` yazmacındaki bir bit **0** ise o pin çıkıştır, **1** ise
-  giriştir. Ters sezgisel gelir ama mantığı vardır: TRI = tri-state
-  tamponun etkinleştirme sinyalidir, 1 yazmak sürücüyü kapatır ve pin
-  giriş haline gelir.
+  giriştir. İlk bakışta sezgiye aykırı görünür, ama mantığı vardır: TRI
+  biti, tri-state tamponun çıkış sürücüsünü yüksek empedansa alan denetim
+  bitidir; 1 yazıldığında sürücü devreden çıkar ve pin giriş olarak okunur.
+  IP ayarında kanal "All Inputs" ya da "All Outputs" olarak sabitlenmişse
+  yön bu yazmaçla değiştirilemez.
 
-Ders 5'in C kodunda bu dört ofsetin nasıl kullanıldığını göreceğiz. Şu
-an akılda tutulacak şey: `0x4120_0000` adresi Kanal 1'i,
-`0x4120_0008` adresi Kanal 2'yi işaret ediyor.
+Bu dört ofsetin C kodunda nasıl kullanıldığı Bölüm 79'da ele alınır. Şu
+an akılda tutulacak şey: `0x4120_0000` Kanal 1'in, `0x4120_0008` Kanal
+2'nin veri yazmacının adresidir; yön yazmaçları bunların 4 bayt
+sonrasındadır.
 
 ## 78.8 HDL wrapper ve `.xsa`: donanımın paketlenmesi
 
 Block design bir şema; sentezlenebilmesi için etrafına bir HDL modülü
 sarılması gerekir. "Create HDL Wrapper" bunu otomatik yapar — üretilen
-VHDL dosyası block design'ı örnekleyip dış pinlere bağlar. Elle
-yazılmaz, hatta elle **düzenlenmemelidir**: block design her
-değiştiğinde yeniden üretilir.
+HDL dosyası (projenin hedef dil ayarına göre VHDL ya da Verilog) block
+design'ı örnekleyip onun dış portlarını üst düzey modülün portlarına
+bağlar. Elle yazılmaz. "Let Vivado manage
+wrapper" seçildiğinde dosya block design değiştikçe otomatik güncellenir
+ve elle **düzenlenmemelidir**; elle düzenleme gerekiyorsa kullanıcıya
+bırakılan kopya seçeneği kullanılır ve güncelleme de kullanıcıya kalır.
 
 Sentez, implementation ve bitstream üretiminden sonra son adım "Export
-Hardware": ortaya bir **`.xsa`** dosyası çıkar (Xilinx Shell Archive).
-İçinde bitstream, adres haritası ve IP yapılandırmaları bulunur — yani
-yazılımcının donanımı tanıması için gereken her şey.
+Hardware": ortaya bir **`.xsa`** dosyası çıkar (açılımı AMD belgelerinde
+Xilinx Shell Archive ya da Xilinx Support Archive olarak geçer). İçinde
+adres haritası ve IP yapılandırmaları, yani yazılımcının donanımı tanıması
+için gereken bilgiler bulunur; dışa aktarırken "Include bitstream"
+seçilirse bitstream de eklenir.
 
-Depoda bu dosyanın gerçek bir örneği var:
-`ders14/system_wrapper.xsa`. Bu bölümdeki adres ve yapılandırma
-iddialarının bir kısmı zaten aynı klasördeki Tcl'den doğrulandı; `.xsa`
-o bilginin paketlenmiş halidir.
+Depoda sonraki bir tasarıma ait gerçek bir `.xsa` örneği vardır:
+`ders14/system_wrapper.xsa` (Bölüm 88). Bu dosya bu bölümdeki AXI GPIO
+tasarımına ait değildir; buradaki AXI GPIO adresi videodan aktarılmıştır.
 
 ## 78.9 Sektörel not: `.xsa` bir iş bölümü sınırıdır
 
 Hocanın bu derste verdiği kariyer notu teknik değil ama serinin yapısını
-açıklıyor. Büyük donanım şirketlerinde sayısal tasarım mühendisi işi
-Vivado'da buraya kadar getirir, `.xsa` dosyasını gömülü yazılım
-mühendisine iletir; yazılımcı Vivado'yu hiç açmadan yalnızca Vitis
-kullanarak o donanıma C kodu yazar.
+açıklıyor. Hocanın aktardığına göre büyük donanım şirketlerinde sayısal
+tasarım mühendisi işi Vivado'da buraya kadar getirir, `.xsa` dosyasını
+gömülü yazılım mühendisine iletir; yazılımcı Vivado'yu hiç açmadan
+yalnızca Vitis kullanarak o donanıma C kodu yazar.
 
-Bu, kişisel bir gözlem — ama araç zincirinin kendisi tam olarak bu
-ayrımı varsayacak biçimde tasarlanmış. Vivado ve Vitis ayrı
-uygulamalardır ve aralarındaki tek zorunlu bağ `.xsa` dosyasıdır. Yani
-iddia, aracın mimarisiyle tutarlı.
+Bu, hocanın kişisel gözlemidir; araç zinciri de bu iş bölümüne
+elverişlidir: Vivado ve Vitis ayrı uygulamalardır ve gömülü yazılım
+akışında Vitis donanım bilgisini `.xsa` dosyasından alır.
 
-Kitap açısından pratik sonucu şu: Ders 4 ile Ders 5 arasındaki sınır
-keyfî bir video kesiği değil, mesleki bir sınır. Bu yüzden bu kitapta da
-ayrı bölümler.
+Kitap açısından pratik sonucu şu: Ders 4 ile Ders 5 (Bölüm 78 ve 79)
+arasındaki sınır bu iş bölümüyle örtüşür. Bu yüzden bu kitapta da ayrı
+bölümler.
 
----
-
-## Bölüm 78 kaynak notu
-
-- **78.1** — ○ Videoya özgü (IP listesi) + ◐ Betikten doğrulandı. İskelet
-  `ders16/system.tcl`'deki `create_bd_cell` satırlarından çıkarıldı;
-  aynı kalıp ders14 ve ders15'te de var.
-- **78.2** — ○ Videoya özgü (hocanın vurgusu) + ◐ Betikten doğrulandı.
-  Parça adı, board file satırı ve 385/218 sayımı
-  `ders14`, `ders15`, `ders16` Tcl dosyalarından. Bunlar Ders 4'ün kendi
-  dosyaları değil, aynı kartın aynı akışla üretilmiş sonraki
-  tasarımlarıdır.
-- **78.3** — ◐ Betikten doğrulandı. Bölme zinciri Tcl'deki
-  `PCW_IO_IO_PLL_FREQMHZ`, `PCW_FCLK0_PERIPHERAL_DIVISOR0/1` ve
-  `PCW_CRYSTAL_PERIPHERAL_FREQMHZ` satırlarından; 1000 ÷ 5 ÷ 2 = 100
-  hesabı bağımsız olarak yapıldı. Ders 3 ile bu ders arasındaki saat
-  kaynağı farkı bana ait bir tespit.
-- **78.4** — ◐ Betikten doğrulandı. **Video ile depo arasında bir
-  uyuşmazlık:** hoca Ders 3'te 666 MHz diyor, depodaki yapılandırma
-  650 MHz. İkisi de kaydedildi; hangisinin ne anlama geldiği metinde
-  ayrıldı. ARM PLL hesabı (33,333333 × 39 = 1300) bağımsız yapıldı.
-- **78.5** — ○ Videoya özgü (master/slave vurgusu) + ◐ Betikten
-  doğrulandı (port kullanım sayıları). Yoklama (polling) çıkarımı bana
-  ait; Ders 5'in kodu geldiğinde teyit edilecek.
-- **78.6** — ○ Videoya özgü (adres ve aralık) + ◐ Belgeden doğrulandı
-  (GP0 penceresine düştüğü DS190 Tablo 6 ile karşılaştırılarak
-  hesaplandı).
-- **78.7** — ◐ Belgeden doğrulandı. Yazmaç ofsetleri ve TRI mantığı
-  PG144'ten (AXI GPIO v2.0 Product Guide). Videoda yalnızca "çift kanal"
-  ayarı geçiyor; yazmaç düzeyi ayrıntısı kılavuzdan eklendi.
-- **78.8** — ○ Videoya özgü + ◐ Betikten doğrulandı. `.xsa` dosyasının
-  gerçek bir örneği `ders14/system_wrapper.xsa` olarak depoda mevcut.
-- **78.9** — ○ Videoya özgü. Hocanın sektörel gözlemi; araç zincirinin
-  yapısıyla tutarlılığı benim değerlendirmem.
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 4. dersine dayanır; depoda bu
+dersin klasörü yoktur, karşılaştırma
+github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14, ders15 ve
+ders16 klasörlerindeki betiklerle yapılmıştır. ◐ Betikten ve belgeden
+doğrulandı: parça ve board dosyası, PS saat zinciri, 650 MHz APU ayarı,
+GP0 adres penceresi, AXI GPIO yazmaç ofsetleri (PG144). ○ Videoya özgü:
+tasarımın IP listesi, AXI GPIO'nun adresi ve aralığı, çift kanal ayarı,
+sektörel gözlem.*
