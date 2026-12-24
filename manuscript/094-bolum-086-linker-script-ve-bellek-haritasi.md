@@ -2,26 +2,38 @@
 
 Bu derste yeni kod yazılmıyor; Xilinx'in hazır test şablonları
 çalıştırılıp **kodun bellekte nereye yerleştiği** inceleniyor. Konu kuru
-görünüyor ama Ders 14 ve 15'teki başarım karşılaştırmalarının bütün
-altyapısı burada kuruluyor.
+görünüyor ama Bölüm 88 ve 89'daki başarım karşılaştırmalarının dayandığı
+bellek yerleşimi burada tanıtılıyor.
 
-Depoda bu bölümü doğrulamak için iki gerçek linker script var:
-`ders14/lscript.ld` (301 satır) ve `ders15/lscript.ld` (302 satır).
+Bellek haritası, deponun `ders14` ve `ders15` klasörlerindeki linker
+script'ler üzerinden inceleniyor (Bölüm 88 ve 89'un projeleri). Bu derste
+çalıştırılan bellek testi şablonunun linker script'i depoda yoktur;
+86.3'teki yerleşim videoya dayanır.
 
 ## 86.1 Linker script ne yapar?
 
 Derleyici C kodunu makine koduna çevirir ama **nereye konacağını**
-bilmez. Linker script bu boşluğu doldurur: hangi bellek bölgeleri var,
-hangi kod parçası hangisine gidecek.
+bilmez. Derlenmiş parçaları birleştirip adreslere yerleştiren araç
+linker'dır (bağlayıcı); linker script ona verilen yerleşim tarifidir:
+hangi bellek bölgeleri var, hangi kod parçası hangisine gidecek. Derleyici
+çıktıyı bölümlere (section) ayırır: `.text` makine kodunu, `.data` ilk
+değeri sıfırdan farklı olan global ve `static` değişkenleri, `.bss`
+sıfırla başlayan global ve `static` değişkenleri taşır. `.heap` ve
+`.stack` ise derleyici çıktısı değildir; çalışma sırasında kullanılmak
+üzere linker script'te yer ayrılan alanlardır. Linker script her bölümü
+bir bellek bölgesine eşler.
 
-Bare-metal bir sistemde bu soru hayatidir, çünkü ortada bunu sizin
-yerinize çözecek bir işletim sistemi yok. Masaüstünde program yazarken
-bellek yerleşimi hiç düşünülmez; burada düşünmek zorunludur.
+Bare-metal bir sistemde bu soru hayatidir, çünkü ortada bu işi üstlenecek
+bir işletim sistemi yok. Masaüstünde öntanımlı linker script ve işletim
+sisteminin yükleyicisi bu işi üstlendiği için bellek yerleşimi çoğu zaman
+düşünülmez. Bare-metal'de araç öntanımlı bir linker script üretir, ama
+yerleşimin donanıma ve amaca uygunluğu tasarımcının sorumluluğundadır.
 
 ## 86.2 Zynq'in bellek bölgeleri
 
-Depodaki linker script'in `MEMORY` bloğu, kitabın önceki bölümlerinde
-parça parça toplanan her şeyi tek listede topluyor:
+Depodaki `ders14/lscript.ld` dosyasının `MEMORY` bloğu, kitabın önceki
+bölümlerinde parça parça verilen bellek bölgelerini tek listede topluyor
+(çevre birimi yazmaçları bu listede yer almaz):
 
 ```
 MEMORY
@@ -34,6 +46,10 @@ MEMORY
 }
 ```
 
+`ders15/lscript.ld`'nin `MEMORY` bloğunda yalnızca BRAM bölgesinin adı
+farklıdır (`axi_bram_ctrl_1_Mem0`); aynı dosyadaki `.mba_bram_section` ise
+hâlâ `axi_bram_ctrl_0_Mem0` adını kullanır.
+
 Açılımı:
 
 | Bölge | Aralık | Boyut | Ne |
@@ -44,66 +60,84 @@ Açılımı:
 | `ps7_qspi_linear_0` | `0xFC00_0000`–`0xFCFF_FFFF` | **16 MB** | QSPI doğrusal |
 | `ps7_ram_1` | `0xFFFF_0000`–`0xFFFF_FDFF` | 63,5 KB | OCM, yüksek adres |
 
-Bu beş satır, kitabın dört ayrı bölümündeki bulguyu bağımsız olarak
-doğruluyor.
+Bu beş satır, önceki bölümlerde (76.3, 84.3, 85.4) verilen adres ve
+boyutlarla uyumlu. Linker script de aynı donanım tanımından (Vivado)
+üretildiği için bu, bağımsız bir doğrulama değil, bir tutarlılık
+denetimidir.
 
-**DDR gerçekten 512 MB.** Bölge `0x0010_0000`'dan başlayıp
-`0x2000_0000`'da bitiyor — tam 512 MB sınırı. Bölüm 76.3'te Ders 2
-özetindeki "1 GB" ifadesini düzeltip doğrusunun 512 MB olduğunu
-söylemiştim; linker script bunu bağımsız bir dosyadan teyit ediyor.
+**DDR bölgesi 512 MB sınırında bitiyor.** Bölge `0x0010_0000`'dan başlayıp
+`0x1FFF_FFFF`'te bitiyor; bir sonraki adres `0x2000_0000`, yani 512 MB
+sınırı. Bölüm 76.3'te belirtildiği gibi 1 GB, DDR için ayrılan azami adres
+alanıdır; ZedBoard'daki bellek ise 512 MB'tır. Linker script de bu 512 MB
+sınırıyla uyumlu.
 
 Dikkat çeken ayrıntı: DDR sıfırdan değil, **1 MB içeriden** başlıyor.
-İlk 1 MB linker'a verilmiyor; orası kesme vektörleri ve FSBL'nin kendi
-kullanımı için ayrılmış.
+İlk 1 MB linker'a DDR olarak verilmiyor. Zynq'te bu adres aralığı OCM ile
+paylaşılır: açılışta OCM `0x0000_0000`'a eşlenidir, kesme vektörleri de
+alçak adrestedir. Xilinx'in linker üreteci bu yüzden DDR bölgesini 1 MB'tan
+başlatır.
 
 **OCM ikiye bölünmüş, toplamı 256 KB.** `ps7_ram_0` 192 KB, `ps7_ram_1`
-63,5 KB; toplam 255,5 KB — fiziksel 256 KB'ın 512 bayt eksiği. İlk
-bölgenin **tam 192 KB** olması tesadüf değil: Bölüm 84.3'te FSBL'nin
-azami boyutu olarak belgelediğim sayının ta kendisi. Aynı alan boot'ta
-FSBL'yi, sonra uygulamayı taşıyor.
+63,5 KB; toplam 255,5 KB — fiziksel 256 KB'ın 512 bayt eksiği. UG585'e
+göre CPU1, boot sonrasında `0xFFFF_FE00`–`0xFFFF_FFF0` arasındaki kodu
+çalıştırarak WFE (Wait For Event, olay bekleme) durumunda bekler; linker
+bölgesinin bu aralığın hemen öncesinde, `0xFFFF_FDFF`'te bitmesi bununla
+uyumludur. İlk bölgenin **192 KB** olması tesadüf değil:
+boot sırasında OCM'nin 192 KB'ı alçak, 64 KB'ı yüksek adrestedir (Bölüm
+84.3); FSBL'nin üst sınırı da bu bölünmeden gelir. Boot sırasında FSBL bu
+alanda çalışır; sonrasında bir uygulamanın buraya yerleşip
+yerleşmeyeceğini uygulamanın linker script'i belirler (86.3'teki bellek
+testinde OCM, 86.4'teki projede DDR).
 
-`ps7_ram_1`'in adresi `0xFFFF_0000` — Bölüm 76.3'te DS190'dan aldığım
-"yüksek adrese eşlenmiş OCM" penceresi. Orada `ders14`'ün C kodundaki
-`Xil_SetTlbAttributes(0xFFFF0000, …)` çağrısını not etmiştim; bu bölge
-o çağrının hedefi.
+`ps7_ram_1`'in adresi `0xFFFF_0000` — Bölüm 76.3'te DS190'dan aktarılan
+"yüksek adrese eşlenmiş OCM" penceresi. `ders14`'ün C kodundaki
+`Xil_SetTlbAttributes(0xFFFF0000, 0x14de2)` çağrısı, `0xFFF0_0000`'dan
+başlayan 1 MB'lık adres aralığını normal, paylaşımlı ve önbelleklenmeyen
+bellek olarak ayarlar (Bölüm 76.3); `ps7_ram_1` de bu aralığın içindedir.
 
 **QSPI penceresi tam 16 MB = 2²⁴.** Bölüm 85.4'te kart kılavuzundan
-"Zynq yalnızca 24 bit adresleme destekliyor" notunu almıştım.
+"Zynq yalnızca 24 bit adresleme destekliyor" notu aktarılmıştı. Bu sınır
+Zynq'in 32 bitlik genel adreslemesiyle değil, QSPI flash'a gönderilen
+adresin genişliğiyle ilgilidir.
 `LENGTH = 0x1000000` tam olarak 24 bitin kapsadığı alan. Flash 32 MB
 olmasına rağmen doğrusal pencere yarısını görüyor; kalanına ancak
-dahilî bank değiştirmeyle erişiliyor.
+flash aygıtındaki adres bankı değiştirilerek erişiliyor.
 
-**AXI BRAM `0x4000_0000`'da, 32 KB.** Bölüm 76.3'te bu adresi Tcl
-betiğinden okumuştum. Linker script ayrı bir dosya ve aynı şeyi
-söylüyor.
+**AXI BRAM `0x4000_0000`'da, 32 KB.** Linker script'teki adres, Bölüm
+76.3'te Tcl betiğinden okunan adresle aynıdır.
 
 ## 86.3 Testin asıl fikri: kodu test edilen bellekten çıkarmak
 
 Hocanın bu dersteki en önemli mimari vurgusu: DDR'yi test ederken test
-kodunun **DDR üzerinde koşması mantıksızdır.** Kendi ayağının altındaki
+kodunun **DDR üzerinde çalışması mantıksızdır.** Kendi ayağının altındaki
 zemini yıkmaya benzer.
 
-Xilinx'in çözümü linker script'te: bellek testi uygulamasının `.text`,
-`.data` ve `.bss` bölümleri DDR'ye değil **OCM'ye** yönlendiriliyor.
-Böylece 512 MB'lık dış bellek serbest kalıyor ve rahatça strese
-sokulabiliyor.
+Xilinx'in çözümü linker script'te: videoda gösterilen Memory Tests
+şablonunda `.text`, `.data` ve `.bss` bölümleri DDR'ye değil **OCM'ye**
+yönlendiriliyor. Böylece 512 MB'lık dış bellek serbest kalıyor ve test,
+kendi kodunu bozmadan DDR'ye yazabiliyor. Hazır şablon öntanımlı ayarıyla
+her bölgenin yalnızca ilk 4 KB'lık kısmını sınar; `PASSED` sonucu 512
+MB'ın tamamının doğrulandığı anlamına gelmez.
 
 Bu, Bölüm 84.3'teki yumurta–tavuk sorununun bir başka görünümü. Orada
-BootROM'un FSBL'yi OCM'ye koymak zorunda oluşu, DDR'nin henüz kurulmamış
+BootROM'un FSBL'yi OCM'ye koyması, DDR'nin henüz kurulmamış
 olmasındandı. Burada test kodunun OCM'de olması, DDR'nin **kasıtlı olarak
-zorlanacak** olmasından. İki farklı gerekçe, aynı çözüm: 256 KB'lık çip
-içi bellek, DDR'ye güvenilemediği her anın sığınağı.
+sınanacak** olmasından. İki farklı gerekçe, aynı çözüm: DDR'nin hazır
+olmadığı ya da sınandığı bu iki durumda kod 256 KB'lık çip içi belleğe
+yerleştiriliyor.
 
-Sektörel bağlam da var. Hoca yeni bir PCB tasarlandığında üretim
-bandından gelen ilk kartta DDR'nin çalışıp çalışmadığını sınamanın kritik
-bir "bring-up" aşaması olduğunu, kendi DDR denetleyicinizi yazmanın on
-binlerce dolarlık bir AR-GE işi olduğunu, Xilinx'in hazır test
-uygulamasının bunu saniyeler içinde çözdüğünü belirtiyor.
+Sektörel bağlam da var. Hocaya göre yeni bir PCB tasarlandığında üretim
+bandından gelen ilk kartta DDR'nin çalışıp çalışmadığını sınamak kritik
+bir "bring-up" aşamasıdır; Xilinx'in hazır test uygulaması bu aşamada
+saniyeler içinde bir ilk yoklama sağlar. Öntanımlı ayarıyla her bölgenin
+yalnızca ilk 4 KB'ını sınadığı için kapsamlı bir DDR doğrulamasının yerini
+tutmaz. Hocanın değerlendirmesine göre sıfırdan bir DDR
+denetleyicisi geliştirmek ise on binlerce dolarlık bir AR-GE işidir.
 
 ## 86.4 Depodaki linker script'in kendi yerleşimi
 
-Depodaki `ders14/lscript.ld`, bellek testininki değil — Ders 14'ün DMA
-tasarımına ait. Yerleşimi de **tam tersi**:
+Depodaki `ders14/lscript.ld`, bellek testininki değil — Bölüm 88'deki
+(Ders 14) DMA tasarımına ait. Yerleşimi de **tam tersi**:
 
 | Bölüm | Gittiği bölge |
 |---|---|
@@ -111,7 +145,7 @@ tasarımına ait. Yerleşimi de **tam tersi**:
 | `.mba_ocm_section` | `ps7_ram_1` (yüksek OCM) |
 | `.mba_bram_section` | `axi_bram_ctrl_0_Mem0` (PL BRAM) |
 
-Kod DDR'de koşuyor. Ama asıl ilginç olan son iki satır: **hoca linker
+Kod DDR'de çalışıyor. Ama asıl ilginç olan son iki satır: **hoca linker
 script'e kendi özel bölümlerini eklemiş.** İsimlendirme yine `mba` ön
 ekiyle — Bölüm 83.4'teki `-- MBA START/END` alışkanlığının C tarafındaki
 karşılığı.
@@ -135,97 +169,94 @@ unsigned char Dst_OCM [DMA_TRANSFER_SIZE] __attribute__((section(".mba_ocm_secti
 unsigned char Dst_BRAM[DMA_TRANSFER_SIZE] __attribute__((section(".mba_bram_section")));
 ```
 
-**Bu, Ders 14 ve 15'in bütün ölçüm düzeneği.** O derslerde DDR, OCM ve
-BRAM arasındaki veri aktarım başarımı karşılaştırılacak. Karşılaştırmayı
-mümkün kılan şey, aynı boyuttaki üç tamponu üç ayrı fiziksel belleğe
-yerleştirebilmek — ve bunu yapan mekanizma tam olarak burada
-tanımlanıyor.
+`DMA_TRANSFER_SIZE` 32.768 bayttır (32 KB). Kaynak tampon `Src` ile üçüncü
+hedef tampon `Dst_DDR` özel bölüm belirtilmeden tanımlandığı için
+öntanımlı bölümde, yani DDR'de kalır. 32 KB'lık tampon 63,5 KB'lık OCM
+bölgesine sığar, 32 KB'lık BRAM'i ise tam doldurur.
 
-Yani bu bölüm bir ara ders değil; iki bölüm sonrasının terazisini
-kuruyor.
+**Bu, Bölüm 88 ve 89'daki ölçüm düzeneğinin bellek yerleşimi ayağı.** O
+bölümlerde DDR, OCM ve BRAM arasındaki veri aktarım başarımı
+karşılaştırılacak. Karşılaştırmayı mümkün kılan şey, aynı boyuttaki üç
+hedef alanı üç ayrı fiziksel belleğe yerleştirebilmek. Bölüm 88'de bunu
+linker script'teki özel bölümler sağlar. Bölüm 89'un kodunda da aynı
+tamponlar tanımlıdır, ama OCM ve BRAM aktarımları bu tamponlara değil
+sabit adreslere yapılır.
 
-`KEEP(...)` yönergesi de önemli: linker kullanılmadığını düşündüğü
-bölümleri atabilir. `KEEP` bunu engelliyor — tampon bellekte yerini
-koruyor.
+`KEEP(...)` yönergesi de önemli: linker'da kullanılmayan bölümleri atma
+seçeneği (`--gc-sections`) açıksa başvurulmayan bölümler atılır. `KEEP`
+bunu engelliyor; tamponun bellekteki yeri korunuyor.
 
 ## 86.5 `stdin` / `stdout`: `printf` nereye gidiyor?
 
-Masaüstünde `printf` ekrana, `scanf` klavyeye gider. Bare-metal bir
-sistemde ne ekran var ne klavye. Vitis bu soruyu BSP ayarlarında
-çözüyor: `standalone` işletim sistemi ayarlarında `stdin` ve `stdout`
-bir donanım birimine yönlendiriliyor. Bu seride seçilen değer
-**`ps7_uart_1`**.
+Masaüstünde `printf` ekrana yazar, `scanf` klavyeden okur. Bare-metal bir
+sistemde ise bu çağrıları kendiliğinden bir ekrana ya da klavyeye bağlayan
+bir işletim sistemi yoktur; girdi ve çıktının hangi donanım birimine
+gideceği ayrıca belirtilmelidir. Vitis bunu BSP ayarlarında çözüyor:
+işletim sistemi seçenekleri arasında listelenen, gerçekte bare-metal
+çalışma için ince bir destek katmanı olan `standalone`'un ayarlarında
+`stdin` ve `stdout` bir donanım birimine yönlendiriliyor. Bu seride
+seçilen değer **`ps7_uart_1`**.
 
 Zincir kitabın önceki bulgularıyla tamamlanıyor:
 
 ```
-printf / xil_printf                          (Bölüm 6.5)
+printf / xil_printf                          (Bölüm 79.5)
    ↓ BSP: stdout = ps7_uart_1
 UART1 denetleyicisi
-   ↓ PCW_UART1_UART1_IO {MIO 48 .. 49}       (Bölüm 5.2, Tcl'den)
+   ↓ PCW_UART1_UART1_IO {MIO 48 .. 49}       (Bölüm 78.2, Tcl'den)
 MIO 48–49 pinleri
-   ↓ ZedBoard USB-UART köprüsü               (Bölüm 2.4)
+   ↓ ZedBoard USB-UART köprüsü               (Bölüm 75.4)
 bilgisayardaki seri terminal, 115200 baud
 ```
 
-Bölüm 83.5'teki kısıtın tersi burada. UART **PS tarafında** olduğu için
-`printf` sorunsuz çalışıyor; Ders 9'un PL tarafından UART sürme denemesi
-tam da bu yüzden karta inememişti. Aynı çevre birimi, iki farklı yönden
-erişim: biri mümkün, diğeri değil.
+Bölüm 83.5'teki kısıtın öbür yüzü burada görülüyor. ZedBoard'un USB-UART
+köprüsü MIO 48–49'a bağlıdır; bu pinleri PS'teki UART1 sürebilir, PL
+süremez. `printf` bu yüzden sorunsuz çalışıyor; Bölüm 83'teki PL UART
+denemesi de aynı nedenle bu köprüye ulaşamamıştı. PL'de gerçeklenen bir
+UART ancak başka bir PL pini (ör. Pmod) ve ayrı bir USB-UART çevirici
+üzerinden kullanılabilir.
 
 `ps7_uart_0` değil de `ps7_uart_1` seçilmesi de tercih değil, kart
-tasarımının sonucu — ZedBoard'un USB-UART köprüsü UART1'e bağlı.
+tasarımının sonucu: köprü MIO 48–49'a bağlı ve bu pinlere eşlenen PS
+UART'ı UART1'dir (Bölüm 78.2).
 
 ## 86.6 İki hazır test
 
-- **Memory Tests** — DDR adreslerine desenler yazıp geri okuyor; 32, 16
-  ve 8 bitlik erişimleri ayrı ayrı sınıyor, terminale `PASSED` basıyor.
+- **Memory Tests** — donanım tanımındaki bellek bölgelerine (bu derste asıl
+  ilgi DDR'de) desenler yazıp geri okuyor; 32, 16 ve 8 bitlik erişimleri
+  ayrı ayrı sınıyor ve başarılı olan her sınama için terminale `PASSED`
+  basıyor.
 - **Peripheral Tests** — zamanlayıcı, kesme denetleyicisi, DMA gibi PS
   birimlerini otomatik sınıyor.
 
-Üç farklı genişlikte test yapılması gelişigüzel değil. Bölüm 80.3'te
-görülen `WSTRB` mekanizmasının bellek tarafındaki karşılığı: bayt yazma
-yolundaki bir arıza, yalnızca 32 bitlik erişim denenirse fark
-edilmeyebilir. Veri yolundaki bir kısa devre ya da kopukluk ancak farklı
-genişliklerde denenince ortaya çıkar.
+Üç farklı genişlikte test yapılması gelişigüzel değil: Bölüm 80.3'te
+görülen `WSTRB` mekanizmasının bellek tarafındaki karşılığı burada
+sınanıyor. Veri hatlarındaki bir kopukluk ya da kısa devre 32 bitlik
+testte de görünür; bayt seçme hatlarındaki bir arıza ise bütün baytların
+birlikte yazıldığı 32 bitlik erişimde gizli kalabilir. 16 ve 8 bitlik
+erişimler bu hatları da sınar.
 
-Peripheral Tests'in DMA'yı sınaması da ileriye dönük bir işaret: Bölüm 76.2'de sayılan 8 kanallı PS DMA denetleyicisi, bir sonraki bölümlerin
-asıl konusu.
+Peripheral Tests'in DMA'yı sınaması da ileriye dönük bir işaret: Bölüm 76.2'de sayılan 8 kanallı PS DMA denetleyicisi Bölüm 88'in konusu;
+Bölüm 89'da ise AXI CDMA kullanılıyor.
 
 ## 86.7 Sıradaki
 
-Bu videonun sonunda fragman verilmiyor. Ama linker script'teki
-`.mba_ocm_section` ve `.mba_bram_section` bölümleri neyin geleceğini
-şimdiden söylüyor: **DDR, OCM ve BRAM arasında veri aktarım başarımı
-karşılaştırması.**
+`ders14` ve `ders15`'in linker script'lerindeki `.mba_ocm_section` ve
+`.mba_bram_section` bölümleri ilerideki konuyu şimdiden gösteriyor: **DDR,
+OCM ve BRAM arasında veri aktarım başarımı karşılaştırması**. Bu
+karşılaştırma Bölüm 88 ve 89'da ele alınıyor.
 
 Bölüm 76.5'teki notu burada tekrarlamak gerekiyor: o ölçümler
 `Xil_DCacheDisable()` çağrısıyla, yani veri önbelleği kapalıyken
-alınacak. Rakamlar aktarım mekanizmalarını birbiriyle karşılaştırmak
-için geçerli olacak, mutlak başarım olarak değil.
+alınacak. Sonuçlar önbellek kapalı koşul için geçerlidir; önbellek
+açıkken hem mutlak değerler hem de mekanizmalar arasındaki oranlar
+değişebilir.
 
----
-
-## Bölüm 86 kaynak notu
-
-- **86.1** — Genel bilgi; videonun çerçevesiyle uyumlu.
-- **86.2** — **✔ Dosyadan doğrulandı.** `MEMORY` bloğu
-  `ders14/lscript.ld`'den birebir alındı; `ders15/lscript.ld` yalnızca
-  BRAM denetleyicisinin adında farklı (`_0` yerine `_1`), bölgeler aynı.
-  Boyut hesapları ve dört çapraz kontrol (512 MB DDR, 192 KB OCM,
-  16 MB = 2²⁴ QSPI penceresi, `0x4000_0000` BRAM) bağımsız yapıldı.
-- **86.3** — ○ Videoya özgü (test stratejisi ve sektörel bağlam).
-  Bölüm 84.3 ile kurulan paralellik bana ait.
-- **86.4** — **✔ Dosyadan doğrulandı.** Bölüm→bölge eşlemesi
-  `ders14/lscript.ld`'den programatik olarak çıkarıldı; `__attribute__`
-  kullanımı `ders14/zynq_psdma_tutorial.c:78-79` ve
-  `ders15/znyq_axi_cdma_tutorial.c:86-87`'den. **Bu ayrıntı videoda yok;**
-  depodaki dosyalardan bulundu ve Ders 14–15'in ölçüm düzeneği olduğu
-  tespit edildi.
-- **86.5** — ○ Videoya özgü (`ps7_uart_1` ayarı) + ◐ Betikten
-  doğrulandı (MIO 48–49 eşlemesi, Bölüm 78.2). Ders 9'un kısıtıyla
-  kurulan karşıtlık bana ait.
-- **86.6** — ○ Videoya özgü. Farklı bit genişliklerinde test yapmanın
-  gerekçesi benim eklediğim açıklama.
-- **86.7** — ✔ Dosyadan doğrulandı (linker script'teki özel bölümler) +
-  Bölüm 76.5'teki önbellek uyarısının tekrarı.
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 12. dersine dayanır; kod:
+github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14 ve ders15
+klasörleri. ✔ Kodla doğrulandı: `MEMORY` bloğu, bölüm–bölge eşlemesi ve
+tampon bildirimleri. ◐ Betikten ya da belgeden doğrulandı: UART1'in MIO
+48–49 eşlemesi, CPU1 bekleme kodunun adres aralığı (UG585) ve bellek
+testinin kapsamı (Xilinx embeddedsw kaynağı). ○ Videoya özgü: Memory Tests
+ve Peripheral Tests'in davranışı, bellek testinin OCM'den çalışması,
+`ps7_uart_1` ayarı ve hocanın sektör değerlendirmesi.*
