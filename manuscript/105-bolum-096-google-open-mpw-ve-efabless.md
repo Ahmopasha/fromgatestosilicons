@@ -1,26 +1,44 @@
 # Bölüm 96 — Google Open MPW ve efabless
 
-## 96.1 Neden bedava üretim diye bir şey var ○
+## 96.1 Neden bedava üretim diye bir şey var ◐
 
-Ders 1 ve 2'de bu konuya giriş yapılıyor, asıl işleniş Ders 14'te
-("Efabless Caravel Framework — 10000 Dolara Çip Üretimi"). Buradaki
-mantık MPW (multi-project wafer) mantığı: bir wafer'ın maliyeti tek bir
-tasarım için karşılanamayacak kadar yüksek olduğundan, çok sayıda küçük
-tasarım aynı wafer'a yerleştirilerek maliyet paylaşılıyor.
+Videolarda bu konuya Ders 1 ve 2'de giriş yapılıyor; asıl işleniş Ders 14'te
+("Efabless Caravel Framework — 10000 Dolara Çip Üretimi"), bu kitapta
+Bölüm 110'dadır. Buradaki mantık MPW (multi-project wafer) mantığı: az
+sayıda çip gerektiğinde maske setinin tek seferlik maliyeti ile wafer
+üretiminin bedeli tek bir tasarım için çok yüksek kalır; bu yüzden çok
+sayıda küçük tasarım aynı maske setine ve aynı wafer'a yerleştirilerek
+maliyet paylaşılıyor. Paylaşım maliyeti düşürür ama sıfırlamaz. Open MPW
+programının katılımcıya ücretsiz olmasının nedeni, kalan üretim bedelini
+Google'ın üstlenmesiydi; bunun karşılığında tasarımın açık kaynak lisansla
+yayımlanması isteniyordu.
+
+Efabless, tasarımları toplayıp çip üreticisinde (videolarda anlatılan akışta
+SkyWater'da) ürettiren aracı platformdu; birçok tasarımın birlikte üretime
+gönderildiği ortak turlara shuttle deniyor. Open MPW turları da efabless
+üzerinden yürütüldü.
 
 Videoda geçen iki rakam ○:
 
 | Yol | Maliyet |
 |---|---|
-| efabless üzerinden kapalı kaynak (private) üretim | ~10.000 USD |
-| Google sponsorluğundaki Open MPW shuttle (açık kaynak lisans şartıyla) | 0 USD |
+| efabless üzerinden ücretli üretim (tasarımın açık kaynak olması gerekmez), tapeout (tasarımın üretime gönderilmesi) başına | ~10.000 USD |
+| Google sponsorluğundaki Open MPW shuttle (açık kaynak lisans şartıyla, sınırlı kontenjan) | 0 USD |
 
-Hocanın bu bölümdeki vurgusu maliyetten çok ekosistem: ticari PDK'lerin
-(TSMC, GlobalFoundries) NDA ile korunuyor olması nedeniyle bir öğrencinin
-evde çip tasarlamasının eskiden imkânsız olduğunu, SKY130'un açılmasının
-bu tekeli kırdığını anlatıyor.
+Hocanın derste vurguladığı nokta maliyetten çok ekosistem: hoca, ticari
+PDK'lerin (TSMC, GlobalFoundries) genellikle NDA ile korunuyor olması
+nedeniyle bir öğrencinin evde üretime uygun bir çip tasarlamasının eskiden
+imkânsız olduğunu, SkyWater'ın 130 nm'lik SKY130 PDK'sinin açık kaynak
+yapılmasının bu engeli kaldırdığını anlatıyor.
+GlobalFoundries 2022'de 180 nm'lik GF180MCU PDK'sini açık kaynak yaptı;
+IHP SG13G2 de açık PDK'ler arasındadır.
 
-Konunun tamamı **Bölüm 110**'de işleniyor: Caravel mimarisi, kullanıcı
-alanının gerçek boyutu ve — en önemlisi — efabless'in Mart 2025'te
-kapanmış olması. Yukarıdaki rakamlar 2022 tarihli videolara ait ve
-bugün geçerli değil.
+**Bölüm 110**'da Caravel mimarisi ve kullanıcı alanının gerçek boyutu
+işleniyor. Yukarıdaki rakamlar 2022 tarihli videolara ait ve bugün geçerli
+değil: efabless, videolardan sonra, Mart 2025'in başında kapandığını duyurdu.
+Eylül 2025'te ChipFoundry, efabless'in fikrî mülkiyet ve teknoloji
+varlıklarını satın aldığını açıkladı; ücretli üretim programı chipIgnite'ın
+ChipFoundry'deki sayfasında Aralık 2026 itibarıyla tapeout başına 14.950 USD
+fiyat gösteriliyor (ayrıntı Bölüm 110'da). Ücretsiz yolda ise Google'ın
+desteklediği turlar SKY130'da sekiz, GF180MCU'da bir turla sınırlı kaldı
+(Google, Kasım 2023).
