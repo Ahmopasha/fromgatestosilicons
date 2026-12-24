@@ -116,8 +116,7 @@ curl -fO $B/gpio/src/xgpio_l.h
 `master` yerine o sürümün etiketi (`xilinx-v2020.1`) yazılabilir.
 Masaüstünde derlemek için Xilinx başlıklarının yerine küçük taklit
 dosyalar gerekir: `xil_types.h`, `xil_assert.h`, `xstatus.h` ve
-`xil_io.h`. Bunlardan `xil_io.h`, sürücünün donanım erişimini bir diziye
-yönlendirir ve Ek I.2'dedir. Öbür üçünü okur yazar; yalnızca sürücünün
-kullandığı türleri (`u32`, `UINTPTR`), sabitleri (`TRUE`,
+`xil_io.h`. Dördü de Ek I.2'de verilir. `xil_io.h`, sürücünün donanım erişimini bir
+diziye yönlendirir; öbür üçü yalnızca sürücünün kullandığı türleri (`u32`, `UINTPTR`), sabitleri (`TRUE`,
 `XIL_COMPONENT_IS_READY`, durum kodları) ve `Xil_Assert…` makrolarını
-tanımlamaları yeterlidir.
+tanımlar.
