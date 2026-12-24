@@ -1,22 +1,24 @@
 # Bölüm 108 — Sign-off
 
-Ders 11 çipin inşasını bitirdi. Sign-off o inşayı denetliyor: üretilebilir
-mi, kod ile layout aynı devre mi, fabrikanın kuralları çiğnenmiş mi.
+Bölüm 107'de çipin inşası tamamlandı. Sign-off o inşayı denetliyor:
+zamanlama tutuyor mu, netlist ile layout aynı devre mi, fabrikanın üretim
+kuralları çiğnenmiş mi.
 
 Video baştan sona teorik — ekranda terminal, log ya da GUI yok. Bu
 bölüm o teoriyi OpenLane'in gerçekte çalıştırdığı adımlarla eşleştiriyor.
 
 ## 108.1 Sign-off aşamaları ✔
 
-`flow.tcl`, satır 189–195. Akışın son yedi adımı:
+OpenLane 2023.09.21, `flow.tcl`, satır 189–195. Bu bölümdeki bütün satır
+numaraları ve varsayılan değerler bu sürüme aittir. Akışın son yedi adımı:
 
 | # | Adım adı | Yaptığı iş | Araç |
 |---|---|---|---|
 | 1 | `parasitics_sta` | Parazitik çıkarımı + çok köşeli STA | OpenRCX + OpenSTA |
-| 2 | `irdrop` | Gerilim düşümü analizi | OpenROAD (PDN) |
+| 2 | `irdrop` | Gerilim düşümü analizi | OpenROAD (PDNSim) |
 | 3 | `gds_magic` | GDSII üretimi | Magic |
 | 4 | `gds_klayout` | İkinci GDSII + XOR karşılaştırması | KLayout |
-| 5 | `lvs` | Layout ile şematik karşılaştırması | Magic (çıkarım) + Netgen |
+| 5 | `lvs` | Layout ile netlist karşılaştırması (LVS: Layout Versus Schematic) | Magic (çıkarım) + Netgen |
 | 6 | `drc` | Tasarım kuralı kontrolü | Magic (ve isteğe bağlı KLayout) |
 | 7 | `antenna_check` | Anten ihlali kontrolü | Magic / OpenROAD |
 
@@ -34,6 +36,12 @@ Bunları açıp kapatan bayraklar (`configuration/general.tcl`):
 | `RUN_LVS` | 1 |
 | `RUN_CVC` | 1 |
 
+`RUN_CVC`, CVC ile devre geçerliliği (elektriksel kural) denetimini yapan
+`run_erc_step` yordamına aittir. Yordam tanımlıdır, ancak 2023.09.21
+sürümünün `flow.tcl` adım listesinde yer almaz; başka bir yerden çağrılıp
+çağrılmadığı denetlenmedi. Bayrağın 1 olması, bu denetimin yukarıdaki yedi
+adım içinde çalıştığı anlamına gelmez.
+
 Dikkat: **KLayout DRC varsayılan olarak kapalı.** DRC'yi yapan Magic.
 KLayout ikinci bir GDS üretip Magic'inkiyle XOR karşılaştırması yapıyor —
 iki bağımsız aracın aynı layout'u aynı şekilde yorumlayıp yorumlamadığını
@@ -41,9 +49,10 @@ sınayan bir çapraz kontrol.
 
 ## 108.2 "İmza atmak" kod tarafında ne demek ✔
 
-Hocanın anlattığı tarihsel anekdot — mühendisin kâğıda kalemle imza
-atması — bugün `configuration/checkers.tcl` dosyasındaki bayraklar
-kümesine dönüşmüş durumda:
+Hocanın anlattığı tarihsel anekdotta mühendis kâğıda kalemle imza atar.
+OpenLane'de bu imzadan önceki denetimlerin bir bölümü
+`configuration/checkers.tcl` (OpenLane 2023.09.21) dosyasındaki
+bayraklarla otomatik uygulanır:
 
 ```tcl
 set ::env(QUIT_ON_TIMING_VIOLATIONS)  1
@@ -58,13 +67,21 @@ set ::env(QUIT_ON_UNMAPPED_CELLS)     1
 set ::env(QUIT_ON_LONG_WIRE)          0
 ```
 
-Dokuzu açık, biri kapalı. Bu liste kitabın önceki bölümlerindeki
-`QUIT_ON_LINTER_ERRORS` (Bölüm 101.3) ile aynı ailedendir: her biri "bu
-kontrolü geçemezsen akışı durdur" demek. Yani imza artık insanın değil,
-akışın kendisinin attığı bir şey.
+Dosyadaki on dört `QUIT_ON_*` bayrağından onu burada gösteriliyor; bir
+bölümü (ör. `UNMAPPED_CELLS`, `TR_DRC`) sign-off'tan önceki aşamalara
+(sentez, routing) aittir. Bu on bayrağın dokuzu açık, biri kapalı. Listeye
+alınmayanlar: `ASSIGN_STATEMENTS` (0), `SYNTH_CHECKS` (1),
+`LINTER_WARNINGS` (0), `LINTER_ERRORS` (1). Buradaki bayraklar, Bölüm
+101.3'teki `QUIT_ON_LINTER_ERRORS` ile aynı ailedendir: her biri, değeri 1
+iken ilgili kontrol geçilemezse akışı durdurur. Yani imzadan önce
+geçilmesi gereken denetimlerin bir bölümü otomatik geç/kal ölçütüne
+dönüşmüştür. Sonuçları değerlendirmek ve üretime gönderme kararını vermek
+yine mühendisin işidir.
 
-Hocanın deposundaki `config.tcl` bu on bayraktan yalnızca dördünü
-tanımlıyor ve hepsini varsayılan yönde bırakıyor:
+Hocanın deposundaki picorv32 `config.tcl` dosyası bu on bayraktan yalnızca
+üçünü (TIMING, SETUP, HOLD) tanımlıyor; alıntıdaki öteki iki satır
+yukarıdaki listede yer almayan linter bayraklarıdır. Beşi de varsayılan
+değerindedir:
 
 ```tcl
 set ::env(QUIT_ON_LINTER_WARNINGS)   0
@@ -76,10 +93,17 @@ set ::env(QUIT_ON_HOLD_VIOLATIONS)   1
 
 `QUIT_ON_MAGIC_DRC`, `QUIT_ON_LVS_ERROR` ve `QUIT_ON_XOR_ERROR` hiç
 geçmiyor; yani varsayılan 1 değerinde kalıyorlar. Sign-off tarafında
-gevşetme yok — Ders 5'te linter için yapılan `QUIT_ON_LINTER_ERRORS 0`
-esnekliği (Bölüm 101.8) buraya taşınmamış. Bu doğru bir tercih:
-linting'i atlamak üretilebilirliği etkilemez, DRC veya LVS'yi atlamak
-etkiler.
+gevşetme yok. Bölüm 101'de linter için yapılan `QUIT_ON_LINTER_ERRORS 0`
+esnekliği, videodaki I2C tasarımı için geçici olarak kullanılıyor (Bölüm
+101.8; `mbaykenar/caravel-test` deposundaki `config.json`); picorv32
+`config.tcl` dosyasında (Bölüm 101.3) ve `mbaykenar/openlane-designs`
+deposundaki I2C `config.tcl` dosyasında değer 1'dir. DRC ve LVS
+denetimlerini açık tutmak yerinde bir tercihtir: DRC ihlali
+üretilebilirliği, LVS hatası ise üretilen devrenin tasarlanan devre
+olmasını riske atar. I2C örneğindeki gibi linter hatasında akışı
+durdurmamak fiziksel denetimleri devre dışı bırakmaz; yine de linter
+uyarıları işlevsel hatalara işaret edebilir ve DRC ile LVS bu tür hataları
+yakalamaz.
 
 Dosyanın kendi SIGNOFF başlığı altında yalnızca iki satır var:
 
@@ -88,61 +112,80 @@ set ::env(RUN_CVC) 1
 set ::env(RUN_IRDROP_REPORT) 1
 ```
 
-İkisi de zaten varsayılan. Yani sign-off davranışının tamamı OpenLane'in
-kendi varsayılanlarına bırakılmış.
+İkisi de zaten varsayılan (`RUN_CVC` için Bölüm 108.1'deki nota
+bakınız). Yani bu dosyada görülen sign-off ayarları (SIGNOFF başlığındaki
+iki satır ve `QUIT_ON_*` bayrakları) OpenLane varsayılanlarından sapmıyor.
+I2C tasarımının `mbaykenar/openlane-designs` deposundaki `config.tcl`
+dosyasında ise IR düşümü raporu kapatılmıştır (`RUN_IRDROP_REPORT` 0).
 
 ## 108.3 Parazitik çıkarımı: zamanlama tablosunun son satırı ✔
 
-Bölüm 103.6, 105.1 ve 106.6'da kurduğum tablo burada tamamlanıyor:
+Bölüm 103.6, 105.1 ve 106.6'da kurulan tablo burada tamamlanıyor:
 
 | Aşama | Saat gecikmesi | Veri yolu kablo gecikmesi |
 |---|---|---|
 | Sentez sonrası | İdeal | **Sıfır** |
 | Yerleştirme sonrası | İdeal | Tahmini |
 | CTS sonrası | Gerçek ağaç | Tahmini |
-| **Sign-off (`parasitics_sta`)** | **Gerçek** | **Gerçek — SPEF'ten** |
+| **Sign-off (`parasitics_sta`)** | **Gerçek ağaç; kablo gecikmesi SPEF'ten** | **Çıkarılmış — SPEF'ten** |
 
-`RUN_SPEF_EXTRACTION` açıkken layout'tan gerçek direnç ve kapasitans
-değerleri çıkarılıp `.spef` dosyalarına yazılıyor, STA bunlarla
-yeniden çalışıyor. Ders 7'de sorduğum soru — "sentez sonrası bol slack
-routing sonrası da durur mu" — cevabını burada buluyor.
+`RUN_SPEF_EXTRACTION` açıkken yönlendirilmiş layout'un geometrisinden
+direnç ve kapasitans değerleri hesaplanıp `.spef` dosyalarına yazılıyor,
+STA bunlarla yeniden çalışıyor. Bölüm 103'te sorulan soru — sentez sonrası
+bol görünen slack routing sonrasında da korunur mu — bu adımın
+raporlarından yanıtlanır; akış çalıştırılmadığı için burada sayısal sonuç
+verilmemiştir (Bölüm 108.9).
 
 Bir de bu adım **çok köşeli** çalışıyor (Bölüm 103.4). `sta.tcl`
-içindeki `-multi_corner` bayrağı devreye giriyor; Bölüm 95.6'daki 16
-zamanlama köşesi ilk kez burada tam olarak kullanılıyor.
+içindeki `-multi_corner` bayrağı devreye giriyor. Bölüm 95.6'daki 16
+köşenin tamamı kullanılmaz: `multi_corner.tcl` üç kitaplığı okur
+(tt_025C_1v80, ff_n40C_1v95, ss_100C_1v60) ve `run_parasitics_sta`
+çözümlemeyi üç ara bağlantı köşesi (min, nom, max) için yineler; toplam
+3 × 3 = 9 bileşim incelenir (OpenLane 2023.09.21). Zamanlama bayrakları
+(`QUIT_ON_TIMING_VIOLATIONS`, `QUIT_ON_SETUP_VIOLATIONS`,
+`QUIT_ON_HOLD_VIOLATIONS`) akışı yalnızca nominal ara bağlantı + tipik
+kitaplık bileşimindeki ihlalde durdurur; öteki sekiz bileşimdeki ihlaller
+raporlardan ayrıca denetlenmelidir (OpenLane 2023.09.21).
 
 ## 108.4 DRC: "1 mikron" değil, 0,14 mikron ✔
 
 Videoda DRC örneği olarak "iki metal çizgi birbirine en fazla 1 mikron
-yaklaşabilir" deniyor. Örnek olarak verilmiş bir rakam ama mertebe
-yanlış; gerçek değerler PDK kural kitabında duruyor
-(`docs/rules/periphery-rules.rst`):
+yaklaşabilir" deniyor. Bu, kuralın türünü göstermek için verilmiş bir
+örnektir; SKY130'da met1 için gerçek değer 0,14 µm'dir. Değerler PDK kural
+kitabındadır (`docs/rules/periphery-rules.rst`):
 
-| Kural | Açıklama | Değer |
+| Kural | Açıklama | En küçük değer |
 |---|---|---|
-| `m1.1` | metal1 genişliği | 0,140 µm |
-| `m1.2` | metal1–metal1 aralığı | **0,140 µm** |
-| `m2.1` / `m2.2` | metal2 genişlik / aralık | 0,140 µm |
-| `m3.1` / `m3.2` | metal3 genişlik / aralık | 0,300 µm |
-| `m4.1` / `m4.2` | met4 genişlik / aralık | 0,300 µm |
-| `m5.1` / `m5.2` | met5 genişlik / aralık | **1,600 µm** |
+| `m1.1` | met1 en küçük genişliği | 0,140 µm |
+| `m1.2` | met1–met1 en küçük aralığı | **0,140 µm** |
+| `m2.1` / `m2.2` | met2 en küçük genişliği / aralığı | 0,140 µm |
+| `m3.1` / `m3.2` | met3 en küçük genişliği / aralığı | 0,300 µm |
+| `m4.1` / `m4.2` | met4 en küçük genişliği / aralığı | 0,300 µm |
+| `m5.1` / `m5.2` | met5 en küçük genişliği / aralığı | **1,600 µm** |
 
-Yani alt katmanlarda kural 0,14 µm — videodaki rakamın yedide biri.
-Üst katmanlarda ise kural gevşiyor: met5'te 1,6 µm.
+Yani met1 ve met2'de kural 0,14 µm'dir; bu, videodaki örnek rakamın
+yaklaşık yedide biridir. Üst katmanlarda en küçük genişlik ve aralık
+büyüyor: met5'te 1,6 µm.
 
-Bu tablo Bölüm 104.7'deki PDN sayılarını da açıklıyor. PDK'nin
-`FP_PDN_VWIDTH` ve `FP_PDN_CORE_RING_VWIDTH` değerlerinin **tam 1,6 µm**
-olması tesadüf değil: met5'in izin verdiği en küçük genişlik bu.
+Bu tablo Bölüm 104.7'deki PDN sayılarının bir kısmını da açıklıyor. Yatay
+şeritler met5'tedir; `FP_PDN_HWIDTH` ve `FP_PDN_CORE_RING_HWIDTH`
+değerlerinin 1,6 µm olması met5'in izin verdiği en küçük genişliğe denk
+gelir. Dikey şeritler (`FP_PDN_VWIDTH`, `FP_PDN_CORE_RING_VWIDTH`)
+met4'tedir; met4'ün en küçük genişliği 0,30 µm olduğundan oradaki 1,6 µm
+kuralın zorladığı bir alt sınır değildir.
 
-Katman yükseldikçe metalin kalınlaşması ve kuralların gevşemesi
+Katman yükseldikçe metalin kalınlaşması ve en küçük boyutların büyümesi
 standart bir yaklaşım — üst katmanlar uzun mesafeli güç ve saat
 dağıtımı için, alt katmanlar yoğun yerel bağlantılar için.
 
 ## 108.5 LVS neyi neyle karşılaştırıyor ✔
 
 Videoda LVS "Yosys'in ürettiği netlist ile OpenROAD'un çizdiği GDS"in
-karşılaştırılması olarak anlatılıyor. Doğru fikir, ama zincir bir adım
-daha uzun (`flow.tcl` satır 75–87):
+karşılaştırılması olarak anlatılıyor. Ana fikir doğru, ama iki ayrıntı
+farklı: karşılaştırılan netlist Yosys'in ham çıktısı değil, fiziksel
+adımlardan sonraki güç bağlantılı netlist'tir; GDS'i de OpenROAD değil
+Magic ve KLayout yazar (Bölüm 108.1). Ayrıca zincir bir adım daha uzun
+(`flow.tcl` satır 75–87, kısaltılmış):
 
 ```tcl
 proc run_lvs_step {{ lvs_enabled 1 }} {
@@ -156,83 +199,108 @@ proc run_lvs_step {{ lvs_enabled 1 }} {
 Yani karşılaştırma doğrudan GDS ile değil:
 
 1. **Magic**, layout'tan devreyi tersine çıkarıp bir SPICE netlist'i
-   üretiyor (`run_magic_spice_export`).
+   üretiyor (`run_magic_spice_export`; varsayılan ayarda çıkarım GDS
+   dosyasından değil, DEF/LEF görünümünden yapılır: `MAGIC_EXT_USE_GDS` 0,
+   OpenLane 2023.09.21).
 2. **Netgen**, bu SPICE'ı tasarımın kendi netlist'iyle karşılaştırıyor.
 
-İkinci adımda kullanılan netlist **güçlü (powered) olan** — Bölüm 105.7'de anlattığım `.pnl.v`. Sebebi tam da hocanın anlattığı LVS
-tecrübesi: layout'tan çıkarılan devrede güç bağlantıları vardır, bu
-yüzden karşılaştırılacak netlist'te de bulunmaları gerekir. Güç
-bağlantısı unutulmuş bir makro, sentezi ve yönlendirmeyi sorunsuz
-geçer ama LVS'de yakalanır — çünkü LVS ilk kez iki tarafta da güç
-görmeyi bekleyen kontroldür.
+İkinci adımda kullanılan netlist **güç bağlantılı (powered) olandır** —
+Bölüm 105.7'de anlatılan `.pnl.v`. Sebebi şu: layout'tan çıkarılan devrede
+güç bağlantıları vardır, bu yüzden karşılaştırılacak netlist'te de
+bulunmaları gerekir (hocanın bu konudaki tecrübesi Bölüm 108.8'dedir). Güç
+bağlantısı unutulmuş bir makro sentezden ve yönlendirmeden hata vermeden
+geçebilir; bağlantı iki taraftan yalnızca birinde eksikse LVS bunu
+uyuşmazlık olarak bildirir. Eksiklik iki tarafta da aynıysa karşılaştırma
+bunu göstermeyebilir.
 
 ## 108.6 Anten kontrolü: onarım daha önce yapılıyor ✔
 
 Sign-off listesinin son adımı `antenna_check`, ama Bölüm 107.1'de
-gördüğümüz gibi **anten diyotları routing sırasında ekleniyor**:
+görüldüğü gibi **anten onarımı routing sırasında yapılıyor**:
 
 | Aşama | Ne oluyor |
 |---|---|
-| Routing (Ders 11) | `io_diode_insertion`, `heuristic_diode_insertion`, `GRT_REPAIR_ANTENNAS` |
-| Sign-off (Ders 12) | `run_antenna_check` — kalan ihlal var mı diye bakar |
+| Routing (Bölüm 107) | `io_diode_insertion`, `heuristic_diode_insertion`, `GRT_REPAIR_ANTENNAS` |
+| Sign-off (bu bölüm) | `run_antenna_check` — kalan ihlal var mı diye bakar |
 
-Yani sign-off'taki anten kontrolü bir onarım değil, bir teftiş. Bu
-ayrım kitapta önemli çünkü anten ihlali sign-off'ta çıkarsa çözüm
+Routing satırındaki üç mekanizmadan varsayılan ayarlarda (OpenLane
+2023.09.21) yalnızca `GRT_REPAIR_ANTENNAS` etkindir (1).
+`io_diode_insertion` adımını yöneten `DIODE_ON_PORTS` none,
+`heuristic_diode_insertion` adımını yöneten
+`RUN_HEURISTIC_DIODE_INSERTION` ise 0'dır (Bölüm 107).
+
+Yani sign-off'taki anten kontrolü bir onarım değil, bir teftiş.
+`checkers.tcl` dosyasındaki on dört `QUIT_ON_*` bayrağı arasında anten
+ihlaline ait olan yoktur (Bölüm 108.2); sonuç için bu adımın raporuna
+bakılmalıdır. Bu ayrım önemlidir, çünkü anten ihlali sign-off'ta çıkarsa çözüm
 sign-off ayarlarında değil, routing parametrelerinde (`GRT_ANT_ITERS`,
 `DIODE_ON_PORTS`, `RUN_HEURISTIC_DIODE_INSERTION`) aranır.
 
 Anten etkisinin fiziği hocanın anlattığı gibi: üretim sırasında plazma
-işlemleri uzun metal parçalarda yük biriktirir; o metal henüz bir
-diyota veya difüzyona bağlı değilse yük kapı oksidini deler. Diyot
-eklemek bu yükün toprağa akmasını sağlıyor. sky130'da kullanılan hücre
-`sky130_fd_sc_hd__diode_2` (Bölüm 104.6'daki `DIODE_CELL`).
+işlemleri uzun metal parçalarda yük biriktirir; bir transistör kapısına
+bağlı metal henüz bir diyota veya difüzyona bağlı değilse biriken yük kapı
+oksidine zarar verebilir. Risk, metal alanının kapı alanına oranıyla
+artar. Diyot eklemek bu yükün kapı oksidi yerine diyot üzerinden alttaşa
+boşalmasını sağlar. sky130'da kullanılan hücre `sky130_fd_sc_hd__diode_2`
+(PDK yapılandırmasındaki `DIODE_CELL` değişkeni).
 
 ## 108.7 OpenLane'de electromigration analizi yok ✔
 
-Videodaki sign-off listesinde elektro-göç de sayılıyor. Sektörde doğru,
-ama **OpenLane bu analizi yapmıyor.**
+Videodaki sign-off listesinde elektro-göç (electromigration) de sayılıyor:
+yüksek akım yoğunluğunun metal atomlarını zamanla sürükleyerek hatlarda
+kopmaya ya da kısa devreye yol açabilmesi. Sektörde bu analiz gerçekten
+sign-off'un parçasıdır, ama **OpenLane bu analizi yapmıyor.**
 
 `2023.09.21` sürümünün tamamında "electromigration" geçen tek bir dosya
 yok. Sign-off adımları arasında da böyle bir kontrol bulunmuyor
 (Bölüm 108.1'deki yedi adım).
 
-Bu, kitabın okuyucusuna verilmesi gereken bir uyarı: **temiz bir
+Buradan şu uyarı çıkar: **temiz bir
 OpenLane sign-off'u, ticari akışlardaki sign-off ile aynı kapsamda
 değildir.** Yapılmayanlardan bazıları:
 
 - Elektro-göç (akım yoğunluğu) analizi
-- Sıcaklık analizi
+- Termal analiz (çip üzerindeki ısı dağılımı; STA'nın sıcaklık
+  köşelerinden ayrıdır)
 - Gürültü / crosstalk analizi (`ccsnoise` kütüphaneleri var ama akışta
   kullanılmıyor)
 - Formal eşdeğerlik kontrolü (`LEC_ENABLE` var ama varsayılan kapalı)
 
-IR drop tarafında bir şey var ama sınırlı: `FP_PDN_IRDROP` (varsayılan
-1, Bölüm 104.3'teki floorplan listesinde) ve `RUN_IRDROP_REPORT`
-(varsayılan 1). Bu statik bir gerilim düşümü raporu; akım yoğunluğuna
-bağlı ömür analizi değil.
+Gerilim düşümü (IR drop) tarafında yalnızca statik bir rapor var:
+`RUN_IRDROP_REPORT` (2023.09.21 sürümünde varsayılan 1). Bu rapor gerilim
+düşümünü gösterir; akım yoğunluğuna bağlı ömür analizi değildir. Daha
+erken aşamadaki `FP_PDN_IRDROP` değişkeni bu sürümün belgesinde
+kaldırılmış olarak işaretlidir.
 
-## 108.8 Hocanın LVS tecrübesi ○
+## 108.8 Hocanın LVS tecrübesi ◐
 
 Videodaki en öğretici anekdot: makro eklerken Verilog'da güç pinlerini
 bağlamayı unutması, tasarımın sentez ve routing'i sorunsuz geçmesi, LVS'nin
 yakalaması.
 
-Bunun neden böyle olduğu Bölüm 108.5'ten çıkıyor: sentez güç pinlerini
-hiç görmez (Bölüm 105.7'deki `.nl.v` "unpowered" dosyası), routing de
-sinyalleri bağlar. Güç bağlantısı ilk kez LVS'de iki taraftan
-karşılaştırılır. Akışta güç bağlantısını denetleyen başka bir adım yok.
+Hatanın sentez ve routing'de neden görünmediği şöyle açıklanır: sentez
+çıktısı olan mantık netlist'i güç bağlantısı taşımaz (Bölüm 105.7'deki `.nl.v`
+"unpowered" dosyası) ve sentez güç bağlantılarının doğruluğunu denetlemez,
+routing de sinyalleri bağlar. Makronun güç bağlantısının netlist ile
+layout arasında karşılaştırılarak sınandığı başlıca adım LVS'dir; daha
+erken aşamada yalnızca kısmi bir denetim vardır.
 
-`FP_PDN_CHECK_NODES` (varsayılan 1, Bölüm 104.3) kısmi bir erken uyarı
-sağlıyor — PDN'nin tüm düğümlere ulaşıp ulaşmadığını floorplan'da
-kontrol ediyor. Ama makronun kendi pin bağlantısını denetlemiyor.
+`FP_PDN_CHECK_NODES` (OpenLane 2023.09.21'de varsayılan 1) kısmi bir erken
+uyarı sağlıyor — PDN'nin tüm düğümlere ulaşıp ulaşmadığını floorplan'da
+kontrol ediyor. Ancak bu denetim, makro pin bağlantılarının LVS'de
+sınanmasının yerini tutmaz.
 
-## 108.9 Bu bölümde neyi üretemedim ◐
+Hocanın `mbaykenar/openlane-designs` deposunun README dosyası da LVS
+hatasında önce unutulmuş bir güç bağlantısından kuşkulanılmasını önerir ✔:
+makrolar için `FP_PDN_MACRO_HOOKS` ve makronun kara kutu Verilog
+dosyasındaki güç pinleri, standart hücreler için `FP_PDN_ENABLE_RAILS`
+denetlenir.
 
-Sign-off Magic, Netgen, KLayout ve OpenROAD gerektiriyor; hiçbiri bu
-ortamda yok. Doğrulamalar OpenLane kaynağı ve SKY130 kural kitabı
-üzerinden yapıldı.
+## 108.9 Bu bölümün sınırları ◐
 
-Üretilemeyen: gerçek DRC/LVS raporları, `.spef` dosyası, IR drop
-raporu ve XOR sonucu. Video zaten sayısal sonuç içermediği için bu
-bölümde ○ ile işaretlenecek pek bir şey yok — asıl kayıp, kitabın
-ilerideki bölümlerinde bu raporların örneğini gösterememek.
+Sign-off araçları (OpenRCX, OpenSTA, Magic, Netgen, KLayout, OpenROAD)
+çalıştırılmadı; bilgiler videoya (Çip Tasarımı, Ders 12), hocanın
+depolarındaki yapılandırma dosyalarına, OpenLane 2023.09.21 kaynak koduna,
+SKY130 PDK yapılandırmasına ve kural kitabına dayanır. Bu nedenle
+zamanlama (STA) raporu, DRC/LVS raporu, `.spef` dosyası, IR düşümü raporu
+ve XOR sonucu örneği verilmemiştir.
