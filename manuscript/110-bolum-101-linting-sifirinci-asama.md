@@ -228,7 +228,7 @@ yok saymasını söyler; bu durumda `<= #1` atamaları hata yerine
 | Uyarı türü | Adet | Ne demek |
 |---|---|---|
 | `ASSIGNDLY` | **234** | `<= #1` gecikmeli atama — yukarıdaki sayımla birebir |
-| `CASEINCOMPLETE` | 1 | `case` tüm durumları kapsamıyor |
+| `CASEINCOMPLETE` | 1 | `case`, `c_state`'in olası bütün değerlerini kapsamıyor (`default` yok) |
 | `WIDTHTRUNC` | 1 | Genişlik uyuşmazlığı (burada zararsız: kırpılan bitler 0) |
 | **Toplam** | **236** | |
 
@@ -245,8 +245,10 @@ olmadığını söylüyor. Dosya `i2c_master_byte_ctrl.v` — byte
 kontrolcüsünün durum makinesi. Satır numarası videodakiyle aynıdır.
 
 Kaynak dosyada bu satırın sonunda `// synopsys full_case parallel_case`
-yorumu vardır (yukarıdaki çıktıda satır kısaltılarak verilmiştir); eksik
-durumlar bilerek bırakılmıştır. `full_case`, sentez aracına listelenmeyen
+yorumu vardır (yukarıdaki çıktıda satır kısaltılarak verilmiştir).
+Tanımlı altı durumun hepsi `case` içindedir; kapsanmayanlar, 5 bitlik
+`c_state`'in kullanılmayan değerleridir. Yorum, bunun bilerek
+bırakıldığını düşündürür. `full_case`, sentez aracına listelenmeyen
 değerlerin oluşmayacağını bildirir; araç bu değerleri "fark etmez"
 sayabilir, simülasyonda ise bu değerlerde hiçbir `case` dalı çalışmaz. Bu
 yüzden yorum bazı araçlarda sentez ile simülasyon sonucunun ayrışmasına
