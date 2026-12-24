@@ -231,22 +231,26 @@ Yukarıdaki kütüphane üçlüsü pratik bir soruna yol açıyor.
 Synopsys'in eski paketleri; `numeric_std` ise standart. `std_logic_unsigned`,
 `std_logic_vector` için kendi `=` operatörünü tanımlar; bu, tür
 bildirimiyle örtük gelen `=` ile çakışır ve `numeric_std` olmasa da
-ortaya çıkar. Ayrıca `std_logic_arith` ile `numeric_std`, `signed` ve
+ortaya çıkar. VHDL-2008'de açık tanım örtük olanı gizlediği için bu çakışma
+yalnızca daha eski standartlarda hata verir. Ayrıca `std_logic_arith` ile `numeric_std`, `signed` ve
 `unsigned` türlerini ayrı ayrı tanımlar; ikisi birlikte açıldığında bu
 adlar belirsizleşir.
 
-GHDL belgelerine göre Synopsys paketleri için `-fsynopsys`, örtük ve
-açık operatör tanımlarının çakışması için `-fexplicit` bayrağı gerekir;
-varsayılan ayarlarla derlemenin bu iki noktada reddedilmesi beklenir.
+GHDL belgelerine göre Synopsys paketleri için `-fsynopsys`, VHDL-2008
+öncesi standartlarda örtük ve açık operatör tanımlarının çakışması için
+ayrıca `-fexplicit` bayrağı gerekir; varsayılan ayarlarla derlemenin bu iki
+noktada reddedilmesi beklenir.
 
-Belgelere göre beklenen derleme komutu (çalıştırılarak sınanmamıştır):
+GHDL 4.1.0'ın belgesine ve kaynak koduna göre beklenen derleme komutu
+(çalıştırılarak sınanmamıştır):
 
 ```bash
-ghdl -a --std=08 -fsynopsys -fexplicit <dosyalar>
+ghdl -a --std=08 -fsynopsys <dosyalar>
 ```
 
-`-fsynopsys` Synopsys paketlerini açıyor, `-fexplicit` çakışan
-operatörlerde açık tanımı tercih ettiriyor. Derste dosya Vivado ile
+`-fsynopsys` Synopsys paketlerini açıyor. `-fexplicit` ise çakışan
+operatörlerde açık tanımı tercih ettirir; `--std=08` bu kuralı zaten
+uyguladığı için burada gerekmez. Derste dosya Vivado ile
 kullanıldığı için sorun orada görünmez; başka bir araca geçildiğinde
 ortaya çıkabilir.
 
