@@ -1,8 +1,8 @@
 # Bölüm 57 — ISA Nedir? Donanım ile Yazılımın Arayüzü
 
-İlk on beş bölümde bir işlemcinin bütün yapı taşları kuruldu:
-çoklayıcılar, toplayıcılar, çarpıcılar, yazmaçlar, sonlu durum
-makineleri. Elimizde çalışan donanım blokları var. Eksik olan tek şey,
+Bu kısmın ilk on beş bölümünde (Bölüm 42–56) bir işlemcinin temel yapı
+taşları kuruldu: çoklayıcılar, toplayıcılar, çarpıcılar, yazmaçlar,
+sonlu durum makineleri. Çalışan donanım blokları hazır. Sıradaki soru,
 bu blokların **ne yapacağını kimin söyleyeceği**.
 
 Bu bölüm o sorunun cevabını kuruyor ve Bölüm 42.2'deki katman
@@ -38,13 +38,16 @@ iki okuma (`rd_addr0`, `rd_addr1`) ve bir yazma (`wr_addr`). Her biri
 **Adım 4 — Bellek.** 4 GB'lık bir RAM ekleniyor. Yazmaç dosyasına
 yazılacak veri artık ya ALU'dan ya bellekten gelebiliyor; hangisi
 olduğunu bir `dst_sel` sinyali ve bir MUX belirliyor. Belleğe yazma
-için `wr_mem` sinyali ekleniyor.
+için `wr_mem` sinyali ekleniyor. Bellek adresi birinci okuma portundan
+(`rd_addr0` ile seçilen yazmaçtan), belleğe yazılacak veri ikinci okuma
+portundan (`rd_addr1` ile seçilen yazmaçtan) gelir.
+Bu şema basitleştirilmiştir; RISC-V'in `load` ve `store` buyruklarında bellek adresi, bir yazmacın değerine buyruktaki sabitin (immediate) eklenmesiyle bulunur.
 
-Ortaya çıkan tabloyu toplayalım:
+Ortaya çıkan sinyaller aşağıdaki tabloda toplanmıştır:
 
 | Sinyal | Genişlik | İşi |
 |--------|----------|-----|
-| `dst_sel` | 1 | Yazmaca yazılacak veri ALU'dan mı bellekten mi |
+| `dst_sel` | 1 | Yazmaca yazılacak veri ALU'dan mı (1) bellekten mi (0) |
 | `rd_addr0` | 5 | Birinci okuma yazmacının adresi |
 | `rd_addr1` | 5 | İkinci okuma yazmacının adresi |
 | `wr_addr` | 5 | Yazma yazmacının adresi |
@@ -54,20 +57,20 @@ Ortaya çıkan tabloyu toplayalım:
 | **Toplam** | **20 bit** | |
 
 **Ve şimdi slaydın sorduğu soru:** Bu kontrol sinyallerini yazılım
-geliştirici nasıl ayarlayacak? Donanımın bütün ayrıntılarına hakim
+geliştirici nasıl ayarlayacak? Donanımın bütün ayrıntılarına hâkim
 olması mı gerekiyor?
 
-Slayt bunu üç senaryoyla somutlaştırıyor:
+Slayttaki üç senaryo, ayarlanması gereken sinyallerle birlikte şöyle
+(slayt, okumada `wr_addr`'ı, toplamada `op`'u atlar; `wr_mem`'i de
+`wr_ram` adıyla anar; sinyal değerleri yukarıdaki tabloya ve Adım 2'ye göre eklenmiştir):
 
-- Belleğe bir yazmaç içeriği yazılacaksa: `rd_addr0`, `rd_addr1`,
-  `wr_mem`, `wr_reg` ayarlanmalı.
-- Bellekten veri okunacaksa: `rd_addr0`, `dst_sel`, `wr_mem`,
-  `wr_reg`.
-- İki yazmaç toplanıp üçüncüsüne yazılacaksa: `rd_addr0`, `rd_addr1`,
-  `wr_addr`, `wr_mem`, `wr_reg`, `dst_sel`.
+- Belleğe bir yazmaç içeriği yazılacaksa: `rd_addr0`, `rd_addr1`, `wr_mem` = 1, `wr_reg` = 0 ayarlanmalı.
+- Bellekten veri okunacaksa: `rd_addr0`, `wr_addr`, `dst_sel` = 0, `wr_mem` = 0, `wr_reg` = 1.
+- İki yazmaç toplanıp üçüncüsüne yazılacaksa: `rd_addr0`, `rd_addr1`, `wr_addr`, `op` = 0, `wr_mem` = 0, `wr_reg` = 1, `dst_sel` = 1.
 
 Her işlem için yirmi bitlik bir kontrol örüntüsü elle kurulacak.
-Program yazmak bu demekse, kimse program yazamaz.
+Program yazmak bu demek olsaydı, büyük programlar yazmak son derece
+zahmetli ve hataya açık olurdu.
 
 ## 57.2 Assembly: insanın anlayabileceği katman
 
@@ -82,25 +85,28 @@ add x9, x20, x21
 ```
 
 Okunuşu: 20 ve 21 numaralı yazmaçların değerlerini topla, sonucu 9
-numaralı yazmaca yaz. Hedef yazmaç (destination yazmaç) `x9`,
+numaralı yazmaca yaz. Hedef yazmaç (destination register) `x9`,
 kaynak yazmaçlar `x20` ve `x21`.
 
 Ve slaydın kritik eşleştirmesi — bu tek satırın 57.1'deki kontrol
 sinyallerine karşılığı:
 
-| | `dst_sel` | `rd_addr0` | `rd_addr1` | `wr_addr` | `wr_reg` | `op` |
-|---|---|---|---|---|---|---|
-| `add x9, x20, x21` | 1 | 20 | 21 | 9 | 1 | 0 |
+| | `dst_sel` | `rd_addr0` | `rd_addr1` | `wr_addr` | `wr_reg` | `op` | `wr_mem` |
+|---|---|---|---|---|---|---|---|
+| `add x9, x20, x21` | 1 | 20 | 21 | 9 | 1 | 0 | 0 |
 
-İşte ISA budur. Yazılımcı `add x9, x20, x21` yazar; donanım o satırı
-yirmi bitlik bir kontrol örüntüsüne çevirir. **Arada duran sözleşme,
-buyruk kümesi mimarisidir.**
+Yazılımcı `add x9, x20, x21` yazar; çevirici (assembler) bu satırı 32
+bitlik bir makine buyruğuna dönüştürür; donanım da bu buyruğu çözerek
+kontrol sinyallerini üretir. **Hangi buyrukların bulunduğunu, ne
+yaptıklarını ve nasıl kodlandıklarını belirleyen sözleşme, buyruk
+kümesi mimarisidir (Instruction Set Architecture, ISA).**
 
-Bir hesap, bu sözleşmenin neden 32 bite sığdığını gösteriyor:
-yukarıdaki kontrol kümesi 20 bit. RISC-V buyrukları 32 bit
-genişliğinde. Geriye kalan 12 bit, hangi buyruk olduğunu belirten
-opcode alanı ve sabit değerler (immediate) için kullanılabiliyor.
-Bölüm 58'de kodlamanın tam yapısını göreceğiz.
+57.1'deki 20 kontrol bitinin yalnızca bir bölümü buyruğun içinde aynen taşınır: üç yazmaç adresi (15 bit) buyrukta doğrudan yer alır, öteki sinyaller ise donanımda üretilir. RISC-V'in
+temel buyrukları (RV32I) 32 bit genişliğindedir. `add` buyruğunun 32 bitinin 15'i üç
+yazmaç numarasına, kalan 17'si hangi işlemin yapılacağını belirten
+opcode ve funct alanlarına ayrılır; `dst_sel`, `wr_reg`, `wr_mem` ve
+`op` gibi sinyalleri donanımdaki kod çözücü bu alanlardan üretir.
+Kodlamanın tam yapısı Bölüm 58'de ele alınır.
 
 ## 57.3 ISA'nın tanımı ve kimin işine yaradığı
 
@@ -111,71 +117,79 @@ Slaydın formel tanımı:
 > da anlayabileceği bir yapıya ihtiyaç vardır. Bu yapının adı
 > **instruction set architecture (ISA)**'dır.
 
-ISA ile iki şey tanımlanır: donanımın anlamlandıracağı **buyruklar**
-ve **yazmaçlar**.
+Buradaki bağımlılık ortak sözleşme üzerindendir: ISA sabit kaldığı sürece donanım ve yazılım ayrı ayrı geliştirilebilir; aynı ISA'yı uygulayan farklı işlemciler aynı programları çalıştırır.
+
+ISA'nın bu bölümde öne çıkan iki bileşeni donanımın anlamlandıracağı
+**buyruklar** ve **yazmaçlardır**; tam bir ISA belirtimi bunların
+yanında buyruk kodlamasını, bellek erişim kurallarını ve kural dışı
+durum davranışını da tanımlar.
 
 İki tarafın da ona ihtiyacı var:
 
 **Derleyicinin.** Yüksek seviyeli bir dilde yazılan programı derlemek
 için derleyicinin ISA bilgisine ihtiyacı vardır: kaç yazmaç var,
 genişlikleri kaç bit, iki sayıyı toplamak için hangi buyruklar
-mevcut. Yöntem ve Kaynaklar bölümü'daki `rv32i` / `rv32imc` deneyi bunun canlı
-örneğiydi — aynı C kodu, farklı ISA bilgisi, farklı çıktı.
+mevcut. Yöntem ve Kaynaklar bölümündeki `rv32i` / `rv32imc` deneyi bunun canlı
+örneğiydi — aynı C kodu, farklı ISA bilgisi, farklı makine kodu.
 
 **Donanım tasarımcısının.** İşlemci donanımı ISA baz alınarak
 tasarlanır; bu sayede işlemcinin hangi programları çalıştırabileceği
-önceden bilinir. Bölüm 63–67'de yapacağımız tam olarak bu.
+önceden bilinir. Bölüm 63–67'de yapılacak olan tam olarak budur.
 
 ## 57.4 İki mimari ailesi: register-memory ve register-register
 
-Slayt ISA'ları operandlarını nereden alabildiklerine göre ikiye
-ayırıyor:
+Slayt, operandların nereden alınabildiğine göre iki ISA ailesini öne
+çıkarıyor:
 
 | Aile | Operand kaynağı | Örnekler |
 |------|-----------------|----------|
-| **Register-Memory** | Hem yazmaç hem bellek | Intel x86 |
-| **Register-Yazmaç** (load-store) | Yalnızca yazmaç; belleğe erişim için ayrı `load`/`store` buyrukları | MIPS, RISC-V, SPARC, ARM |
+| **Register-Memory** | Yazmaç, bellek ya da buyruğun içindeki sabit (immediate) | Intel x86 |
+| **Register-Register** (load-store) | Yazmaç ya da buyruğun içindeki sabit (immediate); belleğe erişim için ayrı `load`/`store` buyrukları | MIPS, RISC-V, SPARC, ARM |
 
-Bu ayrım Bölüm 63–67'de kritik olacak: load-store mimarisinde ALU
-işlemleri asla belleğe dokunmaz, dolayısıyla bir buyruğun kaç adımdan
-oluştuğu öngörülebilir ve boru hattı kurmak kolaylaşır.
+Bu ayrım Bölüm 63–67'de kritik olacak: load-store mimarisinde temel
+aritmetik ve mantık buyrukları belleğe doğrudan erişmez, dolayısıyla
+bir buyruğun kaç adımdan oluştuğu öngörülebilir ve boru hattı kurmak
+kolaylaşır.
 
 ## 57.5 CISC ve RISC: neden ve ne zaman
 
-Slaydın anlattığı tarih, teknolojinin mimariyi nasıl belirlediğinin
+Slaydın anlattığı tarih, teknolojinin mimariyi nasıl etkilediğinin
 ders kitabı örneği.
 
-**CISC dönemi (Complex Instruction Set Computer).** İlk mikroişlemci
-mimarilerinde — Intel x86, VAX, Motorola 6800, Zilog Z80 — az buyrukla
-çok iş yapmaya çalışıldı. Sebebi teknikti: o yıllarda bellek kapasitesi
-azdı ve önbellek gibi birimler yoktu. Buyruk sayısını ve bellek
+**CISC dönemi (Complex Instruction Set Computer).** 1970'lerin
+mikroişlemcilerinde (Intel x86, Motorola 6800, Zilog Z80) ve VAX gibi
+mini bilgisayarlarda bir programı az sayıda buyrukla ifade etmek
+hedeflendi. Sebebi teknikti: o yıllarda bellek küçük ve pahalıydı;
+mikroişlemcilerde henüz önbellek yoktu. Buyruk sayısını ve bellek
 erişimini az tutmak, başarımı artırmanın yoluydu.
 
 **RISC dönemi (Reduced Instruction Set Computer).** 1980'lerden
-itibaren bellek kapasitesi arttı ve önbellekler gelişti. Kısıt
-ortadan kalkınca buyruklarda sadeliğe gidildi; operand olarak yalnızca
-yazmaçlar kullanılmaya başlandı. Kazanç iki katlı: buyruk çözme
-(instruction decoding) basitleşti ve boru hattı kurma imkânı arttı.
+itibaren bellek kapasitesi arttı ve önbellekler gelişti. Bu kısıt
+gevşeyince buyruklarda sadeliğe gidildi; aritmetik ve mantık buyrukları
+operandlarını bellekten değil, yazmaçlardan (ya da buyruktaki sabitten)
+almaya başladı. Kazanç iki yönlü: buyruk çözme (instruction decoding) basitleşti ve boru hattı kurma imkânı arttı.
 
 Slaydın sıraladığı RISC felsefesi dört maddede:
 
-1. Buyrukların hepsi **eşit uzunlukta** olsun.
-2. **Az sayıda yazmaç** yeterli — örneğin 32 adet.
+1. Buyrukların hepsi **eşit uzunlukta** olsun (RISC-V'in taban
+   kümesinde 32 bit; C uzantısı kod boyutunu küçültmek için 16 bitlik
+   buyruklar da ekler).
+2. Yazmaç sayısı **sınırlı** tutulsun — örneğin 32: bellek erişimini
+   azaltacak kadar çok, yazmaç dosyasını yavaşlatmayacak kadar az.
 3. **Az sayıda buyruk tipi** olsun ve alanlar **aynı bit
    konumlarında** dursun.
 4. **ALU işlemleri yazmaçlar arasında** olsun, doğrudan bellekten
    değil.
 
-Sonuç: buyruk çözme kolaylaşır, boru hattı imkânı artar, yazmaç
-dosyası küçük olduğu için erişim hızlıdır.
+Bu ilkeler yukarıdaki iki kazancı sağlar; ayrıca yazmaç dosyası belleğe göre çok küçük olduğu için erişim hızlıdır.
 
-Bu dört madde, kitabın geri kalanının teknik gerekçesidir. Üçüncü
-madde Bölüm 58'de kodlama tablolarına, dördüncü madde Bölüm 63–67'deki
+Bu dört madde, izleyen kodlama ve işlemci tasarımı bölümlerinin teknik
+gerekçesidir. Üçüncü madde Bölüm 58'de kodlama tablolarına, dördüncü madde Bölüm 63–67'deki
 veri yolu tasarımına doğrudan dönüşecek.
 
 Bugün en yaygın RISC ISA, ARM firmasının ARM mimarisidir (ARMv7,
-ARMv8). RISC-V ise hızla yaygınlaşıyor. Bölüm 42.4'teki MCU üretici
-tablosu bu tespitin pazar tarafındaki karşılığıydı.
+ARMv8, ARMv9). RISC-V ise hızla yaygınlaşıyor. Bölüm 42.4'teki MCU üretici
+tablosu bu iki tespitin pazar tarafındaki karşılığıydı.
 
 ## 57.6 Geriye dönük uyumluluğun bedeli: x86 örneği
 
@@ -186,35 +200,44 @@ düzeyinde ve iki kanıtla geliyor.
 after Addition) buyruğunun tanımını gösteriyor. Bu buyruk, İkilik
 Kodlanmış Onluk (Binary Coded Decimal, BCD) aritmetiği için
 tasarlanmıştı. `AL` yazmacının alt dört biti 9'dan büyükse ya da
-yardımcı elde bayrağı 1 ise, alt dört bite 6 ekliyor, üst baytı bir
-artırıyor, iki bayrağı 1 yapıyor; değilse bayrakları sıfırlıyor. Her
+yardımcı elde bayrağı 1 ise, alt dört bite 6 ekliyor, `AH`
+yazmacını (`AX`'in üst baytı) bir artırıyor, yardımcı elde (AF) ve elde
+(CF) bayraklarını 1 yapıyor; değilse bu iki bayrağı sıfırlıyor. Her
 durumda `AL`'nin üst dört biti sıfırlanıyor.
 
-Slaydın kendi değerlendirmesi açık: BCD aritmetiği bilişim tarihinin
-çöp kutusuna düşmüş bir yöntemdir. Ama buyruk hâlâ orada.
+Slayt, BCD aritmetiğini bugün büyük ölçüde terk edilmiş bir yöntem
+olarak niteliyor; onluk aritmetik bazı alanlarda sürse de `aaa` gibi
+buyruklara günümüz yazılımlarında neredeyse hiç rastlanmaz. Ama buyruk
+16 ve 32 bit kiplerinde hâlâ destekleniyor; yalnızca 64 bit kipte
+geçersiz.
 
 **İkinci kanıt — bir grafik.** Slaytta x86 buyruk kümesinin zaman
-içindeki büyümesi gösteriliyor (Patterson-Hennessy, Şekil 2.46):
+içindeki büyümesi, Patterson ve Hennessy'nin ders kitabındaki bir
+şekilden (slaytta Şekil 2.46) gösteriliyor:
 
 | Yıl | Buyruk sayısı (yaklaşık) |
 |-----|--------------------------|
 | 1978 | ~80 |
 | 2018 | ~1400 |
 
-Kırk yılda **17.5 kat** artış, yılda ortalama %7.4. Yani x86'nın buyruk
-kümesi yaklaşık **her dokuz yılda bir ikiye katlanmış**. Ve bu artışın
-neredeyse tamamı eklemedir — çıkarma yok, çünkü çıkarmak eski
-programları bozar.
+Buyruk sayısı kırk yılda yaklaşık **17,5 katına** çıkmış; bu, yılda
+ortalama %7,4 büyüme demektir. Yani x86'nın buyruk kümesi yaklaşık **her on yılda bir ikiye katlanmış**. Ve bu artışın
+neredeyse tamamı eklemedir; buyruk çıkarmak eski programları bozacağı
+için çok seyrek yapılır.
 
-Karşılaştırma için: RV32I temel buyruk kümesinde **47 buyruk** var (bu sayı eski spesifikasyona göredir; 2019 sürümünde CSR buyrukları `Zicsr`, `FENCE.I` ise `Zifencei` uzantısına ayrıldı ve taban küme **40 buyruğa** indi)
-(Yöntem ve Kaynaklar bölümü). x86'nın 2018'deki buyruk sayısı bunun yaklaşık **30
-katı**.
+Karşılaştırma için: güncel belirtimde RV32I taban kümesi **40
+buyruktur** (2019 öncesi sürümde 47 idi; CSR (denetim ve durum yazmacı) buyrukları `Zicsr`,
+`FENCE.I` ise `Zifencei` uzantısına ayrıldı). x86'nın 2018'deki
+yaklaşık 1400 buyruğu bunun yaklaşık **35 katıdır**; ancak bu sayı
+x86'nın bütün uzantılarını içerir, RV32I ise yalnızca taban tamsayı
+kümesidir.
 
 Slaydın altındaki not, bunun rekabetçi sonucunu da söylüyor: bu hızlı
 değişim, başka şirketlerin uyumlu işlemci üretmesini giderek
-zorlaştırıyor. Yani geriye dönük uyumluluk yalnızca bir tasarım yükü
-değil, aynı zamanda bir **giriş engelidir**. RISC-V'in açık ve temiz
-bir ISA olarak çekiciliğinin bir kısmı buradan geliyor.
+zorlaştırıyor. Uyumlu bir işlemci hem yeni eklenen hem de korunan eski
+buyrukları desteklemek zorunda olduğundan, büyüyen ve geriye dönük
+uyumlu kalan bir buyruk kümesi yeni üreticiler için bir **giriş engeli**
+de oluşturabilir.
 
 Slayt ayrıca 8086'nın mimarı Stephen P. Morse'un bir
 değerlendirmesini aktarıyor. Özeti şu: 8086 aslında geçici bir çözüm
@@ -222,65 +245,42 @@ olarak, Zilog'a karşı bir ara ürün olarak tasarlanmıştı; kısa ömürlü
 olması ve ardılı olmaması bekleniyordu. Asıl hedeflenen üst seviye
 işlemci geç kaldı ve çıktığında yavaş kaldı. Böylece 8086 mimarisi
 yaşamaya devam etti — önce 32 bite, sonra 64 bite evrildi. İsimler
-değişti (80186, 80286, i386, i486, Pentium) ama alttaki buyruk kümesi
-olduğu gibi kaldı.
+değişti (80186, 80286, i386, i486, Pentium), buyruk kümesi genişledi;
+ama her yeni nesil 8086 ile geriye dönük uyumlu kaldı.
 
-Bu, RISC-V'in var oluş gerekçesinin en net ifadesi: kırk yıllık
-bagajı olmayan, sıfırdan tasarlanmış bir ISA.
+Bu öykü, RISC-V'in çekiciliğinin nedenlerinden birini gösterir: geçmişe
+uyumluluk yükü taşımayan, sıfırdan tasarlanmış ve açık bir ISA.
 
-## 57.7 Videoya özgü notlar
+## 57.7 Derste sözlü olarak eklenenler
 
-**Bilgisayar mimarı kimdir?** Hocanın tanımı, bir inşaat mimarı
-benzetmesiyle: temel ve kapı çizen kişi değil; estetiği, başarımı,
-güç tüketimini ve alan optimizasyonunu bir bütün olarak gören, bütün
-yapı taşlarına hâkim ama sistem seviyesinden bakabilen mühendis.
+**Bilgisayar mimarı kimdir?** Hoca tanımı bir inşaat mimarı
+benzetmesiyle veriyor: bina mimarı yalnızca temel ve kapı çizen kişi
+değildir. Bilgisayar mimarı da estetiği, başarımı, güç tüketimini ve
+alan optimizasyonunu bir bütün olarak gören, bütün yapı taşlarına hâkim
+ama sistem seviyesinden bakabilen mühendistir.
 
 **Yazılımcı neden donanım mimarisi öğrenir?** Hocanın sınıfa sorduğu
 soru — "büyük kısmınız yazılımcı olacak, o hâlde bu dersi neden
-alıyorsunuz?" — ve cevabı, kitabın Bölüm 68–71'e doğrudan bağlanıyor:
-donanımı bilmeyen yazılımcı ezbere kod yazar. Donanım mimarisini bilen
-biri `for` döngüsünü öyle kurar ki önbellek isabet/ıskalama (hit/miss)
-oranını iyileştirir, belleğe daha az gider ve aynı işi 20 dolarlık bir
-işlemci yerine 5 dolarlık bir mikrodenetleyiciye sığdırır. Milyon adet
-üretilen bir üründe bu fark firmaya yılda milyonlarca dolar kazandırır.
+alıyorsunuz?" — ve cevabı, doğrudan kitabın 68–71. bölümlerine
+bağlanıyor. Hocanın ifadesiyle, donanımı bilmeyen yazılımcı ezbere kod
+yazar. Verdiği örnekte donanım mimarisini bilen biri `for` döngüsünü
+önbellek isabet/ıskalama (hit/miss) oranını iyileştirecek biçimde
+kurar; böylece aynı iş 20 dolarlık bir işlemci yerine 5 dolarlık bir
+mikrodenetleyiciye sığdırılabilirse, milyon adetlik üretimde fark
+milyonlarca doları bulabilir.
 
-Bu, Bölüm 47.7'deki başarım denkleminin ilk çarpanının — buyruk
-sayısının — kimin elinde olduğunun cevabıdır. Önbellek konusu Bölüm 68-70'da işlenecek.
+Bu örnek, yazılımcının Bölüm 47.7'deki başarım denkleminde yalnızca
+buyruk sayısını değil, bellek erişim düzeni üzerinden CPI'yı da
+etkileyebildiğini gösterir. Önbellek konusu Bölüm 68–71'de işlenecek.
 
 **TEKNOFEST 2023 değerlendirmesi.** Dersin ilk yarısı, Çip Tasarım
 Yarışması'nın ardından yapılan bir değerlendirmeye ayrılmış. Slaytlar
 üç kategoriyi anıyor: Sayısal İşlemci, Sayısal Görüntü İşleme ve
-Analog. Hocanın sözlü eklediği kısım, Türkiye'de çip tasarımı
-farkındalığının arttığı ve bunun yalnızca savunma sanayisiyle sınırlı
-kalmadığı: beyaz eşya (Arçelik) ve otomotiv firmalarının da kendi
-donanım çiplerini üretme vizyonuna geçtiğini söylüyor.
+Analog. Hoca sözlü olarak, Türkiye'de çip tasarımı farkındalığının
+arttığını, bunun yalnızca savunma sanayisiyle sınırlı kalmadığını,
+beyaz eşya (Arçelik) ve otomotiv firmalarının da kendi çiplerini üretme
+vizyonuna geçtiğini ekliyor.
 
-Bu, Bölüm 42.6'daki TEKNOFEST anlatısının bir dönem sonraki hâli.
+Bu değerlendirme, Bölüm 42.6'daki TEKNOFEST anlatısının devamıdır.
 
----
-
-**Bölüm 57 kaynak notu**
-
-- **57.1** — `lecture07.pdf` s.8-14. Veri yolunun adım adım kuruluşu
-  ve üç senaryo slayttadır (şemalar s.9-13'ten görsel olarak okundu).
-  Kontrol sinyali genişlikleri tablosu ve 20 bitlik toplam bu kitapta
-  derlendi; 5 bit adres ve 2 bit `op` genişlikleri doğrulandı.
-- **57.2** — s.15-16. `add x9, x20, x21` örneği ve kontrol sinyali
-  eşleştirme tablosu slayttadır. Buyruğun gerçekten `0x015A04B3`
-  olarak kodlandığı bu ortamda `riscv64-unknown-elf-as` ile
-  doğrulandı (ayrıntısı Bölüm 58'de). 20 bit / 32 bit karşılaştırması
-  bu kitabın eklemesidir.
-- **57.3** — s.17. Tanım slayttan özetlenmiştir.
-- **57.4** — s.18 üst kısım.
-- **57.5** — s.18-19. Video özetlerine göre bu konu fiilen Ders 14'te işlenmiştir; burada slayt sırası izlenmiştir. CISC/RISC tarihi ve dört maddelik RISC felsefesi
-  slayttadır.
-- **57.6** — s.20 (görsel olarak okundu). `aaa` buyruğunun tanımı,
-  x86 buyruk sayısı grafiği ve Morse değerlendirmesi slayttadır;
-  ikisi de burada özetlenerek aktarılmıştır. Grafikten okunan uç
-  değerler (~80 → ~1400) üzerinden kat ve ikiye katlanma hesapları bu
-  kitapta yapılmıştır ve yaklaşıktır.
-- **57.7** — TEKNOFEST kategorileri s.2-7'de (görsel), geri kalanı
-  tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- Bu bölümde kod yok.
-- **Kapsam notu.** `lecture07.pdf` s.21-27 buyruk tiplerine ve
-  kodlamaya geçiyor; bunlar Bölüm 58'in konusudur.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 13. dersine (57.5'teki CISC/RISC anlatımı için 14. dersine) dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture07.pdf ders notundandır. Bu derste kod yoktur.*
