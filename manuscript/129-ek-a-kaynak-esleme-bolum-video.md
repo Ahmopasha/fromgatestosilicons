@@ -99,7 +99,7 @@ değil, küme düzeyindedir.
 | 70 | Direct-Mapped Önbellek | 25 | kitabın yol haritası |
 | 71 | Yazma Politikaları ve Önbellek İlişkilendirmesi | 26 | kitabın yol haritası |
 | 72 | Mikrodenetleyiciler, CPU Çekirdeği ve SoC | 26 | kitabın yol haritası |
-| 73 | Kapanış: Kitap Ne Kapsadı, Ne Kapsamadı | — | kitabın yol haritası |
+| 73 | Kapanış: Bu Kısım Ne Kapsadı, Ne Kapsamadı | — | kitabın yol haritası |
 
 ## A.4 Bölüm 110–112 — ZYNQ SoC HW/SW Tasarımı (17 video)
 

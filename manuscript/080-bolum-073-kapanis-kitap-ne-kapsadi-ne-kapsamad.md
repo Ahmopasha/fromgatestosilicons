@@ -1,141 +1,102 @@
-# Bölüm 73 — Kapanış: Kitap Ne Kapsadı, Ne Kapsamadı
+# Bölüm 73 — Kapanış: Bu Kısım Ne Kapsadı, Ne Kapsamadı
 
-Yirmi altı video, on dört ders notu PDF'si ve bir GitHub deposu, otuz
-iki bölüme dönüştü. Bu son bölüm, ortaya çıkanın sınırlarını
-kaydediyor.
+Kısım III; yirmi altı video, on dört ders notu PDF'si ve bir GitHub deposundan yola çıkan otuz iki bölümden (42–73) oluşuyor.
+Bu son bölüm, o kısmın sınırlarını kaydediyor.
 
-## 73.1 Kitabın izlediği yol
+## 73.1 Bu kısmın izlediği yol
 
-Kitap kapıdan başlayıp işlemciye çıktı:
+Kısım III'ün izlediği yol:
 
-| Kısım | Konu | Doğrulama düzeyi |
-|-------|------|------------------|
-| **I** (1-6) | Sistem, sayılar, başarım | Slayt + hesap |
-| **II** (7-11) | Verilog, birleşik ve ardışıl devreler, zaman analizi | **Kod çalıştırıldı** |
-| **III** (12-15) | Aritmetik devreler, sayı gösterimleri | **Kod çalıştırıldı** |
-| **IV** (16-21) | RISC-V ISA ve assembly | **Kod çalıştırıldı** |
-| **V** (22-26) | İşlemci mikromimarisi | Slayt + video |
-| **VI** (27-30) | Bellek sistemi ve önbellek | Slayt + hesap |
-| **VII** (31-32) | SoC, eğilimler, kapanış | Slayt + video |
+| Bölümler | Konu | Dayanak |
+|----------|------|---------|
+| 42–47 | Sistem, sayı sistemleri, başarım | Slayt + video |
+| 48–52 | Geliştirme ortamı, Verilog, zaman analizi | Slayt + video + depodaki kod |
+| 53–56 | Aritmetik devreler ve sayı gösterimleri | Slayt + video + depodaki kod |
+| 57–62 | RISC-V ISA, assembly ve vize soruları | Slayt + video + depodaki kod |
+| 63–67 | İşlemci mikromimarisi | Slayt + video + elle hesap |
+| 68–71 | Bellek hiyerarşisi ve önbellek | Slayt + video + elle hesap |
+| 72–73 | Mikrodenetleyiciler, SoC ve kapanış | Slayt + video (Bölüm 72); Bölüm 73 bu kısmın özetidir |
 
-Bölüm 48–52, III ve IV'te deponun `verilog/` ve `assembly/` klasörleri
-kullanıldı; her modül derlendi, her program çalıştırıldı. Bölüm 63–67 ve
-VI'da depoda kod yok, dolayısıyla doğrulama slayt ve video
-karşılaştırmasıyla ve bağımsız hesapla sınırlı kaldı.
+Bölüm 48–62'de deponun `verilog/` ve `assembly/` (vize çözümleri `assembly/midterm/`) klasörlerindeki kod kullanıldı; Bölüm 63–71'in konuları için depoda kod yoktur.
 
 ## 73.2 Doğrulama özeti
 
-Kitap boyunca çalıştırılanlar:
-
-| Ne | Nasıl | Sonuç |
-|----|-------|-------|
-| `week3` (9 dosya) | Icarus Verilog, tam giriş taraması | ✔ hepsi |
-| `week4` (7 dosya) | Icarus Verilog | ✔ altısı, ✖ `register.v` |
-| `week5` (CLA, çarpıcılar) | 20 000 rastgele vektör | ✔ hepsi |
-| `week6` (FIR filtreler) | MATLAB testbench + karşılaştırma | ✔ PASSED |
-| `week6/fpu.v` | Yerine-koyma modeliyle | ◐ kısmi |
-| `week8` (8 dosya) | RV32I yorumlayıcısı | ✔ yedisi, ✖ `lw_sw.asm` |
-| `midterm` (2 dosya) | RV32I yorumlayıcısı | ✔ ikisi |
-| Vize çözüm anahtarı | Bağımsız yeniden hesap | ✔ bütün sonuçlar |
-| Slayt hesapları | Bağımsız yeniden hesap | ✔ tümü |
+Depodaki her Verilog ve assembly dosyasının durumu Yöntem ve Kaynaklar 0.7'deki tablodadır: `register.v` ve `lw_sw.asm` özgün hâlleriyle derlenmez, `fpu.v` depoda bulunmayan bir IP çekirdeğini çağırır; diğerleri derlenir.
+Sınamalar denenen girişlerle sınırlıdır; bölümlerde programlar için verilen değerler, aksi belirtilmedikçe koda göre beklenen değerlerdir.
 
 ### Bulunan hatalar
 
-Kaynak materyalde saptanan ve kitapta düzeltmesi verilen hatalar:
+Kaynak materyalde saptanan ve bu kısımda düzeltmesi verilen hatalar:
 
 | Nerede | Hata | Bölüm |
 |--------|------|-------|
 | `week4/register.v` | Port `rstn`, kod `rst` — derlenmiyor | 50.4 |
-| `week8/lw_sw.asm` | `sw x9,48,(x22)` fazladan virgül | 59.5 |
-| `week8/procedure.asm` | Başlık yorumu kodun yaptığı işi yanlış tarif ediyor (45 yerine 50) | 61.4 |
-| `week8/procedure.asm` | `s0` ilklenmemiş, `x0` olmalıydı | 61.4 |
+| `lecture08` s.11 ve `week8/lw_sw.asm` | `sw x9,48,(x22)` fazladan virgül (slayttan depoya geçmiş) | 59.5 |
+| `week8/procedure.asm` | Başlık yorumu programın 5'ten 10'a kadar sayıları topladığını söylüyor (45); kod 5'i on kez toplayıp 50 veriyor | 61.4 |
+| `week8/procedure.asm` | `s0` ilk değer verilmeden kullanılıyor; yerine sabit sıfır olan `x0` yazılmalıydı (yukarıdaki 50 sonucu `s0`'ın başlangıçta 0 olmasına bağlıdır) | 61.4 |
 | `lecture01` s.43, `lecture06` s.6 | "Double Precision : 32-bit" — 64 olmalı | 43.5 |
-| `lecture06` s.4 | Dönüşüm tablosunda "Elde" sütunu | 55.1 |
 | `lecture06` s.18 | Quad precision bias 16363 — 16383 olmalı | 56.2 |
-| `lecture08` s.11 | `sw x9,48,(x22)` (depoya da geçmiş) | 59.5 |
 | `lecture08` s.12 | `slri` — `srli` olmalı (depoda düzeltilmiş) | 59.5 |
-| `lecture12` s.12 (Mealy) | Durum diyagramı ile kod uyuşmuyor | 51.3 |
-| `lecture13` s.16 | Erişim izinin son iki etiketi ters | 70.3 |
-| Vize çözüm anahtarı | Üç dizgi hatası (sonuçlar doğru) | 62.1, 62.4 |
+| `lecture04` s.12 (Mealy) | Durum diyagramı ile kod uyuşmuyor | 51.3 |
+| `lecture13` s.16 | Bellek erişim dizisinin son iki erişiminde hit/miss etiketleri yer değiştirmiş | 70.3 |
+| Vize çözüm anahtarı | Bir dizgi hatası ve erken kesilmiş bir ara değer (sonuçlar doğru) | 62.4 |
 
-On iki bulgunun tamamı bağımsız olarak — derleyici, assembler,
-simülatör ya da yeniden hesapla — doğrulandı.
+Bulguların gerekçeleri ilgili bölümlerdedir.
 
 ## 73.3 Kapsam dışı kalanlar
 
-Kitabın kapsamadığı, ama okurun bilmesi gereken konular:
+Bu kısmın kapsamadığı konular ve anlatımın sınırları:
 
-**Dersin kendisinde olmayanlar.** Yöntem ve Kaynaklar bölümünde belgelendiği gibi,
-syllabus dönem içinde iki kez değişti ve **superscalar, out-of-order
-execution ve multi-core** konularının bulunduğu hafta programdan
-düştü. Branch prediction kurtuldu (Bölüm 67.4), diğerleri işlenmedi.
+**Dönem içinde programdan düşenler.** Yöntem ve Kaynaklar bölümünde belgelendiği gibi, ders programı (syllabus) dönem içinde iki kez değişti ve **superscalar (çevrim başına birden çok buyruk başlatma), out-of-order execution (sıra dışı yürütme) ve multi-core (çok çekirdek)** konularının bulunduğu hafta programdan düştü.
+Aynı haftanın konularından branch prediction ayrıca işlendi (Bölüm 67.4); superscalar, out-of-order execution ve multi-core işlenmedi.
 
-**Dersin kapsam dışı bıraktıkları.** İşletim sistemi, kesme
-(interrupt), ayrıcalık seviyeleri ve sanal bellek. Bölüm 63.5'te
-hocanın koyduğu sınır: tasarım tamamen bare-metal.
+**Dersin kapsam dışı bıraktıkları.** İşletim sistemi, kesme (interrupt), ayrıcalık seviyeleri ve sanal belleğin gerçeklenmesi.
+Ders bunlara girmez; tasarlanan işlemci işletim sistemi olmadan (bare-metal) çalışır (Bölüm 63.7).
+
+**Kitabın sonraki kısımlarında olanlar.** G/Ç birimleri, AXI ve işlemciyle programlanabilir mantığın birlikte kullanımı Kısım IV'te, çip üretimi Kısım V'te ele alınır.
 
 **Depoda karşılığı olmayanlar.** İşlemci tasarımının (Bölüm 63–67) ve
-bellek sisteminin (Bölüm 68–71) Verilog gerçeklenmesi. Bu bölümlerdeki
-hiçbir iddia bu ortamda derlenip çalıştırılamadı.
+bellek sisteminin (Bölüm 68–71) Verilog gerçeklenmesi.
+Bu bölümler ders notlarına, videolara ve elle yapılan hesaplara dayanır.
 
 **Doğrulanamayanlar.** Vivado sentez ve zamanlama raporları
 (Bölüm 53.3, 54.3, 56.4), MATLAB kaynak tahminleri (Bölüm 55.4) ve
-`fp_addsub` IP çekirdeğinin iç davranışı (Bölüm 56.5). Bunlar
-slayttan alındı ve öyle işaretlendi.
-
-**Videoda olup özetlerde eksik kalanlar.** Ders 10'un çarpıcı
-bölümü ve Ders 16'nın prosedür bölümü, video özetlerinde
-ayrıntılandırılmamıştı; ilgili bölümler (13 ve 20) büyük ölçüde
-slaytlardan ve depodaki koddan kuruldu.
+`fp_addsub` IP çekirdeğinin iç davranışı (Bölüm 56.5). Raporlar ve tahminler slayttan alındı ve öyle işaretlendi. `fp_addsub` IP çekirdeği depoda bulunmadığı için iç davranışı sınanamadı; Ek G'deki `fp_addsub_model.v` onun yerine yazılmış bir modeldir, çekirdeğin kendisi değildir.
 
 **%30 ağırlıklı proje.** Bölüm 42.1'de belirtildiği gibi dersin
 değerlendirmesinin en büyük kalemi proje, ama ne slaytlarda ne
 depoda tanımı var.
 
-## 73.4 Kitabın kendi ekledikleri
+## 73.4 Bu kısmın kendi ekledikleri
 
-Slaytlarda ve videolarda bulunmayan, bu kitapta üretilen başlıca
-katkılar:
+Slaytlarda ve videolarda bulunmayan, bu kısım için hazırlanan başlıca katkılar:
 
-- Deponun bütün Verilog ve assembly kodunun derlenip çalıştırılması ve
-  yukarıdaki hata listesi
-- `add_sub.v`'nin üç konfigürasyonunda `cout` sözleşmesinin ters
-  olduğunun saptanması (Bölüm 53.4)
-- DA filtresinin doğrudan-form filtreyle bit-bit aynı çıktı verdiğinin
-  gösterilmesi (Bölüm 55.4)
+- Deponun Verilog ve assembly kodunun dosya dosya incelenmesi (Yöntem ve Kaynaklar 0.7) ve yukarıdaki hata listesi
+- `add_sub.v`'de çıkarma sırasında `cout`'un anlamının gerçeklenmeye göre değiştiğinin saptanması: `cout = 1`, elle kurulan iki gövdede (`cla32` ve ripple-carry) "ödünç yok", davranışsal gövdede "ödünç var" demektir (Bölüm 53.4)
+- DA filtresinin doğrudan-form filtreyle aynı çıktıyı vermesinin neden beklendiğinin açıklanması ve denenen girişlerle karşılaştırılması (Bölüm 55.4)
 - Dört bitlik taşma için 256 giriş çiftinin tam taranması ve
   elde/taşma çapraz tablosu (Bölüm 44.3)
-- Slayttaki bütün sözde-buyruk açılımlarının gerçek assembler'la
-  üretilmesi (Bölüm 60.3)
+- Slayttaki sözde-buyrukların RV32I'daki beklenen açılımlarının tek tek verilmesi (Bölüm 60.3)
 - 3. hafta ödevinin çözülmesi ve `rv32i`/`rv32imc` disassembly
-  karşılaştırması (Yöntem ve Kaynaklar bölümü)
-- Tek çevrimli, çok çevrimli ve boru hatlı mimarilerin aynı gecikme
-  değerleriyle karşılaştırılması (Bölüm 65.5, 66.2, 66.6)
-- Ek G'daki iki yardımcı kod: `fp_addsub_model.v` ve `rv32i.py`
+  karşılaştırması (Yöntem ve Kaynaklar 0.6)
+- Tek çevrimli, çok çevrimli ve boru hatlı mimarilerin, her birinde kullanılan gecikme değerleri belirtilerek karşılaştırılması (Bölüm 65.5, 66.2, 66.6, 67.6)
+- Ek G'deki iki yardımcı kod: `fp_addsub_model.v` ve `rv32i.py`
 
 ## 73.5 Son söz
 
-Kitabın izlediği çizgi tek bir cümlede toplanabilir: **her katman bir
-alttakinin kısıtlarıyla şekillenir.**
+Bu kısmın izlediği çizgi tek bir cümlede toplanabilir: **komşu katmanlar birbirini şekillendirir.**
 
-32 yazmaç olduğu için adres alanları 5 bit oldu (Bölüm 63.5).
-Buyruklar sabit uzunlukta olduğu için PC her zaman 4 arttı
-(Bölüm 63.4). Alanlar sabit konumda olduğu için buyruk çözücü
-basitleşti (Bölüm 58.4). Bellek yavaş olduğu için önbellek gerekti
-(Bölüm 68.1). Programlar yerel davrandığı için önbellek işe yaradı
-(Bölüm 69.1).
+ISA kararları donanımı biçimlendirdi: 32 yazmaç olduğu için buyruktaki yazmaç numarası alanları (rs1, rs2, rd) ve yazmaç dosyasının adres girişleri 5 bit oldu (Bölüm 63.5).
+Temel RV32I buyrukları 32 bit sabit uzunlukta olduğu için, dallanma ve atlamalar dışında PC her buyrukta 4 arttı (Bölüm 63.4).
+Opcode ve yazmaç alanları (rs1, rs2, rd), bulundukları biçimlerde hep aynı bit konumunda olduğu için buyruk çözücü basitleşti (Bölüm 58.4).
 
-Ve tersi de doğru: derleyici döngüyü nasıl yazdığına göre önbellek
-isabet oranı yüzlerce kat değişti (Bölüm 69.2); buyruk sırasını
-değiştirmek boru hattı bekleme sayısını sıfırladı (Bölüm 67.3).
+Belleğin kısıtı da mikromimariye yansıdı: bellek yavaş olduğu için önbellek gerekti (Bölüm 68.1).
 
-Bölüm 42.2'deki katman yığını, kitabın hem başlığı hem sonucu.
+Yazılımın düzeni de donanımın davranışını değiştirdi.
+Programlar çoğunlukla yerellik (locality) gösterdiği için önbellek işe yaradı (Bölüm 69.1).
+Programcının döngüleri hangi sırayla yazdığı, aynı hesabın süresini kat kat değiştirebiliyor: Bölüm 69.2'de MIT 6.172 dersinden aktarılan ölçümde fark 6.5 kattır.
+Bölüm 67.3'teki örnekte buyruk sırasını değiştirmek boru hattı bekleme sayısını sıfıra indirdi.
 
----
+Kitabın başlığı da bu kısmın vardığı sonuç da Bölüm 42.2'deki katman yığınına dayanır.
 
-**Bölüm 73 kaynak notu**
-
-- Bu bölüm tamamen **bu kitabın kendi özetidir**; slaytlarda veya
-  videolarda karşılığı yoktur.
-- Hata listesindeki bütün maddeler ilgili bölümlerde ayrıntılı
-  belgelenmiştir ve her biri bağımsız olarak doğrulanmıştır.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisine dayanan Kısım III'ün 42–72. bölümlerinin özetidir; derslerde doğrudan karşılığı yoktur.*
