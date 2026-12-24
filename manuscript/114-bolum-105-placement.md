@@ -1,12 +1,13 @@
 # Bölüm 105 — Placement
 
-Floorplan sınırları ve güç ağını kurdu; placement o boşluğa asıl mantık
-hücrelerini diziyor. Videonun ilk yedi sekiz dakikası slayt, kalanı
-OpenROAD GUI ve dosya incelemesi.
+Floorplan, sınırları ve güç ağını kurdu; placement o boşluğa asıl mantık hücrelerini diziyor.
+Videonun (Ders 9) ilk yedi sekiz dakikası slayt, kalanı OpenROAD GUI ve dosya incelemesi.
 
 ## 105.1 `run_placement` adımları ✔
 
-`scripts/tcl_commands/placement.tcl`, satır 161:
+Bu bölümdeki satır numaraları ve varsayılan değerler OpenLane 2023.09.21 içindir.
+
+`scripts/tcl_commands/placement.tcl`, satır 161 (sadeleştirilmiş; Türkçe yorumlar eklenmiştir):
 
 ```tcl
 proc run_placement {args} {
@@ -22,52 +23,58 @@ proc run_placement {args} {
 }
 ```
 
+Global yerleştirme hücrelere, kablo uzunluğunu ve yoğunluğu gözeterek yaklaşık konumlar verir; hücreler henüz satırlara tam oturmaz, çakışmalar kalabilir.
+Resizer tampon ekler ve hücre boyutlarını değiştirir.
+Detaylı yerleştirme hücreleri satır ve site ızgarasına oturtup çakışmaları giderir.
+
 Videodaki üç adımlı anlatım doğru ✔. Kayda değer bir dördüncü adım daha
 var ve Bölüm 103'e doğrudan bağlanıyor: yerleştirme biter bitmez
 **tahmini kablo gecikmeleriyle STA çalışıyor** (`-estimate_placement`).
 
 Bölüm 103.6'da sentez sonrası SDF'de bütün `(INTERCONNECT ...)`
-satırlarının sıfır olduğunu görmüştük — sebebi hücrelerin koordinatı
-olmamasıydı. Burada koordinatlar belirlendi, dolayısıyla OpenSTA artık
-mesafeden yola çıkıp kablo gecikmesi **tahmin edebiliyor**. Hâlâ gerçek
-değil (o routing sonrası SPEF ile gelecek), ama sıfır da değil. Akış
-boyunca zamanlama tahmininin üç kademesi:
+satırlarının sıfır olduğu görülmüştü — sebebi hücrelerin koordinatı
+olmamasıydı.
+Burada koordinatlar belirlendi; OpenROAD hücreler arasındaki mesafeden kablo direncini ve kapasitansını **kestirebiliyor**, içindeki OpenSTA da kablo gecikmesini bu kestirimle hesaplıyor.
+Henüz yönlendirilmiş kablo geometrisine dayanmıyor (o, yönlendirme sonrasında SPEF ile gelecek), ama sıfır da değil.
+Akış boyunca zamanlama tahmininin üç ana kademesi:
 
 | Aşama | Kablo gecikmesi |
 |---|---|
 | Sentez sonrası | Sıfır |
 | Yerleştirme sonrası | Tahmini (`PL_ESTIMATE_PARASITICS`, varsayılan 1) |
-| Yönlendirme sonrası | Gerçek (SPEF ile çıkarılmış) |
+| Detaylı yönlendirme sonrası | Yönlendirilmiş geometriden çıkarılan parazitiklerle (SPEF) hesaplanan |
 
 ## 105.2 Resizer ne yapıyor ✔
 
 `run_resizer_design`, `PL_RESIZER_DESIGN_OPTIMIZATIONS` açıkken (varsayılan
-1) çalışıyor ve tasarıma **hücre ekliyor.** İlgili varsayılanlar:
+1) çalışıyor ve tasarıma **hücre ekliyor.**
+İlgili varsayılanlar aşağıdadır; zamanlama satırları yerleştirmede değil, CTS sonrasında çalışan `run_resizer_timing` adımında kullanılır (Bölüm 106):
 
-| Değişken | Varsayılan | İşlevi |
-|---|---|---|
-| `PL_RESIZER_DESIGN_OPTIMIZATIONS` | 1 | Tasarım kuralı düzeltmeleri (slew, kapasitans) |
-| `PL_RESIZER_TIMING_OPTIMIZATIONS` | 1 | Zamanlama odaklı yeniden boyutlandırma |
-| `PL_RESIZER_BUFFER_INPUT_PORTS` | 1 | Giriş portlarına tampon |
-| `PL_RESIZER_BUFFER_OUTPUT_PORTS` | 1 | Çıkış portlarına tampon |
-| `PL_RESIZER_MAX_SLEW_MARGIN` | 20 | Slew sınırında %20 pay |
-| `PL_RESIZER_MAX_CAP_MARGIN` | 20 | Kapasitans sınırında %20 pay |
-| `PL_RESIZER_HOLD_SLACK_MARGIN` | 0,1 ns | Hold payı |
-| `PL_RESIZER_SETUP_SLACK_MARGIN` | 0,05 ns | Setup payı |
-| `PL_RESIZER_SETUP_MAX_BUFFER_PERCENT` | 50 | Tampon sayısı üst sınırı (%) |
+| Değişken | Varsayılan | İşlevi | Kullanıldığı adım |
+|---|---|---|---|
+| `PL_RESIZER_DESIGN_OPTIMIZATIONS` | 1 | Tasarım kuralı düzeltmeleri (slew, kapasitans) | Yerleştirme (`run_resizer_design`) |
+| `PL_RESIZER_TIMING_OPTIMIZATIONS` | 1 | Setup/hold onarımı (tampon ekleme ve yeniden boyutlandırma) | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
+| `PL_RESIZER_BUFFER_INPUT_PORTS` | 1 | Giriş portlarına tampon | Yerleştirme (`run_resizer_design`) |
+| `PL_RESIZER_BUFFER_OUTPUT_PORTS` | 1 | Çıkış portlarına tampon | Yerleştirme (`run_resizer_design`) |
+| `PL_RESIZER_MAX_SLEW_MARGIN` | 20 | Slew sınırında %20 pay | Yerleştirme (`run_resizer_design`) |
+| `PL_RESIZER_MAX_CAP_MARGIN` | 20 | Kapasitans sınırında %20 pay | Yerleştirme (`run_resizer_design`) |
+| `PL_RESIZER_HOLD_SLACK_MARGIN` | 0,1 ns | Hold payı | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
+| `PL_RESIZER_SETUP_SLACK_MARGIN` | 0,05 ns | Setup payı | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
+| `PL_RESIZER_SETUP_MAX_BUFFER_PERCENT` | 50 | Setup onarımında eklenebilecek tampon üst sınırı (tasarımdaki hücre örneği sayısının yüzdesi) | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
 
-Bunun kitaba yazılması gereken bir sonucu var. Videoda tasarımın
-"1000'e yakın logic cell" içerdiği söyleniyor ○. Bölüm 102.5'te aynı
-tasarımı sentezleyip **769 hücre** ölçmüştüm. Aradaki fark tesadüf
-değil: **resizer, yerleştirme sırasında tampon ekler ve hücreleri
-büyütür.** Sentez sonrası sayı ile yerleştirme sonrası sayı aynı
-olmaz, ikincisi daha büyüktür. 769'dan 1000 civarına çıkmak bu
-mekanizmayla tutarlı ◐.
+Bunun hücre sayısına yansıyan bir sonucu var. Videoda tasarımın
+"1000'e yakın logic cell" içerdiği söyleniyor ○. Kitap hazırlanırken
+Yosys 0.33 ile alınan sentez çıktısında aynı tasarım 769 hücredir
+(Bölüm 102.5).
+Farkın bir bölümü resizer'ın eklediği tamponlardan, bir bölümü de videodaki akışın sentez aracı sürümünün ya da ayarlarının farklı olmasından gelebilir; videodaki sayıya tap ve endcap hücreleri de girmiş olabilir ◐.
+Resizer'ın hücre büyütmesi ise bu farkı açıklamaz: büyütme alanı artırır, hücre sayısını artırmaz.
 
-## 105.3 `PL_TARGET_DENSITY 0.55` keyfi bir seçim değil ✔
+## 105.3 `PL_TARGET_DENSITY 0.55` varsayılan formülün verdiği değerle aynı ◐
 
-Bu bölümün en dikkat çekici bulgusu. Videoda hedef yoğunluk 0,55 olarak
-veriliyor ve hocanın deposundaki `config.tcl` de aynı değeri taşıyor:
+Çekirdek doluluğu, hücrelerin toplam alanının çekirdek alanına oranıdır.
+Hedef yoğunluk (`PL_TARGET_DENSITY`) ise global yerleştirmenin çekirdeğin her yerel bölgesinde izin verdiği doluluk düzeyidir: büyüdükçe hücreler sıkışır, küçüldükçe çekirdeğe yayılır.
+Videoda hedef yoğunluk 0,55 olarak
+veriliyor; hocanın picorv32 ve I2C `config.tcl` dosyaları da aynı değeri taşıyor:
 
 ```tcl
 set ::env(FP_CORE_UTIL) 45
@@ -75,7 +82,7 @@ set ::env(PL_TARGET_DENSITY) 0.55
 ```
 
 OpenLane bu değişken tanımlanmadığında onu **kendisi hesaplıyor**
-(`scripts/tcl_commands/all.tcl`, satır 731):
+(`scripts/tcl_commands/all.tcl`, 731–732. satırlar):
 
 ```tcl
 if { ![info exists ::env(PL_TARGET_DENSITY)] } {
@@ -84,60 +91,61 @@ if { ![info exists ::env(PL_TARGET_DENSITY)] } {
 }
 ```
 
-`FP_CORE_UTIL = 45` ve hücre dolgusu sıfırken:
+Hücre dolgusunun (`GPL_CELL_PADDING`, PDK yapılandırmasından gelir; open_pdks'in OpenLane 2023.09.21'de sabitlenen `dd7771c384ed` sürümündeki `sky130_fd_sc_hd/config.tcl` dosyasında 0'dır) derste kullanılan PDK sürümünde de sıfır olduğu varsayılırsa `FP_CORE_UTIL = 45` için:
 
 ```
 (45 + 10 + 0) / 100 = 0.55
 ```
 
-**Yani 0,55 tam olarak OpenLane'in kendi varsayılan formülünün ürettiği
-değer.** Hoca ya bu formülü biliyor ya da aracın hesapladığı değeri
-görüp elle sabitlemiş.
+0,55 bu varsayımla formülün verdiği değerle aynıdır ✔.
+Değerin formülden alınmış olması olasıdır, ama kaynakta belirtilmiyor ◐.
+Hocanın bu iki dosyasında `FP_SIZING` absolute olduğundan çekirdek 45'e göre
+değil, `DIE_AREA`'ya göre boyutlanır (Bölüm 104.3).
 
-Formülün mantığı da öğretici: hedef yoğunluk, çekirdek doluluk oranından
-**on puan fazla** seçiliyor. Sebebi, `FP_CORE_UTIL`'in tüm çekirdek
-alanına göre hesaplanması, `PL_TARGET_DENSITY`'nin ise global
-yerleştiricinin çalıştığı bölgeye göre tanımlanması. Aradaki on puanlık
-pay, tap/decap hücrelerinin ve resizer'ın ekleyeceği tamponların yerini
-karşılıyor.
+Dolgu sıfırken formül, hedef yoğunluğu `FP_CORE_UTIL` değerinden on puan fazla seçiyor (her dolgu birimi beş puan daha ekler).
+`FP_SIZING` absolute iken bu değer çekirdeğin gerçek doluluğunu göstermeyebilir.
+Kaynak kod bu on puanın gerekçesini açıklamıyor.
+Olası bir neden, yerleştiriciye doluluğun üzerinde hareket payı bırakmak ve resizer'ın ekleyeceği tamponlara yer açmaktır ◐.
 
-> **Pratik sonuç** ✔
-> `FP_CORE_UTIL`'i değiştirip `PL_TARGET_DENSITY`'yi elle sabit
-> bırakmak sık yapılan bir hata. İkisi birbirine bağlı; birini
-> değiştiriyorsanız diğerini de formüle göre güncelleyin, ya da
-> `PL_TARGET_DENSITY`'yi hiç tanımlamayıp OpenLane'e bırakın.
+> **Pratik sonuç** ◐
+> `FP_SIZING` relative iken `FP_CORE_UTIL` değiştirilirse `PL_TARGET_DENSITY` de formüle göre güncellenmeli ya da hiç tanımlanmayıp OpenLane'e bırakılmalıdır.
+> `FP_SIZING` absolute iken gerçek doluluğu `DIE_AREA` belirler; hedef
+> yoğunluk bu doluluğun altında olmamalıdır.
 
-## 105.4 Yoğunluk neden 1,0 olamaz ○ ✔
+## 105.4 Yoğunluk neden 1,0 olamaz ◐
 
 Videoda aracın %100 yoğunluğa asla ulaşamayacağı, zorlansa bile
-0,70–0,75 civarında kalınacağı söyleniyor ○. Bu rakamı bağımsız
-doğrulayamadım, ama nedeni kaynaktan görülebiliyor ve mantıklı:
+0,70–0,75 civarında kalınacağı söyleniyor ○.
+Bu rakam bağımsız olarak doğrulanamadı; genel bir üst sınır olarak okunmamalıdır, ulaşılabilecek doluluk tasarıma bağlıdır.
+Aşağıdaki etkenler, yerleştirme sonunda ulaşılan doluluğun neden pratikte 1,0'a yaklaştırılamadığını açıklar, ama 0,70–0,75 değerini tek başına göstermez:
 
-- Satırlara **tap hücreleri** en fazla 13 µm'de bir giriyor
-  (`FP_TAPCELL_DIST`, Bölüm 104.6) — bu alan mantığa kapalı.
-- **Decap ve endcap** hücreleri yer kaplıyor.
+- Satırlara düzenli aralıklarla **tap hücreleri** giriyor (`FP_TAPCELL_DIST` 13; dama düzeni nedeniyle iç satırlarda 26 µm'de bir, Bölüm 104.6) — bu alan mantığa kapalı.
+- Floorplan'da satır uçlarına konan **endcap** hücreleri yer kaplıyor (`sky130_fd_sc_hd`'de bu iş için `decap_3` kullanılır, `FP_ENDCAP_CELL`).
 - **Resizer** tampon ekliyor (Bölüm 105.2).
-- Global yerleştirme `GPL_CELL_PADDING` kadar hücre başına dolgu
-  bırakıyor.
-- Yönlendirme için pinlere erişim gerekiyor; hücreler bitişik olursa
-  metal yol geçecek yer kalmıyor.
+- `GPL_CELL_PADDING` sıfırdan büyükse global yerleştirme her hücrenin yanında o kadar site genişliğinde dolgu bırakıyor.
+- Hücreler sıkıştıkça birim alana düşen pin ve bağlantı sayısı artar; pinlere erişim zorlaşır ve hücrelerin üzerindeki metal katmanlarda yönlendirme izleri yetmeyebilir.
 
-Son madde, hocanın congestion tavsiyesinin temeli.
+Son madde, hocanın congestion (yönlendirme tıkanıklığı: bir bölgede gereken yönlendirme izlerinin eldeki izleri aşması) tavsiyesinin temelidir (Bölüm 105.5).
+Bunların dışındaki decap hücreleri ve fill hücreleri sonradan, yönlendirme aşamasında kalan boşluklara eklenir; bu sınırın nedeni değildir.
 
 ## 105.5 Congestion tavsiyesi ○
 
-Videodaki hata ayıklama tüyosu: routing aşamasında congestion hatası
-alınıyorsa yerleşim fazla sıkışıktır; `FP_CORE_UTIL` büyütülüp
-`PL_TARGET_DENSITY` küçültülmelidir.
+Videodaki hata ayıklama tüyosu: routing aşamasında congestion hatası alınıyorsa sık görülen bir neden yerleşimin fazla sıkışık olmasıdır.
+Videoda `FP_CORE_UTIL`'in büyütülüp `PL_TARGET_DENSITY`'nin küçültülmesi öneriliyor ○; doğrusu `FP_CORE_UTIL`'in küçültülmesidir.
+`FP_SIZING` relative iken düşük doluluk daha büyük çekirdek, yani
+yönlendirmeye daha çok yer demektir. `FP_SIZING` absolute iken (hocanın
+dosyalarındaki durum) `DIE_AREA` büyütülür. Hocanın
+`mbaykenar/openlane-designs` deposunun README dosyası da yönlendirme
+ihlalleri için aynı iki yolu önerir ✔.
 
-Yön doğru. Tek uyarım örnek aralıkla ilgili: videoda 0,1–0,3 aralığı
-telaffuz ediliyor. Bu çok düşük — 0,55'ten 0,1'e inmek çekirdek alanının
-büyük kısmını boş bırakmak demek ve alan maliyeti ciddi olur. Pratikte
-önce 0,05–0,10'luk adımlarla (0,55 → 0,50 → 0,45) denemek, alan
-kaybını sınırlı tutar. Bu, kitabın önerisi ○; videoda söylenen değil.
+Videoda `PL_TARGET_DENSITY` için 0,1–0,3 aralığı telaffuz ediliyor ○.
+Hedef yoğunluk çekirdeğin gerçek doluluğunun altına indirilemez; yerleştirici hata verir.
+`FP_SIZING` relative ve `FP_CORE_UTIL` 45 iken çekirdek yaklaşık %45 doludur; 0,1–0,3 aralığı bu durumda uygulanamaz.
+Aralık ancak gerçek doluluğu bu değerlerin altında kalan çok boş bir çekirdekte kullanılabilir.
+Tıkanıklığı gidermek için önce `FP_CORE_UTIL` düşürülür (`FP_SIZING` relative iken, ör. 45 → 40) ya da `DIE_AREA` büyütülür (absolute iken); `PL_TARGET_DENSITY` sonra yeni doluluğun üzerinde kalacak biçimde seçilir (40 için formül, hücre dolgusu sıfır varsayılırsa 0,50 verir) ◐.
+Bu çözümün bedeli alandır: çekirdek büyür.
 
-Hocanın kendi `config.tcl`'inde bu sorunu aşmak için başka bir yol
-kullanılmış:
+Hocanın `config.tcl` dosyalarında tıkanıklıkla ilgili bir ayar daha var:
 
 ```tcl
 set ::env(GRT_ALLOW_CONGESTION) 1
@@ -145,26 +153,28 @@ set ::env(GRT_ALLOW_CONGESTION) 1
 
 Yani global yönlendiricinin tıkanıklığa rağmen devam etmesine izin
 veriliyor. Bu bir çözüm değil, hatayı ertelemek — detaylı yönlendirmede
-DRC ihlali olarak geri gelebilir. Ders 11'de tekrar ele alınacak.
+DRC ihlali olarak geri gelebilir. Bölüm 107'de yeniden ele alınıyor.
 
 ## 105.6 Çizgili defter: satır yapısı ✔
 
-Hocanın analojisi fiziksel olarak tam yerinde. Standart hücrelerin
-tamamı **aynı yükseklikte** (Bölüm 95.4: `sky130_fd_sc_hd` için 2,72 µm)
+Videoda hücre satırları çizgili deftere benzetiliyor: yazı çizgilere oturduğu gibi hücreler de satırlara oturur.
+Benzetme fiziksel olarak yerinde.
+Bir kitaplığın olağan standart hücreleri **aynı yükseklikte** (Bölüm 95.4: `sky130_fd_sc_hd` için 2,72 µm)
 ve genişlikleri site adımının (0,46 µm) katları. Bu yüzden satırlara
 hizalanabiliyorlar.
 
-Satırların kendisi floorplan'da çizilen güç raylarıyla tanımlı
-(`FP_PDN_RAILS_LAYER` = met1, Bölüm 104.7). Her hücrenin `VPWR` ve
+Satırlar floorplan'da site ölçüsüne göre kurulur; met1 güç rayları (`FP_PDN_RAILS_LAYER`, Bölüm 104.7) bu satırların üst ve alt kenarlarını izler.
+Her hücrenin `VPWR` ve
 `VGND` pinleri satırın üst ve alt kenarına denk geliyor; hücre satıra
-oturduğu anda beslemeye bağlanmış oluyor. Ardışık satırlar ayna
-simetrisiyle yerleştirildiği için komşu satırlar aynı rayı paylaşıyor —
-`PL_OPTIMIZE_MIRRORING` (varsayılan 1) bunu yapıyor.
+oturduğu anda beslemeye bağlanmış oluyor.
+Ardışık satırların yönelimi (N: normal; FS: yatay eksene göre aynalanmış, yani üst ve alt kenarı yer değiştirmiş) floorplan'da satırlar kurulurken dönüşümlü atanır; böylece komşu iki satırın `VPWR` ya da `VGND` kenarları yan yana gelir ve aynı rayı paylaşır.
+`PL_OPTIMIZE_MIRRORING` (varsayılan 1) bundan ayrıdır: detaylı
+yerleştirmede kablo uzunluğunu azaltmak için hücreleri aynalar.
 
 ## 105.7 `.nl.v` ile `.pnl.v` farkı ✔
 
 Videoda iki netlist dosyası karşılaştırılıyor. Fark tek bir OpenROAD
-bayrağı (`scripts/openroad/common/io.tcl`, satır 232–241):
+bayrağı (`scripts/openroad/common/io.tcl`, satır 232–241; yorumlar eklenmiştir):
 
 ```tcl
 if { [info exists ::env(SAVE_NETLIST)] } {
@@ -175,58 +185,55 @@ if { [info exists ::env(SAVE_POWERED_NETLIST)] } {
 }
 ```
 
-`.nl.v` dosyasının başına OpenLane açıkça şunu yazıyor:
+Akış sonunda `save_views` yordamının dışa aktardığı `verilog/gl/<tasarım>.nl.v` dosyasının başında şu satır bulunur (ara aşamaların `.nl.v` dosyalarında yoktur):
 
 ```verilog
 // This is the unpowered netlist.
 ```
 
-`.pnl.v` ise her hücre örneğinde `VPWR`, `VGND`, `VPB`, `VNB` pinlerini
-de listeliyor. LVS (Ders 12) bu dosyayı kullanır, çünkü layout'tan
-çıkarılan devrede güç bağlantıları da vardır; karşılaştırmanın anlamlı
-olması için netlist tarafında da bulunmaları gerekir.
+`.pnl.v` ise her hücre örneğinde hücrenin besleme ve gövde pinlerini de listeliyor (mantık hücrelerinde `VPWR`, `VGND`, `VPB`, `VNB`).
+LVS (Bölüm 108) `.pnl.v` dosyasının akış sonundaki güncel sürümünü kullanır, çünkü layout'tan çıkarılan devrede güç bağlantıları da vardır; karşılaştırmanın anlamlı olması için netlist tarafında da bulunmaları gerekir.
 
 ## 105.8 Tap ve decap hücrelerinin sinyal pini yok — doğrulandı ✔
 
-Videoda bu hücrelerin fonksiyonel bir işlevi olmadığı, dolayısıyla
-netlist'te giriş/çıkış pini taşımadıkları gösteriliyor. LEF
-dosyalarından birebir doğruladım:
+Videoda bu hücrelerin mantıksal bir işlevi olmadığı, dolayısıyla
+netlist'te giriş/çıkış pini taşımadıkları gösteriliyor. Bu,
+google/skywater-pdk-libs-sky130_fd_sc_hd deposundaki `.magic.lef`
+dosyalarında doğrulandı (düz `.lef` dosyaları `VNB` ve `VPB`'yi
+listelemez):
 
 | Hücre | `CLASS` | Boyut | Pinleri |
 |---|---|---|---|
 | `sky130_fd_sc_hd__tapvpwrvgnd_1` | `CORE WELLTAP` | 0,46 × 2,72 µm | yalnızca `VGND`, `VPWR` |
-| `sky130_fd_sc_hd__decap_3` | `CORE` | 1,38 × 2,72 µm | yalnızca `VGND`, `VPWR` |
-| `sky130_fd_sc_hd__fill_1` | `CORE SPACER` | 0,46 × 2,72 µm | yalnızca `VGND`, `VPWR` |
+| `sky130_fd_sc_hd__decap_3` | `CORE` | 1,38 × 2,72 µm | yalnızca besleme ve gövde pinleri: `VGND`, `VNB`, `VPB`, `VPWR` |
+| `sky130_fd_sc_hd__fill_1` | `CORE SPACER` | 0,46 × 2,72 µm | yalnızca besleme ve gövde pinleri: `VGND`, `VNB`, `VPB`, `VPWR` |
 
-Üçünde de tek bir sinyal pini yok ✔. `CLASS` alanındaki `WELLTAP` ve
-`SPACER` nitelemeleri de araçlara bu hücrelerin mantıksal olmadığını
-söylüyor.
+Üçünde de tek bir sinyal pini yok ✔.
+`CLASS` alanındaki `WELLTAP` ve `SPACER` nitelemeleri tap ve fill hücrelerinin mantıksal olmadığını araçlara da bildiriyor.
+`decap_3` ise yalnızca `CORE` sınıfındadır; mantıksal olmadığı sinyal pini taşımamasından anlaşılır.
 
 Dikkat çekici bir ayrıntı: tap hücresi bir site genişliğinde
-(0,46 µm), yani mümkün olan en dar hücre. 13 µm'de bir yerleştirildiği
-düşünülürse satır alanının yaklaşık %3,5'ini yiyor.
+(0,46 µm), yani mümkün olan en dar hücre.
+İç satırlarda 26 µm'de bir yerleştirildiği için satır alanının yaklaşık %1,8'ini kaplar (13 µm aralıklı satırlarda yaklaşık %3,5).
 
-## 105.9 Soft ve hard makro ○
+## 105.9 Soft ve hard makro ✔
 
 Videodaki ayrım standart ve doğru:
 
 | | Soft macro | Hard macro |
 |---|---|---|
-| Ne | Netlist (RTL veya gate-level) | Tamamlanmış layout (GDS + LEF) |
-| Yerleşimi | Akış içinde belirlenir | Dondurulmuş |
-| Örnek | Kendi yazdığınız modül | OpenRAM SRAM makrosu (Bölüm 95.7) |
+| Ne | RTL kodu ya da gate-level netlist | Tamamlanmış layout (GDS + LEF) |
+| İç yerleşimi | Akış içinde belirlenir | Dondurulmuş (çip üzerindeki konumu akışta seçilir) |
+| Örnek | Tasarımcının yazdığı modül | OpenRAM SRAM makrosu (Bölüm 95.7) |
 
-OpenLane tarafındaki karşılığı `EXTRA_LEFS` ve `EXTRA_GDS_FILES`
-değişkenleri: hard makro kullanıldığında bunlarla tanıtılıyor ve
-`run_floorplan` içindeki makro yerleştirme dalı (Bölüm 104.1) devreye
-giriyor. Bu seride hard makro kullanılmıyor.
+OpenLane tarafındaki karşılığı `EXTRA_LEFS` ve `EXTRA_GDS_FILES` değişkenleri: hard makronun fiziksel görünümleri bunlarla tanıtılıyor (sentez için ayrıca `VERILOG_FILES_BLACKBOX` ile kara kutu tanımı verilir) ve `run_floorplan` içindeki makro yerleştirme dalı (Bölüm 104.1) devreye giriyor.
+Bu bölümde incelenen I2C tasarımında hard makro kullanılmıyor.
 
 ## 105.10 Alan örnekleri ○
 
 Videoda "300 × 400 µm alan verir, zorlanırsa 250 × 300'e sıkışır" gibi
-rakamsal örnekler geçiyor. Bunlar somut ölçüm değil, mertebe göstermek
-için verilen örnekler; kitapta ○ olarak kalıyorlar.
+rakamsal örnekler geçiyor.
+Bunların bir ölçüme dayandığı belirtilmiyor; mertebe göstermek için verilmiş görünüyorlar ◐.
 
-Karşılaştırma için elimdeki gerçek sayı Bölüm 104.7'deki çıkarım:
-I2C tasarımının çekirdeği yaklaşık 140 × 140 µm. Yani videodaki örnekler
-bu tasarımdan değil, genel bir büyüklük duygusu vermek için verilmiş.
+Karşılaştırma için: Bölüm 104.7'deki çıkarıma göre videodaki I2C tasarımının çekirdeği yaklaşık 140 × 140 µm'dir ◐; hocanın sonradan yayımladığı I2C yapılandırmasında ise kalıp 300 × 300 µm'dir (Bölüm 104.3) ✔.
+Örneklerin hangi tasarıma ait olduğu belirtilmiyor.
