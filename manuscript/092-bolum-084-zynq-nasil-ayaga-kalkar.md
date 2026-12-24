@@ -134,10 +134,14 @@ ZedBoard'da sabittir. Kartın kullanım kılavuzundan:
 | Jumper | Sinyal | İşlevi | Varsayılan |
 |---|---|---|---|
 | JP7 | `Boot_Mode[3]` / MIO2 | **JTAG zinciri modu** | GND — PS ve PL zincirleri kaskad |
-| JP8 | `Boot_Mode[0]` / MIO3 | Boot aygıtı seçimi | GND |
-| JP9 | `Boot_Mode[1]` / MIO4 | Boot aygıtı seçimi | 3V3 |
-| JP10 | `Boot_Mode[2]` / MIO5 | Boot aygıtı seçimi | 3V3 |
+| JP8 | `Boot_Mode[1]` / MIO3 | Boot aygıtı seçimi | GND |
+| JP9 | `Boot_Mode[2]` / MIO4 | Boot aygıtı seçimi | 3V3 |
+| JP10 | `Boot_Mode[0]` / MIO5 | Boot aygıtı seçimi | 3V3 |
 | JP11 | `Boot_Mode[4]` / MIO6 | **PLL seçimi** | GND — PS PLL'leri kullanılır |
+
+`Boot_Mode` bit numaraları MIO sırasını izlemez; buradaki eşleme kart
+kılavuzunun boot mod tablosundaki (Tablo 18) gibidir. Kılavuzun jumper
+tablosu aynı bitleri MIO sırasıyla numaralar.
 
 Burada kolay karışan bir nokta var: **beş jumper'ın hepsi boot aygıtı
 seçmiyor.** Yalnızca ortadaki üçü (JP8–JP10, yani MIO[5:3]) aygıt seçer.
