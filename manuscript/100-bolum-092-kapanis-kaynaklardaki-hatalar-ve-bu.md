@@ -1,81 +1,59 @@
 # Bölüm 92 — Kapanış: Kaynaklardaki Hatalar ve Bu Kitabın Yöntemi
 
-Bu kitap on yedi videodan yazıldı ama yalnızca videolara dayanmadı.
-Her bölümün sonundaki kaynak notu, o bölümdeki her iddianın nereden
-geldiğini ve nasıl doğrulandığını söylüyor. Bu son bölüm, o notlarda
-dağınık duran bulguları tek yerde topluyor.
+Bu kısım (Bölüm 74–92) on yedi videoya dayanır, ancak yalnızca videolarla yetinmez.
+Her bölümün sonundaki kısa not, o bölümün dayandığı dersi ve doğrulama düzeyini belirtir.
+Bu son bölüm, öne çıkan noktaları tek yerde toplar.
 
-Amacı ders çıkarmak değil, **kaydı kapatmak**: hangi iddia
-doğrulandı, hangisi doğrulanamadı, hangi kaynak yanıldı.
+Amacı öncelikle **kaydı kapatmak**: hangi bilginin koda ya da belgeye, hangisinin yalnızca videoya dayandığını ve kaynakların nerede ayrıştığını göstermek. Sonda bölümler arasındaki bağlar ve serinin ana fikri kısaca özetlenir.
 
-## 92.1 Video özetleri ile depo arasındaki uyuşmazlıklar
+## 92.1 Kolay karıştırılan noktalar
 
-Kitabın en somut bulguları bunlar. Sekiz ayrı yerde video özeti ile
-depodaki kod birbirini tutmadı; her seferinde depo esas alındı ve
-mümkün olan yerlerde çelişki simülasyonla çözüldü.
+Aşağıdaki tablo, bu kısımda kolay karıştırılan noktaların doğru değerlerini ve geçtikleri bölümleri verir.
 
-| # | Bölüm | Özet ne diyor | Depo/doğrulama ne diyor | Nasıl çözüldü |
-|---|---|---|---|---|
-| 1 | 80.8 | `slv_reg0` = LED, `slv_reg1` = anahtar | **Tam tersi**: `slv_reg0` = anahtar, `slv_reg1` = LED | AXI4-Lite testbench yazıldı, özetin iddiası sınandı ve yanlışlandı |
-| 2 | 76.3 | DDR "1 GB" | **512 MB** | DS190, Tcl (`0x1FFFFFFF`), linker script ve `PCW_DDR_RAM_HIGHADDR` — dört bağımsız kaynak |
-| 3 | 90.3 | "256 bayt" gönderiliyor | **256 sözcük = 1.024 bayt** | `iTxSetLen(256 × 4)` çağrısı kaynakta |
-| 4 | 80.1 | IP adı `led_switch`, port `switch_i` | `mba_ledsw`, port `sw_i` | Depodaki dosya adları |
-| 5 | 83.1 | IP adı `uart_axi_full` | `uart_axifull` | Depodaki dosya adları |
-| 6 | 88.4 | Bekleme `XDmaPs_IsDone(...)` ile | Öyle bir çağrı **yok**; kesme işleyicisi bir bayrak set ediyor, `main()` bayrak üzerinde dönüyor | Kaynak okundu |
-| 7 | 90.3 | `XLlFifo_TxSetLen`, `XLlFifo_Write` | `XLlFifo_iTxSetLen`, `XLlFifo_TxPutWord`, `XLlFifo_iTxVacancy` | Kaynak okundu |
-| 8 | 84.6 | Boot pinleri "MIO 2–8" | ZedBoard'da yalnızca MIO[6:2] jumper'lı; **boot aygıtını sadece MIO[5:3] seçer** | ZedBoard Hardware User's Guide |
+| Konu | Doğru değer | Bölüm |
+|---|---|---|
+| `mba_ledsw` IP'sinin yazmaç eşlemesi (AXI4-Lite) | `slv_reg0` (0x00) anahtarları, `slv_reg1` (0x04) LED'leri taşır; eşleme IP'nin kullanıcı mantığında görülür | 80.5, 81.2 |
+| DDR kapasitesi | ZedBoard'da 512 MB DDR vardır; 1 GB, DDR için ayrılan azami adres alanıdır | 76.3 |
+| FIFO'ya gönderilen veri | 256 sözcük = 1.024 bayt | 90.3 |
+| AXI4-Lite IP'sinin adı | IP `mba_ledsw`, port `sw_i` | 80 |
+| AXI4-Full IP'sinin adı | `uart_axifull` | 83 |
+| PS DMA'nın tamamlanması | Kesme işleyicisinin kurduğu `Done` bayrağıyla izlenir | 88.4 |
+| FIFO işlevleri | `XLlFifo_iTxSetLen`, `XLlFifo_TxPutWord`, `XLlFifo_iTxVacancy` | 90.3 |
+| Boot pinleri | Açılışta örneklenen mod pinleri MIO[8:2]'dir; boot aygıtını yalnızca MIO[5:3] seçer | 84.6 |
 
-Birinci satır en önemlisi. Özete güvenen biri C kodunu yanlış adrese
-yazar, devre çalışmaz ve hatayı yazılımda arar — oysa hata başlangıç
-varsayımındadır.
-
-Ve o satırın ayrıca **üç bağımsız teyidi** oldu: depodaki kullanıcı
-mantığı (Bölüm 80.5), bu ortamda yazılan testbench (Bölüm 80.7) ve hocanın
-kendi UVVM testbench'i (Bölüm 82.9). Üstüne, Ders 7 özeti aynı konuda
-Ders 6 özetinin tersini söyleyerek kendi kendini yanlışladı (Bölüm 81.5).
-
-**Metodolojik sonuç:** aynı aracın aynı seri için ürettiği iki özet
-birbiriyle çelişebiliyor. Çelişkiyi çözen şey ne birinci özet ne
-ikincisiydi — koştu ve sonucu görüldü.
+Birinci satır en önemlisi. Eşlemeyi ters varsayan biri C kodunda LED verisini yanlış adrese yazar, anahtarları da yanlış adresten okur; LED'ler beklendiği gibi yanmaz. Böyle bir durumda ilk denetlenecek şey, kodun dayandığı yazmaç eşlemesidir.
 
 ## 92.2 Video ile araç yapılandırması arasındaki farklar
 
-Bunlar "hata" değil; farklı şeylerin farklı yerlerde ölçülmesinden
-doğan ayrımlar. Ama sonuç hesaplarını etkiledikleri için kaydedildi.
+Bunların çoğu "hata" değil; videoda söylenen ile depodaki yapılandırma ya da kod arasındaki farklar. Birinci satır ise ölçüm sonuçlarını etkiler.
 
 | Bölüm | Konu | Videoda | Depoda / belgede |
 |---|---|---|---|
-| 78.4 | APU frekansı | 666,67 MHz (çipin -1 sınıfı tavanı) | **650 MHz** (`PCW_APU_PERIPHERAL_FREQMHZ`) |
-| 85.2 | Araç sürümü | 2020.1 | `.xsa` bitstream başlığı: **2094.1**, 15.01.2023 |
-| 89.5 | Scatter-gather | Değiniliyor | Tasarımda **kapalı** (`C_INCLUDE_SG {0}`) |
-| 89.2 | "Kesme kurulmalı" | Öneri olarak veriliyor | `XAxiCdma_IntrEnable` kodda **zaten var**; eksik olan beklemenin kaldırılması |
+| 78.4 | APU frekansı | 666 MHz (çipin -1 hız sınıfının 667 MHz'lik üst sınırına yakın) | **650 MHz** (`PCW_APU_PERIPHERAL_FREQMHZ`) |
+| 85.2 | Araç sürümü | 2020.1 | `.xsa` dosyası: **2021.1**, 15.01.2023 |
+| 89.2 | "Kesme kurulmalı" | Öneri olarak veriliyor | `XAxiCdma_IntrEnable` kodda **zaten var**; eksik olan, aktarım bitene kadar süren meşgul beklemenin (`while (!Done && !Error);`) kaldırılması |
 
-Birinci satırın bedeli ölçülebilir çıktı. Bölüm 78.4'te "başarım hesabı
-yapılacaksa doğru payda 650 MHz'dir, o bölümlerde tekrar gerekecek"
-diye not düşmüştüm; on bölüm sonra Ders 14 ve 15'in kodunda
-zamanlayıcı bölenini `333333333.3` (yani 666,67/2) olarak buldum. Bu,
-bildirilen bütün sürelerin gerçeğinden **%2,6 kısa** olması demek.
+APU, Tcl'de 650 MHz'e ayarlıdır (Bölüm 78.4).
+Bölüm 88 ve 89'daki kod ise zamanlayıcı bölenini 666,67 MHz'e göre (`333333333.3`, yani 666,67/2) alır; bu nedenle süreler olduğundan kısa bildirilir (Bölüm 88.4).
+Gerçek süreler, bu bölenle hesaplanıp bildirilen sürelerden yaklaşık %2,6 uzundur (666,67 / 650 ≈ 1,026).
 
 ## 92.3 Depodaki kodda bulunan sorunlar
 
-Üç tanesi gerçek, tekrarlanabilir bulgu. Hiçbiri dersin sonucunu
-çürütmüyor, ama kodu başka bir ortamda kullanacak birini doğrudan
-ilgilendiriyor.
+Kod okumasından çıkan dört bulgu öne çıkıyor. Bunlar kod çalıştırılmadan saptandı; kodu yeniden kullanacak ya da değiştirecek birini doğrudan ilgilendiriyor.
 
-**1. `ders9` GHDL'de simülasyon anında çöküyor (Bölüm 83.6).**
+**1. `ders9`'da iki sinyalin başlangıç değeri yok (Bölüm 83.6).**
 
 ```vhdl
 signal aw_wrap_size : integer;      -- baslangic degeri yok
+signal ar_wrap_size : integer;      -- baslangic degeri yok
 ```
 
-Başlangıç değeri verilmemiş bir `integer` sinyal `integer'left` ile
-başlar; sıfırıncı anda `to_unsigned(-2147483648, 10)` sınır ihlaline
-yol açıyor. İki satırlık düzeltme (`:= 0`) yetiyor ve simülasyon sonuna
-kadar koşuyor. Kod Vivado'nun kendi şablonundan geldiği ve XSIM'de
-sorun çıkarmadığı için bu bir simülatör katılık farkı — ama açık kaynak
-araçlarla çalışan herkes bu duvara çarpar.
+Başlangıç değeri verilmemiş bir `integer` sinyal `integer'left` ile başlar.
+Bu negatif değer `to_unsigned`'ın `natural` parametresine uymadığı için koda göre GHDL'de sıfırıncı anda sınır hatası beklenir.
+Bu beklenti bir simülatörde çalıştırılarak sınanmadı.
+İki bildirime `:= 0` eklemek beklenen hatayı giderir. Bildirimler Vivado'nun kendi şablonundan gelir.
 
-**2. `Done` bayrağı `volatile` değil (Bölüm 88.4).**
+**2. `ders14`'te `Done` bayrağı `volatile` değil (Bölüm 88.4).**
 
 ```c
 int Done = 0;                            /* volatile yok */
@@ -83,137 +61,105 @@ while (Done == 0);                       /* main() burada bekliyor */
 void DmaDoneHandler(...) { Done = 1; }   /* kesme isleyicisi set ediyor */
 ```
 
-Vitis'in varsayılan `-O0` hata ayıklama derlemesinde çalışıyor; `-O2`
-ile derleyici döngüyü sonsuz döngüye çevirebilir. Tek kelimelik
-düzeltme. Bölüm 81.2'de `Xil_In8`'in tanımındaki `volatile`i anlatırken
-aynı tehlikeyi yazmıştım — burada karşılığı çıktı.
+Vitis'in varsayılan `-O0` hata ayıklama derlemesinde çalışması beklenir; `-O2` ile derleyici `Done` değerini döngüde yeniden okumayıp sonsuz döngü üretebilir.
+Düzeltme tek sözcüktür: `volatile int Done = 0;`
+Bölüm 81.2'de anlatılan tehlikenin örneği budur.
+Aynı eksik Bölüm 89.2'deki kodda da vardır; orada döngü `Error` bayrağını da okuduğu için iki bildirimin de `volatile` olması gerekir.
 
-**3. `ders17` işaretli/işaretsiz karma davranıyor (Bölüm 91.6).**
+**3. `ders17` aritmetiği işaretsizdir (Bölüm 91.6).**
 
-`(-2) × 3` sonucu −6 değil, `0x00000002FFFFFFFA`. Toplama ve çıkarma
-elle işaret genişletildiği için işaretli davranıyor; çarpmada böyle bir
-müdahale olmadığı için işaretsiz kalıyor. Kökeni `std_logic_unsigned`
-kullanımı. Videoda operandların işaretli olduğu iddia edilmediği için
+Koda göre `(-2) × 3` için beklenen değer −6 değil, `0x00000002FFFFFFFA`'dır.
+Toplama ve çıkarmada, sonuç işaretli 32 bit aralığına sığdığı sürece alt 32 bit işaretli okunabilir (Bölüm 91.6).
+2'ye tümleyen gösterimde üç işlemin de alt 32 biti işaretli ve işaretsiz yorumda aynıdır; örnekteki alt 32 bit `0xFFFFFFFA`, yani −6'dır.
+Fark, 64 bitlik çarpımın üst 32 bitindedir: işaretli çarpımda `0xFFFFFFFF` olması gerekirken koda göre `0x00000002` beklenir; bu yüzden operandlardan en az biri negatifken 64 bitlik çarpım sonucu genel olarak işaretli sayı gibi okunamaz; iki operand da negatif değilse sonuç iki yorumda aynıdır.
+Çarpmanın işaretsiz kalması `std_logic_unsigned` kullanımından gelir. Videoda operandların işaretli olduğu iddia edilmediği için
 spesifikasyon ihlali değil, ama IP'yi kullanacak birinin bilmesi
 gereken bir davranış.
 
-Ayrıca `ders18/tb_coprocessor_axistream_v1_0.vhd` **tamamlanmamış**
-(Bölüm 91.9): varlık adı uyuşmuyor, iki sabit bildirilmemiş ve DUT'un
-AXI4-Lite portları hiç bağlanmamış. Çekilmemiş bir dersin taslağı
-olduğu için bilinçli olarak tamamlanmadı.
+**4. `ders17` akış denetimi (Bölüm 91.3).**
+
+Alıcı durakladığında veri kaybı ya da yinelenmesi koda göre beklenebilir.
+
+Ayrıca `ders18/tb_coprocessor_axistream_v1_0.vhd` **tamamlanmamış** (Bölüm 91.9): varlık adı uyuşmuyor, dört sabit bildirilmemiş, iki değişkene `<=` ile atama yapılmış ve DUT'un AXI4-Lite portları bağlanmamış.
+Dosya bu kısımda da tamamlanmadı.
 
 ## 92.4 Kart olmadan doğrulanamayanlar
 
-Dürüstlük gereği bu listenin de yazılması gerekiyor. Kitaptaki şu
-iddialar **yalnızca videoya dayanıyor** ve bu ortamda sınanamadı:
+Dürüstlük gereği bu listenin de yazılması gerekiyor.
+Bu kısımdaki şu bilgiler **yalnızca videoya dayanır**; kart ve araçlar olmadan sınanamadı:
 
-- Bölüm 88.3 ve 89.3'teki bütün süre ölçümleri (73 µs, 85 µs, 125 µs,
-  19.000 µs). Bunlardan hesaplanan MB/s değerleri de aynı ölçüde
+- Bölüm 88.3 ve 89.3'teki bütün süre ölçümleri (PS DMA: DDR → DDR ve DDR → OCM 73 µs, DDR → BRAM 125 µs; AXI CDMA: DDR → DDR 85 µs; CPU `for` döngüsü: DDR → DDR 19.000 µs). Bunlardan hesaplanan MB/s değerleri de aynı ölçüde
   kaynağına bağlı.
 - Bölüm 90.5'teki ILA dalga formu gözlemleri.
-- Bölüm 81.4'teki 49 LUT rakamı (146 flip-flop RTL'den doğrulandı, LUT
-  eşlemesi GHDL'nin yapmadığı bir iş).
-- Bölüm 85.5'teki QSPI jumper kombinasyonu (`100`). SD kombinasyonu
-  (`110`) kart kılavuzundan doğrulandı; QSPI değeri videodan alınıp
-  standart kodlamayla tutarlılık kontrolünden geçirildi, birincil bir
-  tablodan okunmadı.
-- Bölüm 87.7'deki bellek pazarı ciro payı. Sayı yıllara göre ciddi
-  dalgalandığı için tek bir değer olarak aktarılmadı.
+- Bölüm 81.4'teki 49 LUT rakamı (aynı yerdeki 146 flip-flop bu listeye girmez; RTL'den sayılmıştır).
+- Bölüm 87.7'deki, belleğin yarı iletken cirosundaki payının büyük olduğu değerlendirmesi; sayı verilmemiştir.
 - Bütün Vivado sentez/implementation raporları ve kart üzerinde
   çalıştırma gösterimleri.
 
-Buna karşılık, kart gerektirmeyen her şey doğrulandı.
+Vivado, Vitis ve kart kullanılmadı.
+Hocanın sözlü uyarıları, sektör gözlemleri ve canlı çözdüğü sorunlar da yalnızca videoya dayanır (Bölüm 92.5).
+Bunların dışındaki bilgiler için her bölümün doğrulama düzeyi kendi sonundaki notta belirtilir; kod davranışı koda göre beklenen olarak verilir.
 
-## 92.5 Bu kitapta fiilen ne çalıştırıldı?
+## 92.5 Neyin neye dayanarak incelendiği
 
-| Ne | Nerede |
-|---|---|
-| Ders 3'ün tasarımı (yeniden kurulmuş) + iki sürümün sentez karşılaştırması | Bölüm 77.2, Ek I.1 |
-| Xilinx'in gerçek `xgpio.c` sürücüsü, sahte yazmaç bloğuna karşı | Bölüm 79.3, Ek I.2 |
-| `ders6` custom AXI4-Lite IP + kendi AXI4-Lite master testbench'im | Bölüm 80.7, Ek I.3 |
-| Aynı IP üzerinde çevrim çevrim el sıkışma izi | Bölüm 82.3 |
-| Aynı IP üzerinde bayt yazma (WSTRB) sınaması | Bölüm 81.3 |
-| Hocanın AXI-Lite UVVM testbench'i (`apis_anatolia`) | Bölüm 82.9 |
-| Hocanın AXI4-Full UVVM testbench'i + bulunan hatanın düzeltilmesi | Bölüm 83.7, Ek I.4 |
-| `ders17` AXI-Stream yardımcı işlemci + kendi testbench'im | Bölüm 91.5, Ek I.5 |
-| `.xsa` arşivinin açılıp `ps7_init.c`'nin ayrıştırılması | Bölüm 85.2–85.3 |
-| Bütün `.tcl` betiklerinin taranması (adres, port, saat, genişlik) | Bölüm 76.3–76.4, 78.2–78.4, 89.3 |
-
-Kaynak notlarındaki 137 maddenin dağılımı:
-
-| Seviye | Sayı | Oran |
+| Ne | Dayanak | Nerede |
 |---|---|---|
-| ✔ Kod, dosya, betik ya da araçla doğrulandı | 61 | %45 |
-| ◐ Üretici belgesi ya da kart kılavuzuyla doğrulandı | 16 | %12 |
-| ○ Yalnızca videoya dayanıyor | 49 | %36 |
-| Kitaba eklenen açıklama, tablo ya da değerlendirme | 11 | %8 |
+| Bölüm 77'nin tasarımı | Depoda kodu yok; videodaki anlatıma göre yazılan koddan beklenen davranış çıkarıldı | Bölüm 77.2 |
+| Xilinx'in `xgpio.c` sürücüsü | Kaynak koddan okundu | Bölüm 79.3 |
+| `ders6` AXI4-Lite IP'si | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 80 |
+| Aynı IP'de el sıkışma ve bayt yazma (WSTRB) | Koda göre beklenen davranış çıkarıldı | Bölüm 81.3, 82.3 |
+| `ders9` AXI4-Full IP'si | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 83 |
+| Hocanın UVVM testbench'leri | Kaynak koddan okundu | Bölüm 82.9, 83.7 |
+| `ders14`–`ders16` C kodları | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 88–90 |
+| `ders17` AXI-Stream yardımcı işlemcisi | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 91 |
+| `.xsa` arşivi | Açılıp `ps7_init.c` içindeki yazmalar sayıldı | Bölüm 85.2–85.3 |
+| `.tcl` betikleri | Okundu: adres, port, saat, genişlik | Bölüm 76.3–76.4, 78.2–78.4, 89.3 |
+| Üretici belgeleri ve belirtimler (başlıca DS190, UG585 ve ZedBoard Hardware User's Guide) | İlgili bilgiler belgeden doğrulandı | Bölüm 75–79, 81–87 ve 89 (ayrıntı bölüm sonu notlarında) |
+| Testbench çekirdekleri | Okurun kendi sınaması için verildi | Ek I |
 
-Üçüncü satırın büyüklüğü bir kusur değil. Hocanın sözlü katmanı —
-uyarıları, sektörel gözlemleri, canlı çözdüğü tıkanmalar, "bunu geç
-fark ettim" itirafları — başka hiçbir yerde yazılı değil ve serinin en
-değerli kısmı büyük ölçüde orada. Önemli olan okuyucunun hangisini
-okuduğunu bilmesi.
+Bölüm sonu notlarındaki doğrulama düzeyleri: ✔ kodla (kaynak kod okunarak; çalıştırılarak değil), ◐ betikten ya da belgeden doğrulandı; ○ videoya özgü.
 
-## 92.6 Kitabın kendi içinde kurduğu bağlar
+Hocanın videoda sözlü olarak verdiği uyarılar, sektör gözlemleri ve canlı çözdüğü sorunlar yalnızca videoya dayanır (○).
+Önemli olan, okurun hangi düzeydeki bilgiyi okuduğunu bilmesidir.
 
-Konu bazlı düzenin karşılığı, bir bölümde bulunan şeyin başka bir
-bölümde açıklayıcı olması. En belirgin örnekler:
+## 92.6 Kısmın kendi içinde kurduğu bağlar
 
-- **İki osilatör → ILA tuzağı.** Bölüm 77.5'te ZedBoard'un PS ve PL için
-  ayrı osilatörleri belgelendi. Bölüm 90.4'te ILA'nın neden görünmediği
-  tam olarak bununla açıklandı: saat PS'den geliyor, PS boot etmeden
-  saat yok.
-- **385 satırlık Tcl → 204 yazmaç yazması.** Bölüm 78.2'de Vivado'nun PS
-  yapılandırma satırları sayıldı; Bölüm 85.3'te `.xsa` içindeki
-  `ps7_init.c` ayrıştırılıp bunların FSBL tarafından donanıma nasıl
-  yazıldığı gösterildi.
-- **Linker script → ölçüm düzeneği.** Bölüm 86.4'te `.mba_ocm_section`
-  ve `.mba_bram_section` bulundu ve "bu, Ders 14–15'in terazisi"
-  denildi; Bölüm 88.2 ve 89.2'de fiilen öyle kullanıldıkları görüldü.
+Bölümler ders sırasını izlese de bir bölümde görülen nokta çoğu zaman başka bir bölümdeki durumu açıklar. En belirgin örnekler:
+
+- **PS saati → ILA tuzağı.** Bölüm 90'daki tasarımda ILA'nın saati PS'nin ürettiği `FCLK_CLK0`'dır; PS yapılandırılmadan bu saat çalışmaz, ILA da görünmez (Bölüm 90.4). PS ve PL'nin ayrı osilatörleri (Bölüm 77.5) bunun arka planıdır.
+- **PS yapılandırması → `ps7_init.c`.** Tcl'deki PS ayarları, açılışta FSBL'nin uyguladığı yazmaç yazmaları olarak `ps7_init.c` dosyasına yansır. Bölüm 78.2'de PS yapılandırmasında yaklaşık 385 Tcl satırı sayıldı; Bölüm 85.3'te `ps7_init.c` içindeki, 3.0 silikon revizyonuna ait beş dizide 204 yazmaç yazması sayıldı. İki sayı birebir karşılık değildir.
+- **Linker script → ölçüm düzeneği.** Bölüm 86.4'te görülen `.mba_ocm_section` ve `.mba_bram_section` bölümleri, Bölüm 88.2'deki kodda hedef tamponlarını OCM'ye ve BRAM'a yerleştirmek için kullanılır; Bölüm 89.2'nin kodunda da tanımlıdır, ama aktarımlar sabit adreslere yapılır.
 - **650 MHz → %2,6'lık ölçüm sapması.** Bölüm 78.4'te not düşüldü,
   Bölüm 88.4'te karşılığı bulundu.
 - **`volatile` → `Done` bayrağı.** Bölüm 81.2'de kural yazıldı, Bölüm 88.4'te ihlali bulundu.
-- **32 bit × 100 MHz = 400 MB/s.** Bölüm 82.3'te simülasyondan, Bölüm 88.3'te GP0'dan, Bölüm 89.3'te CDMA'dan — aynı tavan üç kez.
-- **AD7960'ın 90 Mbit/s'i → AXI-Stream.** Bölüm 75.6'da "bunu bir `for`
-  döngüsü karşılayamaz" denildi; Bölüm 90.2'de protokolün karşılığı
-  geldi.
+- **32 bit × 100 MHz = 400 MB/s.** Bu tavan Bölüm 88.3'te M_AXI_GP0, Bölüm 89.3'te CDMA'nın master portu için geçerlidir. Bölüm 82.3'teki yaklaşık 133 MB/s, aynı değerin işlem başına 3 çevrime bölünmesidir (koda göre beklenen).
+- **AD7960'ın 90 Mbit/s'i → AXI-Stream.** Bölüm 75.6'da, kesintisiz gelen örnekleri bir `for` döngüsüyle toplamanın işlemciyi sürekli meşgul edeceği ve örnek kaçırma riski doğuracağı anlatıldı; Bölüm 90.2'deki AXI-Stream bu tür sürekli veri akışı için tasarlanmış protokoldür.
 
 ## 92.7 Serinin öğrettiği şey
 
-Kitap boyunca aynı fikir üç kez, üç farklı ölçekte tekrarlandı:
+Bu kısım boyunca aynı fikir üç kez, üç farklı ölçekte tekrarlandı:
 
-| Bölüm | Neyden kurtarıldı | Nasıl |
+| Bölüm | İşlemci | Nasıl |
 |---|---|---|
-| 4 | İşlemci **hiç kullanılmadı** | Saf PL tasarımı, 10 ns gecikme |
-| 14–16 | İşlemci **veri taşımaktan** kurtarıldı | DMA |
-| 18 | İşlemci **hesaplamaktan** kurtarıldı | Yardımcı işlemci |
+| 77 | **Hiç kullanılmadı** | Saf PL tasarımı, gecikme en çok bir saat çevrimi (10 ns) |
+| 87–89 | **Veri taşımaktan** kurtarıldı | DMA |
+| 91 | **Hesaplamaktan** kurtarıldı | Yardımcı işlemci |
 
-Bölüm 74.2'de FPGA'nın evrimi için kurulan cümle bunların hepsini
-kapsıyor: *sık kullanılan ve genel amaçlı mantıkla verimsiz gerçeklenen
-bir işlev varsa, onu donanıma çevir.* LUT'lardan BRAM ve DSP'ye geçiş
-bu cümleydi; Zynq'in içine gömülü ARM çekirdeği bu cümleydi; DMA ve
-yardımcı işlemci de aynı cümle.
+Bölüm 88 ve 89'daki örnek kodlarda işlemci veriyi kendisi taşımaz, ama aktarım bitene kadar döngüde bekler; onu başka işe ayırmak için bu beklemenin de kaldırılması gerekir (Bölüm 92.2).
 
-Ve Bölüm 81.8'de üçlemenin sonunda söylenen şey kitabın tamamı için
-geçerli kaldı: **en iyi yöntem yok, işe uygun olan var.** Bölüm 89'da
-CDMA'nın PS DMA'ya yenilmesi bunun en net örneği — kaybetmesinin sebebi
-kötü olması değil, 32 bitte kurulmuş olmasıydı.
+Bölüm 74.2'de FPGA'nın evrimi için kurulan cümle tablodaki üç durumu da kapsıyor: *sık kullanılan ve genel amaçlı mantıkla verimsiz gerçeklenen bir işlev varsa, onu sert (hard) bloğa çevir.* LUT'lardan BRAM ve DSP'ye geçiş
+bu cümleydi; Zynq'in içine gömülü ARM çekirdeği bu cümleydi.
+DMA ve yardımcı işlemcide aynı düşünce bu kez işlemcinin yüküne uygulanır: genel amaçlı işlemcinin verimsiz yaptığı iş donanıma aktarılır.
+
+Ve Bölüm 81.8'in sonunda söylenen şey bu kısmın tamamı için geçerli kaldı: **en iyi yöntem yok, işe uygun olan var.**
+Bölüm 89'daki DDR → DDR ölçümünde CDMA'nın, bu aktarımda M_AXI_GP0'dan geçmeyip PS içindeki 64 bitlik yolu kullanan PS DMA'nın gerisinde kalması, sonucun yalnızca seçilen yönteme değil, nasıl kurulduğuna da bağlı olabileceğini düşündürür.
+Ölçüm, farkın CDMA'nın 32 bit genişlikte kurulmasından kaynaklandığı teşhisini destekler; 64 bitlik kurulum ölçülmemiştir (Bölüm 89.3, 89.6).
 
 ## 92.8 Serinin durumu
 
-Oynatma listesi Ders 17'de bitiyor (23 Ağustos 2023). Hocanın videonun
-sonunda duyurduğu Ders 18 — bu IP'nin ModelSim ve UVVM ile
-doğrulanması — çekilmemiş; yalnızca tamamlanmamış testbench'i depoda
-duruyor.
+Oynatma listesi, 23 Ağustos 2023'te yayımlanan Ders 17 ile biter.
+Ders 17 videosunun sonunda duyurulan Ders 18 (Bölüm 91'deki AXI-Stream yardımcı işlemcisinin ModelSim ve UVVM ile doğrulanması) oynatma listesinde yoktur; depodaki `ders18` klasöründe tamamlanmamış bir testbench bulunur (Bölüm 91.9).
 
-Yani bu kitap, yayınlandığı haliyle serinin tamamını kapsıyor.
+Yani bu kısım, serinin oynatma listesindeki on yedi videonun tamamını kapsıyor.
 
----
-
-## Bölüm 92 kaynak notu
-
-Bu bölümdeki bütün tablolar kitabın kendi bölümlerinden derlendi;
-her satır ilgili bölüme atıf veriyor ve orada kendi kaynak notunu
-taşıyor. Doğrulama seviyesi dağılımı, kaynak notlarındaki 137 maddenin
-programatik olarak sayılmasıyla elde edildi. Yeni bir iddia
-içermiyor.
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisini ele alan Kısım IV'ün önceki bölümlerinden (74–91) derlenmiştir; bölümlerin dayandığı dersler ve doğrulama düzeyleri kendi sonlarındaki notlarda belirtilir. Vivado, Vitis ve kart kullanılmadı; ölçümler videodan aktarılmıştır (○).*
