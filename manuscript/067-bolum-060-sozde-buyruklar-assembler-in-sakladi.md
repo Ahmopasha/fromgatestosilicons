@@ -1,12 +1,13 @@
 # Bölüm 60 — Sözde-Buyruklar: Assembler'ın Sakladıkları
 
-Bölüm 59.3'te RV32I'nın **47 buyruğu** sayıldı ve listede `not`, `j`,
-`li`, `mv`, `ret` gibi tanıdık isimler yoktu. Ama Bölüm 59.4'teki
-döngü örneklerinde `j while` yazıyordu ve assembler hiç itiraz
-etmeden derledi.
+Bölüm 59.3'te RV32I buyrukları listelendi: slayttaki sayımla **47**
+(güncel belirtimde 40; bkz. 59.3). Listede `not`, `j`, `li`, `mv`,
+`ret` gibi tanıdık isimler yoktu. Ama Bölüm 59.4'teki döngü
+örneklerinde `j while` yazıyordu; assembler bu yazımı hata vermeden
+kabul eder.
 
-Bu bölüm o çelişkiyi çözüyor: assembler, donanımda karşılığı olmayan
-buyrukları kabul eder ve arka planda gerçek buyruklara çevirir.
+Bu bölüm o çelişkiyi çözüyor: assembler, donanımda ayrı bir buyruk olarak
+bulunmayan yazımları kabul eder ve arka planda gerçek buyruklara çevirir.
 Bunlara **sözde-buyruk (pseudo-instruction)** denir.
 
 Hoca bunu Venus simülatöründe canlı olarak gösteriyor — yazdığı
@@ -14,72 +15,83 @@ kodun assembler tarafından nasıl açıldığını ekranda izletiyor.
 
 ## 60.1 Neden var?
 
-Sebep, Bölüm 57'daki ISA felsefesinin doğrudan sonucu. RISC felsefesi
-buyruk sayısını asgaride tutmayı emreder (Bölüm 57.6). Ama insanın
-yazdığı kodda "bu yazmacı sıfırla", "şuraya atla", "bu sayının
-tersini al" gibi işlemler sürekli geçer.
+Sözde-buyruklar, Bölüm 57'deki ISA felsefesinin doğal bir sonucudur.
+RISC yaklaşımı az sayıda, basit ve düzenli buyruğu tercih eder
+(Bölüm 57.5). Ama insanın yazdığı kodda "bu yazmacı sıfırla", "şuraya atla", "bu sayının
+işaretini değiştir" gibi işlemler sürekli geçer.
 
 İki seçenek var: ya donanıma bu işler için ayrı buyruklar eklemek, ya
 da var olan buyruklarla ifade edip **isimlendirmeyi assembler'a
 bırakmak.** RISC-V ikincisini seçmiş.
 
-Kazanç net: donanımda tek bir kapı bile artmıyor, ama programcı
-okunabilir kod yazabiliyor.
+Kazanç açık: bu işler için ayrı buyruk kodlaması ya da çözücü mantığı
+gerekmiyor, ama programcı okunabilir kod yazabiliyor.
 
 ## 60.2 `x0`'ın merkezî rolü
 
 Sözde-buyrukların büyük kısmı tek bir hileye dayanıyor: **`x0` her
-zaman sıfırdır** (Bölüm 59.1). Sabit bir sıfır kaynağı, üç işlemi
-birden bedavaya getiriyor:
+zaman sıfırdır** (Bölüm 59.1). Bu yazmacın iki özelliği (okununca sıfır
+vermesi ve yazılan değerin atılması) üç işlemi birden bedavaya getiriyor:
 
 | İstenen | Nasıl kuruluyor |
 |---------|-----------------|
-| Bir sabiti yazmaca koymak | `x0 + sabit` |
-| Bir yazmacı kopyalamak | `rs + 0` |
+| Küçük (işaretli 12 bitlik) bir sabiti yazmaca koymak | `x0 + sabit` |
 | Sonucu atmak (yalnız yan etki) | hedef olarak `x0` yaz |
-| Koşulsuz atlamak | `x0 == x0` her zaman doğru |
+| Koşulsuz atlamak | `jal x0, offset`: dönüş adresi `x0`'a yazılır, yani atılır |
 
 Üçüncü satır özellikle önemli: `jal x0, offset` yazıldığında dönüş
 adresi `x0`'a yazılır, yani **hiçbir yere yazılmaz** — geriye sadece
 atlama kalır. Koşulsuz atlamanın ayrı bir buyruğa ihtiyaç duymamasının
 sebebi bu.
 
-## 60.3 Tam liste ve doğrulaması
+`x0` ayrıca karşılaştırma ve dallanma buyruklarında hazır sıfır operandı
+olarak kullanılır; 60.3'teki `snez`, `beqz` gibi sözde-buyruklar buna
+dayanır.
 
-Slaytlar sözde-buyrukları iki tabloda veriyor. Aşağıdaki liste, bu
-ortamda **gerçek assembler'a verilip disassembler ile geri okunarak**
-üretildi; sağ sütun assembler'ın fiilen ürettiği makine buyruğudur.
+## 60.3 Slayttaki liste
+
+Slaytlar sözde-buyrukları iki tabloda veriyor. Aşağıdaki tablolarda
+"Gerçek buyruk" sütunu, sözde-buyruğun RISC-V belirtimine göre beklenen
+açılımını gösterir. Liste eksiksiz değildir: `la` (adres yükleme), sembol
+adresli `lw`/`sw` ve CSR sözde-buyrukları slaytta yer almaz. Slaytta
+bulunan `negw` ve `sext.w` ise RV64'e özgü olduğu için buraya
+alınmamıştır.
 
 **Temel işlemler:**
 
 | Sözde-buyruk | Gerçek buyruk | Anlamı |
 |--------------|---------------|--------|
-| `nop` | `addi zero, zero, 0` | İşlem yok |
-| `li rd, 42` | `addi rd, zero, 42` | Küçük sabit yükle |
+| `nop` | `addi x0, x0, 0` | İşlem yok |
+| `li rd, 42` | `addi rd, x0, 42` | Küçük sabit yükle |
 | `li rd, 100000` | `lui rd, 0x18` + `addi rd, rd, 1696` | **Büyük sabit yükle** |
 | `mv rd, rs` | `addi rd, rs, 0` | Yazmaç kopyala |
 | `not rd, rs` | `xori rd, rs, -1` | 1'e tümleyen |
-| `neg rd, rs` | `sub rd, zero, rs` | 2'ye tümleyen |
+| `neg rd, rs` | `sub rd, x0, rs` | 2'ye tümleyen |
 
 `li`'nin iki satırı dikkat çekiyor. Slayt bunu *"myriad sequences"*
-(sayısız dizi) diye geçiyor ve haklı: yüklenecek sabit 12 bitlik
-immediate alanına sığıyorsa tek `addi` yeter, sığmıyorsa `lui` ile üst
-20 bit, `addi` ile alt 12 bit ayrı ayrı yüklenir. Doğrulandı:
-`li x5, 42` tek buyruk, `li x6, 100000` iki buyruk oluyor.
+(sayısız dizi) diye geçiyor; açılım sabitin değerine göre değişir, ancak
+RV32I'da en çok iki buyruk gerekir. Sabit işaretli 12 bitlik alana
+(-2048…2047) sığıyorsa tek `addi` yeter. Sığmıyorsa `lui` üst 20 biti
+kurar, gerekiyorsa `addi` alt kısmı ekler; alt 12 bit sıfırsa `lui` tek
+başına yeter (ör. 4096 için `lui rd, 1`). `addi` immediate'i işaret
+genişlettiği için alt 12 bitin en üst biti 1 ise `lui` değeri bir
+artırılır ve `addi` negatif bir değer ekler (ör. 4095 için `lui rd, 1` +
+`addi rd, rd, -1`). Beklenen açılım: `li x5, 42` tek buyruğa,
+`li x6, 100000` iki buyruğa açılır.
 
 Bu, Bölüm 58.3'teki 12 bitlik immediate sınırının pratikteki
 karşılığı. 100000 sayısı `0x186A0`; `lui` üst kısmı (`0x18`)
-yerleştiriyor, `addi` kalan `1696`'yı ekliyor. `0x18 << 12 = 98304`,
-`98304 + 1696 = 100000` ✔
+yerleştiriyor, `addi` kalan alt 12 biti (`0x6A0` = 1696) ekliyor.
+`0x18 << 12 = 98304`, `98304 + 1696 = 100000` ✔
 
 **Sıfırla karşılaştırma:**
 
 | Sözde-buyruk | Gerçek buyruk |
 |--------------|---------------|
 | `seqz rd, rs` | `sltiu rd, rs, 1` |
-| `snez rd, rs` | `sltu rd, zero, rs` |
-| `sltz rd, rs` | `slt rd, rs, zero` |
-| `sgtz rd, rs` | `slt rd, zero, rs` |
+| `snez rd, rs` | `sltu rd, x0, rs` |
+| `sltz rd, rs` | `slt rd, rs, x0` |
+| `sgtz rd, rs` | `slt rd, x0, rs` |
 
 `seqz` (sıfıra eşitse 1) numarası zarif: işaretsiz karşılaştırmada
 "1'den küçük" demek "sıfıra eşit" demektir, çünkü işaretsiz sayılarda
@@ -89,12 +101,12 @@ yerleştiriyor, `addi` kalan `1696`'yı ekliyor. `0x18 << 12 = 98304`,
 
 | Sözde-buyruk | Gerçek buyruk |
 |--------------|---------------|
-| `beqz rs, L` | `beq rs, zero, L` |
-| `bnez rs, L` | `bne rs, zero, L` |
-| `blez rs, L` | `bge zero, rs, L` |
-| `bgez rs, L` | `bge rs, zero, L` |
-| `bltz rs, L` | `blt rs, zero, L` |
-| `bgtz rs, L` | `blt zero, rs, L` |
+| `beqz rs, L` | `beq rs, x0, L` |
+| `bnez rs, L` | `bne rs, x0, L` |
+| `blez rs, L` | `bge x0, rs, L` |
+| `bgez rs, L` | `bge rs, x0, L` |
+| `bltz rs, L` | `blt rs, x0, L` |
+| `bgtz rs, L` | `blt x0, rs, L` |
 
 **Operand takasıyla dallanma:**
 
@@ -107,12 +119,13 @@ yerleştiriyor, `addi` kalan `1696`'yı ekliyor. `0x18 << 12 = 98304`,
 
 Bu grup, RV32I'nın neden yalnızca altı dallanma buyruğuna ihtiyaç
 duyduğunu açıklıyor. `blt` varsa `bgt`'ye gerek yok — **operandları
-ters çevirmek yeterli.** Doğrulandı: `bgt x5, x6, L` yazdığımızda
-assembler `blt t1, t0, L` üretiyor, yani `x6` ve `x5` yer değiştirmiş.
+ters çevirmek yeterli.** `bgt x5, x6, L` yazıldığında beklenen açılım
+`blt t1, t0, L`'dir (`t0` = `x5`, `t1` = `x6`); yani iki operand yer
+değiştirmiştir.
 
-Bölüm 59.3'teki 47 sayısı bu tasarım kararı sayesinde bu kadar
-küçük kalabiliyor. Aksi hâlde altı yerine on iki dallanma buyruğu
-gerekirdi.
+Bu tasarım kararı, Bölüm 59.3'teki sayımı dört buyruk küçük tutar: aksi
+hâlde altı yerine on dallanma buyruğu gerekirdi (`beq` ve `bne` simetrik
+olduğundan takas onlara yeni bir buyruk eklemez).
 
 **Atlama ve prosedür:**
 
@@ -126,26 +139,32 @@ gerekirdi.
 | `call offset` | `auipc x1, …` + `jalr x1, …` | Uzak alt program çağır |
 | `tail offset` | `auipc x6, …` + `jalr x0, …` | Uzak kuyruk çağrısı |
 
+`jal` ve `jalr` gerçek buyruklardır; tablodaki sözde-buyruk, hedef
+yazmacın yazılmadığı kısa biçimdir ve assembler hedefi `x1` kabul eder.
+
 `ret` satırı, Bölüm 61'de prosedürleri işlerken merkeze oturacak:
 `x1` dönüş adresini tutar (`ra`), `jalr x0, 0(x1)` de "oraya atla ama
 yeni bir dönüş adresi kaydetme" demektir.
 
 `call` ve `tail`'in iki buyruğa açılmasının sebebi de mesafe:
-`jal`'ın erimi 20 bitlik immediate ile sınırlıdır; daha uzak bir
-adrese gitmek için önce `auipc` ile üst bitler kurulur.
+`jal`'ın erimi, 2 baytın katlarını kodlayan 20 bitlik immediate ile
+sınırlıdır (yaklaşık ±1 MiB); daha uzak bir adrese gitmek için önce
+`auipc` ile üst bitler kurulur.
 
 Kayan noktalı sözde-buyruklar (`fmv.s`, `fabs.s`, `fneg.s` ve `.d`
-karşılıkları) da tabloda var; hepsi `fsgnj` ailesine dayanıyor ama
-`F`/`D` uzantıları bu dersin kapsamı dışında (Bölüm 56.4).
+karşılıkları) da ders slaytındaki tabloda var; hepsi `fsgnj` ailesine
+dayanıyor ama `F`/`D` uzantıları bu dersin kapsamı dışında (kayan nokta için bkz. Bölüm 56).
 
 ## 60.4 Disassembly'yi doğru okumak
 
 Bu bölümün pratik sonucu bir araç ayrıntısında. `objdump`
-varsayılan olarak makine kodunu **tekrar sözde-buyruklara çevirip**
-gösterir; gerçek buyruğu görmek için `-M no-aliases` gerekir.
+varsayılan olarak, takma adı bulunan tek buyrukları **sözde-buyruk
+biçiminde** gösterir; `li rd, 100000` gibi iki buyruğa açılan
+sözde-buyruklar ise yeniden birleştirilmez. Gerçek buyruğu görmek için
+`-M no-aliases` gerekir.
 
-Yöntem ve Kaynaklar bölümünde bu bayrağın "öğretici" olduğu söylenmişti; sebebi
-şimdi görülebiliyor. Aynı nesne dosyasının iki okunuşu:
+Yöntem ve Kaynaklar bölümünde bu bayrağın önemine değinilmişti; sebebi
+şimdi görülebiliyor. Aynı nesne dosyasının beklenen iki okunuşu:
 
 | `objdump -d` | `objdump -d -M no-aliases` |
 |--------------|---------------------------|
@@ -154,6 +173,14 @@ Yöntem ve Kaynaklar bölümünde bu bayrağın "öğretici" olduğu söylenmiş
 | `not s0, t0` | `xori s0, t0, -1` |
 | `li t0, 42` | `addi t0, zero, 42` |
 
+Tablodaki çıktı, RV32I hedefiyle (`-march=rv32i -mabi=ilp32`) derlenen
+kod için beklenen biçimdir; sıkıştırılmış buyruk uzantısı açıksa `c.jr`
+gibi farklı karşılıklar görülebilir.
+
+`j 60` satırındaki 60 bir ofset değildir: `objdump` atlama hedefini `0x`
+öneki olmadan onaltılık adres olarak yazar (burada 0x60); buyruğun içinde
+ise bu adresin PC'ye göre farkı kodlanır.
+
 Soldaki sütun okumayı kolaylaştırır; sağdaki sütun **işlemcinin
 gerçekte ne gördüğünü** gösterir. Bölüm 63–67'de veri yolu tasarlarken
 ikinci sütun geçerlidir — donanım `ret` diye bir şey bilmez, yalnızca
@@ -161,27 +188,9 @@ ikinci sütun geçerlidir — donanım `ret` diye bir şey bilmez, yalnızca
 
 Bu ayrım aynı zamanda Bölüm 59.3'teki sayımın neden 47'de kaldığını
 da açıklıyor: sözde-buyruklar sayıya dahil değil, çünkü donanımda
-karşılıkları yok.
+ayrı birer buyruk olarak bulunmazlar.
 
----
-
-**Bölüm 60 kaynak notu**
-
-- **19.1-19.2** — Sözde-buyrukların gerekçesi ve `x0` merkezli
-  kuruluşu bu kitabın düzenlemesidir; slaytlar tabloları veriyor,
-  mantığı açıklamıyor. `j` ve `not` örneklerinin sözlü olarak
-  "derleyici numarası" diye ifşa edilmesi **hocanın anlatımından**.
-- **60.3** — `lecture08.pdf` s.26-27 (görsel olarak okundu).
-  Tablolar slayttadır. **Bütün açılımlar bu ortamda
-  `riscv64-unknown-elf-as` ile assemble edilip
-  `objdump -M no-aliases` ile geri okunarak doğrulanmıştır**;
-  gösterilen gerçek buyruklar assembler'ın fiilî çıktısıdır.
-  `li`'nin sabit büyüklüğüne göre bir veya iki buyruğa açılması,
-  `seqz`'in `sltiu` numarası ve dallanma çiftlerinin operand
-  takasıyla kurulması bu kitabın eklemesidir.
-- **60.4** — `-M no-aliases` karşılaştırması bu ortamda üretilmiştir.
-- **Kapsam notu.** Ders 16'da hoca bu konuyu Venus simülatöründe
-  canlı gösteriyor; bu kitapta aynı sonuçlar GNU araç zinciriyle
-  üretilmiştir (Venus bu ortamda yok).
-- **Kod durumu:** Bu bölümdeki bütün açılımlar assembler ile
-  doğrulandı ✔.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin
+16. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture
+deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundandır. Bu
+bölüme ait kod dosyası yoktur.*
