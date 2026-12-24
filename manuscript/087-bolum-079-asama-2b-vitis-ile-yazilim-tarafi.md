@@ -1,13 +1,13 @@
 # Bölüm 79 — Aşama 2b: Vitis ile Yazılım Tarafı
 
 Üç aşamalı planın ikinci basamağının yazılım yarısı, ve serinin ilk C
-kodu. Ders 4'te üretilen `.xsa` dosyası Vitis'e alınıyor, üzerine
+kodu. Ders 4'te (Bölüm 78) üretilen `.xsa` dosyası Vitis'e alınıyor, üzerine
 bare-metal bir uygulama yazılıyor ve anahtar–LED işi bu kez işlemci
 üzerinden yürütülüyor.
 
-Bu bölüm kitapta ilk kez **iki dünyanın buluştuğu** yer: Bölüm 78'de
-sürükle-bırak ile atanan `0x4120_0000` adresi, burada C kodunun içine
-bir makro olarak giriyor.
+Bu bölüm, seride ilk kez **iki dünyanın buluştuğu** yer: Bölüm 78'de
+Address Editor'de atanan `0x4120_0000` adresi, burada `xparameters.h`
+içindeki bir makro olarak yazılım tarafına geçiyor.
 
 ## 79.1 Vitis platformu
 
@@ -24,15 +24,22 @@ bu uygulama yalnızca birincisini kullanıyor. `ps7_cortexa9_1` boşta
 duruyor.
 
 Platform oluşturulduğunda Vitis, `.xsa` içindeki donanım tanımını okuyup
-**BSP**'yi (Board Support Package) üretir: kullanılan her IP için sürücü
-kaynakları ve donanıma özgü başlık dosyaları. Bu üretim otomatiktir;
-donanım değişip yeni bir `.xsa` geldiğinde BSP yeniden üretilir.
+**BSP**'yi (Board Support Package) üretir: sürücüsü bulunan IP'ler için
+sürücü kaynakları, donanıma özgü başlık dosyaları ve `standalone`
+katmanının açılış kodu. Bu dosyalar elle yazılmaz; donanım değiştiğinde platform yeni `.xsa` ile güncellenir ve
+BSP yeniden üretilir.
+
+C kodu, bu platformun üzerinde ayrıca oluşturulan uygulama projesine
+(Application Project) yazılır. Program çalıştırılmadan önce bitstream
+PL'ye yüklenmelidir; AXI GPIO ancak bundan sonra adresinde yanıt verir.
 
 **Bir sürüm notu.** Hoca 2016–2019 arasında bu işi Xilinx SDK ile
 yaptığını, 2020 sürümüyle adın Vitis'e döndüğünü ve Workspace/Platform
-kavramlarının değiştiğini hatırlatıyor. Eski öğreticileri takip ederken
-karşılaşılacak somut bir fark: SDK'de "Board Support Package" ayrı bir
-proje türüydü, Vitis'te Platform Project'in içinde.
+kavramlarının değiştiğini hatırlatıyor. Xilinx'in sürüm geçmişine göre
+ise SDK'nin yerini Vitis, 2019.2 sürümüyle almıştır. Eski öğreticileri takip ederken karşılaşılacak somut bir fark: SDK'de "Board Support Package" ayrı bir
+proje türüydü, Vitis'in klasik arayüzünde Platform Project'in içinde.
+2023.2 ile gelen Vitis Unified IDE'de proje türleri *platform component*
+ve *application component* adını alır.
 
 ## 79.2 `xparameters.h`: adresin yazılıma geçtiği yer
 
@@ -44,7 +51,7 @@ yalnızca makro adı kullanır:
 
 ```c
 XPAR_AXI_GPIO_0_BASEADDR     /* -> 0x41200000 */
-XPAR_AXI_GPIO_0_DEVICE_ID    /* -> 0 */
+XPAR_AXI_GPIO_0_DEVICE_ID    /* -> 0 (yalnızca klasik akış) */
 ```
 
 Zincir böylece kapanıyor:
@@ -56,23 +63,33 @@ Vivado Address Editor      →  0x4120_0000
       ↓ Vitis platform üretimi
   xparameters.h            →  XPAR_AXI_GPIO_0_BASEADDR
       ↓ C kodu
- XGpio_Initialize(...)     →  sürücü bu adrese erişir
+ XGpio_Initialize(...)     →  sürücü bu adresi kullanır
 ```
 
+Klasik akışta (videodaki 2020.1) koda adres değil aygıt kimliği
+(`XPAR_AXI_GPIO_0_DEVICE_ID`) verilir; sürücü, BSP'nin ürettiği
+yapılandırma tablosunda bu kimliğe karşılık gelen taban adresini bulur.
+2023.2 ve sonrasında gelen Vitis Unified / SDT (System Device Tree)
+akışında taban adresi doğrudan verilir (bkz. 79.3).
+
 Bu zincirin değeri, donanım değiştiğinde ortaya çıkar. Donanımcı IP'nin
-adresini başka bir yere taşırsa yazılımcının C kodunda **tek bir satır
-bile değişmez** — yeni `.xsa` alınır, BSP yeniden üretilir, makronun
-değeri kendiliğinden güncellenir. Adresi C kodunun içine elle yazmak
+adresini başka bir yere taşırsa, IP'nin blok tasarımındaki adı aynı
+kaldığı sürece C kodunda **tek bir satır bile değişmez** — platform yeni
+`.xsa` ile güncellenip uygulama yeniden derlendiğinde makro yeni değeri
+alır. Adresi C kodunun içine elle yazmak
 (`#define GPIO_ADDR 0x41200000`) bu bağı koparır; tam olarak bu yüzden
 kötü bir alışkanlıktır.
 
 ## 79.3 Sürücü ne yapıyor?
 
 Kod Xilinx'in hazır AXI GPIO sürücüsünü (`xgpio.h` / `xgpio.c`)
-kullanıyor. Dört fonksiyon:
+kullanıyor. Dört fonksiyon, kısaltılmış biçimiyle
+(`#include "xparameters.h"`, `#include "xgpio.h"` ve `XGpio Gpio;`
+bildirimi gösterilmemiştir):
 
 ```c
-XGpio_Initialize(&Gpio, XPAR_AXI_GPIO_0_DEVICE_ID);
+if (XGpio_Initialize(&Gpio, XPAR_AXI_GPIO_0_DEVICE_ID) != XST_SUCCESS)
+    return XST_FAILURE;
 XGpio_SetDataDirection(&Gpio, 1, 0xFF);   /* Kanal 1: giriş */
 XGpio_SetDataDirection(&Gpio, 2, 0x00);   /* Kanal 2: çıkış */
 
@@ -82,33 +99,34 @@ while (1) {
 }
 ```
 
-Bu dört çağrının donanımda ne yaptığını **fiilen doğruladım.** Xilinx'in
-resmî sürücü kaynağını (`Xilinx/embeddedsw` deposundan `xgpio.c`,
-`xgpio.h`, `xgpio_l.h`) indirip, gerçek donanım yerine sahte bir yazmaç
-bloğuna bağlayarak derledim ve çalıştırdım. Sürücünün kendisi Xilinx'in
-kodu; yalnızca altındaki bellek erişimi saplandı.
+Bu `XGpio_Initialize` çağrısı klasik akış içindir (videodaki 2020.1).
+2023.2 ve sonrasında gelen Vitis Unified / SDT akışında `DEVICE_ID`
+makroları yoktur; işlev taban adresini alır:
+`XGpio_Initialize(&Gpio, XPAR_AXI_GPIO_0_BASEADDR)`.
 
-Koşum çıktısı:
+Bu çağrıların hangi yazmaçlara eriştiği, Xilinx'in sürücü kaynağındaki
+(`xgpio.c`, `xgpio_l.h`) ofset aritmetiğinden izlenebilir.
+`XGpio_Initialize` yazmaçlara erişmez, yalnızca sürücü yapısını
+doldurur; ilk erişim yön ayarıyla gelir. Aşağıdaki döküm, Ek I'deki
+sahte yazmaç bloğuyla, koda göre beklenen erişim sırasıdır:
 
 ```
 [1] Yön ayarı: Kanal 1 = 0xFF (giriş), Kanal 2 = 0x00 (çıkış)
   YAZ  0x41200004 (ofset 0x04) <- 0xFF
   YAZ  0x4120000C (ofset 0x0C) <- 0x00
 
-[2] while(1) döngüsünün ilk üç turu:
-  -- tur 1: anahtarlar fiziksel olarak 0x07 --
+[2] while(1) döngüsünün ilk iki turu:
+  -- tur 1: örnek giriş değeri 0x07 --
   OKU  0x41200000 (ofset 0x00) -> 0x07
   YAZ  0x41200008 (ofset 0x08) <- 0x07
-  SONUÇ: LED'lere ulaşan değer = 0x07  [OK]
 
-  -- tur 2: anahtarlar fiziksel olarak 0xAA --
+  -- tur 2: örnek giriş değeri 0xAA --
   OKU  0x41200000 (ofset 0x00) -> 0xAA
   YAZ  0x41200008 (ofset 0x08) <- 0xAA
-  SONUÇ: LED'lere ulaşan değer = 0xAA  [OK]
 ```
 
-Bölüm 78.7'de PG144'ten alıp yazdığım tablo böylece koşan kodla
-doğrulandı:
+Bölüm 78.7'de PG144'ten alınan tablo, sürücü kaynağındaki ofsetlerle
+örtüşüyor:
 
 | Fonksiyon | Erişilen ofset | Yazmaç |
 |---|---|---|
@@ -126,54 +144,66 @@ XGpio_WriteReg(InstancePtr->BaseAddress,
 ```
 
 `XGPIO_CHAN_OFFSET` 8'dir. Yani Kanal 2'nin yazmaçları, Kanal 1'in
-yazmaçlarından tam 8 bayt ileridedir. Dört ayrı yazmaç değil, iki
-yazmaçlık bir blok ve onun kopyası.
+yazmaçlarından tam 8 bayt ileridedir. Dört yazmaç, aynı düzende
+iki blok oluşturur: her kanalın bir DATA ve bir TRI yazmacı vardır,
+ikinci blok birinciden 8 bayt sonra başlar.
 
 **Yön maskesi neden `0xFF` = giriş?** Bölüm 78.7'de belirtilen ters
 sezgisel kural burada somutlaşıyor: `TRI` yazmacındaki bit **1** ise pin
-giriştir, **0** ise çıkış. Anahtarlar için `0xFF` (sekiz bitin hepsi
-giriş), LED'ler için `0x00` (hepsi çıkış). Karıştırılırsa donanım hata
-vermez — LED'ler sadece hiç yanmaz, anahtarlar hep sıfır okunur. Sessiz
-bir hata, bu yüzden tehlikeli.
+giriştir, **0** ise çıkış. Kuralın nedeni yazmacın adındadır: `TRI`, üç
+durumlu (tri-state) çıkış sürücüsünü denetler; bit 1 iken sürücü
+kapatılır (yüksek empedans) ve pin dışarıdan sürülebilir, 0 iken sürücü
+pini sürer. Anahtarlar için `0xFF` (sekiz bitin hepsi
+giriş), LED'ler için `0x00` (hepsi çıkış). Maskeler karıştırıldığında
+donanım hata vermez. Kanalın yönü IP ayarında sabitlenmemişse (yalnız
+giriş ya da yalnız çıkış olarak işaretlenmemişse) LED'ler yanmayabilir,
+anahtarlar sıfır okunabilir. Sessiz bir hata olduğu için fark edilmesi
+güçtür.
 
 ## 79.4 Polling: çalışan ama savurgan çözüm
 
 Hocanın açıkça uyardığı nokta: `while(1)` döngüsü anahtarları **sürekli
-sorar**. Bu yönteme yoklama (polling) denir ve işlemciyi %100 meşgul
-eder. Profesyonel projelerde bunun yerine kesme (interrupt) mimarisi
-kullanılmalıdır.
+sorar**. Bu yönteme yoklama (polling) denir. Bu döngü beklemeden döndüğü
+için çalıştığı çekirdeği sürekli meşgul eder. Hocanın önerisi, bu tür
+seyrek olaylar için kesme (interrupt) mimarisinin yeğlenmesidir.
 
-Uyarı Bölüm 78.5'teki master/slave ilişkisiyle birebir örtüşüyor ve
-oradaki çıkarımı doğruluyor. AXI'de PS master, AXI GPIO slave; slave
-kendiliğinden konuşamaz. Anahtarın konumu değiştiğinde IP'nin işlemciye
-haber verme yolu yoktur. Dolayısıyla işlemcinin gidip sormaktan başka
-seçeneği yoktur — **kod savurgan olduğu için değil, mimari böyle
-kurulduğu için.**
+Uyarı, Bölüm 78.5'teki master/slave ilişkisiyle örtüşüyor. AXI'de
+işlemi yalnızca master başlatır; slave olan AXI GPIO, kendisine bir
+istek gelmeden veri gönderemez. Haber verme ayrı bir hatla, kesmeyle
+yapılır. AXI GPIO'nun kesme çıkışı bu tasarımda açılmadığı için işlemci
+anahtarları sorarak izler.
 
-Savurganlığın ölçeği: Bölüm 78.4'te doğruladığımız gibi APU 650 MHz'de
-koşuyor. Döngünün bir turu bir AXI okuma ve bir AXI yazma içerir, kaba
-bir tahminle birkaç yüz nanosaniye. Yani işlemci saniyede milyonlarca
-kez anahtarları soruyor — konumu saatte belki birkaç kez değişen
-anahtarları. Bu sırada başka hiçbir iş yapamıyor.
+Savurganlığın ölçeği: APU 650 MHz'de çalışır (Bölüm 78.4). Döngünün bir
+turu bir AXI okuma ve bir AXI yazma içerir; süresi kaba bir tahminle
+birkaç yüz nanosaniyedir (ölçüm değildir). Bu tahmine göre işlemci
+anahtarları saniyede milyonlarca kez sorabilir — konumu saatte belki
+birkaç kez değişen anahtarları. Bu sırada bu çekirdek başka iş yapamıyor.
 
-Çözüm, IP'ye haber verme yolu açmaktır: AXI GPIO'nun kesme çıkışı
-`IRQ_F2P` üzerinden PS'nin GIC'sine bağlanır, işlemci uyur, yalnızca
-anahtar değiştiğinde uyanır. Bölüm 76.4'teki depo taramasında `IRQ_F2P`
-portunun sekiz yerde kullanıldığını görmüştük — o kullanımlar serinin
-ilerleyen derslerinde geliyor.
+Çözüm, bu kesme çıkışını açmak ve yazılım tarafında kesmeyi
+etkinleştirip bir kesme işleyicisi tanımlamaktır. AXI GPIO'nun kesme çıkışı `IRQ_F2P`
+üzerinden PS'nin GIC'sine bağlanır; işlemci arada başka iş yapabilir ya
+da uyku durumunda bekleyebilir, anahtar değiştiğinde kesmeyle haberdar
+olur. `IRQ_F2P`, Ders 15 ve 16'nın (Bölüm 89 ve 90) tasarımlarında
+bağlıdır.
 
 ## 79.5 UART ve `xil_printf`
 
-Kodda ekrana yazı basılıp programın nerede olduğu izleniyor. En temel
-hata ayıklama yöntemi, ve gömülü tarafta hâlâ en yaygın olanı.
+Videodaki kodda seri terminale ileti yazdırılarak programın akışı
+izleniyor. Bu, en temel hata ayıklama yöntemlerinden biridir ve gömülü
+yazılımda sık kullanılır.
 
 Çıktının fiziksel yolu Bölüm 78.2'de doğrulanmıştı:
-`PCW_UART1_UART1_IO {MIO 48 .. 49}`. Yani çıktı UART1'e, oradan MIO
-48–49 pinlerine, oradan ZedBoard üzerindeki USB-UART köprüsüne, oradan
-da bilgisayardaki seri terminale gidiyor.
+`PCW_UART1_UART1_IO {MIO 48 .. 49}`. Yani çıktı UART1'e, oradan
+gönderme (TX) hattı olan MIO 48 pinine, oradan ZedBoard üzerindeki
+USB-UART köprüsüne, oradan da bilgisayardaki seri terminale gidiyor;
+MIO 49 alma (RX) hattıdır. Depodaki Ders 14 ve 15'in C
+dosyalarındaki açıklamalara göre UART hızı 115200 baud'dur; terminal de
+aynı hıza ayarlanmalıdır.
 
-Depodaki gerçek C dosyalarında kullanılan çağrı `printf` değil
-**`xil_printf`**:
+Bu dersin kodu serinin deposunda
+(github.com/mbaykenar/zynq-soc-hw-sw-design) yer almaz. Deponun sonraki derslere ait C
+dosyalarında yazdırma için `printf` değil **`xil_printf`** görülür;
+örneğin Ders 16'da (Bölüm 90):
 
 ```c
 xil_printf("--- Entering main() ---\n\r");
@@ -181,15 +211,15 @@ xil_printf("--- Entering main() ---\n\r");
 
 Aradaki fark önemsiz değil. `xil_printf` standart `printf`'in hafif bir
 alternatifidir: kayan nokta biçimlendirmesini desteklemez, buna karşılık
-çok daha küçük kod üretir ve daha az yığın (stack) kullanır. Bare-metal
-bir uygulamada standart `printf` bağlamak ikili dosyayı onlarca kilobayt
-şişirebilir — 256 KB'lık OCM'de koşacak bir program için ciddi bir
-maliyet.
+çok daha küçük kod üretir. Bare-metal
+bir uygulamada standart `printf` bağlamak ikili dosyayı belirgin biçimde
+büyütebilir. Program 256 KB'lık OCM'ye yerleştirilecekse bu fark önem
+kazanır; DDR'den çalışan uygulamada etkisi daha azdır.
 
-Depodaki bare-metal iskeletin tamamı şöyle:
+Vitis'in Hello World şablonunun iskeleti şöyledir:
 
 ```c
-#include "xparameters.h"
+#include <stdio.h>
 #include "platform.h"
 #include "xil_printf.h"
 
@@ -202,80 +232,58 @@ int main()
 }
 ```
 
-`init_platform()` önbellek ve UART'ı hazırlar; `cleanup_platform()`
-önbelleği boşaltır. Vitis'in "Hello World" şablonundan gelen bu iki
-çağrı serinin bütün C dosyalarında tekrarlanıyor.
+Şablon MicroBlaze gibi başka işlemcilerle ortaktır: `init_platform()` ve
+`cleanup_platform()` içindeki önbellek açma/kapama yalnızca MicroBlaze
+(ve PowerPC), UART ayarı yalnızca 16550 UART içindir. Zynq-7000'de iki
+çağrı da fiilen bir şey yapmaz; önbellekleri BSP'nin açılış
+kodu açar, UART'ı BSP/FSBL (First Stage Boot Loader, ilk aşama
+önyükleyici) kurar. Bu iki çağrı Ders 14 ve Ders 15'in
+(Bölüm 88 ve 89) C dosyalarında da görülür.
 
-## 79.6 Üç aşamanın karşılaştırması
+## 79.6 İlk iki aşamanın karşılaştırması
 
-Ders 3, 4 ve 5 ile üçlemenin ilk iki basamağı tamamlandı. Aynı işin iki
+Ders 3, 4 ve 5 (Bölüm 77–79) ile üçlemenin ilk iki basamağı tamamlandı. Aynı işin iki
 farklı gerçeklemesi:
 
 | | Aşama 1 (Bölüm 77) | Aşama 2 (Bölüm 78–79) |
 |---|---|---|
-| Anahtar → LED yolu | 1 flip-flop | AXI okuma → C → AXI yazma |
-| Gecikme | 10 ns | ~mikrosaniye |
-| PL kaynağı | 8 FF, 17 I/O | AXI GPIO + Interconnect + Reset |
-| İşlemci yükü | Yok | %100 (polling) |
-| Saat kaynağı | Kart osilatörü (Y9) | PS'den `FCLK_CLK0` |
-| Değişiklik maliyeti | Yeniden sentez (dakikalar) | Yeniden derleme (saniyeler) |
+| Anahtar → LED yolu | bit başına 1 flip-flop | AXI okuma → C → AXI yazma |
+| Gecikme | en çok bir saat çevrimi (10 ns) | birkaç yüz ns düzeyi (kaba tahmin, ölçülmedi) |
+| PL kaynağı | 8 FF, 17 I/O | AXI GPIO + Interconnect + Reset; 16 I/O (8 anahtar, 8 LED) |
+| İşlemci yükü | Yok | bir çekirdek sürekli meşgul (yoklama) |
+| Saat kaynağı | Kart osilatörü (Y9 pini) | PS'den `FCLK_CLK0` |
+| Değişiklik maliyeti | Sentez + implementation + bitstream (dakikalar) | Yeniden derleme (saniyeler) |
 
-Son satır ikinci aşamanın tek gerçek üstünlüğü — ve bütün mesele o.
-Davranışı değiştirmek istediğinizde (LED'leri ters çevirmek, ya da
+Bu örnekte ikinci aşamanın en belirgin üstünlüğü son satırdadır:
+davranış, donanım yeniden üretilmeden değiştirilebilir. Davranış
+değiştirilmek istendiğinde (LED'leri ters çevirmek, ya da
 yalnızca çift numaralı anahtarları yansıtmak) birinci aşamada sentez,
 implementation ve bitstream üretimi gerekir; ikinci aşamada bir satır C
-değiştirip derlersiniz.
+değiştirilip yeniden derlenir.
 
-Basit bir iş için bu üstünlük bedelini karşılamaz. Karmaşıklık arttıkça
-denge tersine döner — serinin geri kalanı o dengenin nerede döndüğünü
-gösteriyor.
+Basit bir iş için bu üstünlük bedelini karşılamayabilir. Davranış
+karmaşıklaştıkça ve sık değiştikçe, hız ve zamanlama gereksinimi
+elverdiği ölçüde, denge yazılım tarafına kayabilir. Serinin ilerleyen
+bölümlerinde daha karmaşık örnekler ele alınıyor.
 
 ## 79.7 Sıradaki basamak
 
-Üçlemenin son aşaması Ders 6–7. Bu kez Xilinx'in hazır IP'si
-kullanılmayacak; sıfırdan, kendi yazmaçlarına sahip bir **custom AXI4
-peripheral** tasarlanacak ve ona kendi C sürücüsü yazılacak.
+Üçlemenin son aşaması Ders 6–7 (Bölüm 80–81). Bu kez Xilinx'in hazır
+AXI GPIO IP'si kullanılmayacak; kendi yazmaçlarına sahip, özel bir **AXI4-Lite
+çevre birimi** tasarlanacak ve C kodu onun yazmaçlarına doğrudan
+erişecek.
 
-Bu aşamada AXI ilk kez görünür hale gelecek. Şu ana kadar AXI hep vardı
-ama hep birilerinin yazdığı kodun içindeydi: Ders 4'te Interconnect'in,
-Ders 5'te `xgpio.c`'nin içinde. Kendi IP'nizi yazdığınızda o kodu **siz**
-yazmak zorunda kalırsınız.
+Bu aşamada AXI ilk kez görünür hale gelecek. Aşama 2'de AXI vardı
+ama hazır blokların içindeydi: PS'nin master arayüzünde, Interconnect'te
+ve AXI GPIO IP'sinin slave arayüzünde. C sürücüsü yalnızca adreslere
+okuma/yazma yapıyordu. Özel bir IP tasarlanırken slave tarafındaki bu
+mantık tasarımın parçası olur.
 
 Depoda bu aşamanın kaynakları mevcut: `ders6/mba_ledsw_v1_0.vhd` (123
-satır) ve `ders6/mba_ledsw_v1_0_S00_AXI.vhd` (393 satır). İkinci
-dosyanın uzunluğu, "AXI slave arayüzü gerçeklemek" ifadesinin somut
-ağırlığını şimdiden gösteriyor — aynı işi yapan bu bölümün C kodu dört
-satırdı.
+satır) ve `ders6/mba_ledsw_v1_0_S00_AXI.vhd` (394 satır). İkinci
+dosyanın uzunluğu, bu bölümde hazır AXI GPIO IP'sinin üstlendiği
+AXI4-Lite slave arayüzü mantığının boyutu hakkında bir fikir verir.
+Arayüz dosyasının büyük bölümü Vivado'nun AXI4-Lite şablonundan gelir;
+kullanıcı mantığı bunun içine eklenir.
 
----
-
-## Bölüm 79 kaynak notu
-
-- **79.1** — ○ Videoya özgü. Platform ayarları ve SDK/Vitis isim
-  değişikliği hocanın anlatımından; `ps7_cortexa9_0` seçiminin iki
-  çekirdekli yapıyla ilişkisi Bölüm 76.2'ye (DS190) bağlanıyor.
-- **79.2** — ○ Videoya özgü (kavramsal vurgu). Makro adları ve zincirin
-  işleyişi standart Vitis akışıdır; `0x4120_0000` değeri Bölüm 78.6'dan.
-  Elle adres yazmanın sakıncası benim eklediğim değerlendirme.
-- **79.3** — **✔ Kodla doğrulandı.** Xilinx'in resmî sürücü kaynağı
-  (`Xilinx/embeddedsw`, `XilinxProcessorIPLib/drivers/gpio/src`)
-  indirildi, sahte bir yazmaç bloğuna karşı derlendi ve çalıştırıldı;
-  yukarıdaki çıktı gerçek koşum çıktısıdır. Ofsetler ve
-  `XGPIO_CHAN_OFFSET = 8` sürücü kaynağından okundu, PG144 ile örtüştü.
-  Kod ve komutlar Ek I.2'de.
-  **Sürüm uyarısı:** `XGpio_Initialize`'ın imzası derleme kipine göre
-  değişiyor — klasik akışta `u16 DeviceId`, yeni SDT akışında
-  `UINTPTR BaseAddress`. Videodaki 2020.1 birincisini kullanıyor; daha
-  yeni Vitis sürümlerinde kod bu satırda derlenmeyebilir.
-- **79.4** — ○ Videoya özgü (hocanın uyarısı). Master/slave gerekçesi
-  Bölüm 78.5'teki çıkarımın teyidi; 650 MHz üzerinden yapılan ölçek
-  değerlendirmesi bana ait, kaba bir tahmindir, ölçüm değildir.
-- **79.5** — ○ Videoya özgü + ◐ Betikten/koddan doğrulandı. UART1'in MIO
-  48–49'a atandığı `ders16/system.tcl`'den; `xil_printf` ve
-  `init_platform`/`cleanup_platform` kalıbı `ders14` ve `ders16` C
-  dosyalarından. `xil_printf` ile `printf` arasındaki boyut farkı benim
-  eklediğim not.
-- **79.6** — Karşılaştırma tablosu bana ait; satırlardaki her değer
-  önceki bölümlerin doğrulanmış bulgularından geliyor.
-- **79.7** — ○ Videoya özgü (sonraki ders duyurusu). Satır sayıları
-  depodan.
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 5. dersine dayanır. ◐ Belgeden doğrulandı: AXI GPIO yazmaç ofsetleri ve sürücüdeki kanal aritmetiği (PG144, Xilinx sürücü kaynağı); erişim dökümü, Ek I'deki sahte yazmaç bloğuyla koda göre beklenen sıradır. ○ Videoya özgü: Vitis platform ayarları, SDK–Vitis geçişi, yoklama uyarısı ve sonraki ders duyurusu. Gecikme ve süre değerleri kaba tahmindir, ölçüm değildir.*
