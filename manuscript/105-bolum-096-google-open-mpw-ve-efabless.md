@@ -40,5 +40,5 @@ Eylül 2025'te ChipFoundry, efabless'in fikrî mülkiyet ve teknoloji
 varlıklarını satın aldığını açıkladı; ücretli üretim programı chipIgnite'ın
 ChipFoundry'deki sayfasında Aralık 2026 itibarıyla tapeout başına 14.950 USD
 fiyat gösteriliyor (ayrıntı Bölüm 110'da). Ücretsiz yolda ise Google'ın
-desteklediği turlar SKY130'da sekiz, GF180MCU'da bir turla sınırlı kaldı
-(Google, Kasım 2023).
+desteklediği program SKY130'da sekiz, GF180MCU'da iki turu (bir deneme turu
+ve Kasım 2023'te duyurulan GFMPW-1) kapsadı ve sonra durduruldu.
