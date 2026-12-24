@@ -6,35 +6,42 @@ yararlar ve toplamda kaç buyruk var.**
 
 ## 59.1 Yazmaç adları: ABI sözleşmesi
 
-RISC-V'te 32 genel amaçlı yazmaç var ve donanım açısından hepsi
-birbirinin aynı — `x0` dışında. Ama derleyiciler ve işletim sistemleri
-bunlara **rol** atamış; bu roller ISA'nın değil, ABI'nın (Application
+RV32I'da 32 tamsayı yazmacı var (`x0`–`x31`). `x0` sıfıra sabitlenmiştir;
+kalan 31'i genel amaçlıdır ve buyrukların sonucu açısından birbirinin
+aynıdır. Ama derleyiciler ve işletim sistemleri bunlara **rol** atamış; bu roller ISA'nın değil, ABI'nın (Application
 Binary Interface) parçası.
 
-Slayttaki tablo:
+Slayttaki tablo (numaralar ile `gp` ve `tp` satırları buraya eklenmiştir):
 
-| Yazmaç | Kullanım |
-|--------|----------|
-| `x0` / `zero` | Her zaman 0 tutar |
-| `ra` | Dönüş adresini (return address) tutar |
-| `sp` | Yığıtın (stack) sınır adresini tutar |
-| `t0`–`t6` | Geçici değerler; fonksiyon çağrılarından **sonra korunmaz** |
-| `s0`–`s11` | Fonksiyon çağrılarından **sonra korunur** |
-| `a0`–`a1` | Fonksiyonun ilk iki argümanı **veya** dönüş değerleri |
-| `a2`–`a7` | Kalan argümanlar |
+| Yazmaç | Numara | Kullanım |
+|--------|--------|----------|
+| `zero` | `x0` | Her zaman 0 tutar |
+| `ra` | `x1` | Dönüş adresini (return address) tutar |
+| `sp` | `x2` | Yığıtın (stack) sınır adresini tutar |
+| `gp` | `x3` | Global işaretçi |
+| `tp` | `x4` | İş parçacığı işaretçisi |
+| `t0`–`t6` | `x5`–`x7`, `x28`–`x31` | Geçici değerler; fonksiyon çağrılarından **sonra korunmaz** |
+| `s0`–`s11` | `x8`–`x9`, `x18`–`x27` | Fonksiyon çağrılarından **sonra korunur** |
+| `a0`–`a1` | `x10`–`x11` | Fonksiyonun ilk iki argümanı **veya** dönüş değerleri |
+| `a2`–`a7` | `x12`–`x17` | Üçüncü–sekizinci argümanlar (fazlası yığıtla geçirilir) |
 
 Üç ayrıntı vurgulanmaya değer.
 
 **`x0` her zaman sıfırdır.** Yazılamaz; yazma denemesi sessizce yok
 sayılır. İlk bakışta bir yazmaç israfı gibi görünür ama tersine, çok
-sayıda sözde-buyruğun temelidir. Bölüm 60'ta göreceğiz: `li a7, 10`
+sayıda sözde-buyruğun temelidir. Bölüm 60'ta görüleceği gibi `li a7, 10`
 aslında `addi a7, zero, 10`, `j label` aslında `jal zero, label`.
-Sabit sıfır kaynağı olmasaydı bunların her biri ayrı buyruk isterdi.
+İlkinde `x0` sabit sıfır kaynağıdır; ikincisinde dönüş adresinin yazılıp
+atıldığı hedeftir. `x0` olmasaydı bu işler ya ayrı buyruklar ya da
+fazladan buyruk ve yazmaç gerektirirdi.
 
-**`t` ve `s` ayrımı bir sözleşmedir, donanım kuralı değil.** Donanım
-`t0` ile `s0` arasında hiçbir fark görmez. Fark, kimin korumakla
-yükümlü olduğunda: `t` yazmaçlarını çağıran taraf (caller) saklamalı,
-`s` yazmaçlarını çağrılan taraf (callee). Bölüm 61'de
+**`t` ve `s` ayrımı bir sözleşmedir, donanım kuralı değil.**
+Buyrukların sonucu açısından donanım `t0` ile `s0` arasında fark görmez.
+Fark, kimin korumakla yükümlü olduğunda: çağrıdan sonra bir `t`
+yazmacındaki değere ihtiyaç varsa onu çağıran taraf (caller) saklar; bir
+`s` yazmacını değiştirecek olan çağrılan taraf (callee) ise önce saklayıp
+dönmeden geri yükler. `a0`–`a7` ve `ra` da `t` yazmaçları gibi çağrıdan
+sonra korunmaz; `sp` ise `s` yazmaçları gibi korunur. Bölüm 61'de
 `procedure.asm`'i incelerken bu sözleşmenin neden var olduğu
 görülecek.
 
@@ -42,45 +49,69 @@ görülecek.
 Bir fonksiyon `a0` ile argüman alır, işini bitirince sonucu yine
 `a0`'a yazar.
 
-Slayttaki fonksiyon çağrısı örneği bunu somutlaştırıyor: `bar`
-fonksiyonu içinde `y = 7;` satırındayken, bu satır bittikten sonra
-`foo` fonksiyonundaki `z = 2;` satırından devam edilmesi gerekir.
-**`ra`** o dönüş adresini tutar. **`sp`** ise yığıt adresini tutar ve
-her fonksiyon çağrısında değeri azalır — yani yığıt bellekte aşağı
-doğru büyür. Fonksiyondan çıkıldığında `sp` çağrı öncesindeki
-durumuna geri döner.
+Slayttaki fonksiyon çağrısı örneği `ra` ve `sp`'nin rolünü
+somutlaştırıyor (Python sözdizimiyle):
 
-## 59.2 RV32I neden "modüler"
+```python
+def foo():
+    x = 1
+    bar()
+    z = 2
 
-Slayt, RISC-V kitabından bir bölüm aktararak RV32I'nın ne olduğunu
+def bar():
+    y = 7
+```
+
+`bar` fonksiyonu içinde `y = 7` satırındayken, bu satır bittikten sonra
+`foo` fonksiyonundaki `z = 2` satırından devam edilmesi gerekir.
+**`ra`** o dönüş adresini tutar. **`sp`** yığıtın sınır adresini tutar.
+Slayt, `sp`'nin her fonksiyon çağrısında azaldığını söyler; bu, yalnızca
+yığıtta yer açan fonksiyonlar için geçerlidir. Yığıtta yere gereksinim
+duyan fonksiyon girişte `sp`'yi azaltarak yer ayırır (yığıt bellekte
+aşağı doğru büyür) ve dönmeden önce eski değerine getirir. Çağrı
+buyruğunun kendisi `sp`'ye dokunmaz; yığıt kullanmayan fonksiyonlarda
+`sp` değişmez.
+
+## 59.2 RISC-V neden "modüler"
+
+Slayt, David Patterson ve Andrew Waterman'ın *The RISC-V Reader: An Open
+Architecture Atlas* kitabından bir bölüm aktararak RV32I'nın ne olduğunu
 anlatıyor. Özeti:
 
 RISC-V, önceki neredeyse bütün ISA'ların aksine **modülerdir**.
-Merkezde **RV32I** adlı bir temel ISA vardır ve bu tek başına tam bir
-yazılım yığınını çalıştırabilir. RV32I **dondurulmuştur ve asla
-değişmeyecektir** — bu, derleyici yazarlarına, işletim sistemi
-geliştiricilerine ve assembly programcılarına sabit bir hedef verir.
+Merkezde **RV32I** adlı bir temel ISA vardır (64 bit için ayrı bir temel
+küme, RV64I, tanımlıdır). RISC-V kitabına göre RV32I tek başına tam bir
+yazılım yığınını çalıştırabilir ve temel küme
+**dondurulmuştur**; amaç derleyici yazarlarına, işletim sistemi
+geliştiricilerine ve assembly programcılarına sabit bir hedef vermektir
+(belirtim sürümleri arasındaki sayım farkı için bkz. 59.3'teki not;
+güncel belirtimde CSR buyrukları temel kümenin dışındadır).
 
 Modülerlik, donanımın uygulamanın ihtiyacına göre dahil edip
 etmeyeceği **isteğe bağlı standart uzantılardan** gelir. Bu sayede
 çok küçük ve düşük enerjili gerçeklemeler mümkün olur — gömülü
 uygulamalar için kritik bir özellik. Derleyiciye hangi uzantıların
-bulunduğu bildirildiğinde o donanım için en iyi kodu üretebilir.
-Uzantılar isme harf olarak eklenir: örneğin **RV32IMFD**, zorunlu
-temel kümeye (`I`) çarpma (`M`), tek hassasiyetli kayan nokta (`F`) ve
+bulunduğu bildirildiğinde, o donanımın desteklediği buyruklardan
+yararlanan kod üretebilir. Tek harfli standart uzantılar isme harf olarak
+eklenir (59.3'te anılan `Zicsr` ve `Zifencei` gibi çok harfli adlar da
+vardır): örneğin **RV32IMFD**, zorunlu
+temel kümeye (`I`) tamsayı çarpma ve bölme (`M`), tek hassasiyetli kayan nokta (`F`) ve
 çift hassasiyetli kayan nokta (`D`) ekler.
 
-Bu paragraf kitabın iki ayrı yerine bağlanıyor. **Yöntem ve Kaynaklar bölümü'daki
-deney** — aynı C kodunun `rv32i` ve `rv32imc` ile derlenmesi — tam
+Bu paragraf kitabın iki ayrı yerine bağlanıyor. **Yöntem ve Kaynaklar bölümündeki
+deney** — aynı C kodunun `rv32i` ve `rv32imc` (`C`: 16 bitlik
+sıkıştırılmış buyruklar) ile derlenmesi — tam
 olarak "derleyiciye hangi uzantıların bulunduğunu bildirmek"tir.
-**Bölüm 57.7'deki x86 karşılaştırması** ise "dondurulmuş temel küme"
-fikrinin karşı kutbudur: x86'nın buyruk sayısı 40 yılda 17.5 kat
-arttı, çünkü dondurulmuş bir çekirdeği yoktu.
+**Bölüm 57.6'daki x86 karşılaştırması** ise "dondurulmuş temel küme"
+fikrinin karşı kutbudur: x86'da yeni buyruklar geriye uyumluluk
+korunarak hep aynı kümeye eklendi ve buyruk sayısı 40 yılda 17,5 kat
+arttı; RISC-V'te ise zorunlu olan küçük temel kümedir, eklemeler isteğe
+bağlı uzantılarda toplanır.
 
-## 59.3 Tam liste: 47 buyruk
+## 59.3 Slayttaki liste: 47 buyruk
 
-Slaytlar RV32I'nın bütün buyruklarını kodlamalarıyla birlikte iki
-tabloda veriyor. Hoca videoda bunları kategorilere ayırıp sayıyor ve
+Slaytlar, dersin dayandığı belirtim sürümündeki RV32I buyruklarını
+kodlamalarıyla birlikte iki tabloda veriyor. Hoca videoda bunları kategorilere ayırıp sayıyor ve
 toplamın 47 olduğunu gösteriyor. Sayım bu kitapta tablodan yeniden
 yapıldı:
 
@@ -95,30 +126,35 @@ yapıldı:
 | I — sabitli ALU | 6 | `addi`, `slti`, `sltiu`, `xori`, `ori`, `andi` |
 | I — sabitli kaydırma | 3 | `slli`, `srli`, `srai` |
 | R — yazmaçlı ALU | 10 | `add`, `sub`, `sll`, `slt`, `sltu`, `xor`, `srl`, `sra`, `or`, `and` |
-| I — fence | 2 | `fence`, `fence.i` |
+| I — fence | 2 | `fence`, `fence.i`† |
 | I — sistem | 2 | `ecall`, `ebreak` |
-| I — CSR | 6 | `csrrw`, `csrrs`, `csrrc`, `csrrwi`, `csrrsi`, `csrrci` |
+| I — CSR† | 6 | `csrrw`, `csrrs`, `csrrc`, `csrrwi`, `csrrsi`, `csrrci` |
 | **Toplam** | **47** | |
 
-Doğrulandı. Buyruk tipine göre dağılım: **I = 25, R = 10, B = 6,
-S = 3, U = 2, J = 1.**
+† Slaytlardaki 47 sayısı belirtimin eski (2.0) sürümündeki sayımdır.
+Güncel onaylı belirtimde (RV32I 2.1) `fence.i` Zifencei, altı CSR
+(Control and Status Register, denetim ve durum yazmacı) buyruğu Zicsr uzantısına ayrılmıştır; RV32I'nın kendisi 40 buyruktur.
 
-Bu dağılım Bölüm 58.4'teki tespiti güçlendiriyor. I-type açık ara en
-kalabalık format — yükleme, sabitli aritmetik, kaydırma, sistem ve
-CSR buyruklarının hepsi onu kullanıyor. Bölüm 58.3'te "immediate
-alanı açmak için ikinci kaynak yazmaçtan feragat edildi" demiştik;
-buyrukların yarısından fazlasının o formatı kullanması, feragatin ne
-kadar yerinde olduğunu gösteriyor.
+Buyruk tipine göre dağılım: slayttaki sayımda **I = 25 / 47**, güncel
+sayımda **I = 18 / 40**; ikisinde de **R = 10, B = 6, S = 3, U = 2,
+J = 1.**
 
-Bir başka gözlem: 47'nin 10'u fence, sistem ve CSR buyrukları. Yani
-**gerçek hesaplama ve veri hareketi işini yapan buyruk sayısı 37.**
+I-type listedeki en kalabalık formattır; yüklemeler, sabitli aritmetik
+ve `jalr` aynı alan düzenini paylaşır. Bölüm 58.3'te bu formatta
+immediate alanı açmak için ikinci kaynak yazmaçtan feragat edildiği,
+Bölüm 58.4'te de immediate alanının yazmaç adreslerini yerinden
+oynatmadığı belirtilmişti.
+
+Bir başka gözlem: slayt sayımındaki 47'nin 10'u fence, sistem ve CSR
+buyrukları. Yani **hesaplama, veri hareketi ve denetim akışı işini yapan
+buyruk sayısı 37** (güncel sayımda 40 eksi `fence`, `ecall`, `ebreak`).
 Bölüm 63'te tasarlanacak yedi buyrukluk işlemci, bu 37'nin beşte
-birinden azını kapsayacak — ama Hennessy-Patterson'ın işaret ettiği
-gibi, geri kalanı aynı iskelet üzerine eklenir.
+birinden azını kapsayacak; Bölüm 63'teki slaytın da belirttiği gibi
+kalan buyruklar aşama aşama eklenir.
 
 ### Neden `not` ve `nand` yok?
 
-Hocanın sözlü olarak açtığı bu soru, RISC felsefesinin en somut
+Hocanın sözlü olarak açtığı bu soru, RISC felsefesinin somut bir
 örneği. Listede `not` diye bir buyruk yok. Peki bir C programı `~d`
 yazarsa ne olacak?
 
@@ -136,21 +172,30 @@ addi x5,x0,-1       # x5 = 0xFFFFFFFF
 xor  x20,x22,x5     # b = ~d
 ```
 
-Doğrulandı: `0xFB0000FB ^ 0xFFFFFFFF = 0x04FFFF04`, ki bu `~d`'nin ta
-kendisi.
+59.4'teki `logical.asm` örneğinde `d = 0xFB0000FB` çıkar;
+`0xFB0000FB ^ 0xFFFFFFFF = 0x04FFFF04`, ki bu `~d`'nin
+ta kendisi. Aynı iş tek buyrukla da yapılır: `xori x20,x22,-1`;
+assembler'ın `not` sözde-buyruğu buna açılır. `logical.asm` aynı işi iki
+buyrukla yapıyor.
 
-Kazanç, işlemciye fazladan bir donanım bloğu eklenmemesi. Aynı mantık
-`nand` için de geçerli: önce `and`, sonra `−1` ile `xor`. İki buyruk,
+Ayrı bir `not` buyruğu tanımlamamanın kazancı, buyruk kümesinin küçük
+kalması ve bu iş için ayrı bir kodlama ile çözücü mantığı harcanmaması;
+işlem var olan XOR ile yapılır. Aynı mantık
+`nand` için de geçerli: önce `and`, sonra `xori ..., -1`. İki buyruk,
 sıfır ek donanım.
 
 ## 59.4 Assembly örnekleri: slayttan depoya
 
-Slaytlar beş C kodu parçasını ve derlenmiş RISC-V karşılıklarını
-veriyor. Bunların hepsinin deponun `assembly/week8` klasöründe
-çalıştırılabilir karşılığı var — hoca slayt örneklerini başlangıç
-değerleriyle tamamlayıp dosyaya dönüştürmüş.
+Slaytlar önce altı C kodu parçasını ve slaydın "Compiled RISC-V Code"
+başlığıyla verdiği RISC-V karşılıklarını
+veriyor; ardından gelen iki döngü örneği bu alt bölümün sonunda ayrıca
+ele alınıyor. Altı örneğin hepsinin deponun `assembly/week8` klasöründe
+karşılığı var; dosyalarda aynı örnekler başlangıç değerleriyle birlikte
+yer alıyor.
 
-Beşi de bu ortamda assemble edilip çalıştırıldı.
+Aşağıdaki yazmaç ve bellek değerleri koda göre beklenen sonuçlardır.
+Sonuçlar Ek G.2'deki yorumlayıcıyla ve elle doğrulanmıştır; slayttaki
+ekran görüntüleri de aynı değerleri gösterir.
 
 ### Aritmetik — `add.asm`
 
@@ -174,7 +219,7 @@ Depodaki dosya bu üç satırın başına başlangıç değerleri ekliyor:
 
 `(36+64) − (−23+24) = 100 − 1 = 99` ✔
 
-Dikkat: derleyici ara sonuçlar için `t0` ve `t1` seçmiş — 59.1'deki
+Dikkat: kod ara sonuçlar için `t0` ve `t1` kullanıyor — 59.1'deki
 sözleşmeye uygun olarak, geçici değerler `t` yazmaçlarında.
 
 ### Bellek erişimi — `lw_sw.asm`
@@ -192,11 +237,18 @@ add x9,x21,x9
 sw x9,48(x22)
 ```
 
+Bu örnek ara değer için `x9`'u (`s1`) kullanıyor. Tek başına çalışan bu
+parçada sorun olmaz; ama bir fonksiyon içinde ya `s1`'in eski değeri
+saklanmalı ya da bir `t` yazmacı seçilmelidir.
+
 Offset hesabı Bölüm 58.3'ün doğrudan uygulaması: `int` 4 bayt
 olduğuna göre `my_array[8]` taban adresten `8 × 4 = 32` bayt,
 `my_array[12]` ise `12 × 4 = 48` bayt ötede.
 
-Çalıştırma sonucu (taban adres `0x100`, `h = 50`, `my_array[8] = 40`):
+Depodaki `lw_sw.asm` bir yazım hatası içerir (düzeltmesi 59.5'te);
+aşağıdaki değerler düzeltilmiş hâle göredir.
+
+Koda göre beklenen sonuç (taban adres `0x100`, `h = 50`, `my_array[8] = 40`):
 
 ```
   s1(x9)=90   s5(x21)=50   s6(x22)=256
@@ -210,6 +262,13 @@ olduğuna göre `my_array[8]` taban adresten `8 × 4 = 32` bayt,
 
 ```c
 a = a << 4;   b = b >> 3;   c = a << b;
+// a x19'da, b x20'de, c x21'de
+```
+
+```asm
+slli x19,x19,4      # shift left logical immediate
+srli x20,x20,3      # shift right logical immediate
+sll  x21,x19,x20    # shift left logical
 ```
 
 `a=5, b=16` başlangıcıyla:
@@ -225,27 +284,46 @@ Hocanın burada sözlü olarak hatırlattığı ayrım Bölüm 58.2'deki
 sağa kaydırmadır. Aritmetik olan işaret bitini korur — sayı negatifse
 soldan boşalan yerlere 1 doldurur; mantıksal olan işareti umursamaz,
 her zaman 0 doldurur. İkisi arasındaki fark, buyruk kodlamasında tek
-bir `funct7` bitidir.
+bir `funct7` bitidir. İşaretli `int` için derleyici `>>` işlemini
+genellikle `srai` ile çevirir; buradaki `srli`, `b`'nin işaretsiz ya da
+negatif olmayan bir değer olduğu kabulüyle aynı sonucu verir.
 
 ### Mantıksal — `logical.asm`
 
-Beş satırlık C kodunun karşılığı beş buyruk, ve son ikisi 59.3'teki
-`not` numarası. `a=−5` başlangıcıyla:
+```c
+int a, b, c, d;
+a = a & 0xFF;
+c = a ^ b;
+d = c | b;
+b = ~d;
+// a x19'da, b x20'de, c x21'de, d x22'de
+```
+
+```asm
+andi x19,x19,0xFF
+xor  x21,x19,x20
+or   x22,x21,x20
+addi x5,x0,-1
+xor  x20,x22,x5
+```
+
+Dört atamanın karşılığı beş buyruk; son ikisi tek `~d` işlemine ait,
+yani 59.3'te anlatılan `not` yöntemi. `a=−5` (`0xFFFFFFFB`) ve `b=0xFB000000`
+başlangıcıyla:
 
 ```
-  s3(x19)=251          a = (−5) & 0xFF = 0xFB
-  s5(x21)=−83885829    c = a ^ b  = 0xFB0000FB
-  s6(x22)=−83885829    d = c | b  = 0xFB0000FB
-  s4(x20)=83885828     b = ~d     = 0x04FFFF04
+  s3(x19)=251          a = 0xFFFFFFFB & 0xFF       = 0x000000FB
+  s5(x21)=−83885829    c = 0x000000FB ^ 0xFB000000 = 0xFB0000FB
+  s6(x22)=−83885829    d = 0xFB0000FB | 0xFB000000 = 0xFB0000FB
+  s4(x20)=83885828     b = ~0xFB0000FB             = 0x04FFFF04
 ```
-
-Dört değer de elle doğrulandı.
 
 ### Koşullu dallanma — `branch.asm`
 
 ```c
 if (a == b) c = d + e;
 else        c = d - e;
+// a,b,c,d,e değişkenleri x19-x23'te
 ```
 
 ```asm
@@ -257,55 +335,74 @@ sub x21,x22,x23
 Exit:
 ```
 
-İki nokta öğretici. Birincisi, derleyici koşulu **ters çevirmiş**:
+İki nokta öğretici. Birincisi, koşul **ters çevrilmiş**:
 C'de `a == b` yazıyor, assembly'de `bne` (eşit değilse atla) var.
-Sebebi, "koşul sağlanırsa devam et, sağlanmazsa atla" kalıbının daha
-az buyruk gerektirmesi.
+Ters koşul sayesinde `if` gövdesi dallanmanın hemen ardına, kaynak
+koddaki sırayla yerleşir. `else` dalı olmayan bir `if`'te bu kalıp
+ayrıca bir atlama buyruğundan tasarruf sağlar; bu if-else örneğinde buyruk sayısı
+değişmez.
 
 İkincisi, `beq x0,x0,Exit` satırı koşulsuz bir atlamadır — `x0` her
-zaman `x0`'a eşit olduğuna göre dallanma her zaman alınır. Bu,
-59.1'deki "`x0` sabit sıfır kaynağı" gözleminin bir başka kullanımı.
-Bölüm 60'ta göreceğiz ki bunun standart sözde-buyruk hâli `j Exit`
-ve o da `jal x0, Exit`'e açılıyor.
+zaman `x0`'a eşit olduğuna göre dallanma her zaman alınır. Her
+yazmaç kendisine eşit olduğundan aynı sonuç başka bir yazmaçla da elde
+edilirdi (ör. `beq x5,x5,Exit`).
+Koşulsuz atlama için standart yazım ise `j Exit`'tir; Bölüm 60'ta
+görüleceği gibi bu, `beq`'e değil `jal x0, Exit`'e açılır.
 
-`a=2, b=2` ile çalıştırıldığında:
+`a=2, b=2, d=40, e=30` için koda göre beklenen sonuç:
 
 ```
   s5(x21)=70     c = 40 + 30
 ```
 
-Eşitlik sağlandığı için toplama dalı çalışmış ✔
+Eşitlik sağlandığı için toplama dalı çalışır ✔
 
 ### Karşılaştırma — `compare.asm`
 
 ```c
 int a, b, less;
 if (a < b) less = 1;
+// a x19'da, b x20'de, less x21'de
 ```
 
-Tek buyruk yetiyor:
+`less` başlangıçta 0 ise tek buyruk yetiyor:
 
 ```asm
 slt x21,x19,x20
 ```
 
 `slt` (set less than) karşılaştırma sonucunu doğrudan bir yazmaca 0
-veya 1 olarak yazar; dallanmaya gerek yok. `a=3, b=4` ile:
+veya 1 olarak yazar; dallanmaya gerek yok. `slt`, koşul sağlanmadığında
+`less`'e 0 yazar; bu yüzden tam karşılığı `less = (a < b);` deyimidir.
+`less`'in önceki değeri korunacaksa `bge x19,x20,Skip` /
+`addi x21,x0,1` / `Skip:` kalıbı gerekir.
+
+`a=3, b=4` ile:
 
 ```
   s3(x19)=3   s4(x20)=4   s5(x21)=1
 ```
 
-Bu buyruk Bölüm 63'te `beq` dışındaki karşılaştırmaların nasıl
-kurulduğunu anlamak için önemli olacak: RISC-V'te "küçüktür"
-sonucunu bir yazmaca koymak ile dallanma iki ayrı iştir.
+`slt` karşılaştırma sonucunu bir yazmaca yazar; karşılaştırıp doğrudan
+dallanmak için ise RV32I'da `blt`/`bge` ailesi vardır ve ayrıca `slt`
+gerekmez.
 
 ### Döngüler — slaytta var, depoda yok
 
 Slaytlar iki döngü örneği daha veriyor; bunların depoda karşılığı
-yok, ama kalıpları Bölüm 63–67 için önemli.
+yok.
 
 **`while` döngüsü** — `2ˣ = 128` olacak `x`'i bulan program:
+
+```c
+int pow = 1;
+int x = 0;
+while (pow != 128) {
+    pow = pow * 2;
+    x = x + 1;
+}
+// pow s0'da, x s1'de
+```
 
 ```asm
       addi s0, zero, 1      # pow = 1
@@ -320,15 +417,25 @@ done:
 
 Burada iki şey dikkat çekiyor. Birincisi, `pow = pow * 2` satırı
 çarpma değil **`slli s0, s0, 1`** — yani sola bir bit kaydırma.
-Hocanın sözlü vurgusu tam bu noktada: RV32I'da çarpma donanımı yok
-(Bölüm 53.5), ama ikinin kuvvetleriyle çarpma kaydırmayla bedavaya
-geliyor. Dört bit sola kaydırmak 2⁴ = 16 ile çarpmaktır. Bölüm 43.3'te
-kural olarak öğrendiğimiz şeyin derleyici tarafındaki karşılığı bu.
+Hocanın sözlü vurgusu tam bu noktada: RV32I'da çarpma buyruğu yok
+(M uzantısıyla gelir; Bölüm 53.5), ama ikinin kuvvetleriyle çarpma tek
+bir kaydırma buyruğuyla yapılabiliyor. Dört bit sola kaydırmak 2⁴ = 16
+ile çarpmaktır. Bölüm 43.3'te kural olarak verilen şeyin derleyici
+tarafındaki karşılığı bu.
 
-İkincisi, `j while` satırı bir **sözde-buyruktur**; RV32I'nın 47
-buyruğu arasında `j` yoktur. Bölüm 60'ın konusu.
+İkincisi, `j while` satırı bir **sözde-buyruktur**; RV32I buyrukları
+arasında `j` yoktur. Bölüm 60'ın konusu.
 
 **`for` döngüsü** — 0'dan 9'a toplama:
+
+```c
+int sum = 0;
+int i;
+for (i = 0; i < 10; i = i + 1) {
+    sum = sum + i;
+}
+// i s0'da, sum s1'de
+```
 
 ```asm
       addi s1, zero, 0      # sum = 0
@@ -341,117 +448,89 @@ for:  bge  s0, t0, done     # i >= 10?
 done:
 ```
 
-İki döngünün de kalıbı aynı: koşulu **ters çevirip** başta test et,
-sağlanmıyorsa gövdeyi çalıştır, sonunda başa dön. `branch.asm`'deki
+İki döngünün de kalıbı aynı: döngünün bitiş koşulu (özgün koşulun tersi)
+başta sınanır; sağlanıyorsa `done`'a atlanır, sağlanmıyorsa gövde
+çalışır ve başa dönülür. `branch.asm`'deki
 `bne` tercihiyle aynı mantık.
 
-Slaydın kapanış alıntısı (Hennessy-Patterson) bunu genelliyor:
+Slaydın kapanış alıntısı (Patterson ve Hennessy) bunu genelliyor:
 derleyiciler, programlama dilinde görünmeyen dallanmaları ve
 etiketleri sıkça üretir. Bu yükü taşımak zorunda olmamak, yüksek
 seviyeli dillerde yazmanın faydalarından biridir ve o seviyede
-kodlamanın neden daha hızlı olduğunun sebebidir.
+kodlamanın daha hızlı olmasının sebeplerinden biridir.
 
-Hocanın sözlü eklediği kısım aynı yönde: basit bir `for` döngüsünü
-assembly'de yazmak — dallanma hedeflerini hesaplamak, yığıtı yönetmek
-— bir mühendis için saatler süren, hataya açık bir iştir. Derleyici bu
-yükü üstlendiği için C, Go veya Java'da geliştirme yapmak bu kadar
-hızlıdır.
+Hocanın sözlü eklediği kısım aynı yönde: büyük bir programı assembly'de
+yazmak — yazmaç kullanımını, dallanmaları, etiketleri ve yığıtı elle
+yönetmek — yavaş ve hataya açık bir iştir. Derleyici bu yükü üstlenir.
 
 ## 59.5 Slaytlarda iki assembly hatası
 
 Slayt örneklerini depodaki dosyalarla karakter karakter
-karşılaştırınca iki hata çıktı — ve ikisinin **kaderi farklı olmuş.**
+karşılaştırınca iki hata çıktı: **biri depoda da var, öbürü depoda yok.**
 
 **Birincisi: `sw x9,48,(x22)`.** Bellek erişimi slaydında fazladan bir
-virgül var. Assembler reddediyor:
+virgül var. GNU assembler'ın bu satırı reddetmesi beklenir; beklenen
+hata iletisi:
 
 ```
 Error: illegal operands `sw x9,48,(x22)'
 ```
 
-Bu hata **depoya da geçmiş**: `week8/lw_sw.asm` satır 12'de aynı
-fazladan virgül duruyor. Yani dosya slayttan kopyalanırken hata da
-birlikte taşınmış ve fark edilmemiş. Doğrusu `sw x9,48(x22)`;
-düzeltilince program yorumundaki işi tam yapıyor (yukarıdaki çalıştırma
-o düzeltilmiş hâlle yapıldı).
+Bu hata **depoda da var**: `week8/lw_sw.asm` satır 12'de aynı
+fazladan virgül duruyor. Slayttaki ekran görüntüsünde hocanın VS Code
+içindeki simülatörü bu satırı kabul ediyor ve `0x130` adresine 90
+yazıyor. Doğrusu `sw x9,48(x22)`; düzeltilince program
+`my_array[12] = h + my_array[8]` işlemini yapar (yukarıdaki beklenen değerler düzeltilmiş hâle göredir).
 
 **İkincisi: `slri x20,x20,3`.** Kaydırma slaydında böyle bir buyruk
 yazıyor. RV32I'da `slri` diye bir buyruk **yok**; doğrusu `srli`
-(shift right logical immediate). Harfler yer değiştirmiş. Assembler:
+(shift right logical immediate). Harfler yer değiştirmiş. Beklenen
+hata iletisi:
 
 ```
 Error: unrecognized opcode `slri x20,x20,3'
 ```
 
-Ama bu hata **depoya geçmemiş**: `week8/shift.asm` doğru biçimde
-`srli` yazıyor ve üstelik yanına açıklayıcı bir yorum da eklenmiş
-(`# shift right logical immediate`). Yani hoca bu hatayı dosyayı
-yazarken fark edip düzeltmiş.
+Ama bu hata **depoda yok**: depodaki `week8/shift.asm` dosyasında buyruk
+doğru biçimde (`srli`) yazılmış ve yanına açıklayıcı bir yorum da
+eklenmiş (`# shift right logical immediate`). Aynı slayttaki ekran
+görüntüsünde de dosya `srli` ile çalışıyor (`x20=2`).
 
 İki hatanın karşılaştırması, kitabın Bölüm 50.4'teki `register.v`
-bulgusuyla aynı deseni gösteriyor: kaynak materyaldeki hatalar bazen
-düzeltiliyor, bazen taşınıyor. Bu yüzden bu kitapta her kod parçası
-bağımsız olarak derleniyor.
+bulgusuyla aynı deseni gösteriyor: kaynak materyal, slaytta ve depoda
+her zaman aynı değil.
 
 | Slayttaki hata | Slayt | Depo | Durum |
 |----------------|-------|------|-------|
-| `sw x9,48,(x22)` | ✖ | ✖ | Hata taşınmış |
-| `slri x20,x20,3` | ✖ | ✔ (`srli`) | Hata düzeltilmiş |
+| `sw x9,48,(x22)` | hatalı | hatalı | İkisinde de var |
+| `slri x20,x20,3` | hatalı | doğru (`srli`) | Yalnızca slaytta |
 
-## 59.6 Videoya özgü notlar
+## 59.6 Derste sözlü olarak eklenenler
 
 **RISC-V "bedava" ne demek?** Hocanın en ısrarlı sözlü uyarısı bu.
-Intel (x86) ve ARM mimarileri kapalı ve lisanslıdır; bu mimarileri
-kullanarak işlemci tasarlayıp satmak telif ödemeyi gerektirir.
-RISC-V bu telif yükünü ortadan kaldırır — **ama ücretsiz olan şey
-ISA şartnamesidir, işlemcinin kendisi değil.** Şartnameye göre bir
-işlemci tasarlamak, RTL'ye dökmek, doğrulamak ve ürettirmek yine
-ticari şirketlerin işidir ve asıl maliyet oradadır.
+ARM mimarisi lisans ve telif karşılığında kullanılabilir; x86 ise
+pratikte yalnızca birkaç şirketin kullanabildiği kapalı bir mimaridir.
+RISC-V belirtimi için böyle bir lisans ya da telif gerekmez — **ama
+ücretsiz olan ISA şartnamesidir; ona uyan her işlemci ücretsiz olmak
+zorunda değildir.** Açık kaynak çekirdekler de vardır, ticari lisansla
+satılanlar da; bir işlemciyi tasarlamanın, doğrulamanın ve ürettirmenin
+maliyeti her durumda sürer.
 
 Bu ayrım Bölüm 56.4'teki IP çekirdeği tartışmasıyla aynı çizgide:
-şartname açık olabilir, gerçeklenme yine de bir ürün ve bir
-maliyettir.
+şartname açık olabilir, gerçekleme yine de emek ve maliyet ister.
 
-**Tasarım kolay, doğrulama zor.** Hocanın sektörden aktardığı ikinci
-nokta: bir işlemci tasarlamak artık üniversite birinci sınıf
-öğrencilerinin bile yapabildiği bir iş hâline geldi. Asıl zorluk,
-o işlemcinin hatasız çalıştığını kanıtlamak — **doğrulama
-(verification)**. İşin yaklaşık %70'i burada. Fabrikaya giden bir
-çipin geri dönüşü olmadığı için bu aşama tasarımdan bile kritik.
+**Basit bir işlemciyi tasarlamak erişilebilir, doğrulamak zor.** Hocanın sektörden aktardığı ikinci
+nokta: basit bir eğitim işlemcisi tasarlamak artık lisans
+öğrencilerinin bile yapabildiği bir iş. Asıl zorluk, o işlemcinin
+belirtime uygun çalıştığına yeterli güven sağlamak — **doğrulama
+(verification)**. Hocanın derste aktardığı kaba tahmine göre proje
+emeğinin yaklaşık %70'i doğrulamaya gider; oran projeye göre değişir.
+Üretimden sonra hata düzeltmek çok pahalı ve yavaş olduğu için
+hataların bu aşamada yakalanması kritiktir.
 
-Bu, Bölüm 49.7'deki SystemVerilog notunu tamamlıyor: orada
+Bu, Bölüm 49.8'deki SystemVerilog notunu tamamlıyor: orada
 SystemVerilog'un doğrulama tarafında endüstri standardı olduğu
 söylenmişti; burada doğrulamanın neden bu kadar önemli olduğu
 anlatılıyor.
 
----
-
-**Bölüm 59 kaynak notu**
-
-- **59.1** — `lecture08.pdf` s.2-4 (s.3 görsel olarak okundu). Yazmaç
-  tablosu ve fonksiyon çağrısı örneği slayttadır. `x0`'ın
-  sözde-buyruklardaki rolü ve caller/callee ayrımının yorumu bu
-  kitabın eklemesidir.
-- **59.2** — s.5. RV32I'nın modülerliğine dair paragraf slaytta
-  RISC-V kitabından alıntı olarak veriliyor; burada özetlenmiştir.
-  Yöntem ve Kaynaklar bölümündeki 0.6 ve Bölüm 57.7 ile bağlantılar bu kitaba aittir.
-- **59.3** — s.6-8 (s.7-8 görsel olarak okundu). Buyruk tabloları
-  slayttadır. **Kategori sayımı ve 47 toplamı bu kitapta tablodan
-  yeniden yapılmıştır** ve hocanın videoda vardığı sayıyla uyuşuyor.
-  Tip dağılımı (I=25, R=10, …) ve "37 çekirdek buyruk" gözlemi bu
-  kitabın eklemesidir. `not`/`nand` sorusu **hocanın sözlü
-  anlatımından**; `logical.asm`'deki karşılığı bu kitapta
-  saptanmıştır.
-- **59.4** — s.9-14. Beş C kodu ve derlenmiş karşılıkları slayttadır.
-  Depodaki `week8/*.asm` dosyaları bu örneklerin başlangıç değerleri
-  eklenmiş hâlidir. **Beş programın tamamı bu ortamda assemble edilip
-  RV32I yorumlayıcısıyla çalıştırıldı** (bkz. Ek G.2); bütün sonuçlar
-  ayrıca elle doğrulandı. Derleyicinin koşulu ters çevirmesi ve
-  `beq x0,x0` gözlemleri bu kitaba aittir. `srl`/`sra` ayrımı
-  **hocanın sözlü anlatımından**.
-- **59.5** — Her iki hata da bu kitapta saptanmış ve assembler ile
-  doğrulanmıştır. Slayt-depo karşılaştırması bu kitaba özgüdür.
-- **59.6** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- **Kod durumu:** `week8/add.asm`, `branch.asm`, `shift.asm`,
-  `logical.asm` ✔ — assemble oluyor ve doğru sonuç veriyor.
-  `week8/lw_sw.asm` ✖ — düzeltmesi 59.5'te.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 15. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kodlar aynı deponun assembly/week8 klasöründendir.*
