@@ -1,8 +1,10 @@
 # Bölüm 61 — Prosedürler, Yığıt ve Bellek Düzeni
 
-Bölüm 59 ve 19 tek parça programlar üzerineydi. Gerçek yazılım
-fonksiyonlardan oluşur ve bu, ISA'ya iki yeni gereklilik getirir:
+Bölüm 59 ve 60 tek parça programlar üzerineydi. Gerçek yazılım
+fonksiyonlardan oluşur ve bu, iki yeni gereklilik getirir:
 **nereden çağrıldığını hatırlamak** ve **yazmaçları paylaşmak.**
+İlki için ISA'da buyruk desteği vardır; ikincisini çağrı sözleşmesi
+düzenler.
 
 ## 61.1 Prosedür nedir, ISA'da karşılığı ne
 
@@ -10,45 +12,59 @@ Slaydın tanımı: bir prosedür, kendisine girdi olarak aktarılan
 verileri alır, üzerlerinde işlem yapar ve sonucu, çağıran üst
 modülün erişebileceği belirli bir alana kaydeder.
 
-RISC-V'te bunun karşılığı üç parça:
+RISC-V'te bunun karşılığı üç parça. Yazmaçların bu rolleri donanımın
+değil, çağrı sözleşmesinin (ABI) belirlediği kurallardır:
 
 - **`x10`–`x17` (`a0`–`a7`)** — sekiz yazmaç prosedür parametreleri
-  için ayrılmıştır.
-- **`x1` (`ra`)** — prosedürün çağrıldığı andaki buyruk adresini
-  tutar.
-- **`jal` ve `jalr`** — RV32I'daki iki prosedür buyruğu.
+  için ayrılmıştır (`a0` ve `a1` dönüş değerini de taşır).
+- **`x1` (`ra`)** — dönüş adresini, yani çağrıyı yapan buyruktan hemen
+  sonraki buyruğun adresini (PC+4) tutar.
+- **`jal` ve `jalr`** — RV32I'da prosedür çağrısı ve dönüşünde
+  kullanılan iki atlama buyruğu.
 
 Çalışma biçimi:
 
 - **`jal`** (jump and link) — PC'ye prosedürün adresini atar **ve**
-  çağrının yapıldığı adresi `ra`'ya kaydeder.
-- **`jalr`** (jump and link register) — çağrılan prosedür (callee)
-  bittiğinde PC'ye dönüş adresini atar.
+  dönüş adresini (PC+4) hedef yazmaca kaydeder; prosedür çağrısında
+  hedef yazmaç olarak sözleşme gereği `ra` seçilir.
+- **`jalr`** (jump and link register) — PC'ye yazmaç + offsetle
+  hesaplanan adresi atar ve PC+4'ü hedef yazmaca yazar; prosedürden
+  dönüşte hedef yazmaç olarak `x0` seçilir, böylece yeni bir dönüş
+  adresi kaydedilmez.
 
-Bölüm 60.3'teki tabloyla birleştirince tablo tamamlanıyor:
+Bölüm 60.3'teki sözde-buyruk tablosuyla birleştirince resim tamamlanıyor:
 `ret` sözde-buyruğu aslında `jalr x0, 0(x1)`'dir — yani "`ra`'daki
 adrese git, ama yeni bir dönüş adresi kaydetme". Kaydetmemesinin
-sebebi `x0`'a yazmasıdır ve `x0` yazılamaz (Bölüm 60.2).
+sebebi, hedef yazmacın `x0` olmasıdır: `x0`'a yazılan değer yok sayılır
+(Bölüm 60.2).
 
 ## 61.2 Sekiz yazmaç yetmezse: yığıt
 
 Slaydın sorduğu soru pratik: sekiz parametre yazmacı yetmezse ne
-olacak?
+olacak? Sekiz yazmaca sığmayan parametreler yığıt üzerinden aktarılır.
+Yığıtın ikinci kullanımı, prosedürün değiştireceği yazmaçların eski
+değerlerini saklamaktır; aşağıdaki örnek bunu gösterir.
 
 Kritik kısıt şu: prosedür işini bitirip dönüş adresine geri
-döndüğünde, **çağıranın (caller) durumu (state) eski hâline gelmiş
-olmalıdır.** Prosedür kendi hesabı için başka yazmaçları kullandıysa,
-onların eski değerlerini bir yere saklayıp geri koyması gerekir.
+döndüğünde, **sözleşmenin korunmasını istediği yazmaçlar (`sp`,
+`s0`–`s11`) çağıranın (caller) bıraktığı değerleri taşımalıdır.**
+Prosedür kendi hesabı için `s` yazmaçlarını kullandıysa, onların eski
+değerlerini bir yere saklayıp geri koyması gerekir.
 
 O yer **yığıttır (stack)**. Slaydın verdiği kurallar:
 
 - `x2` (`sp` — stack pointer) yığıt adresini tutar.
-- Yazmacı saklamak **push**, geri okumak **pop** işlemidir.
-- Yığıt adresi yüksek bir değerden başlar (`0x7FFFFFF0`) ve her push
-  işleminde **4 azaltılır.**
+- Yazmacı saklamak **push**, geri okumak **pop** işlemidir. RV32I'da
+  ayrı push ve pop buyruğu yoktur; işlem `addi` ile `sw`/`lw`
+  kullanılarak yapılır ve toplam yer genellikle tek bir `addi` ile
+  ayrılır.
+- Yığıt adresi yüksek bir değerden başlar (slayttaki örnekte
+  `0x7FFFFFF0`; gerçek değer sistemin bellek haritasına bağlıdır) ve
+  saklanan her 32 bitlik yazmaç için **4 bayt azaltılır.**
 
 Yani yığıt bellekte **aşağı doğru büyür**. Bölüm 59.1'de `sp` için
-"her fonksiyon çağrısında değeri azalır" denmişti; sebebi bu.
+söylenen "her fonksiyon çağrısında değeri azalır" ifadesi, prosedür
+yığıtta yer ayırdığında geçerlidir.
 
 ## 61.3 `leaf_example`: yığıtın adım adım kullanımı
 
@@ -58,7 +74,7 @@ Slayttaki örnek, Bölüm 59.4'teki `add.asm`'in prosedür hâli:
 int leaf_example (int g, int h, int i, int j)
 {
   int f;
-  f = (g + h) − (i + j);
+  f = (g + h) - (i + j);
   return f;
 }
 // g,h,i,j → x10-x13     f → x20
@@ -73,7 +89,7 @@ leaf_example:
 
     add  x5, x10, x11   # x5 = g + h
     add  x6, x12, x13   # x6 = i + j
-    sub  x20, x5, x6    # f = x5 − x6
+    sub  x20, x5, x6    # f = x5 - x6
 
     addi x10, x20, 0    # f'i döndür (a0 = x20 + 0)
 
@@ -85,24 +101,36 @@ leaf_example:
     jalr x0, 0(x1)      # çağırana geri dön
 ```
 
-Yapı simetrik ve kalıp her prosedürde aynı:
+Yapı simetriktir ve yığıt kullanan prosedürlerde kalıp genellikle
+şöyledir:
 
-1. **Prolog** — `sp`'yi azaltarak yer aç, kullanılacak yazmaçları sakla
+1. **Prolog** — `sp`'yi azaltarak yer aç, korunması gereken yazmaçları
+   (kullanılacak `s` yazmaçları, gerekiyorsa `ra`) sakla
 2. **Gövde** — asıl hesap
 3. **Dönüş değeri** — sonucu `a0`'a koy
 4. **Epilog** — yazmaçları geri yükle, `sp`'yi eski hâline getir
 5. **Dönüş** — `jalr x0, 0(x1)`
 
-Üç ayrıntı vurgulanmaya değer.
+Bu örnek başka prosedür çağırmayan bir yaprak (leaf) prosedürdür;
+saklanacak yazmaç ve yığıtta tutulacak yerel veri yoksa prolog ve
+epiloga gerek kalmaz, başka prosedür çağıran bir prosedür ise `ra`'yı da
+yığıta saklamalıdır.
+
+Dört ayrıntı vurgulanmaya değer.
 
 **Neden −12?** Üç yazmaç saklanıyor, her biri 4 bayt. `sp` önce 12
 azaltılıyor, sonra `0(sp)`, `4(sp)`, `8(sp)` konumlarına yazılıyor.
 Sonda tam olarak aynı miktar geri ekleniyor — yığıt dengesi bozulmuyor.
+Bu örnek sadelik için yalnızca gereken 12 baytı ayırıyor. Standart
+RISC-V çağrı sözleşmesi `sp`'nin 16 bayta hizalı kalmasını ister;
+sözleşmeye tam uyan bir kod, 12 baytlık bu gereksinim için 16 bayt
+ayırırdı.
 
 **Geri yükleme ters sırada.** Saklama `x5, x6, x20` sırasında,
 yükleme `x20, x6, x5` sırasında. İşlevsel bir zorunluluk değil
-(offsetler mutlak), ama yığıt mantığının (son giren ilk çıkar)
-okunabilir ifadesi.
+(her yazmacın `sp`'ye göre sabit bir offseti var ve `sp` bu arada
+değişmiyor), ama yığıt mantığının (son giren ilk çıkar) okunabilir
+ifadesi.
 
 **`addi x10, x20, 0` bir `mv`'dir.** Bölüm 60.3'teki tabloda
 `mv rd, rs` = `addi rd, rs, 0` diye geçiyordu. Slayt burada
@@ -117,18 +145,20 @@ tercihine göre `mv a0, s4` / `ret` ya da `addi x10, x20, 0` /
 ### `t` ve `s` ayrımı burada anlam kazanıyor
 
 Bölüm 59.1'de `t` yazmaçlarının fonksiyon çağrılarından sonra
-korunmadığı, `s` yazmaçlarının korunduğu söylenmişti. Bu örnek
-sözleşmenin nasıl uygulandığını gösteriyor: prosedür `x5`, `x6` ve
-`x20`'yi kullanacak, o yüzden üçünü de yığıta saklıyor ve çıkarken
-geri koyuyor. Çağıran, bu yazmaçların değişmediğini varsayabilir.
+korunmadığı, `s` yazmaçlarının korunduğu söylenmişti. Bu örnek üç
+yazmacı da saklayarak sözleşmenin gerektirdiğinden fazlasını yapıyor.
+Sözleşmeye göre yalnızca `x20` (`s4`) saklanmak zorundadır; `x5` ve
+`x6` (`t0`, `t1`) geçicidir, saklanmaları gerekmez ve çağıran bunların
+korunduğunu varsayamaz. Örnek, yığıt kullanımını göstermek için üçünü
+de saklıyor.
 
-Sözleşme olmasaydı her çağrı, çağıranın **bütün** yazmaçlarını
-saklamasını gerektirirdi. `t`/`s` ayrımı, bu yükü iki taraf arasında
-paylaştırıyor.
+Sözleşme olmasaydı çağıran, çağrıdan sonra gereksindiği **bütün**
+yazmaçları kendisi saklamak zorunda kalırdı. `t`/`s` ayrımı, bu yükü
+iki taraf arasında paylaştırıyor.
 
 ## 61.4 `procedure.asm`: kodla yorumun uyuşmadığı bir örnek
 
-Deponun `week8/procedure.asm` dosyası, slayttaki ikinci prosedür
+Deponun `assembly/week8/procedure.asm` dosyası, slayttaki ikinci prosedür
 örneğinin (`add_numbers`) çalıştırılabilir hâli. Program `a0 = 5` ve
 `a1 = 10` ile bir prosedür çağırıyor.
 
@@ -141,27 +171,35 @@ _start:
     ecall
 
 add_numbers:
+    # Initialize a counter variable
     addi s1, s0, 0      # sayacı ilkle
+    # Initialize a sum variable
     addi s2, s0, 0      # toplamı ilkle
 loop:
+    # Add the input number to the sum
     add  s2, s2, a0     # girdi sayısını toplama ekle
+    # Increment the counter
     addi s1, s1, 1      # sayacı artır
+    # If the counter is less than the second input number, jump to the loop label
     blt  s1, a1, loop   # sayaç < a1 ise döngüye dön
+    # Set the output number to the sum
     add  a0, s2, x0     # sonucu a0'a koy
+    # Return from the procedure
     jr   ra
 ```
 
-Çalıştırıldı:
+Koda göre beklenen sonuç (`_start` 0 adresindeyken ve bütün yazmaçlar
+sıfırdan başlarken, Ek G.2'deki yorumlayıcıyla ve elle izlendiğinde):
+`ecall` dahil 39 buyruk yürütülür ve program `ecall` ile durur. Beklenen yazmaç değerleri:
 
 ```
-[39 buyruk yürütüldü, ecall ile durdu]
 ra(x1)=12   s1(x9)=10   a0(x10)=50   a1(x11)=10   s2(x18)=50
 ```
 
 Sonuç **50**.
 
-> **Kodla yorum uyuşmuyor.** Dosyanın başlık yorumu şunu iddia
-> ediyor: *"iki girdi argümanı alır ve **birinci argümandan ikinci
+> **Kodla yorum uyuşmuyor.** Dosyanın, yukarıdaki blokta gösterilmeyen
+> üç satırlık başlık yorumu şunu iddia ediyor: *"iki girdi argümanı alır ve **birinci argümandan ikinci
 > argümana kadar bütün sayıların toplamını** a0'da döndürür."*
 >
 > 5'ten 10'a kadar sayıların toplamı `5+6+7+8+9+10 = 45`'tir.
@@ -171,14 +209,18 @@ Sonuç **50**.
 > **sabit `a0` değerini** (5) topluyor, artan sayacı değil. Döngü 10
 > kez döndüğü için sonuç `5 × 10 = 50`.
 >
-> Başlıktaki işi yapması için gövdenin `add s2, s2, s1` olması ve
-> sayacın `a0`'dan başlatılması gerekirdi.
+> Başlıktaki işi yapması için gövdenin `add s2, s2, s1` olması, sayacın
+> `a0`'dan başlatılması ve döngü koşulunun üst sınırı da kapsaması
+> (`blt s1, a1, loop` yerine `bge a1, s1, loop`) gerekirdi. Bu üç
+> değişiklikle sonuç `5+6+7+8+9+10 = 45` olur; `blt` kalsaydı 10
+> eklenmez, sonuç 35 çıkardı.
 
 Dikkat çekici olan, **satır içi yorumların doğru olması**:
-`# Add the input number to the sum` — gerçekten girdi sayısını
-ekliyor. Yanlış olan yalnızca üç satırlık başlık. Slayttaki sürümde
-o başlık zaten yok; başlık depoya eklenirken yazılmış ve kodun
-yaptığıyla örtüşmemiş.
+`# girdi sayısını toplama ekle` (özgünü:
+`# Add the input number to the sum`) — gerçekten girdi sayısını
+ekliyor. Yorumlar arasında kodla uyuşmayan yalnızca üç satırlık
+başlık. Slayttaki sürümde
+bu başlık yok; yalnızca depodaki dosyada bulunuyor.
 
 ### İkinci bir sorun: `s0` ilklenmemiş
 
@@ -195,14 +237,21 @@ addi s1, x0, 0
 addi s2, x0, 0
 ```
 
-Bu kitabın RV32I yorumlayıcısında bütün yazmaçlar sıfırdan başladığı
-için program doğru çalışıyor. Gerçek bir sistemde `s0` çağıranın
-bıraktığı herhangi bir değeri taşıyabilir ve sonuç tahmin edilemez
-olurdu. Ayrıca `s0` bir **korunmalı (saved)** yazmaçtır; prosedür onu
-yığıta saklamadan okuyor — 61.3'teki sözleşmeye de aykırı.
+Bu değişiklik yalnızca mevcut davranışı belirli hâle getirir (sonuç yine
+50); başlıktaki toplam için sayaç, yukarıda belirtildiği gibi `a0`'dan
+ilklenmelidir (`addi s1, a0, 0`).
 
-Bu bulgu, kitabın Bölüm 50.4 ve 59.5'teki bulgularıyla aynı aileden:
-kaynak materyaldeki kod her zaman yorumunun söylediğini yapmıyor.
+Yazmaçların sıfırdan başladığı bir benzetim ortamında bu eksiklik
+sonucu etkilemez. Gerçek bir sistemde `s0` çağıranın
+bıraktığı herhangi bir değeri taşıyabilir ve sonuç tahmin edilemez
+olurdu. `s0`'ı okumak tek başına sözleşmeyi bozmaz; buradaki sorun
+yalnızca değerinin belirsiz olmasıdır. Sözleşmeye aykırı olan nokta
+başkadır: prosedür, **korunmalı (saved)** `s1` ve `s2` yazmaçlarını
+yığıta saklamadan değiştiriyor. Bunların ya prolog ve epilogda saklanıp
+geri yüklenmesi ya da yerlerine `t0` ve `t1` kullanılması gerekirdi.
+
+Başlık yorumuyla kodun uyuşmaması, kitabın Bölüm 50.4 ve 59.5'teki
+bulgularıyla aynı aileden: kaynak materyaldeki kod her zaman yorumunun söylediğini yapmıyor.
 
 ## 61.5 Bellek düzeni
 
@@ -212,30 +261,29 @@ bilmek gerekiyor. Slayt belleği dört bölgeye ayırıyor:
 | Bölge | İçerik |
 |-------|--------|
 | **Text** | Çalıştırılabilir, salt-okunur ikili veri ve buyruklar. Yalnızca okunacağı için gömülü sistemlerde genelde ROM'a yüklenir. |
-| **Static Data** | Sabitler ve boyutu değişmeyen parametreler (initialized static variables). Sabit uzunluktaki dizi değişkenleri de burada. |
+| **Static Data** | Sabitler ile program boyunca var olan global ve `static` değişkenler (ilk değer verilmiş ya da verilmemiş); global ya da `static` diziler de buradadır. Yerel diziler yığıtta durur. |
 | **Dynamic Data (Heap)** | Dinamik bellek ayırma, bağlı liste gibi yapılar — `malloc`, `calloc`, `realloc`, `free`. |
 | **Stack** | Prosedür çağrılarının kullandığı alan. |
 
-Slaydın uyarısı: program çalıştıkça **stack ve heap birbirine doğru
+Tipik yerleşimde düşük adresten yükseğe doğru Text, Static Data ve Heap
+sıralanır; Stack ise yüksek adreslerden başlayıp Heap'e doğru büyür.
+
+Slaydın uyarısı: **stack ve heap büyüdükçe birbirine doğru
 yaklaşır.** "Stack overflow" gibi hataları önlemek için program
 kodlanırken ya da mimari kurulurken stack ve heap kapasiteleri
 dikkate alınmalıdır.
 
-Bu, 61.2'deki "yığıt aşağı doğru büyür" kuralının nedeni: heap
-yukarı, stack aşağı büyür ve aradaki boşluk ikisi tarafından
+Bu düzen, 61.2'deki yığıtın aşağı büyümesi sözleşmesinin yararını
+gösterir: heap yukarı, stack aşağı büyür ve aradaki boşluk ikisi tarafından
 paylaşılır. Sabit bir sınır koymak yerine ikisini karşılıklı
 büyütmek, belleği daha esnek kullanmayı sağlar.
-
-Bölüm 59.4'teki `test1.asm` bu düzenin bir izini taşıyor:
-`lui s2, 0x1000` ile `0x1000000` adresi kuruluyor ve veri oraya
-yazılıyor — yani text bölgesinden uzakta, veri için ayrılmış bir
-alana.
 
 ## 61.6 Hangi buyruklar ne sıklıkta kullanılıyor?
 
 Slaytlardan biri, SPEC CPU2006 ölçütlerinde yürütülen RISC-V
 buyruklarının sınıflara göre dağılımını veriyor
-(Hennessy-Patterson, Şekil 2.48):
+(Patterson ve Hennessy, *Computer Organization and Design RISC-V
+Edition*, 2. baskı, Şekil 2.48):
 
 | Buyruk sınıfı | Örnekler | Tamsayı | Kayan nokta |
 |---------------|----------|---------|-------------|
@@ -245,56 +293,39 @@ buyruklarının sınıflara göre dağılımını veriyor
 | Branch | `beq`, `bne`, `blt`, `bge`, `bltu`, `bgeu` | **%34** | %8 |
 | Jump | `jal`, `jalr` | %2 | %0 |
 
+Değerler kaynaktaki gibidir; sütun toplamları (tamsayı %99, kayan nokta
+%96), olasılıkla yuvarlama ve listelenmeyen sınıflar nedeniyle, %100
+etmez.
+
 Bu tablo kitabın geri kalanı için yön veriyor.
 
-**Veri transferi ve dallanma, tamsayı programlarının %69'unu
-oluşturuyor.** Yani bir işlemcinin başarımını belirleyen şey ağırlıkla
-aritmetik değil, **bellek erişimi ve dallanma.** Bölüm 63'te
-tasarlanacak yedi buyruğun (`lw`, `sw`, `add`, `sub`, `and`, `or`,
-`beq`) neden tam olarak bu ikisini kapsadığı buradan anlaşılıyor:
-en sık yürütülen iki sınıfın temsilcileri seçilmiş.
+**SPEC CPU2006 tamsayı programlarında yürütülen buyrukların %69'u veri
+transferi ve dallanma sınıfındandır.** Bu iki sınıf sık yürütüldüğü için, buyruk
+başına maliyetleri yüksek olduğunda toplam süreyi güçlü biçimde etkiler;
+sıklık tek başına süreyi vermez, her sınıfın CPI değeri de gerekir.
+Bölüm 63'te tasarlanacak yedi buyruk, veri transferi (`lw`, `sw`),
+aritmetik-mantık (`add`, `sub`, `and`, `or`) ve dallanma (`beq`)
+sınıflarından temsilciler içerir; en sık yürütülen iki sınıf da bunların
+arasındadır.
 
-Aynı tablo Bölüm 68–71'in da gerekçesi. Buyrukların üçte biri belleğe
-gidiyorsa, bellek gecikmesi toplam sürede büyük bir pay tutar — ve
-Bölüm 47.10'daki Amdahl mantığıyla, iyileştirilmeye değer yer orasıdır.
-Önbellek (Bölüm 68-70) bu yüzden var.
+Aynı tablo Bölüm 68–71'in de gerekçesi. Yürütülen buyrukların yaklaşık
+üçte biri veri transferidir (bu sınıftaki `lui` belleğe erişmez). Bellek
+işlemciden yavaş olduğu ve sık erişildiği için bellek gecikmesi toplam
+sürede büyük pay tutabilir; Bölüm 47.10'daki Amdahl mantığıyla, önbellek
+(Bölüm 68–71) bu yüzden önemlidir.
 
 Kayan nokta sütunu da farklı bir hikâye anlatıyor: orada aritmetik
-%48'e çıkıyor, dallanma %8'e düşüyor. Farklı iş yükü, farklı darboğaz.
+%48'e çıkıyor, dallanma %8'e düşüyor. Farklı iş yükü, farklı buyruk
+dağılımı.
 
 ### İleri okumalar
 
-Slayt, bu bölümün kapsamadığı konular için Hennessy-Patterson
-RISC-V Edition 2. baskıya yönlendiriyor: iç içe prosedürler (s. 108),
+Slayt, bu bölümün kapsamadığı konular için Patterson ve
+Hennessy'nin aynı kitabına yönlendiriyor: iç içe prosedürler (s. 108),
 global pointer (s. 110), frame pointer (s. 110), geniş immediate ve
 adresler için adresleme (s. 120), adresleme modu özeti (s. 125),
 RISC-V sisteminin geri kalanı ve özel buyruklar (s. 486). Ayrıca
-Harris & Harris'in 6. bölümü.
+Harris & Harris'in *Digital Design and Computer Architecture: RISC-V
+Edition* kitabının 6. bölümü.
 
----
-
-**Bölüm 61 kaynak notu**
-
-- **61.1** — `lecture08.pdf` s.18. Prosedür tanımı, ayrılmış
-  yazmaçlar ve `jal`/`jalr` açıklaması slayttadır. `ret` ile
-  bağlantı Bölüm 60.3'ten gelir.
-- **61.2** — s.20. Yığıt kuralları, `0x7FFFFFF0` başlangıç adresi ve
-  push başına −4 slayttadır.
-- **61.3** — s.21. Kod ve yorumları slayttan birebir alınmıştır.
-  Prolog/gövde/epilog ayrımı, "−12 neden", ters sıra ve
-  `addi`/`jalr`'ın sözde-buyruk karşılıkları bu kitabın eklemesidir.
-- **61.4** — s.19 (görsel olarak okundu) ve `week8/procedure.asm`.
-  Program bu ortamda çalıştırıldı; 50 sonucu ve 39 buyrukluk yürütme
-  doğrulandı. **Başlık yorumu ile kodun uyuşmaması ve `s0`'ın
-  ilklenmemiş olması bu kitapta saptanmıştır**; slaytta bu başlık
-  yorumu yoktur, yalnızca depodaki dosyada vardır.
-- **61.5** — s.23. Dört bölge ve stack/heap uyarısı slayttadır.
-- **61.6** — s.24 (görsel olarak okundu). Tablo
-  Hennessy-Patterson Şekil 43.48'dir. %69 hesabı ve Bölüm 63 / Bölüm 68–71
-  ile bağlantılar bu kitabın eklemesidir. İleri okuma listesi s.25'te.
-- **Kapsam notu.** Ders 16'nın video özeti bu slaytları
-  ayrıntılandırmamıştır; bölüm büyük ölçüde **slaytlardan ve depodaki
-  koddan** kurulmuştur.
-- **Kod durumu:** `week8/procedure.asm` ✔ (assemble oluyor ve
-  koşuyor), ancak başlık yorumu kodun yaptığı işi yanlış tarif ediyor
-  — bkz. 20.4.
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 16. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kod aynı deponun assembly/week8 klasöründendir.*
