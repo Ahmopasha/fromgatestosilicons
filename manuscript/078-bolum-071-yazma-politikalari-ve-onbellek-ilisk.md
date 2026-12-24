@@ -2,7 +2,9 @@
 
 Bölüm 69.4'te altı soru sıralanmıştı. Bölüm 70 son ikisini
 cevapladı — adres önbellekte mi, nerede? Bu bölüm kalan dördünü
-cevaplıyor.
+cevaplıyor: `load` ıskalamasında ne olacağı (71.1), `store`
+ıskalamasında ne olacağı (71.2), `store` isabetinde ne olacağı (71.2)
+ve yeni bloğun hangi bloğun yerine yazılacağı (71.3).
 
 ## 71.1 Iskalamanın bedeli
 
@@ -10,19 +12,26 @@ Slaydın sorusu: CPU'nun erişmek istediği adres önbellekte yoksa
 (**cache miss**) ne olacak?
 
 Cevap doğrudan Bölüm 63–67'ye bağlanıyor: boru hattında **bekleme durumu
-(pipeline stall)** oluşur. Bu sırada ana belleğe okuma isteği
-gönderilir ve veri önbelleğe getirilene kadar beklenir.
+(pipeline stall)** oluşur. Bu sırada ana belleğe (çok seviyeli önbellekte
+bir alt seviyeye) okuma isteği gönderilir ve veri önbelleğe getirilene
+kadar beklenir. Burada anlatılan `load` ıskalamasıdır; `store` ıskalaması
+71.2'de ele alınır.
 
-Bölüm 67'daki tehlike tartışmasıyla aynı mekanizma: boru hattı,
-elinde olmayan bir veriyi bekliyor. Fark, bekleme süresinde. Bölüm 67.3'teki load-use hazard **bir çevrim** sürüyordu; cache miss,
+Bölüm 67'deki tehlike tartışmasına benzer bir durum: boru hattı,
+elinde olmayan bir veriyi bekliyor. İki fark var. Load-use tehlikesinde
+yalnızca `load`'u izleyen buyruklar bir çevrim tutulur (stall), `load`'un
+kendisi ve ondan önceki buyruklar ilerlemeyi sürdürür; basit bir sıralı
+boru hattında önbellek ıskalaması ise veri gelene kadar bütün aşamaları
+durdurur. İkinci fark bekleme süresinde. Bölüm 67.3'teki load-use hazard **bir çevrim** sürüyordu; cache miss,
 Bölüm 68.1'deki hesaba göre **yüz çevrim** sürebilir.
 
 Slaydın iki çözümü:
 
 - Cache miss oranını en aza indirecek bir **önbellek topolojisi**
   seçmek — 71.3'ün konusu.
-- Ana bellek gecikmesi yerine **seviyeli önbellek** (L1, L2, L3)
-  kullanmak — Bölüm 69.3'te tanıtılmıştı.
+- Her ıskalamada ana bellek gecikmesini ödememek için **seviyeli
+  önbellek** (L1, L2, L3) kullanarak ortalama ıskalama cezasını
+  düşürmek — Bölüm 69.3'te tanıtılmıştı.
 
 ## 71.2 Yazma politikaları
 
@@ -36,61 +45,82 @@ ikisi arasında **tutarsızlık (inconsistency)** oluşur.
 
 En basit çözüm: önbelleğe yazılırken **ana belleğe de** yazmak.
 
-Dezavantajı ağır. Slaydın kendi ifadesiyle ana belleğe yazmak
-**en az 100 saat vuruşu** gecikmeye yol açıyor ve bu sırada işlemci
-beklemek zorunda kalıyor. Her `store` buyruğunda.
+Dezavantajı ağır. Slayda göre ana belleğe yazmak **en az 100 saat
+vuruşu** gecikmeye yol açıyor (Bölüm 68.1'deki örnekle aynı mertebe)
+ve bu sırada işlemci beklemek zorunda kalıyor. Her `store` buyruğunda.
 
-Bölüm 61.6'ya göre veri transferi buyrukları tamsayı programlarının
-%35'i. Bunların bir kısmı `store` ise, her birinde yüz çevrim
+Bölüm 61.6'ya göre tamsayı programlarında yürütülen buyrukların
+%35'i veri transferi buyruğu. Bunların bir kısmı `store` ise, her birinde yüz çevrim
 beklemek kabul edilemez.
 
 ### Write Buffer
 
-Slaydın önerdiği ara çözüm: **yazma tamponu (write buffer)**.
+Slaydın önerdiği ara çözüm: **yazma tamponu (write buffer)**. Yazma
+tamponu ayrı bir politika değil, write-through'nun bekleme sorununu
+azaltan ek donanımdır.
 
-`store` yürütüldüğünde veri write tampona yazılır ve **işlemci
-beklemeden devam eder.** Ana belleğe yazma işlemi arka planda
+`store` yürütüldüğünde veri hem önbelleğe hem yazma tamponuna yazılır
+ve **işlemci beklemeden devam eder.** Ana belleğe yazma işlemi arka planda
 tamamlandıktan sonra tampondaki veri silinir.
 
 Sınırı da slaytta yazıyor: program sürekli `store` içeriyorsa tampon
 bir süre sonra dolar ve yer açılana kadar işlemci yine bekler.
+Belirleyici olan `store`'ların ortalama geliş hızıdır: bu hız tamponun
+boşalma hızını aşıyorsa tampon ne kadar büyük olursa olsun sonunda dolar;
+tampon yalnızca kısa süreli yığılmaları karşılar.
 
-Bu, kitapta birkaç kez görülen kalıbın bir örneği daha: yavaş bir
-işlemi gizlemek için araya tampon koymak. Bölüm 65.2'deki ara
-yazmaçlar ve Bölüm 66.5'teki boru hattı yazmaçları da aynı fikrin
-başka biçimleri.
+Yazma tamponu, hızlı üretici (işlemci) ile yavaş tüketiciyi (ana
+bellek) birbirinden ayırır.
 
 ### Write-back
 
 Alternatif yöntem: yazılacak veri **yalnızca önbellekteki ilgili
 bloğa** yazılır. Blok önbellekte durduğu sürece ana belleğe yazma
 yapılmaz. Ancak o blok başka bir blokla değiştirileceği zaman ana
-belleğe yazılır.
+belleğe (çok seviyeli önbellekte bir alt seviyeye) yazılır. Değiştirilmiş
+blok önbellekte durduğu sürece ana bellekteki kopya eski kalır. Ana
+belleği bu işlemciden başka okuyan bir birim (ör. ikinci bir çekirdek)
+yoksa bu geçici tutarsızlık kabul edilir, çünkü işlemci güncel veriyi
+önbellekten okur; tutarsızlık, blok çıkarılırken geri yazılarak giderilir.
 
-Slaydın değerlendirmesi: write-back, write-through'a göre başarım
+Slaydın değerlendirmesi: write-back, write-through'ya göre başarım
 iyileşmesi sağlar ama **gerçeklenmesi donanımsal olarak daha
-karmaşıktır.**
+karmaşıktır.** Kazanç, aynı bloğa yapılan birden çok yazmanın ana belleğe
+tek seferde aktarılmasından gelir; bu yüzden miktarı programa bağlıdır.
 
-Karmaşıklığın sebeği slaytta açıkça yazmıyor ama mantıktan çıkıyor:
+Karmaşıklığın bir sebebi slaytta açıkça yazmıyor ama mantıktan çıkıyor:
 donanımın, bir bloğun önbelleğe geldiğinden beri değiştirilip
 değiştirilmediğini bilmesi gerekir. Değişmemişse çıkarılırken yazmaya
 gerek yok. Bunun için her satıra bir **dirty biti** daha eklenir —
-yani Bölüm 70.4'teki ek yük hesabına bir bit daha katılır.
+yani Bölüm 70.4'teki ek yük hesabına bir bit daha katılır. Ayrıca denetim
+mantığının, değiştirilmiş bir bloğu yerine yenisi konmadan önce ana
+belleğe ya da bir alt seviyeye yazması gerekir.
 
 ### Üçünün karşılaştırması
 
-Slaytlar üç yöntemi aynı şemayla, farklı ok yollarıyla gösteriyor:
+Üç durumda verinin izlediği yol aşağıdaki tabloda özetlenmiştir:
 
 | Yöntem | `store` nereye gider | İşlemci bekler mi | Karmaşıklık |
 |--------|---------------------|-------------------|-------------|
-| **Write-through** | L1 → L2 → L3 → MEM (hepsi) | **Evet**, her `store`'da | En basit |
-| **Write Buffer** | L1 + tampon; tampon arka planda MEM'e | Tampon dolana kadar hayır | Orta |
-| **Write-back** | Yalnızca L1 | Yalnızca blok çıkarılırken | En karmaşık |
+| **Write-through (tamponsuz)** | L1 ve bir alt seviye; bütün seviyeler write-through ise L1 → L2 → L3 → MEM | **Evet**, her `store`'da | En basit |
+| **Write-through + write buffer** | L1 + tampon; tampon arka planda bir alt seviyeye (alt seviye yoksa MEM'e) | Tampon dolana kadar hayır | Orta |
+| **Write-back** | Yalnızca L1 | İsabette hayır; değiştirilmiş (dirty) blok çıkarılırken bekleyebilir | En karmaşık |
+
+Tablo, yazılan adresin önbellekte bulunduğu durumu gösterir.
+
+### Adres önbellekte yoksa
+
+Buraya kadarki anlatım yazılacak adresin önbellekte bulunduğunu
+varsayıyor; slaytlar öbür durumu işlemiyor. Adres önbellekte yoksa iki
+seçenek vardır: blok önce önbelleğe getirilip orada güncellenir
+(**write-allocate**) ya da önbelleğe alınmadan doğrudan alt seviyeye
+yazılır (**no-write-allocate**). Write-back önbellekler genellikle
+ilkini, write-through önbellekler genellikle ikincisini kullanır.
 
 ## 71.3 İlişkilendirme (associativity)
 
-Bölüm 70'daki direct-mapped önbellekte bir adresteki veri, önbellekte
-**yalnızca kendisine ayrılmış tek bloğa** yazılabiliyordu. Bölüm 70.3'teki sekizinci erişim bunun bedelini göstermişti: önbellek dolu
+Bölüm 70'teki direct-mapped önbellekte bir adresteki veri, önbellekte
+**yalnızca index'inin gösterdiği tek bloğa** yazılabiliyordu. Bölüm 70.3'teki sekizinci erişim bunun bedelini göstermişti: önbellek dolu
 olmamasına rağmen çakışma yaşandı.
 
 Slayt karşı ucu tanıtıyor.
@@ -98,8 +128,9 @@ Slayt karşı ucu tanıtıyor.
 ### Fully-associative
 
 Ana bellekteki bir veri, önbellekteki **herhangi bir bloğa**
-yazılabilir. Bu, direct-mapped'e göre müthiş bir esneklik sağlıyor —
-çakışma kavramı ortadan kalkıyor.
+yazılabilir. Bu, direct-mapped'e göre çok daha esnek bir yerleşim sağlıyor —
+aynı index'e düşmekten doğan çakışmalar ortadan kalkıyor; ilk
+erişimlerdeki ve kapasite yetmediğindeki ıskalamalar ise kalıyor.
 
 Ama bedeli arama maliyeti. Direct-mapped'te bir verinin önbellekte
 olup olmadığı **tek bir bloktaki** tag kontrol edilerek anlaşılıyordu.
@@ -112,9 +143,10 @@ olması beklenemez.
 
 ### Set-associative
 
-İkisinin arası. Bir veri, **set sayısı kadar blokta** yer alabilir.
-Örneğin **2-way set-associative** bir önbellekte bir veri iki bloktan
-birinde olabilir.
+İkisinin arası. Önbellek setlere bölünür; adresin index alanı tek bir
+seti seçer ve veri o setin içindeki **yol (way) sayısı kadar bloktan**
+birinde yer alabilir. Örneğin **2-way set-associative** bir önbellekte
+bir veri kendi setindeki iki bloktan birinde olabilir.
 
 ```
 Direct-mapped  ────────────────────────────────  Fully-associative
@@ -123,11 +155,22 @@ Direct-mapped  ─────────────────────�
  en çok çakışma                                   en pahalı arama
 ```
 
+### Hangi blok çıkarılacak?
+
+Direct-mapped'te seçim yoktur: yeni blok, index'inin gösterdiği
+satırdaki bloğun yerini alır. Set-associative ve fully-associative'de
+ise dolu bir sette hangi bloğun çıkarılacağına **yer değiştirme
+politikası (replacement policy)** karar verir. Yaygın seçimler, en uzun
+süredir kullanılmayan bloğu çıkaran **LRU** (least recently used) ya da
+onun yaklaşık biçimleri ve rastgele seçimdir. Slaytlar bu politikaları
+adlandırıp bırakıyor; ayrıntısı Patterson ve Hennessy'nin *Computer
+Organization and Design RISC-V Edition* kitabındadır.
+
 ### Esnekliğin bit maliyeti
 
-Slaytlar aynı önbelleği (16 kB veri, 4 word blok, 64-bit adres) üç
-farklı ilişkilendirmeyle boyutlandırıyor. Üçü de bu kitapta yeniden
-hesaplandı:
+Slaytlar aynı önbelleği (16 kB veri, 4 word blok, 64-bit adres; kB,
+Bölüm 70.4'teki gibi 1024 bayttır) üç farklı ilişkilendirmeyle
+boyutlandırıyor. Üçü de bu kitapta yeniden hesaplandı:
 
 | | Set sayısı | Index | Tag | Toplam bit | Boyut |
 |---|-----------|-------|-----|-----------|-------|
@@ -135,35 +178,47 @@ hesaplandı:
 | **8-way set-assoc.** | 128 | 7 bit | **53 bit** | 186 368 | 22.750 kB |
 | **Fully-associative** | 1 | **0 bit** | **60 bit** | 193 536 | 23.625 kB |
 
-Üç toplam da slayttaki değerlerle birebir tutuyor.
+Tag = 64 − index − 4 bit byte offset (blok içi ofset). Byte offset 4
+bittir, çünkü blok 4 word × 4 bayt = 16 bayt = 2⁴ bayttır. Toplam bit = 1024
+blok × (128 veri + tag + 1 valid); word 32 bit alınmıştır, dirty biti ve
+yer değiştirme politikasının (ör. LRU) tutacağı bitler hesaba
+katılmamıştır. Direct-mapped için: 1024 × (128 + 50 + 1) = 183 296 bit.
 
 Tablodaki mekanizma net: **set sayısı azaldıkça index kısalıyor, tag
 uzuyor.** Toplam adres genişliği sabit (64 bit) olduğu için index'ten
 düşen her bit tag'e ekleniyor.
 
-- Direct-mapped: 1024 set → 10 bit index → 50 bit tag
-- 8-way: 128 set → 7 bit index → 53 bit tag
-- Fully-associative: 1 set → 0 bit index → 60 bit tag
+Blok sayısı 16 kB / 16 bayt = 1024'tür; set sayısı = blok sayısı / yol sayısı.
+
+- Direct-mapped: 1024 / 1 = 1024 set → 10 bit index → 50 bit tag
+- 8-way: 1024 / 8 = 128 set → 7 bit index → 53 bit tag
+- Fully-associative: 1024 / 1024 = 1 set → 0 bit index → 60 bit tag
 
 Fully-associative'de index alanı **tamamen kayboluyor**, çünkü
 seçilecek bir set yok — veri her yerde olabilir.
 
 Maliyet karşılaştırması:
 
-| | Direct-mapped'e göre ek |
-|---|------------------------|
+| | Direct-mapped'e göre ek bit maliyeti |
+|---|-------------------------------------|
 | 8-way | +%1.68 |
 | Fully-associative | +%5.59 |
 
-Yani bit maliyeti açısından fark küçük — %5'in altında. **Asıl maliyet
+Yani bu hesapta, tag'in uzamasından doğan ek bit maliyeti küçük: 8-way
+için %2'nin, fully-associative için %6'nın altında. **Asıl maliyet
 bitlerde değil, karşılaştırma donanımında.** Fully-associative'de
 1024 tag'in aynı anda karşılaştırılması gerekiyor; bu, 1024 adet
-60-bit karşılaştırıcı demek. Bölüm 52'deki gecikme mantığıyla
-düşünülünce, o karşılaştırma ağacı kritik yola doğrudan giriyor.
+60-bit karşılaştırıcı demek. Aynı önbellekte direct-mapped için bir adet
+50-bit, 8-way için seçilen setteki sekiz tag'i aynı anda karşılaştıran
+sekiz adet 53-bit karşılaştırıcı yeterlidir. Karşılaştırmalar paralel yapılsa da
+adresin 1024 karşılaştırıcıya dağıtılması ve sonuçlardan doğru bloğun
+seçilmesi isabet süresini uzatır; Bölüm 52'deki gecikme mantığıyla bu
+yol kritik yolu belirleyebilir.
 
-Bu yüzden pratikte L1 önbellekler genelde küçük ilişkilendirmeli
-(2-way, 4-way), L2 ve L3 ise daha yüksek ilişkilendirmeli olur:
-işlemciye yakın olan hız ister, uzak olan isabet oranı ister.
+Bu yüzden L1'de isabet süresi ilişkilendirme derecesini sınırlar; L2 ve
+L3'te isabet oranı daha ağır basar. Kesin değerler tasarımdan tasarıma
+değişir ve seviyeyle birlikte düzenli artmak zorunda değildir: Intel'in
+Skylake masaüstü çekirdeğinde L1 veri önbelleği 8-way, L2 ise 4-way'dir.
 
 ## 71.4 Adres eşleme örneği
 
@@ -178,8 +233,8 @@ adresle sınıyor:
 **Aritmetik yol:**
 
 ```
-1200 / 16 = 75          (hangi blok)
-75 mod 64 = 11          (önbellekte hangi index)
+1200 / 16 = 75          (bellekteki blok numarası; kalan atılır)
+75 mod 64 = 11          (önbellekteki blok numarası = index)
 ```
 
 **Bit yolu:**
@@ -194,30 +249,17 @@ adresle sınıyor:
         = 001011₂ = 11
 ```
 
-İki yol da **11** veriyor. Doğrulandı.
+Şemada adresin yalnızca alt 12 biti gösterilmiştir; tag, index alanının
+üstünde kalan bütün bitlerdir ve gösterilmeyen üst bitlerin hepsi 0'dır.
+
+İki yol da **11** veriyor: bloklar 0'dan numaralandığında veri önbelleğin
+11 numaralı bloğundadır. Doğrulandı.
 
 Byte offset'in 4 bit olması blok boyutundan (16 bayt = 2⁴), index'in
-6 bit olması blok sayısından (64 = 2⁶) geliyor. Bölüm 70.1'deki
-"mod işlemi aslında alt bitleri almaktır" tespitinin sayısal kanıtı
-bu: `75 mod 64` ile `adresin 5-10. bitleri` aynı sonucu veriyor.
+6 bit olması blok sayısından (64 = 2⁶) geliyor. Bu, Bölüm 70.1'deki "mod
+işlemi aslında alt bitleri almaktır" tespitinin sayısal bir örneği:
+`75 mod 64` ile adresin `[9:4]` bitleri (en düşük anlamlı bit 0
+sayılarak) aynı sonucu veriyor. Bu eşitlik, blok boyutu ve blok sayısı
+2'nin kuvveti olduğunda geçerlidir.
 
----
-
-**Bölüm 71 kaynak notu**
-
-- **71.1** — `lecture14.pdf` s.5. Miss cezası ve iki çözüm önerisi
-  slayttadır. Bölüm 67.3'teki load-use hazard ile süre karşılaştırması
-  bu kitabın eklemesidir.
-- **71.2** — s.6-10. Write-through, write buffer ve write-back
-  tanımları ile 100 saat vuruşu değeri slayttadır. Şemalar s.8-10'da.
-  Dirty biti açıklaması ve üç yöntemin karşılaştırma tablosu bu
-  kitabın eklemesidir; slayt dirty bitinden söz etmiyor.
-- **71.3** — s.11-16. Fully-associative ve set-associative tanımları
-  slayttadır. Üç boyutlandırma hesabı (s.15-16) **bu kitapta bağımsız
-  olarak yeniden yapılmış** ve slayttaki toplamlarla birebir
-  uyuşmuştur. Index/tag ödünleşimi, yüzde ek maliyet hesabı ve
-  "asıl maliyet karşılaştırma donanımında" yorumu bu kitabın
-  eklemesidir.
-- **71.4** — s.4. Soru ve her iki çözüm yolu slayttadır; ikisi de
-  doğrulandı.
-- **Kod durumu:** Depoda kod **yok** (—).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 26. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture14.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*
