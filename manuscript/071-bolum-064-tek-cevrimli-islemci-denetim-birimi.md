@@ -2,7 +2,8 @@
 
 Bölüm 63'te veriyolu kuruldu ve içine altı kontrol sinyali kondu:
 `ALUSrc`, `MemtoReg`, `RegWrite`, `MemRead`, `MemWrite`, `PCSrc`.
-Bu bölüm o sinyallerin **nereden geldiğini** kuruyor — yani Bölüm 57.3'teki tablonun donanımını.
+Bunlardan `PCSrc` dışındakiler doğrudan denetim biriminden gelir; denetim birimi ayrıca `Branch` ve `ALUOp` üretir.
+Bu bölüm o sinyallerin **nereden geldiğini** kuruyor — yani Bölüm 57.2'deki tablonun donanımını.
 
 ## 64.1 Kontrol sinyalleri ne yapar?
 
@@ -36,8 +37,14 @@ hâlinde veriyor:
 | `sw` | 1 | **X** | 0 | 0 | 1 | 0 | 0 | 0 |
 | `beq` | 0 | **X** | 0 | 0 | 0 | 1 | 0 | 1 |
 
+`PCSrc` tabloda yoktur; doğrudan opcode'dan üretilmez, çünkü dallanma
+kararı ALU sonucuna da bağlıdır. Ana denetim birimi yalnızca buyruğun
+`beq` olduğunu bildiren `Branch` sinyalini üretir;
+`PCSrc = Branch AND Zero` bir VE kapısıyla elde edilir.
+`ALUOp1`/`ALUOp0` bitleri 64.4'te ele alınıyor.
+
 Tablodaki her satır Bölüm 63.5'teki veriyolu anlatımının doğrudan
-sonucu. Birkaç satırı okuyalım:
+sonucu. Birkaç satırın okunuşu şöyledir:
 
 **R-format:** `ALUSrc=0` çünkü ikinci operand `rs2`'den geliyor,
 immediate'den değil. `MemtoReg=0` çünkü yazılacak değer ALU'dan
@@ -45,13 +52,13 @@ geliyor. `RegWrite=1` çünkü sonuç `rd`'ye yazılıyor. Belleğe
 dokunulmuyor, dallanma yok.
 
 **`lw`:** `ALUSrc=1` (adres hesabı için immediate gerekiyor),
-`MemRead=1` (bellekten okuyoruz), `MemtoReg=1` (okunan değer yazmaca
+`MemRead=1` (bellekten okunuyor), `MemtoReg=1` (okunan değer yazmaca
 gidiyor), `RegWrite=1`.
 
 **`sw`:** `ALUSrc=1` (yine adres hesabı), `MemWrite=1`, ama
 `RegWrite=0` — hiçbir yazmaca yazmıyor.
 
-**`beq`:** `Branch=1`, geri kalan izinlerin hepsi 0.
+**`beq`:** `Branch=1`; `ALUSrc=0` çünkü iki yazmaç (`rs1` ve `rs2`) karşılaştırılıyor. Üç izin sinyalinin (`RegWrite`, `MemRead`, `MemWrite`) hepsi 0.
 
 ### `X` işaretinin anlamı
 
@@ -89,10 +96,9 @@ girişler buyruğun `I[6:0]` bitleri, çıkışlar sekiz kontrol sinyali.
 | | `ALUOp1` | 1 | 0 | 0 | 0 |
 | | `ALUOp0` | 0 | 0 | 0 | 1 |
 
-**Giriş satırları gerçek RISC-V opcode'larıdır.** Bu kitapta
-doğrulandı:
+Giriş satırları RISC-V standardındaki opcode'larla aynıdır (`add`, `lw` ve `sw` için Bölüm 58.4):
 
-| Buyruk | Tablodaki `I[6:0]` | Bölüm 58'deki gerçek opcode | |
+| Buyruk | Tablodaki `I[6:0]` | Standarttaki opcode | |
 |--------|-------------------|----------------------------|---|
 | R-format | `0110011` | `0110011` | ✔ |
 | `lw` | `0000011` | `0000011` | ✔ |
@@ -106,21 +112,19 @@ opcode bitleri, doğrudan denetim biriminin girişleri.
 Ve buradan çıkan asıl sonuç şu: **denetim birimi, yedi girişli
 sekiz çıkışlı bir kombinasyonel devredir.** Hafızası yoktur, durumu
 yoktur; buyruğun opcode'unu görür ve kontrol sinyallerini üretir.
-Bölüm 49'da Bool fonksiyonlarından devre kurmayı öğrenmiştik — denetim
+Bölüm 49'da Bool fonksiyonlarından devre kurma ele alınmıştı — denetim
 birimi tam olarak o işin bir örneği, sadece daha büyük ölçekte.
 
 Tek çevrimli tasarımda denetimin FSM olmamasının sebebi budur:
-her buyruk tek çevrimde bittiği için "hangi aşamadayız" diye bir
-soru yok. Bölüm 65'te çok çevrimli tasarıma geçildiğinde denetim
+her buyruk tek çevrimde bittiği için hangi aşamada olunduğunu
+izlemek gerekmez. Bölüm 65'te çok çevrimli tasarıma geçildiğinde denetim
 birimi bir **FSM'ye dönüşecek** (Bölüm 51.3) — çünkü orada aynı
 buyruk birden çok çevrime yayılacak ve hangi adımda olunduğunun
 takip edilmesi gerekecek.
 
 ## 64.4 ALU denetimi: iki kademeli çözme
 
-Denetim tablosundaki `ALUOp1` ve `ALUOp0`, doğrudan bir kontrol
-sinyali değil; ALU'ya ne yapacağını söyleyen **ikinci bir denetim
-biriminin** girişi.
+Denetim tablosundaki `ALUOp1` ve `ALUOp0` da ana denetim biriminin çıkışlarıdır, ama veriyolundaki bir öğeyi doğrudan sürmez; ALU'ya ne yapacağını söyleyen **ikinci bir denetim biriminin** girişidir.
 
 Neden iki kademe? Slaydın gerekçesi:
 
@@ -130,10 +134,15 @@ Neden iki kademe? Slaydın gerekçesi:
 > `or` ve `and` `funct3`'ten ayrışıyor.
 > `add` ve `sub` ise `funct3` ve `funct7`'den ayrışıyor.
 
-Bu, Bölüm 58.2'deki bulgunun donanımdaki karşılığı. Orada on R-type
-buyruğun hepsinin aynı opcode'u (`0110011`) paylaştığını,
-`funct3`'ün onları ayırdığını, `add`/`sub` ve `srl`/`sra`
-çiftlerini ise `funct7`'nin tek bir bitinin ayırdığını bulmuştuk.
+Bu, yalnızca burada ele alınan yedi buyruk (`add`, `sub`, `and`, `or`, `lw`, `sw`, `beq`) için geçerlidir.
+RV32I'nın tamamında aynı opcode'u paylaşan load, store ve dallanma
+buyruklarını da `funct3` ayırır; kalan R-type buyruklar ise bu
+basitleştirilmiş ALU denetiminde yer almaz.
+
+Slayttaki ayrım, Bölüm 58.2'deki bulgunun donanımdaki karşılığı. Orada on R-type
+buyruğun hepsinin aynı opcode'u (`0110011`) paylaştığı,
+`funct3`'ün onları ayırdığı, `add`/`sub` ve `srl`/`sra`
+çiftlerini ise `funct7`'nin tek bir bitinin ayırdığı gösterilmişti.
 
 Sonuç: opcode tek başına ALU işlemini belirleyemez. İki kademeli
 çözüm şöyle çalışıyor:
@@ -157,10 +166,21 @@ Slayttaki ALU işlem kodları:
 | `and` | AND | `0000` |
 | `or` | OR | `0001` |
 
+`ALUOp = 10` olduğunda ALU denetim biriminin çözdüğü eşleme (`funct` değerleri Bölüm 58.2'dekilerle aynıdır):
+
+| Buyruk | `funct7` | `funct3` | ALU kodu |
+|--------|----------|----------|----------|
+| `add` | `0000000` | `000` | `0010` |
+| `sub` | `0100000` | `000` | `0110` |
+| `and` | `0000000` | `111` | `0000` |
+| `or` | `0000000` | `110` | `0001` |
+
 Dikkat: `beq` ve `sub` aynı ALU işlemini kullanıyor. Bölüm 53.1'deki
-tespitin son halkası bu — çıkarma devresi hem aritmetik çıkarma hem
-eşitlik kontrolü için kullanılıyor, ve `Zero` çıkışı ikisini
-ayırıyor.
+tespitin son halkası bu: çıkarma devresi hem aritmetik çıkarma hem
+eşitlik kontrolü için kullanılıyor. Sonucun nasıl kullanılacağını denetim sinyalleri belirliyor:
+`sub`'da sonuç yazmaca yazılır (`RegWrite=1`); `beq`'te sonuç
+yazılmaz, yalnızca `Zero` çıkışı `Branch` ile birlikte dallanma
+kararını verir.
 
 Aynı şekilde `lw`, `sw` ve `add` de aynı işlemi paylaşıyor:
 adres hesabı da bir toplamadır.
@@ -169,19 +189,18 @@ adres hesabı da bir toplamadır.
 > opcode'un yanı sıra `funct3` (3 bit) ve `funct7` (7 bit) girişlerini
 > de almak zorunda kalırdı: 17 girişli bir kombinasyonel devre. İki
 > kademeye bölünce ana denetim 7 girişli, ALU denetimi ise 2+3+7 = 12
-> girişli ama çok daha basit bir devre oluyor. Bölüm 52.3'teki
-> mantığa göre: kritik yolu kısaltmak için mantığı katmanlara
-> bölmek — Bölüm 53.2'deki CLA hiyerarşisiyle aynı fikir.
+> girişli ama çok daha basit bir devre oluyor.
+> Kazanç sadeliktedir: ana denetim birimi küçülür, `funct3`/`funct7` çözümü yalnızca gerektiği yerde yapılır.
+> Gecikmenin azalıp azalmayacağı gerçeklemeye bağlıdır.
 
 ## 64.5 Tek çevrimli tasarımın bedeli: gecikme hesabı
 
-Bölüm 63.4'te "her iş için ayrı donanım" ilkesi konmuştu. Bunun bir
-maliyeti var ve slaytlar bu maliyeti **piko-saniye düzeyinde**
-hesaplıyor.
+Tek çevrimli tasarımın, Bölüm 63.4'teki "aynı çevrimde birlikte yapılacak işler için ayrı donanım" ilkesinin getirdiği donanım maliyetinden ayrı bir bedeli daha var: zaman.
+Slaytlar bu bedeli **pikosaniye düzeyinde** hesaplıyor.
 
 Tek çevrimli tasarımın tanımı gereği her buyruk tam olarak bir saat
-çevriminde tamamlanmalıdır. Yani **CPI = 1**. Bölüm 47.5'teki
-denklemde bu, ikinci çarpanın alabileceği en iyi değer.
+çevriminde tamamlanmalıdır. Yani **CPI = 1**.
+Bölüm 47.7'deki denklemde bu, çevrim başına en çok bir buyruk yürüten bir işlemcide ikinci çarpanın alabileceği en düşük değer.
 
 Ama saat periyodu, **en yavaş buyruğa göre** belirlenmek zorundadır.
 Hangisi olduğunu bulmak için her buyruğun veriyolunda izlediği yolu
@@ -189,7 +208,7 @@ adım adım takip etmek gerekiyor.
 
 ### Dört buyruğun yolu
 
-Slaytlar dört yolu ayrı ayrı çıkarıyor:
+Slaytlar dört yolu ayrı ayrı çıkarıyor; aşağıda geçen sayısal değerler "Sayılarla" başlığındaki bileşen gecikmeleri tablosundan alınmıştır.
 
 **R-type** (`add`, `sub`, `and`, `or`):
 
@@ -200,18 +219,20 @@ Slaytlar dört yolu ayrı ayrı çıkarıyor:
 3. Yazmaç dosyasından iki yazmaç okunur, ikincisi ayrıca mux'tan
    geçer → `RF_Read + Mux`
 4. ALU'da aritmetik/mantıksal işlem yapılır → `ALU`
-5. Sonuç `MemtoReg` mux'undan geçip yazmaç dosyasına gider; yazma bir
-   sonraki saat kenarında olacağı için verinin setup time öncesinde
-   hazır olması gerekir → `RF_Setup`
+5. Sonuç `MemtoReg` mux'undan geçip (`Mux`) yazmaç dosyasına gider;
+   yazma bir sonraki saat kenarında olacağı için verinin o kenardan en az setup süresi kadar önce hazır ve kararlı olması gerekir → `RF_Setup`
 
 ```
-R-type → tcq_PC + Mem_Read + RF_Read + Mux + ALU + RF_Setup
+R-type → tcq_PC + Mem_Read + RF_Read + Mux + ALU + Mux + RF_Setup
 ```
+
+Slayt, `MemtoReg` mux'unu formülde ihmal ettiği için 580 ps yerine 550 ps bulur.
 
 **`lw`** — üçüncü adımda tek yazmaç okunur ama adres offset'i Imm
 Gen'den gelip mux'tan geçer. Slaydın notu ilginç: *"memory okumak imm
-hesaplamaktan daha uzundur"*, dolayısıyla
-`MAX(RF_Read, Imm + Mux) = RF_Read`. Sonra ALU adresi hesaplar, veri
+hesaplamaktan daha uzundur"*. Buradaki okuma yazmaç dosyası okumasıdır.
+Yazmaç okuma ile immediate üretimi paralel yürüdüğü için uzun olan alınır: MAX(`RF_Read`, `Imm + Mux`) = MAX(100, 35 + 30) = 100 ps.
+Sonra ALU adresi hesaplar, veri
 belleğinden okunur, mux'tan geçip yazmaca yazılır:
 
 ```
@@ -219,11 +240,16 @@ lw → tcq_PC + Mem_Read + RF_Read + ALU + Mem_Read + Mux + RF_Setup
 ```
 
 **`beq`** — iki yazmaç okunur, ALU çıkarma yapar, `Zero` sinyaline
-göre PC'ye ya `PC+4` ya `PC+IMM` yazılır. Yavaş olan yol ikincisi:
+göre PC'ye ya `PC+4` ya `PC+IMM` yazılır.
+Imm Gen ile dallanma toplayıcısı, yazmaç okuma ve ALU ile aynı anda çalışır: hedef adres 365 ps'de (40 + 200 + 35 + 90), `Zero` 490 ps'de (40 + 200 + 100 + 30 + 120) hazır olur; uzun kol `Zero` koludur:
 
 ```
-beq → tcq_PC + Mem_Read + RF_Read + Mux + ALU + Imm + Add + Mux
+beq → tcq_PC + Mem_Read + MAX(RF_Read + Mux + ALU + AND, Imm + Add) + Mux + PC_Setup
 ```
+
+> Slayt iki kolu art arda toplayıp 645 ps bulur; PC'nin setup süresini
+> (slayt tablosunda "Register setup", 50 ps) ve AND kapısını ise
+> saymaz. En yavaş buyruk `lw` olduğundan 750 ps sonucu değişmez.
 
 **`sw`** — `lw` gibi adres hesaplanır, ama sonuç yazmaca dönmediği
 için `Mux` ve `RF_Setup` yok:
@@ -246,29 +272,38 @@ Slayt her bileşene bir gecikme değeri atıyor:
 | `RF_Setup` | 60 ps |
 | `Imm` (Imm Gen) | 35 ps |
 | `Add` (branch adder) | 90 ps |
+| `PC_Setup` (Register setup) | 50 ps |
+| `AND` (AND-OR gate) | 20 ps |
 
-Dört buyruğun toplam gecikmesi — hepsi bu kitapta yeniden hesaplandı:
+Bu hesapta denetim biriminin (ana denetim ve ALU denetimi) gecikmesi, her kontrol sinyalinin denetlediği birime (mux, ALU) veriden önce ulaştığı varsayımıyla sayılmamıştır.
+Slayt da `ALUSrc` için aynı varsayımı yapar; `Add` (90 ps) ve
+`Mem_Write` (200 ps) değerleri ise slaydın gecikme tablosunda değil,
+buyruk toplamlarının içinde geçer.
+
+Dört buyruğun toplam gecikmesi:
 
 | Buyruk | Hesap | Toplam |
 |--------|-------|--------|
-| R-type | 40 + 200 + 100 + 30 + 120 + 60 | **550 ps** |
-| `beq` | 40 + 200 + 100 + 30 + 120 + 35 + 90 + 30 | **645 ps** |
+| R-type | 40 + 200 + 100 + 30 + 120 + 30 + 60 | **580 ps** |
+| `beq` | 40 + 200 + MAX(100 + 30 + 120 + 20, 35 + 90) + 30 + 50 | **590 ps** |
 | `sw` | 40 + 200 + 100 + 120 + 200 | **660 ps** |
 | **`lw`** | 40 + 200 + 100 + 120 + 200 + 30 + 60 | **750 ps** |
 
 ```
-Min periyot = 750 ps  →  f_max = 1 / 750 ps = 1.33 GHz
+Min periyot = 750 ps
+f_max = 1 / 750 ps = 1 / (750 × 10⁻¹² s) ≈ 1.33 × 10⁹ Hz = 1.33 GHz
 ```
 
-Doğrulandı; slayttaki değerle aynı.
+Slayt da `lw` için aynı sonucu verir.
 
-**`lw` neden en yavaş?** Çünkü tek buyruk içinde **belleğe iki kez**
-gidiyor: bir kez buyruğu getirmek için (`Mem_Read`), bir kez veriyi
-okumak için (yine `Mem_Read`). 200'er ps'lik iki erişim, toplam
-gecikmenin 400 ps'sini yani **%53'ünü** tek başına oluşturuyor.
+**`lw` neden en yavaş?** `lw` belleğe **iki kez** erişir (buyruk
+getirme ve veri okuma; toplam 400 ps, gecikmenin **%53'ü**) ve üstüne
+okuduğu değeri yazmaca geri yazar (`Mux + RF_Setup` = 90 ps).
+`sw` de iki bellek erişimi yapar, ama geri yazma adımı olmadığı için 90 ps daha kısadır.
 
 Slaydın genel kuralı da bu: *"RISC mimarisinde load buyrukları en
 fazla aşamadan geçen ve en fazla gecikmeye sahip buyruklardır."*
+Bu, buradaki temel tamsayı buyrukları ve bu veriyolu için geçerlidir.
 
 ### İsraf
 
@@ -279,16 +314,25 @@ kalan süreyi **boş bekliyor**:
 |--------|--------|-----------|-------|
 | `lw` | 750 ps | 0 ps | %0 |
 | `sw` | 660 ps | 90 ps | %12 |
-| `beq` | 645 ps | 105 ps | %14 |
-| R-type | 550 ps | **200 ps** | **%27** |
+| `beq` | 590 ps | 160 ps | %21 |
+| R-type | 580 ps | **170 ps** | **%23** |
 
 Slaydın ifadesiyle: bu buyruklar *"işlerini daha önce bitirseler dahi
 periyot boyunca beklemek durumundadırlar."*
 
-Bölüm 61.6'daki buyruk dağılımıyla ağırlıklı ortalama alınırsa,
-buyrukların gerçekte ihtiyaç duyduğu ortalama süre **642 ps** çıkıyor.
-Tek çevrimli tasarımda her buyruk 750 ps sürdüğüne göre ortalama
-israf **%14**; yani kaybedilen başarım yaklaşık **1.17 kat**.
+Bölüm 61.6'daki oranlar: R-type %28 (aritmetik %16 + mantıksal %12), `beq` (dallanma) %34, veri transferi %35; atlama (%2) dışarıda bırakılınca toplam %97.
+Bu kaba hesapta aritmetik ve mantıksal buyrukların tümü R-type süresinde, dallanmaların tümü `beq` süresinde sayılmıştır.
+Veri transferi payı `lw` ve `sw` arasında ayrılmadığı için ağırlıklı
+ortalama bir aralık olarak çıkıyor:
+
+```
+tamamı sw ise: (28·580 + 34·590 + 35·660) / 97 ≈ 612 ps
+tamamı lw ise: (28·580 + 34·590 + 35·750) / 97 ≈ 645 ps
+```
+
+Yani buyrukların ihtiyaç duyduğu ortalama süre yaklaşık **610–645 ps**,
+ortalama israf **%14–18**.
+750 ps'nin bu ortalamaya oranı (**1.16–1.22**), her buyruk yalnızca kendi süresi kadar sürseydi elde edilecek varsayımsal, ideal hızlanmanın üst sınırıdır.
 
 Slaydın kendi özeti:
 
@@ -301,11 +345,11 @@ Bölüm 47.7'deki denklemle:
 ```
 CPU zamanı = Buyruk sayısı × CPI × Saat periyodu
                               ↑        ↑
-                           en iyi   en kötü
+                           düşük    en kötü
                            (= 1)    (en yavaş buyruğa göre)
 ```
 
-Tek çevrimli tasarım, denklemin ikinci çarpanını mükemmelleştirip
+Tek çevrimli tasarım, denklemin ikinci çarpanını 1'e indirip
 üçüncüsünü feda ediyor.
 
 ### Bölüm 52 ile bağlantı
@@ -317,16 +361,16 @@ uygulamasıdır. Orada formül şuydu:
 T_period(min) = T_cq + T_comb + T_setup
 ```
 
-Buradaki `tcq_PC` = `T_cq`, aradaki bütün bileşenler (`Mem_Read`,
-`RF_Read`, `Mux`, `ALU`, …) = `T_comb`, ve `RF_Setup` = `T_setup`.
+Periyodu belirleyen `lw` yolunda `tcq_PC` = `T_cq`, aradaki bileşenler (`Mem_Read`, `RF_Read`, `ALU`, `Mem_Read`, `Mux`) = `T_comb`, `RF_Setup` = `T_setup`.
+`beq` yolunda setup terimi `PC_Setup`'tır; `sw` yolunda yazma öncesi süreyi `Mem_Write` terimi temsil eder.
 Yani işlemcinin saat frekansı, sıradan bir flip-flop'tan
 flip-flop'a yolun analiziyle aynı kuralla belirleniyor — yalnızca
 aradaki kombinasyonel mantık çok daha büyük.
 
 Hocanın sözlü olarak eklediği overclocking uyarısı da doğrudan bu
-formüle dayanıyor: donanım 750 ps gerektirirken saat 600 ps'ye
-zorlanırsa, işlem bitmeden kenar gelir ve yazmaçlara anlamsız
-(garbage) veri yazılır. Bölüm 52.3'ün diliyle: **setup slack negatife
+formüle dayanıyor: donanım 750 ps gerektirirken
+saat 600 ps'ye zorlanırsa, yolu bundan uzun olan buyruklarda (`lw`, `sw`) işlem bitmeden kenar gelir ve yazmaca ya da belleğe yanlış veri yazılabilir.
+Bölüm 52.3'ün diliyle: **setup slack negatife
 düşer.**
 
 ### Asenkron okuma, senkron yazma
@@ -334,15 +378,17 @@ düşer.**
 Hocanın bu bölümde hatırlattığı bir kural, yukarıdaki bütün hesabın
 sessiz varsayımı:
 
-> Bellek ve yazmaç dosyası **okumaları** saat sinyalini beklemeden,
-> anında (asenkron, kombinasyonel olarak) gerçekleşir.
+> Bellek ve yazmaç dosyası **okumaları** saat kenarını beklemeden,
+> belirli bir kombinasyonel gecikmeyle (asenkron olarak) gerçekleşir.
 > **Yazmalar** ise yalnızca saat sinyalinin yükselen kenarında
 > (senkron) yapılır.
 
-Bu yüzden hesapta `Mem_Read` ve `RF_Read` birer kombinasyonel gecikme
-olarak toplama giriyor, ama yazma işlemi hiç görünmüyor — yerine
-yalnızca `RF_Setup` var. Yazma, çevrimin sonundaki saat kenarında
-oluyor; hesaplanan şey verinin o kenardan önce hazır olup olmadığı.
+Bu, tek çevrimli ders modelinin varsayımıdır; gerçek bellekler (örneğin FPGA'lardaki blok RAM'lar) çoğunlukla senkron okunur.
+
+Bu varsayımla hesapta `Mem_Read` ve `RF_Read` birer kombinasyonel gecikme
+olarak toplama giriyor. Yazmaç dosyasına yazma, hesapta yalnızca `RF_Setup` olarak görünür.
+`sw` için veri belleğine yazma bu modelde `Mem_Write` = 200 ps
+terimiyle hesaba girer; bu, adres ve verinin yazmanın yapılacağı, çevrim sonundaki saat kenarından önce hazır olması için ayrılan süredir.
 
 Bölüm 50.2'deki flip-flop tanımının işlemci ölçeğindeki karşılığı bu:
 saat kenarında `D`'yi `Q`'ya kopyala, diğer bütün zamanlarda durumu
@@ -351,65 +397,25 @@ koru.
 ### Çıkış yolu
 
 Çözüm, hocanın dersi kapatırken duyurduğu yol: işlemi daha küçük
-parçalara bölmek. Bu iki farklı mimariye çıkıyor:
+parçalara bölmek. Bu, iki farklı mikromimariye çıkıyor:
 
 - **Çok çevrimli (multi-cycle)** — her buyruk kendi ihtiyacı kadar
-  çevrim kullanır. CPI 1'in üzerine çıkar ama periyot çok kısalır.
-  Bölüm 65.
+  çevrim kullanır. CPI 1'in üzerine çıkar, periyot ise kısalır; net kazanç bu ikisinin çarpımına bağlıdır.
+  Ayrıntısı Bölüm 65'te.
 - **Boru hatlı (pipelined)** — buyruklar aşamalara bölünür ve
-  aşamalar örtüşür. Hem kısa periyot hem CPI ≈ 1. Bölüm 66.
+  aşamalar örtüşür. Hem kısa periyot hem de ideal durumda CPI ≈ 1; ayrıntısı Bölüm 66'da.
 
-## 64.6 Videoya özgü notlar
+## 64.6 Derste sözlü olarak eklenenler
 
-**Bu şemalar gerçekten çipe dönüşüyor.** Hoca dersin sonlarına doğru,
-anlattığı bu blok diyagramların akademik bir tatbikat olmadığını
-vurguluyor: TEKNOFEST Çip Tasarım Yarışması'ndaki öğrenciler tam
-olarak bu şemaları alıp Verilog'a döküyor, sentezleyip gerçek
-işlemci hâline getiriyor.
+**Bu şemalar yalnızca ders örneği değil.** Hocanın aktardığına göre TEKNOFEST Çip Tasarım Yarışması'na katılan öğrenciler de benzer blok şemalardan yola çıkarak işlemcilerini Verilog ile tasarlıyor.
+Yarışmadan Bölüm 42.6 ve 57.7'de de söz ediliyor.
 
-Bu, Bölüm 42.6 ve 57.8'deki TEKNOFEST anlatımlarının tamamlayıcısı:
-orada yarışmanın varlığından söz ediliyordu, burada yarışmada fiilen
-yapılan işin bu ders olduğu söyleniyor.
+**RISC mimarilerinin ortak temeli.** Hocanın ikinci vurgusu:
+MIPS, ARM, PowerPC ve RISC-V **load/store** yaklaşımını paylaşır
+(Bölüm 57.4). Bu yüzden Bölüm 63'te kurulan veriyolunun temel öğeleri (yazmaç dosyası, ALU, veri belleği, immediate üretimi) bu mimarilerin basit, ders amaçlı gerçeklemelerinde benzer biçimde görülür; gerçek çekirdeklerin mikromimarisi çok daha karmaşıktır.
 
-**RISC mimarilerinin evrensel benzerliği.** Hocanın ikinci vurgusu:
-MIPS, ARM, PowerPC ve RISC-V'in hepsi **load/store mimarisi**
-kullanıyor (Bölüm 57.5). Bu yüzden ekranda gösterilen blok diyagram,
-ufak farklarla bütün bu işlemcilerin genel çekirdek şemasıdır.
+Yani bu bölümdeki temel öğeler yalnızca RISC-V'e özgü değil. Bölüm 57.5'teki
+RISC felsefesi maddeleri — temel buyruk kümesinde eşit uzunlukta
+buyruklar, sabit konumlu alanlar, ALU işlemlerinin bellek operandı almaması (operandlar yazmaçtan ya da immediate'ten gelir) — hepsi bu ortak temeli mümkün kılan kararlar.
 
-Yani bu bölümde öğrenilen şey RISC-V'e özgü değil. Bölüm 57.6'daki
-RISC felsefesi maddeleri — eşit uzunlukta buyruklar, sabit konumlu
-alanlar, yalnızca yazmaçlar üzerinde ALU işlemi — hepsi bu ortak
-şemayı mümkün kılan kararlar.
-
----
-
-**Bölüm 64 kaynak notu**
-
-- **64.1** — `lecture10.pdf` s.15 (görsel olarak okundu). Sinyal
-  tablosu slayttan birebir çevrilmiştir. İzin sinyali / mux seçimi
-  ayrımı bu kitabın eklemesidir.
-- **23.2-23.3** — s.17 (görsel olarak okundu). Her iki tablo da
-  slayttadır. **`I[6:0]` giriş satırlarının gerçek RISC-V
-  opcode'larıyla birebir uyuştuğu bu kitapta doğrulanmıştır.**
-  `X` (don't care) yorumu ve denetim biriminin kombinasyonel olduğu
-  tespiti, ayrıca Bölüm 65'te FSM'ye dönüşeceği öngörüsü bu kitabın
-  eklemesidir.
-- **64.4** — s.12. ALU işlem kodları ve `funct3`/`funct7`'ye bakma
-  gerekçesi slayttadır. `ALUOp` kodlaması s.17'deki tablodan
-  çıkarılmıştır. İki kademeli çözmenin giriş sayısı üzerinden
-  gerekçelendirilmesi bu kitaba aittir.
-- **64.5** — `lecture11.pdf` s.4-11. Dört buyruğun veriyolu adımları
-  ve gecikme formülleri slayttadır (s.4-9). Bileşen gecikme
-  değerleri ve `lw` için 750 ps / 1.33 GHz sonucu s.10'da, diğer üç
-  buyruğun periyotları s.11'de. **Dört toplamın hepsi bu kitapta
-  yeniden hesaplanmış ve slaytla karşılaştırılmıştır.** İsraf
-  tablosu, Bölüm 61.6 dağılımıyla ağırlıklı ortalama (642 ps, %14
-  israf) ve Bölüm 52.3 ile kurulan bağlantı bu kitabın eklemesidir.
-  Overclocking uyarısı ve asenkron okuma / senkron yazma kuralı
-  **hocanın sözlü anlatımından**.
-- **64.6** — Tamamen **videoya özgü, slaytlarda doğrulanamadı**.
-- **Not.** `lecture10.pdf` s.18-20, Patterson-Hennessy'nin
-  "datapath in operation" şekilleridir (örn. Şekil 4.24, load
-  buyruğu için etkin yollar renklendirilmiş). Bu şekiller yukarıdaki
-  anlatımı görselleştiriyor, yeni bilgi eklemiyor.
-- **Kod durumu:** Depoda kod **yok** (—).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 19. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture10.pdf ve lecture11.pdf ders notlarındandır. Depoda bu bölümün kodu yoktur.*
