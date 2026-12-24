@@ -1,8 +1,8 @@
 # Bölüm 67 — Boru Hattı Tehlikeleri (Hazards)
 
 Bölüm 66 boru hattının teorik CPI'sını 1 olarak verdi ve sonunda bir
-uyarı koydu: pratikte bu imkânsız. Bu bölüm neden imkânsız olduğunu
-ve ne kadar kurtarılabildiğini işliyor.
+uyarı koydu: pratikte bu değere genellikle ulaşılamaz. Bu bölüm bunun
+nedenini ve kaybın ne kadarının kurtarılabildiğini işliyor.
 
 Slaydın açılışı: *"Boru hattı ile ideal olan CPI'nın 1 olmasıdır. Fakat
 bazı boru hattı tehlikeleri yüzünden bu mümkün olmamaktadır."*
@@ -11,7 +11,7 @@ bazı boru hattı tehlikeleri yüzünden bu mümkün olmamaktadır."*
 
 ## 67.1 Üç tehlike türü
 
-Slayttaki tanımlar (Hennessy-Patterson'dan):
+Slayttaki tanımlar (Patterson ve Hennessy'nin *Computer Organization and Design* kitabından):
 
 **1) Structural Hazard (yapısal tehlike)** — Planlanan bir buyruk,
 donanım o buyruk kombinasyonunu desteklemediği için doğru saat
@@ -22,9 +22,9 @@ yürütülmesi için gereken veri henüz hazır olmadığı için doğru saat
 çevriminde yürütülemez.
 
 **3) Control Hazard (kontrol tehlikesi)** — Getirilen buyruk,
-ihtiyaç duyulan buyruk olmadığı için doğru buyruk doğru çevrimde
-yürütülemez; yani buyruk adresi akışı boru hattının beklediği gibi
-değildir.
+yürütülmesi gereken buyruk değildir; bu yüzden doğru buyruk doğru saat
+çevriminde yürütülemez. Yani buyruk adresi akışı boru hattının
+beklediği gibi değildir.
 
 Üçünün ortak yanı: **hepsi örtüşmenin (Bölüm 66.1) yan ürünü.** Tek
 çevrimli tasarımda hiçbiri yoktu, çünkü aynı anda tek buyruk vardı.
@@ -57,26 +57,27 @@ gidiliyor.
 
 **Çözüm ikili:**
 
-- **Yazmaç dosyası çift portlu olmalı** — aynı çevrimde yazma ve
-  okuma yapabilmeli. Yaygın uygulama, yazmanın çevrimin ilk yarısında,
+- **Yazmaç dosyası aynı çevrimde hem yazılıp hem okunabilmeli** — iki
+  okuma ve bir yazma portu bulunur; o çevrimde yazılan değerin
+  okunabilmesi için yaygın uygulama, yazmanın çevrimin ilk yarısında,
   okumanın ikinci yarısında yapılmasıdır.
-- **Bellek ayrılmalı** — Instruction Memory ve Data Memory fiziksel
-  olarak ayrı bloklar olmalı.
+- **Aynı çevrimde iki bellek erişimi sağlanmalı** — yaygın çözüm,
+  Instruction Memory ve Data Memory'nin ayrı bloklar olmasıdır.
 
-İkinci madde, hocanın sözlü olarak vurguladığı **Harvard mimarisi**
-kararıdır: buyruk ve veri bellekleri ayrı olmalı, ya da tek bellek
-çift portlu olmalı.
+Ayrı buyruk ve veri belleği, hocanın sözlü olarak vurguladığı
+**Harvard mimarisi** kararıdır; aynı tehlike çift portlu tek bir
+bellekle de giderilebilir.
 
-Ve burada Bölüm 65.2 ile bir çelişki ortaya çıkıyor. Orada çok
-çevrimli tasarımın en büyük kazancı, iki belleği tek belleğe
-indirmekti. Boru hattı o kazancı **geri veriyor**: örtüşme yüzünden
-iki bellek tekrar gerekli oluyor.
+Burada Bölüm 65.2'deki kazanç geri veriliyor. Orada çok çevrimli
+tasarım iki belleği tek belleğe indirmişti. Boru hattında ise örtüşme
+yüzünden iki bellek (ya da çift portlu bir bellek) tekrar gerekli
+oluyor.
 
 | | Bellek | Sebep |
 |---|--------|-------|
 | Tek çevrimli | 2 blok | Aynı çevrimde iki erişim |
 | Çok çevrimli | **1 blok** | Erişimler farklı çevrimlerde |
-| Boru hatlı | 2 blok | Örtüşme yüzünden yine aynı çevrimde |
+| Boru hatlı | 2 blok (ya da çift portlu 1 blok) | Örtüşme yüzünden yine aynı çevrimde |
 
 Boru hattının bedeli yalnızca aşama yazmaçları (Bölüm 66.5) değil;
 çok çevrimlinin alan kazancından da vazgeçmek.
@@ -96,7 +97,8 @@ and x4,  x19, x3
 or  x5,  x19, x3
 ```
 
-Dördü de `x19`'a bağımlı. Zamanlamaya bakalım:
+`add` buyruğu `x19`'u üretiyor; sonraki üç buyruk da ona bağımlı.
+Zamanlama şöyle:
 
 ```
 add x19,x0,x1   IF(1) DEC(2) EXE(3) MEM(4) WB(5)   ← x19 ancak 5'te yazılıyor
@@ -105,8 +107,9 @@ and x4,x19,x3               IF(3) DEC(4) ...       ← x19'u 4'te istiyor  (1 er
 or  x5,x19,x3                     IF(4) DEC(5) ... ← x19'u 5'te istiyor  (tam zamanında)
 ```
 
-`or` sorunsuz, çünkü 67.2'deki çift portlu yazmaç dosyası sayesinde
-WB(5) ve DEC(5) aynı çevrimde olabiliyor. Sorunlu olan `sub` ve `and`.
+`or` sorunsuz, çünkü yazmaç dosyası çevrimin ilk yarısında yazıp
+ikinci yarısında okuyor (67.2); WB(5) ve DEC(5) aynı çevrimde
+olabiliyor. Sorunlu olan `sub` ve `and`.
 
 ### En basit çözüm: bubble / stall
 
@@ -120,10 +123,15 @@ and x4,x19,x3                       IF  DEC  EXE  MEM  WB
 or  x5,x19,x3                            IF  DEC  EXE  MEM  WB
 ```
 
-Çalışıyor ama bedeli ağır. Hocanın sözlü ifadesiyle bu "kolaycılık",
-boru hattı yapmanın bütün esprisini çöpe atıyor.
+Çizim beklemeyi sadeleştirerek gösterir: `sub` aslında 2. çevrimde
+getirilir, bağımlılık Decode aşamasında fark edilir ve buyruk orada
+bekletilir; kayıp yine iki çevrimdir.
 
-Sayıyla: her bağımlılıkta iki bubble gerekiyorsa,
+Çalışıyor ama bedeli ağır. Hocanın sözlü ifadesiyle bu "kolaycılık",
+boru hattının kazancının önemli bir kısmını geri veriyor.
+
+Sayıyla: buyrukların belirli bir oranı, iki bubble gerektiren bir
+bağımlılık taşıyorsa,
 
 | Bağımlılık oranı | CPI |
 |------------------|-----|
@@ -146,8 +154,8 @@ oluyor, ama değer donanımda zaten var. Öyleyse beklemek yerine, ALU
 **geri iletmek** mümkün.
 
 ```
-add x19,x0,x1   IF  DEC  EXE ─┐  MEM  WB
-                              │ (forward)
+add x19,x0,x1   IF  DEC  EXE  MEM  WB
+                           └─┐ (forward)
 sub x2,x19,x3       IF  DEC  EXE  MEM  WB
 ```
 
@@ -160,16 +168,20 @@ and x4,x19,x3           IF  DEC  EXE  MEM  WB
 or  x5,x19,x3               IF  DEC  EXE  MEM  WB
 ```
 
-CPI tekrar 1'e dönüyor.
+`sub` değeri `add` MEM aşamasındayken, `and` ise `add` WB
+aşamasındayken iletilen yoldan alır. Bu örnekte CPI tekrar 1'e
+dönüyor.
 
 Bedeli donanım: ALU'nun her girişine bir **mux** eklenmesi ve o
 mux'ları yöneten bir **Forwarding Unit**. Bu birim, EXE aşamasındaki
 buyruğun kaynak yazmaçlarını (`rs1`, `rs2`) MEM ve WB aşamalarındaki
-buyrukların hedef yazmaçlarıyla (`rd`) sürekli karşılaştırıp eşleşme
-varsa mux'u çeviriyor.
+buyrukların hedef yazmaçlarıyla (`rd`) sürekli karşılaştırıyor;
+eşleşme varsa, öndeki buyruk yazmaca yazıyorsa (`RegWrite`) ve hedef
+`x0` değilse mux'u çeviriyor. Hem MEM hem WB eşleşirse daha yeni olan
+MEM değeri seçiliyor.
 
 Hocanın değerlendirmesi: donanımsal karmaşıklık yaratmasına rağmen
-başarımı kurtaran en değerli tasarım hilesi.
+forwarding, başarım açısından çok değerli bir tasarım hilesi.
 
 ### Forwarding'in yetmediği yer: load-use hazard
 
@@ -183,22 +195,24 @@ sub x2,  x19, x3
 
 Fark kritik. `add`'in sonucu EXE'de (3. çevrim) hazırdı. Ama `lw`'nin
 verisi **bellekten geliyor** ve ancak MEM aşamasının sonunda
-(4. çevrim) hazır oluyor. `sub` ise onu EXE'de (3. çevrim) istiyor.
+(4. çevrim) hazır oluyor. `sub` ise onu EXE aşamasının başında, yani
+aynı 4. çevrimin başında istiyor; veri ancak o çevrimin sonunda hazır
+olduğu için bir çevrim geç kalıyor.
 
 ```
-lw  x19,0(x1)   IF(1) DEC(2) EXE(3) MEM(4) ← veri burada hazır
-sub x2,x19,x3         IF(2) DEC(3) EXE(4)  ← veriyi burada istiyor
+lw  x19,0(x1)   IF(1) DEC(2) EXE(3) MEM(4) ← veri 4. çevrimin sonunda hazır
+sub x2,x19,x3         IF(2) DEC(3) EXE(4)  ← veriyi 4. çevrimin başında istiyor
 ```
 
 Hocanın ifadesiyle: zaman makinesi olmadan mümkün değil. Veriyi
 geçmişe göndermek gerekirdi.
 
-Bu duruma **load-use hazard** denir ve tek çözümü **bir çevrim
-stall**:
+Bu duruma **load-use hazard** denir ve buyruk sırası değişmediği
+sürece donanımdaki çözümü **bir çevrim stall**:
 
 ```
-lw  x19,0(x1)   IF  DEC  EXE  MEM ─┐ WB
-                                   │ (forward)
+lw  x19,0(x1)   IF  DEC  EXE  MEM  WB
+                                └─┐ (forward)
 sub x2,x19,x3       IF  DEC  ···  EXE  MEM  WB
                              bubble
 ```
@@ -206,8 +220,8 @@ sub x2,x19,x3       IF  DEC  ···  EXE  MEM  WB
 Bir çevrim beklendikten sonra forwarding devreye girebiliyor.
 
 Yani forwarding veri tehlikelerinin çoğunu çözüyor ama **hepsini
-değil.** Load buyruğundan hemen sonra gelen bağımlı buyruk her zaman
-bir çevrim kaybettiriyor.
+değil.** Bu beş aşamalı düzende, yüklenen değeri hemen sonraki buyruk
+EXE aşamasında kullanıyorsa bir çevrim kaybedilir.
 
 ### Derleyicinin katkısı
 
@@ -237,11 +251,14 @@ add x5, x1, x4
 sw  x5, 16(x31)
 ```
 
-Her iki bağımlılık da bir buyruk uzaklaştı ve stall gereksiz hâle
-geldi. Program aynı işi yapıyor, yalnızca sıra değişti.
+Her iki load-use çiftinin arasına da en az bir buyruk girdi ve stall
+gereksiz hâle geldi. Program aynı işi yapıyor, yalnızca sıra değişti;
+taşınan `lw`'nin okuduğu adres (`8(x31)`) ile önüne geçtiği `sw`'nin
+yazdığı adres (`12(x31)`) farklı olduğu için taşıma sonucu
+değiştirmiyor.
 
 Bu, kitabın birkaç yerinde geçen fikrin en net örneği: **derleyici
-mikromimariyi bilirse daha iyi kod üretir.** Bölüm 57.8'de hocanın
+mikromimariyi bilirse daha iyi kod üretir.** Bölüm 57.7'de hocanın
 "yazılımcı neden donanım bilsin" argümanı, Bölüm 63.2'deki
 derleyici/mikromimari sorumluluk paylaşımı ve burası aynı şeyi
 söylüyor. Bölüm 47.7'deki denklemde derleyici buyruk sayısını
@@ -259,12 +276,15 @@ beq x1, x0, 40
 or  x7, x8, x9      ← beq atlarsa bu buyruk çalışmamalıydı
 ```
 
-Sorun zamanlamada: `beq`'in sonucu EXE aşamasında (3. çevrim) belli
-oluyor. Ama IF aşaması durmuyor — 2. ve 3. çevrimde zaten iki buyruk
-çekilmiş oluyor.
+Sorun zamanlamada: `beq`'in getirildiği çevrim 1 sayılırsa, sonucu
+EXE aşamasında (3. çevrim) belli oluyor. Ama IF aşaması durmuyor —
+2. ve 3. çevrimde zaten iki buyruk çekilmiş oluyor.
 
 En basit çözüm yine **bubble**: `beq`'in sonucu belli olana kadar
-beklemek. Bedeli her dallanmada iki çevrim.
+beklemek. Bedeli her dallanmada iki çevrim. Slayttaki çizim tek bubble
+gösterir; orada doğru buyruk, `beq`'in EXE çevrimiyle aynı çevrimde
+getirilir. Karar EXE'nin sonunda belli olup sonraki çevrimde
+kullanılırsa kayıp iki çevrimdir; aşağıdaki hesaplar bunu temel alır.
 
 Bölüm 61.6'ya göre dallanma buyrukları tamsayı programlarının
 **%34'ünü** oluşturuyor. Her dallanmada iki çevrim kaybedilirse:
@@ -273,7 +293,8 @@ Bölüm 61.6'ya göre dallanma buyrukları tamsayı programlarının
 CPI = 1 + 0.34 × 2 = 1.68
 ```
 
-Kabul edilemez.
+Bu durumda Bölüm 66.2'deki 4.00× hızlanma tavanı yaklaşık 2.38×'e
+düşer.
 
 ### Tahmin etmek
 
@@ -287,11 +308,18 @@ Slaydın çözümü: **beklemek yerine tahmin etmek.**
 > buyruk için yapılan işlemler iptal edilir. Doğru buyruk fetch edilip
 > işleme devam edilir.
 
-Yani ceza yalnızca **yanlış tahminde** ödeniyor:
+Boşaltılan, yalnızca `beq`'ten sonra yanlış yoldan getirilen
+buyruklardır (bu bölümün hesabında iki buyruk); `beq` ve ondan önceki
+buyruklar yoluna devam eder.
+
+Tahmin edilen hedef adresin buyruk getirme aşamasında hazır olduğu
+varsayılırsa ceza yalnızca **yanlış tahminde** ödenir:
 
 ```
 CPI = 1 + (dallanma oranı) × (yanılma oranı) × 2
 ```
+
+Yanılma oranı = 1 − tahmin isabeti; 2 = yanlış tahmin cezası (çevrim).
 
 Tahmin isabetinin ne kadar belirleyici olduğu buradan görünüyor:
 
@@ -299,66 +327,77 @@ Tahmin isabetinin ne kadar belirleyici olduğu buradan görünüyor:
 |----------------|----------------|-----|
 | %34 | %0 (hep yanlış) | 1.68 |
 | %34 | %50 | 1.34 |
-| %34 | %90 | **42.07** |
+| %34 | %90 | 1.07 |
 | %34 | %95 | 1.03 |
 
-Bu tablo, dallanma tahmininin neden bu kadar araştırılan bir konu
-olduğunu açıklıyor. Slaydın kendi ifadesi de aynı yönde: *"Branch
+İsabet %50'den %95'e çıktığında CPI 1.34'ten 1.03'e iniyor; yanlış
+tahmin cezası büyüdükçe bu fark da büyür. Slaydın ifadesi: *"Branch
 tahmin algoritmaları işlemci başarımında çok önemli bir rol
 oynamaktadır. Bu konuda çok detaylı araştırmalar yapılmıştır ve
 yapılmaya devam etmektedir."*
 
-Bu, Bölüm 65.1'de çok çevrimli tasarımın 2. adımında gördüğümüz
+Bu, Bölüm 65.3'te çok çevrimli tasarımın 2. adımında görülen
 spekülatif hesabın çok daha agresif hâli: orada dallanma hedefi
-"ihtimale karşı" hesaplanıyordu, burada tahmin edilip **üzerine iş
-yapılıyor.**
+"ihtimale karşı" hesaplanıyordu, burada dallanmanın sonucu tahmin
+edilip **üzerine iş yapılıyor.**
 
 ### Statik ve dinamik tahmin
 
 Slayt iki yöntem tanıtıyor.
 
-**Statik tahmin.** Dallanma baştan "taken" ya da "not taken" kabul
-edilir ve hep öyle davranılır. Slaydın notu: genel olarak
+**Statik tahmin.** Dallanma baştan "taken" (dallanma gerçekleşir, hedef
+adrese atlanır; kısaca T) ya da "not taken" (gerçekleşmez, sıradaki
+buyrukla devam edilir; kısaca NT) kabul edilir ve hep öyle davranılır. Slaydın notu: genel olarak
 **not taken** almak daha isabetli olur — *"bir for döngüsünü
 düşünün."*
 
-> Bu parantez ilk bakışta ters görünebilir, çünkü bir döngü çoğu
-> turda geri atlar. Ama Bölüm 59.4'teki döngü kalıbına bakalım:
-> derleyici koşulu ters çevirip döngü **çıkışını** dallanmaya
-> koyuyor (`bge s0, t0, done`). O dallanma her turda "not taken"
-> olur, yalnızca son turda "taken". N turluk bir döngüde isabet
-> oranı `(N−1)/N`.
+> Slaydın bu notu ilk bakışta ters görünebilir, çünkü bir döngü çoğu
+> turda geri atlar. Sonuç, Bölüm 59.4'teki gibi çıkış koşulu döngü
+> başında sınanan kalıp için geçerlidir; koşul döngü sonunda
+> sınanırsa geriye dallanma çoğu turda alınır ve "taken" tahmini daha
+> isabetli olur. Yaygın statik kural, geriye dallanmayı taken, ileriye
+> dallanmayı not taken saymaktır. Bölüm 59.4'teki döngü kalıbında
+> koşul ters çevrilip döngü **çıkışı** dallanmaya konuyor (başta
+> `bge s0, t0, done`, sonda koşulsuz `j for`). O dallanma N turun her
+> birinde "not taken" olur, yalnızca döngüden çıkarken bir kez
+> "taken". Gövdesi N kez çalışan bir döngüde dallanma N+1 kez
+> yürütülür; isabet oranı `N/(N+1)`.
 
-**Dinamik tahmin.** Yapılan tahminlerin başarı oranı bir bellekte
-tutulur ve geçmiş isabetlere göre sonraki tahmin değişir. Slaydın
+**Dinamik tahmin.** Dallanmaların geçmiş sonuçları (taken / not taken)
+küçük bir bellekte tutulur ve sonraki tahmin bu geçmişe göre yapılır. Slaydın
 sorduğu soru: son üç dallanma "taken" tahmin edilip hatalı çıktıysa,
 dördüncüyü yine taken mı alırsınız?
 
-Slaytta bunun bir örneği veriliyor: **2 bitlik geçmiş tutan bir
-dallanma tahmin durum makinesi.** Dört durum:
+Slaytta bunun bir örneği veriliyor: **2 bitlik bir
+dallanma tahmin durum makinesi.** İki bit son iki sonucu değil,
+geçmişi özetleyen dört durumdan birini kodlar:
 
 ```
-   ┌──────────────┐  not taken   ┌──────────────┐
-   │ Predict taken│─────────────►│ Predict taken│
-   │   (güçlü)    │◄─────────────│   (zayıf)    │
-   └──────────────┘    taken     └──────────────┘
-         ▲ taken                        │ not taken
-         └─(kendine)                    ▼        ▲ taken
-   ┌──────────────┐  not taken   ┌──────────────┐
-   │Predict not tk│◄─────────────│Predict not tk│
-   │   (güçlü)    │─────────────►│   (zayıf)    │
-   └──────────────┘    taken     └──────────────┘
-         │ not taken (kendine)
-         └─
+          not taken             not taken              not taken
+Güçlü T  ──────────►  Zayıf T  ──────────►  Zayıf NT  ──────────►  Güçlü NT
+         ◄──────────           ◄──────────            ◄──────────
+            taken                 taken                  taken
 ```
 
-İki bit kullanmanın mantığı: tahminin değişmesi için **iki ardışık
-yanılma** gerekiyor. Tek bitlik bir tahminci, bir döngünün her son
-turunda yanılıp yön değiştirir ve bir sonraki döngünün ilk turunda
-tekrar yanılır — iki bit bu çift hatayı önlüyor.
+Güçlü T "taken" sonucunda, Güçlü NT "not taken" sonucunda kendinde
+kalır.
 
-Bu, Bölüm 51.3'te kurduğumuz Moore makinesinin gerçek dünyadaki en
-yaygın uygulamalarından biri.
+| Durum | Tahmin | Sonuç taken ise | Sonuç not taken ise |
+|-------|--------|-----------------|---------------------|
+| Güçlü T | taken | Güçlü T | Zayıf T |
+| Zayıf T | taken | Güçlü T | Zayıf NT |
+| Zayıf NT | not taken | Zayıf T | Güçlü NT |
+| Güçlü NT | not taken | Zayıf NT | Güçlü NT |
+
+İki bit kullanmanın mantığı: güçlü bir durumdayken tahminin yön
+değiştirmesi için **iki ardışık yanılma** gerekiyor; zayıf durumda tek
+yanılma yeter. Tek bitlik bir tahminci, tekrar tekrar çalıştırılan
+bir döngünün son turunda yanılıp yön değiştirir ve aynı döngüye
+yeniden girildiğinde ilk turda tekrar yanılır — iki bit, döngünün her
+çalıştırılışındaki iki hatayı bire indiriyor.
+
+Bu, Bölüm 51.3'te kurulan Moore makinesinin işlemci tasarımındaki bir
+uygulamasıdır.
 
 ## 67.5 Boru hatlı veriyolunda gözden kaçan bir ayrıntı
 
@@ -370,11 +409,11 @@ data) girişine geri gönderiyor. Ama bir sorun var: **hangi yazmaca
 yazılacağı bilgisi nerede?**
 
 Hedef yazmaç adresi (`rd`, buyruğun `[11:7]` bitleri) Decode
-aşamasında okunuyor. Ama Writeback dört çevrim sonra gerçekleşiyor ve
+aşamasında okunuyor. Ama Writeback üç çevrim sonra gerçekleşiyor ve
 o sırada Decode aşamasında **bambaşka bir buyruk** var. `rd` alanı
 çoktan kaybolmuş.
 
-Çözüm, ikinci şemada mavi renkle işaretlenmiş: `rd` adresinin de
+Çözüm, slaytlardaki ikinci şemanın gösterdiği gibi, `rd` adresinin de
 aşama yazmaçları boyunca taşınması.
 
 ```
@@ -386,67 +425,51 @@ yolculuk ediyor ve Writeback'te doğru adres elde hazır oluyor.
 
 Bu ayrıntı, Bölüm 66.5'te söylenen "aşama yazmaçlarının maliyeti"
 konusunu somutlaştırıyor: boru hattı yazmaçları yalnızca veriyi
-değil, **kontrol bilgisini de** taşımak zorunda. Aynı şey bütün
-kontrol sinyalleri için de geçerli — `RegWrite`, `MemWrite`,
-`MemtoReg` gibi sinyaller Decode'da üretiliyor ama MEM ve WB
-aşamalarında kullanılıyor, dolayısıyla onlar da boru hattı boyunca
-taşınıyor.
+değil, **hedef yazmaç adresini de** taşımak zorunda. Aynı şey
+kontrol sinyalleri için de geçerli — ana kontrol biriminin buyruktan
+çözdüğü sinyaller Decode'da üretiliyor ve kullanılacakları aşamaya
+kadar taşınıyor; örneğin `MemWrite` MEM aşamasına, `RegWrite` ve
+`MemtoReg` ise WB aşamasına kadar gidiyor.
 
 ## 67.6 Toplam tablo: boru hattı gerçekte ne kazandırıyor?
 
 Bölüm 66.2'deki ideal hızlanma 4.00×'ti. Tehlikeler bunu ne kadar
 aşağı çekiyor?
 
-Bölüm 61.6'daki buyruk dağılımıyla kaba bir tahmin — dallanma %34,
-load %21, load'ların yarısında load-use hazard varsayımıyla:
+Bölüm 61.6'daki dallanma payıyla (%34) kaba bir tahmin; load'ların
+bütün buyrukların %21'i olduğu (veri transferlerinin toplam payı
+%35'tir) ve load'ların yarısında load-use hazard görüldüğü
+varsayılıyor:
 
-| Dallanma tahmin isabeti | Yaklaşık CPI | Gerçekleşen hızlanma |
-|-------------------------|--------------|---------------------|
+```
+CPI = 1 + 0.34 × (yanılma oranı) × 2 + 0.21 × 0.5 × 1
+hızlanma = 4.00 / CPI
+```
+
+| Dallanma tahmin isabeti | Yaklaşık CPI | Tahmini hızlanma |
+|-------------------------|--------------|------------------|
 | %50 | 1.45 | 2.77× |
 | %90 | 1.17 | 3.41× |
 | %95 | 1.14 | 3.51× |
 
-İdeal 4.00× ile gerçek arasındaki fark, tehlikelerin bedeli.
+İdeal 4.00× ile bu tahmin arasındaki fark, tehlikelerin bedeli.
+Hızlanma, yuvarlanmamış CPI ile hesaplanmıştır.
 
 > Bu hesap **bu kitabın tahminidir**; slaytlar bu birleştirmeyi
-> yapmıyor. Varsayımlar (load'ların yarısında load-use, forwarding'in
-> diğer bütün veri tehlikelerini çözdüğü, yanlış tahmin cezasının iki
-> çevrim olduğu) kabaca gerçekçi ama örnek niteliğindedir.
+> yapmıyor. Varsayımlar (load'ların bütün buyrukların %21'i olduğu,
+> load'ların yarısında load-use, forwarding'in diğer bütün veri
+> tehlikelerini çözdüğü, tahmin edilen hedef adresin buyruk getirme
+> aşamasında hazır olduğu, yanlış tahmin cezasının iki çevrim olduğu)
+> yalnızca örnek niteliğindedir, ölçüme dayanmaz; bellek gecikmeleri
+> gibi başka kayıp kaynakları hesaba katılmamıştır.
 
-Yine de mesaj net ve dersin geri kalanına bağlanıyor: boru hattı
-tasarımının başarımı, **dallanma tahmininin isabetine** çok duyarlı.
+Yine de mesaj net: boru hattı tasarımının başarımı, **dallanma
+tahmininin isabetine** çok duyarlı.
+
 Yöntem ve Kaynaklar bölümünde görüldüğü gibi superscalar ve out-of-order execution
-konuları dönem içinde syllabus'tan düşmüştü; o konuların tamamı bu
-tablodaki CPI'yı 1'in altına indirme çabasıdır.
+konuları dönem içinde syllabus'tan düşmüştü. Superscalar tasarım
+çevrim başına birden çok buyruk başlatarak CPI'yı 1'in altına
+indirmeyi, out-of-order execution ise tehlikelerden doğan beklemeleri
+azaltmayı amaçlar.
 
----
-
-**Bölüm 67 kaynak notu**
-
-- **67.1** — `lecture12.pdf` s.10. Üç tehlike tanımı slaytta İngilizce
-  olarak Hennessy-Patterson'dan alıntıdır; buradaki çeviri bu kitaba
-  aittir.
-- **67.2** — s.11. İki gereklilik slayttadır. Harvard mimarisi
-  vurgusu **hocanın sözlü anlatımından**. Bölüm 65.2 ile çelişki
-  tablosu bu kitabın eklemesidir.
-- **67.3** — s.12-19. Dört buyrukluk örnek, bubble/stall,
-  forwarding, load-use hazard ve derleyicinin yeniden sıralaması
-  slayttadır. Çevrim çevrim zamanlama analizi (`sub` 2 erken, `and`
-  1 erken, `or` tam zamanında) ve CPI tabloları bu kitapta
-  hesaplanmıştır. "Stall kolaycılığı" ve "forwarding en değerli
-  hile" değerlendirmeleri **hocanın sözlü anlatımından**.
-- **67.4** — s.20-23 (s.23 görsel olarak okundu). Tanım, bubble
-  çözümü, tahmin mantığı, flush açıklaması, statik/dinamik ayrımı ve
-  2 bitlik durum makinesi slayttadır. CPI tablosu ve "not taken
-  neden daha isabetli" açıklaması (Bölüm 59.4'teki döngü kalıbıyla)
-  bu kitabın eklemesidir.
-- **67.5** — s.28-29 (görsel olarak okundu). Şemalar Harris &
-  Harris'in boru hatlı veriyoludur; ikinci şemada `RdD → RdE → RdM →
-  RdW` yolu mavi renkle vurgulanmıştır. Kontrol sinyallerinin de
-  taşınması gerektiği yorumu bu kitabın eklemesidir.
-- **67.6** — **Tamamen bu kitabın tahminidir**; varsayımları metinde
-  belirtilmiştir.
-- **Not.** s.24-27 (`PIPELINED DATAPATH`, `PIPELINED CONTROL`,
-  `FORWARDING UNIT`, `HAZARD DETECTION UNIT`) yalnızca şekillerden
-  oluşuyor ve yukarıdaki anlatımı görselleştiriyor.
-- **Kod durumu:** Depoda kod **yok** (—).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 23. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture12.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*
