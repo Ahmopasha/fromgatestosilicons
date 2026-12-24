@@ -197,7 +197,7 @@ yazılımda sık kullanılır.
 gönderme (TX) hattı olan MIO 48 pinine, oradan ZedBoard üzerindeki
 USB-UART köprüsüne, oradan da bilgisayardaki seri terminale gidiyor;
 MIO 49 alma (RX) hattıdır. Depodaki Ders 14 ve 15'in C
-dosyalarındaki açıklamalara göre UART hızı 115200 baud'dur; terminal de
+dosyalarındaki açıklamalara göre UART hızı 115.200 baud'dur; terminal de
 aynı hıza ayarlanmalıdır.
 
 Bu dersin kodu serinin deposunda

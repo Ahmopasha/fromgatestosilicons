@@ -35,7 +35,7 @@ Kaynak materyalde saptanan ve bu kısımda düzeltmesi verilen hatalar:
 | `week8/procedure.asm` | Başlık yorumu programın 5'ten 10'a kadar sayıları topladığını söylüyor (45); kod 5'i on kez toplayıp 50 veriyor | 61.4 |
 | `week8/procedure.asm` | `s0` ilk değer verilmeden kullanılıyor; yerine sabit sıfır olan `x0` yazılmalıydı (yukarıdaki 50 sonucu `s0`'ın başlangıçta 0 olmasına bağlıdır) | 61.4 |
 | `lecture01` s.43, `lecture06` s.6 | "Double Precision : 32-bit" — 64 olmalı | 43.5 |
-| `lecture06` s.18 | Quad precision bias 16363 — 16383 olmalı | 56.2 |
+| `lecture06` s.18 | Quad precision bias 16.363 — 16.383 olmalı | 56.2 |
 | `lecture08` s.12 | `slri` — `srli` olmalı (depoda düzeltilmiş) | 59.5 |
 | `lecture04` s.12 (Mealy) | Durum diyagramı ile kod uyuşmuyor | 51.3 |
 | `lecture13` s.16 | Bellek erişim dizisinin son iki erişiminde hit/miss etiketleri yer değiştirmiş | 70.3 |
@@ -94,7 +94,7 @@ Belleğin kısıtı da mikromimariye yansıdı: bellek yavaş olduğu için önb
 
 Yazılımın düzeni de donanımın davranışını değiştirdi.
 Programlar çoğunlukla yerellik (locality) gösterdiği için önbellek işe yaradı (Bölüm 69.1).
-Programcının döngüleri hangi sırayla yazdığı, aynı hesabın süresini kat kat değiştirebiliyor: Bölüm 69.2'de MIT 6.172 dersinden aktarılan ölçümde fark 6.5 kattır.
+Programcının döngüleri hangi sırayla yazdığı, aynı hesabın süresini kat kat değiştirebiliyor: Bölüm 69.2'de MIT 6.172 dersinden aktarılan ölçümde fark 6,5 kattır.
 Bölüm 67.3'teki örnekte buyruk sırasını değiştirmek boru hattı bekleme sayısını sıfıra indirdi.
 
 Kitabın başlığı da bu kısmın vardığı sonuç da Bölüm 42.2'deki katman yığınına dayanır.

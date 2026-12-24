@@ -57,24 +57,24 @@ aşağıya) okunur. İşlem basamak sınırında durdurulduğunda kesirli kısı
 kuvvetleriyle ağırlıklandırılır.
 
 ```
-0.6875 (10) = ? (2)
+0,6875 (10) = ? (2)
 
-0.6875 × 2 = 1.375  → bit: 1
-0.375  × 2 = 0.75   → bit: 0
-0.75   × 2 = 1.5    → bit: 1
-0.5    × 2 = 1.0    → bit: 1   (kesir 0'a ulaştı, işlem bitti)
+0,6875 × 2 = 1,375  → bit: 1
+0,375  × 2 = 0,75   → bit: 0
+0,75   × 2 = 1,5    → bit: 1
+0,5    × 2 = 1,0    → bit: 1   (kesir 0'a ulaştı, işlem bitti)
 
-0.6875 (10) = 0.1011 (2)   — dört ikilik kesir basamağında, tam olarak (hassasiyet kaybı olmadan) dönüştü
+0,6875 (10) = 0,1011 (2)   — dört ikilik kesir basamağında, tam olarak (hassasiyet kaybı olmadan) dönüştü
 
-Doğrulama: 0.1011 (2) = 1*2^-1 + 0*2^-2 + 1*2^-3 + 1*2^-4
-                      = 0.5 + 0 + 0.125 + 0.0625 = 0.6875 ✓
+Doğrulama: 0,1011 (2) = 1*2^-1 + 0*2^-2 + 1*2^-3 + 1*2^-4
+                      = 0,5 + 0 + 0,125 + 0,0625 = 0,6875 ✓
 
-1.2'deki sonuçla birlikte: 25.6875 (10) = 11001.1011 (2)
+1.2'deki sonuçla birlikte: 25,6875 (10) = 11001,1011 (2)
 ```
 
-Her sayı bu kadar şanslı değil. `0.513 (10)`'u 8'lik tabana çevirmeye
-çalışırsak (`0.406517... (8)` şeklinde) kesir asla tam olarak 0'a ulaşmıyor.
-`0.513 = 513/1000` kesri en sade biçimindedir (513 ne 2'ye ne 5'e bölünür);
+Her sayı bu kadar şanslı değil. `0,513 (10)`'u 8'lik tabana çevirmeye
+çalışırsak (`0,406517... (8)` şeklinde) kesir asla tam olarak 0'a ulaşmıyor.
+`0,513 = 513/1000` kesri en sade biçimindedir (513 ne 2'ye ne 5'e bölünür);
 paydadaki 5 çarpanı 8'in hiçbir kuvvetini bölmediği için açılım hiçbir zaman
 sonlanmaz; basamaklar bir noktadan sonra tekrar ederek sürer. 8 = 2³
 olduğundan aynı sayının 2'lik tabandaki açılımı da sonlanmaz.
@@ -98,20 +98,20 @@ temsil aralığı ile hassasiyet arasında farklı ödünleşimler yaparlar.
 basamak sayısı sınırlı olduğunda taşan ya da düşen basamakların etkisi aşağıda
 ele alınıyor.)
 
-Bunu en açık gösteren, 1.3'te elde ettiğimiz `0.1011 (2)`'yi tekrar tekrar
+Bunu en açık gösteren, 1.3'te elde ettiğimiz `0,1011 (2)`'yi tekrar tekrar
 2 ile çarpma örneği — her çarpımda basamaklar sabit kalıp taban noktası
 bir konum sağa kayıyor,
 yani dizi sanki sola kayıyormuş gibi davranıyor:
 
 ```
-0.1011 × 2 = 1.011
- 1.011 × 2 = 10.11
- 10.11 × 2 = 101.1
- 101.1 × 2 = 1011.
+0,1011 × 2 = 1,011
+ 1,011 × 2 = 10,11
+ 10,11 × 2 = 101,1
+ 101,1 × 2 = 1011,
 ```
 
-Dört kez 2 ile çarpmak, 2⁴ = 16 ile çarpmaktır: `0.1011 (2)` = 0.6875 (10)
-ve 0.6875 × 16 = 11 (10) = `1011 (2)`; yani dört konum sola kaydırma 16 ile
+Dört kez 2 ile çarpmak, 2⁴ = 16 ile çarpmaktır: `0,1011 (2)` = 0,6875 (10)
+ve 0,6875 × 16 = 11 (10) = `1011 (2)`; yani dört konum sola kaydırma 16 ile
 çarpmaya denktir.
 Verilog'da bu ilişki ileride `<<` (sola kaydırma) ve `>>` (sağa kaydırma)
 operatörleriyle karşımıza çıkacak. İşaretsiz bir x için, sonuç ayrılan bit

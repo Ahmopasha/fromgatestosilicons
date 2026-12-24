@@ -2,7 +2,7 @@
 
 Bölüm 49.7'de ripple-carry toplayıcı kurulmuş, 49.6'da da onun neden
 yavaş olduğu hesaplanmıştı: 32 bitlik bir zincirde taşıma 32 tam
-toplayıcıdan sırayla geçiyor ve el hesabıyla kritik yol 26.3 ns
+toplayıcıdan sırayla geçiyor ve el hesabıyla kritik yol 26,3 ns
 çıkıyordu (kaba üst sınır 48 ns). Bu bölüm o sorunu çözüyor.
 
 ## 53.1 Çıkarma: ayrı devre yok
@@ -175,19 +175,19 @@ düşüktür.
 
 | Ölçüt | `ripple_carry_adder` | `cla32` | Oran |
 |-------|---------------------|---------|------|
-| Slice LUT | 32 | 61 | 1.91× |
-| Slice | 16 | 20 | 1.25× |
-| Net | 211 | 254 | 1.20× |
-| Leaf Cell | 146 | 189 | 1.29× |
-| Mantık katmanı (Levels) | 18 | **7** | 0.39× |
-| Logic delay | 8.998 ns | 4.662 ns | 0.52× |
-| Net delay | 19.047 ns | 10.232 ns | 0.54× |
-| **Kritik yol** | **28.045 ns** | **14.894 ns** | **0.53×** |
+| Slice LUT | 32 | 61 | 1,91× |
+| Slice | 16 | 20 | 1,25× |
+| Net | 211 | 254 | 1,20× |
+| Leaf Cell | 146 | 189 | 1,29× |
+| Mantık katmanı (Levels) | 18 | **7** | 0,39× |
+| Logic delay | 8,998 ns | 4,662 ns | 0,52× |
+| Net delay | 19,047 ns | 10,232 ns | 0,54× |
+| **Kritik yol** | **28,045 ns** | **14,894 ns** | **0,53×** |
 
-Özet: **bu raporda CLA'nın pinden pine yolu 1.88 kat hızlı; karşılığında RCA'nın 1.91 katı LUT kullanıyor.**
+Özet: **bu raporda CLA'nın pinden pine yolu 1,88 kat hızlı; karşılığında RCA'nın 1,91 katı LUT kullanıyor.**
 Ders kitaplarındaki alan/hız takasının rapor değerleriyle görünmüş hâli.
 
-Frekans karşılığı: RCA ile 35.7 MHz, CLA ile 67.1 MHz. Bunlar yalnızca kombinasyonel yol gecikmesinin 1/T karşılığı olan kaba göstergelerdir; yazmaçlar arası gerçek bir yolda clk-to-Q ve setup süreleri eklenir, pin tamponları ise yer almaz.
+Frekans karşılığı: RCA ile 35,7 MHz, CLA ile 67,1 MHz. Bunlar yalnızca kombinasyonel yol gecikmesinin 1/T karşılığı olan kaba göstergelerdir; yazmaçlar arası gerçek bir yolda clk-to-Q ve setup süreleri eklenir, pin tamponları ise yer almaz.
 
 Bu tabloda dikkat çeken iki ayrıntı var.
 
@@ -197,10 +197,10 @@ ve rapor bu azalmayı gösteriyor.
 Bu sayılar 53.2'deki 32 ve yaklaşık dokuz kademeyle birebir örtüşmez: Vivado'nun Levels değeri yol üzerindeki hücreleri (LUT'lar ve giriş/çıkış tamponları) sayar ve tek bir LUT birden çok kapı kademesinin mantığını içine alabilir.
 
 **İkincisi, gecikmenin çoğu mantıktan değil, bağlantılardan geliyor.**
-RCA'da toplam 28 ns'nin 19 ns'si (%68), CLA'da 14.9 ns'nin 10.2 ns'si
+RCA'da toplam 28 ns'nin 19 ns'si (%68), CLA'da 14,9 ns'nin 10,2 ns'si
 (%69) *net delay*, yani sinyalin FPGA içindeki bağlantılarda
 geçirdiği süre. Bölüm 49.6'daki el hesabında "bağlantı gecikmesi
-0.1 ns" diye küçük bir sabit konmuştu; bu tasarımın raporunda bu terim
+0,1 ns" diye küçük bir sabit konmuştu; bu tasarımın raporunda bu terim
 mantık gecikmesinin iki katı çıkıyor. Bu payın bir kısmı pin
 yönlendirmesinden gelir.
 
@@ -209,11 +209,11 @@ uyarı:
 
 | | Değer |
 |---|---|
-| Bölüm 49.6 el hesabı, kaba üst sınır (0.3/0.5/0.1 ns varsayımı) | 32 × 1.5 = 48.0 ns |
-| Vivado zamanlama raporu (Artix-7), RCA | 28.045 ns |
+| Bölüm 49.6 el hesabı, kaba üst sınır (0,3/0,5/0,1 ns varsayımı) | 32 × 1,5 = 48,0 ns |
+| Vivado zamanlama raporu (Artix-7), RCA | 28,045 ns |
 
 Kaba üst sınır rapor değerinin yaklaşık %70 üzerinde, 49.6'daki kritik
-yol hesabı (26.3 ns) ise biraz altında. Sayılar aynı büyüklük mertebesindedir ama aynı şeyi ölçmez: el hesabında giriş/çıkış tamponları ve pin yönlendirmesi yoktur.
+yol hesabı (26,3 ns) ise biraz altında. Sayılar aynı büyüklük mertebesindedir ama aynı şeyi ölçmez: el hesabında giriş/çıkış tamponları ve pin yönlendirmesi yoktur.
 **Ders:** el hesabı büyüklük mertebesi verir, sayı vermez; sayı için
 yerleştirme ve yönlendirme (implementation) sonrası zamanlama raporu gerekir.
 
@@ -223,23 +223,23 @@ Ders 10'da hoca bu karşılaştırmaya Verilog'un `+` operatörüyle yazılmış
 
 | Gerçeklenme | Slice LUT | Kritik yol | 1/T |
 |-------------|-----------|-----------|-------|
-| Ripple-carry | **32** (en az) | 28.045 ns (en yavaş) | 35.7 MHz |
-| Carry-lookahead | 61 | 14.894 ns | 67.1 MHz |
-| `+` operatörü (videoda gösterilen, doğrulanamayan; eşdeğerliği belirsiz) | 81 | 14.6 ns | 68.5 MHz |
+| Ripple-carry | **32** (en az) | 28,045 ns (en yavaş) | 35,7 MHz |
+| Carry-lookahead | 61 | 14,894 ns | 67,1 MHz |
+| `+` operatörü (videoda gösterilen, doğrulanamayan; eşdeğerliği belirsiz) | 81 | 14,6 ns | 68,5 MHz |
 
 İlk iki satır yalnızca toplayıcı modüllere aittir. Üçüncü satırda yalın
 bir toplayıcının mı, yoksa `add_sub`'ın çıkarmayı da içeren
 `ADD_SUB_OPERATOR` gövdesinin mi sentezlendiği bilinmiyor; ikincisiyse
 devreler eşdeğer değildir.
-Bu yüzden üçüncü satırın ne LUT sayısı ne de gecikmesi ilk iki satırla doğrudan karşılaştırılabilir; 14.6 ns ile 14.894 ns arasındaki yaklaşık %2'lik fark, tamponları ve pin yönlendirmesini de içeren bu yollarda tek başına bir üstünlük göstermez.
+Bu yüzden üçüncü satırın ne LUT sayısı ne de gecikmesi ilk iki satırla doğrudan karşılaştırılabilir; 14,6 ns ile 14,894 ns arasındaki yaklaşık %2'lik fark, tamponları ve pin yönlendirmesini de içeren bu yollarda tek başına bir üstünlük göstermez.
 
-Videoda gösterilen 14.6 ns değeri, CLA'nın 14.894 ns'lik rapor değerine yakındır; devrelerin eşdeğerliği bilinmediği için bundan denklik ya da üstünlük sonucu çıkarılamaz.
+Videoda gösterilen 14,6 ns değeri, CLA'nın 14,894 ns'lik rapor değerine yakındır; devrelerin eşdeğerliği bilinmediği için bundan denklik ya da üstünlük sonucu çıkarılamaz.
 Hoca, sözlü yorumunda bu üç sonuç arasında CLA'yı gecikme/alan dengesi açısından en makul seçenek olarak değerlendiriyor.
 FPGA'da yaygın uygulama ise `+` yazıp taşıma zincirinin çıkarımını araca
 bırakmaktır.
 
 **Peki tek satırlık `+`, elle kurulmuş CLA'ya yakın bir gecikmeyi nasıl verebilir?**
-Hocanın sözlü açıklamasına göre yanıt donanım katmanındadır (14.6 ns'nin nedeni olarak doğrulanmamıştır).
+Hocanın sözlü açıklamasına göre yanıt donanım katmanındadır (14,6 ns'nin nedeni olarak doğrulanmamıştır).
 Artix-7'nin de içinde olduğu Xilinx 7 serisi FPGA'larda, LUT'ların hemen bitişiğinde **CARRY4** adı verilen özel, donanımsal hızlı taşıma blokları bulunur (başka ailelerde benzer blokların adı farklıdır).
 Bunlar genel amaçlı mantık
 değil, tam da toplama işlemi için tasarlanmış sabit devrelerdir.

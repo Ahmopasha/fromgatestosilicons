@@ -54,9 +54,9 @@ Bu, kodda görünmeyen türden bir tasarım kararı. İlk bakışta beş durumda
 constant c_timerlim : integer := c_clkfreq/c_debtime;
 ```
 
-`c_debtime` adı "debounce süresi" gibi okunuyor ama **bölen**. Varsayılan 1000 ile: 100.000.000 / 1000 = 100.000 tik. 10 ns periyotla bu 1 ms eder.
+`c_debtime` adı "debounce süresi" gibi okunuyor ama **bölen**. Varsayılan 1.000 ile: 100.000.000 / 1.000 = 100.000 tik. 10 ns periyotla bu 1 ms eder.
 
-Yani `c_debtime = 1000` "1000 milisaniye" değil, "saniyenin binde biri" demek. Değer **büyütüldükçe bekleme süresi kısalır.** Bölme tamsayı bölmesidir; `c_clkfreq/c_debtime` en az 1 olmalıdır. İsim tersini çağrıştırıyor; yeni yazılan kodda `c_debounce_divisor` gibi bir ad daha açıklayıcı olur.
+Yani `c_debtime = 1000` "1.000 milisaniye" değil, "saniyenin binde biri" demek. Değer **büyütüldükçe bekleme süresi kısalır.** Bölme tamsayı bölmesidir; `c_clkfreq/c_debtime` en az 1 olmalıdır. İsim tersini çağrıştırıyor; yeni yazılan kodda `c_debounce_divisor` gibi bir ad daha açıklayıcı olur.
 
 ### İki process, iki yön
 
@@ -129,9 +129,9 @@ ghdl -r --std=08 -fsynopsys tb_debounce --wave=w.ghw
 gtkwave w.ghw
 ```
 
-Koda göre beklenen: simülasyon yaklaşık 9750 µs'de "SIM DONE" iletisiyle sonlanır. Testbench simülasyonu `severity failure` düzeyinde bir `assert` ile bilerek durdurur; GHDL'nin bunu bir assertion hatası olarak bildirmesi ve sıfırdan farklı çıkış koduyla dönmesi beklenir. Bu, testin başarısız olduğu anlamına gelmez: ileti yalnızca uyaran dizisinin sonuna gelindiğini bildirir, işlevsel kontrol dalga biçimi üzerinden yapılır. Dalga dosyası büyük olabilir; testbench saati 10 ns periyotla çalıştığı için 9750 µs boyunca yaklaşık bir milyon (975.000) saat çevrimi kaydedilir. GTKWave'de `signal_i`, `signal_o` ve `state` sinyalleri yan yana incelenir. Görülmesi gereken şey: `signal_i` sıçrarken `signal_o`'nun kıpırdamaması.
+Koda göre beklenen: simülasyon yaklaşık 9.750 µs'de "SIM DONE" iletisiyle sonlanır. Testbench simülasyonu `severity failure` düzeyinde bir `assert` ile bilerek durdurur; GHDL'nin bunu bir assertion hatası olarak bildirmesi ve sıfırdan farklı çıkış koduyla dönmesi beklenir. Bu, testin başarısız olduğu anlamına gelmez: ileti yalnızca uyaran dizisinin sonuna gelindiğini bildirir, işlevsel kontrol dalga biçimi üzerinden yapılır. Dalga dosyası büyük olabilir; testbench saati 10 ns periyotla çalıştığı için 9.750 µs boyunca yaklaşık bir milyon (975.000) saat çevrimi kaydedilir. GTKWave'de `signal_i`, `signal_o` ve `state` sinyalleri yan yana incelenir. Görülmesi gereken şey: `signal_i` sıçrarken `signal_o`'nun kıpırdamaması.
 
-**Alıştırma:** `tb_debounce.vhd`'deki generic'ler (`c_clkfreq`, `c_debtime`, `c_initval`) generic map ile DUT'a geçer. `c_clkfreq` 100_000 yapılırken testbench'teki saat periyodu da 10 ns'den 10 µs'ye çıkarılır; `c_timerlim` 100 tike iner, ama 100 tik 10 µs periyotla yine 1 ms ettiği için 1 ms'lik pencere korunur ve aynı 9750 µs yaklaşık 975 çevrime iner. Yalnızca `c_clkfreq` değiştirilip saat periyodu bırakılırsa bekleme 1 µs'ye iner, 50–200 µs'lik gürültü darbeleri de kabul edilir ve test anlamını yitirir. Ölçeklemeden sonra testbench'teki uyaran süreleri ayrıca kontrol edilmelidir: gürültü darbeleri yeni saat periyodundan (10 µs) uzun olmalı, kabul edilmesi beklenen kararlı seviyeler de 1 ms'lik sayaç süresi ile FSM'nin birkaç çevrimlik tepki gecikmesinin toplamından uzun sürmelidir; bu gecikme 10 µs'lik periyotla onlarca mikrosaniyeye çıkar. Koda göre beklenen kazanım, kaydedilen çevrim sayısının yaklaşık 975.000'den 975'e inmesidir.
+**Alıştırma:** `tb_debounce.vhd`'deki generic'ler (`c_clkfreq`, `c_debtime`, `c_initval`) generic map ile DUT'a geçer. `c_clkfreq` 100_000 yapılırken testbench'teki saat periyodu da 10 ns'den 10 µs'ye çıkarılır; `c_timerlim` 100 tike iner, ama 100 tik 10 µs periyotla yine 1 ms ettiği için 1 ms'lik pencere korunur ve aynı 9.750 µs yaklaşık 975 çevrime iner. Yalnızca `c_clkfreq` değiştirilip saat periyodu bırakılırsa bekleme 1 µs'ye iner, 50–200 µs'lik gürültü darbeleri de kabul edilir ve test anlamını yitirir. Ölçeklemeden sonra testbench'teki uyaran süreleri ayrıca kontrol edilmelidir: gürültü darbeleri yeni saat periyodundan (10 µs) uzun olmalı, kabul edilmesi beklenen kararlı seviyeler de 1 ms'lik sayaç süresi ile FSM'nin birkaç çevrimlik tepki gecikmesinin toplamından uzun sürmelidir; bu gecikme 10 µs'lik periyotla onlarca mikrosaniyeye çıkar. Koda göre beklenen kazanım, kaydedilen çevrim sayısının yaklaşık 975.000'den 975'e inmesidir.
 
 ---
 

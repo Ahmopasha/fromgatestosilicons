@@ -21,7 +21,7 @@ kapasiteli (kişisel bilgisayarlarda tipik olarak 8–128 GB). Ama bu
 kadar büyük bir bellekten veri getirmek, işlemci saat hızına göre
 **10-100 kat daha yavaş** kalabiliyor. Slayttaki grafik farkın yıllar
 içinde nasıl açıldığını gösteriyor: 1980 düzeyi 1 alındığında işlemci
-başarımı 2005'te yaklaşık 10 000'e ulaşıyor, bellek erişim
+başarımı 2005'te yaklaşık 10.000'e ulaşıyor, bellek erişim
 gecikmesindeki iyileşme ise 2010'da hâlâ 10 katın altında kalıyor.
 Grafik iki birimin mutlak hız oranını değil, her birinin 1980'deki
 kendi düzeyine göre artışını gösterir; bu yüzden yukarıdaki 10-100 kat
@@ -30,10 +30,10 @@ yetmiyor ve ondan çok daha yavaş olan sabit diskten veri getirmek
 gerekiyor.
 
 Hocanın sözlü olarak verdiği sayı bunu somutlaştırıyor: 2 GHz'lik bir
-işlemcinin periyodu 0.5 ns; DRAM'dan bir veri getirmek 50 ns sürüyor.
+işlemcinin periyodu 0,5 ns; DRAM'dan bir veri getirmek 50 ns sürüyor.
 
 ```
-50 ns / 0.5 ns = 100 saat çevrimi
+50 ns / 0,5 ns = 100 saat çevrimi
 ```
 
 Yani önbellek (cache; sık kullanılan verinin kopyasını tutan küçük ve
@@ -42,11 +42,11 @@ boş bekleyecekti.** Bölüm 47.7'deki denklemin diliyle: belleğe erişen
 tek bir buyruk 1 yerine yaklaşık 101 çevrim sürer; yalnızca veri
 erişimleri sayılırsa (Bölüm 61.6'daki tabloya göre tamsayı
 programlarında yürütülen buyrukların yaklaşık **%35'i**) ortalama CPI
-1 + 0.35 × 100 = 36 olur; buyruk getirme de DRAM'dan yapılırsa
+1 + 0,35 × 100 = 36 olur; buyruk getirme de DRAM'dan yapılırsa
 1 + 100 + 35 = 136'ya çıkar.
 
 Her üç buyruktan yaklaşık biri yüz çevrim beklerse boru hattının
-sağladığı kazancın (Bölüm 66.2'deki 4.00×) büyük bölümü bellek
+sağladığı kazancın (Bölüm 66.2'deki 4,00×) büyük bölümü bellek
 beklemelerinin gölgesinde kalır.
 
 **Çözüm → bellek hiyerarşisi.**
@@ -77,21 +77,21 @@ büyüklük farkıdır:
 
 | Teknoloji | Fiyat / GB | Erişim süresi | Bant genişliği |
 |-----------|-----------|---------------|----------------|
-| SRAM | $100 | 0.2–3 ns | 100+ GB/s |
+| SRAM | $100 | 0,2–3 ns | 100+ GB/s |
 | DRAM | $3 | 10–50 ns | 30 GB/s |
-| SSD | $0.10 | 20 000 ns | 0.05–3 GB/s |
-| HDD | $0.03 | 5 000 000 ns | 0.001–0.1 GB/s |
+| SSD | $0,10 | 20.000 ns | 0,05–3 GB/s |
+| HDD | $0,03 | 5.000.000 ns | 0,001–0,1 GB/s |
 
 Bu tablodan çıkan oranlar, hiyerarşiye neden ihtiyaç duyulduğunu
 gösteriyor. Gecikme oranlarında aralıkların orta değerleri
-(SRAM ~1.6 ns, DRAM ~30 ns) kullanılmıştır.
+(SRAM ~1,6 ns, DRAM ~30 ns) kullanılmıştır.
 
 | Karşılaştırma | Fiyat oranı (ilki kaç kat pahalı) | Gecikme oranı (ikincisi kaç kat yavaş) |
 |---------------|-------------|---------------|
 | SRAM / DRAM | 33× | ~19× |
 | DRAM / SSD | 30× | ~670× |
-| SSD / HDD | 3.3× | 250× |
-| **SRAM / HDD** | **3 333×** | **~3 000 000×** |
+| SSD / HDD | 3,3× | 250× |
+| **SRAM / HDD** | **3.333×** | **~3.000.000×** |
 
 En üst ile en alt katman arasında fiyatta üç bin kat, gecikmede üç
 milyon kat fark var. Tablodaki teknolojilerin hiçbiri hem ucuz hem
@@ -101,14 +101,14 @@ hızlı değil; hiyerarşi bu ödünleşimin mühendislik cevabı.
 
 | Teknoloji | Erişim | Erişim süresinin çevrim karşılığı |
 |-----------|--------|------------------|
-| SRAM | ~1.6 ns | ~3 |
+| SRAM | ~1,6 ns | ~3 |
 | DRAM | ~30 ns | ~60 |
-| SSD | 20 000 ns | 40 000 |
-| HDD | 5 000 000 ns | 10 000 000 |
+| SSD | 20.000 ns | 40.000 |
+| HDD | 5.000.000 ns | 10.000.000 |
 
 68.1'deki 100 çevrim, DRAM aralığının üst ucu olan 50 ns ile
 hesaplanmıştı; bu tabloda orta değer olan 30 ns kullanılmıştır. SRAM
-aralığının alt ucundaki küçük ve hızlı bellekler (0.5 ns ve altı) tek
+aralığının alt ucundaki küçük ve hızlı bellekler (0,5 ns ve altı) tek
 çevrime sığar; baştaki 1 çevrim varsayımı, veri böyle bir önbellekte
 bulunduğunda geçerli olabilir.
 
@@ -180,7 +180,7 @@ USB bellekler ve SSD'ler flash teknolojisiyle üretilir. SRAM ve
 DRAM'dan farklı olarak flash, manyetik disk gibi, besleme kesildiğinde
 de içeriğini korur. Flash tabanlı SSD'ler, kişisel bilgisayarlarda
 manyetik sabit disklerin yerini büyük ölçüde almış durumda; yüksek
-kapasiteli ve ucuz depolamada sabit diskler hâlâ kullanılıyor. Slaytta SSD'lerin farklı biçimleri (2.5 inç SATA ve
+kapasiteli ve ucuz depolamada sabit diskler hâlâ kullanılıyor. Slaytta SSD'lerin farklı biçimleri (2,5 inç SATA ve
 U.2, M.2, PCIe kart) gösteriliyor.
 
 ### Magnetic Disk

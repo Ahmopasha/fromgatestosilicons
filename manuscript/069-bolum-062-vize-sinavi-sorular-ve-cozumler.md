@@ -19,7 +19,7 @@ Boşluk doldurma; beş şık. Konu Bölüm 43 ve 44.
 | 3'lük tabanda hangi rakamlar kullanılır? | 0, 1, 2 | Bölüm 43.2 kuralı: N tabanının rakam kümesi {0…N−1} |
 | `101000111010101011110001`₂ → 8'lik | `50725361` | `101 000 111 010 101 011 110 001` |
 | Aynı sayı → 16'lık | `A3AAF1` | `1010 0011 1010 1010 1111 0001` |
-| `135.13`₆ → 10'luk | `59.25` | Açılım aşağıda |
+| `135,13`₆ → 10'luk | `59,25` | Açılım aşağıda |
 | `1100101011` (2'ye tümleyen) → 10'luk | `−213` | Açılım aşağıda |
 
 İkinci ve üçüncü şık, Bölüm 43.2'deki gruplama kuralının doğrudan
@@ -37,11 +37,11 @@ uygulaması ve çözüm anahtarı da o biçimde açıyor:
 = −512 + 256 + 32 + 8 + 2 + 1 = −213
 ```
 
-Dördüncü şıkkın, `135.13`₆ sayısının açılımı:
+Dördüncü şıkkın, `135,13`₆ sayısının açılımı:
 
 ```
 1·6² + 3·6¹ + 5·6⁰ + 1·6⁻¹ + 3·6⁻²
-= 36 + 18 + 5 + 1/6 + 3/36 = 59.25
+= 36 + 18 + 5 + 1/6 + 3/36 = 59,25
 ```
 
 ## 62.2 Soru 2 — C'den assembly'ye (20 puan)
@@ -182,8 +182,8 @@ sınıflarına ayrılmış:
 
 | İşlemci | Frekans | CPI(A) | CPI(B) | CPI(C) | CPI(D) |
 |---------|---------|--------|--------|--------|--------|
-| P1 | 2.5 GHz | 1 | 2 | 3 | 3 |
-| P2 | 3.0 GHz | 2 | 2 | 2 | 2 |
+| P1 | 2,5 GHz | 1 | 2 | 3 | 3 |
+| P2 | 3,0 GHz | 2 | 2 | 2 | 2 |
 
 Bir milyon buyrukluk programın dağılımı: %10 A, %20 B, %50 C, %20 D.
 
@@ -193,24 +193,24 @@ dayandığı için önce b şıkkı çözülüyor.
 **b) Ortalama CPI:**
 
 ```
-CPI(P1) = 0.1·1 + 0.2·2 + 0.5·3 + 0.2·3 = 0.1 + 0.4 + 1.5 + 0.6 = 2.6
-CPI(P2) = 0.1·2 + 0.2·2 + 0.5·2 + 0.2·2 = 0.2 + 0.4 + 1.0 + 0.4 = 2.0
+CPI(P1) = 0,1·1 + 0,2·2 + 0,5·3 + 0,2·3 = 0,1 + 0,4 + 1,5 + 0,6 = 2,6
+CPI(P2) = 0,1·2 + 0,2·2 + 0,5·2 + 0,2·2 = 0,2 + 0,4 + 1,0 + 0,4 = 2,0
 ```
 
 **a) Hangisi daha hızlı, ne kadar?**
 
 ```
-T(P1) = (10⁶ × 2.6) / (2.5×10⁹) = 1.04 ms
-T(P2) = (10⁶ × 2.0) / (3.0×10⁹) = 0.667 ms
+T(P1) = (10⁶ × 2,6) / (2,5×10⁹) = 1,04 ms
+T(P2) = (10⁶ × 2,0) / (3,0×10⁹) = 0,667 ms
 
-T(P1)/T(P2) = 1.56  →  P2, P1'den 1.56 kat hızlı
+T(P1)/T(P2) = 1,56  →  P2, P1'den 1,56 kat hızlı
 ```
 
 **c) Toplam çevrim sayısı:**
 
 ```
-P1: 10⁶ × 2.6 = 2.6 milyon çevrim
-P2: 10⁶ × 2.0 = 2.0 milyon çevrim
+P1: 10⁶ × 2,6 = 2,6 milyon çevrim
+P2: 10⁶ × 2,0 = 2,0 milyon çevrim
 ```
 
 Bu soru Bölüm 47.6 ve 47.8'deki örneklerle aynı kalıpta ama sonuç
@@ -222,10 +222,10 @@ mesaj net: tek bir çarpana bakarak karar verilemez.
 > Çözüm anahtarında bir dizgi hatası ve erken kesilmiş bir ara değer
 > var. Birincisi, CPI formülünün hem P1 hem P2 satırında ikinci terim
 > `0.2+2` yazılmış, `0.2*2` olmalıydı; aritmetik sonuç (0.4) doğru
-> olduğu için toplam etkilenmiyor. İkincisi, `T(P2)` değeri `0.66 ms`
-> diye kesilmiş ve anahtar `1.04/0.66 = 1.56` (%56 daha hızlı) yazmış.
-> Bu işlem aslında `1.5758` verir; kesilmemiş `0.6667 ms` alınırsa oran
-> **1.56** olur, yani anahtarın sonucu doğru, yazdığı ara değer kesiktir.
+> olduğu için toplam etkilenmiyor. İkincisi, `T(P2)` değeri `0,66 ms`
+> diye kesilmiş ve anahtar `1,04/0,66 = 1,56` (%56 daha hızlı) yazmış.
+> Bu işlem aslında `1,5758` verir; kesilmemiş `0,6667 ms` alınırsa oran
+> **1,56** olur, yani anahtarın sonucu doğru, yazdığı ara değer kesiktir.
 
 ## 62.5 Soru 5 — Üç sayının en büyüğü (30 puan)
 

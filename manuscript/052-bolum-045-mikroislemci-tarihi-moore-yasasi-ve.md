@@ -42,7 +42,7 @@ Transistör sayısı artarken saat hızı da uzun süre arttı.
 1971-2008 arası Intel işlemcilerinin (4004, 8008, 8080, 8086, 80286,
 Intel386, Intel486, Pentium, Pentium Pro/II/III, Pentium 4,
 Pentium M, Core 2 Duo) **saat hızı** 1971'de 1 MHz'in altından başlayıp
-2000'lerin başında 3000 MHz'in üzerine çıktı — sonra **düzleşti**.
+2000'lerin başında 3.000 MHz'in üzerine çıktı — sonra **düzleşti**.
 Düzleşmeden önceki artış, logaritmik dikey eksende yaklaşık bir doğru
 boyunca yükselir; bu, üstel artış anlamına gelir. Düzleşen, transistör sayısı değil saat
 hızıdır; transistör sayısı bu dönemde artmayı sürdürdü ve ek
@@ -58,18 +58,18 @@ hızını ve güç tüketimini yan yana verir:
 
 | İşlemci | Yıl | Saat (MHz) | Güç (W) |
 |---------|-----|-----------|---------|
-| 80286 | 1982 | 12.5 | 3.3 |
-| 80386 | 1985 | 16 | 4.1 |
-| 80486 | 1989 | 25 | 4.9 |
-| Pentium | 1993 | 66 | 10.1 |
-| Pentium Pro | 1997 | 200 | 29.1 |
-| Pentium 4 Willamette | 2001 | 2000 | 75.3 |
-| **Pentium 4 Prescott** | **2004** | **3600** | **103** |
-| Core 2 Kentsfield | 2007 | 2667 | 95 |
-| Core i5 Clarkdale | 2010 | 3300 | 87 |
-| Core i5 Haswell | 2013 | 3500 | 84 |
-| Core i5 Skylake | 2016 | 3500 | 91 |
-| Core i5 Coffee Lake | 2018 | 3600 | 95 |
+| 80286 | 1982 | 12,5 | 3,3 |
+| 80386 | 1985 | 16 | 4,1 |
+| 80486 | 1989 | 25 | 4,9 |
+| Pentium | 1993 | 66 | 10,1 |
+| Pentium Pro | 1997 | 200 | 29,1 |
+| Pentium 4 Willamette | 2001 | 2.000 | 75,3 |
+| **Pentium 4 Prescott** | **2004** | **3.600** | **103** |
+| Core 2 Kentsfield | 2007 | 2.667 | 95 |
+| Core i5 Clarkdale | 2010 | 3.300 | 87 |
+| Core i5 Haswell | 2013 | 3.500 | 84 |
+| Core i5 Skylake | 2016 | 3.500 | 91 |
+| Core i5 Coffee Lake | 2018 | 3.600 | 95 |
 
 *Değerler ders notundaki grafikten alınmıştır ve seçilmiş 12 Intel
 modelini temsil eder; aynı grafik Patterson ve Hennessy'nin Computer
@@ -80,8 +80,8 @@ Tablodan üç sonuç çıkar:
 
 - **1982 → 2004 (22 yıl):** saat hızı 288 kat, güç 31 kat arttı.
 - **2004 → 2018 (14 yıl):** tablodaki örneklerde 2004 ile 2018
-  satırlarının saat hızı aynıdır (3600 MHz); aradaki satırlar bu değerin
-  altındadır. 2007 örneğinde saat hızı 2667 MHz'e **düştü**. Başka
+  satırlarının saat hızı aynıdır (3.600 MHz); aradaki satırlar bu değerin
+  altındadır. 2007 örneğinde saat hızı 2.667 MHz'e **düştü**. Başka
   modellerde 4 GHz ve üzerine çıkılmıştır, ama 1982-2004 arasındaki üstel
   tırmanış sürmemiştir.
 - Tabloda 2004'teki 103 W'lık tepeden sonraki örneklerin gücü 84-95 W
@@ -95,7 +95,7 @@ sürdürülemedi**; bu, endüstrinin çok çekirdekli (multi-core) mimarilere
 yönelmesinin başlıca nedenlerinden biri oldu.
 
 Tablodaki 2007 satırı bu geçişi yansıtan bir örnektir: Core 2 Kentsfield,
-2667 MHz ile tablodaki bir önceki örnekten daha düşük saat frekansında
+2.667 MHz ile tablodaki bir önceki örnekten daha düşük saat frekansında
 çalışır. Düşük frekans düşük başarım demek değildir: yeni mikromimari
 çevrim başına daha çok iş yapar ve işlemcide dört çekirdek vardır.
 (Yaygın bir yanılgıya düşmemek gerekir: "Core 2" adındaki 2 çekirdek

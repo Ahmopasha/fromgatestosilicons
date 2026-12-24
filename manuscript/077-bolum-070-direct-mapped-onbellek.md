@@ -133,49 +133,49 @@ erişimdir.
 ## 70.4 Önbellek gerçekte kaç bit?
 
 Slaytlar iki boyutlandırma hesabı yapıyor. Adımları aşağıdadır. Bu
-bölümde kB ve kb, bellek boyutlarında yaygın olan 1024 tabanıyla
+bölümde kB ve kb, bellek boyutlarında yaygın olan 1.024 tabanıyla
 kullanılır; IEC gösterimiyle KiB ve Kibit'tir.
 
-### Örnek 1: 1024 blok, blok = 1 word, 32-bit adres
+### Örnek 1: 1.024 blok, blok = 1 word, 32-bit adres
 
 ```
-Satır sayısı = 1024              → index  = 10 bit
+Satır sayısı = 1.024             → index  = 10 bit
 Blok = 1 word = 4 bayt           → offset =  2 bit
 Tag = 32 − 10 − 2                          = 20 bit
 
-Data   : 1024 × 32 = 32 768 bit (= 4 kB)
-Tag    : 1024 × 20 = 20 480 bit
-Valid  : 1024 ×  1 =  1 024 bit
+Data   : 1.024 × 32 = 32.768 bit (= 4 kB)
+Tag    : 1.024 × 20 = 20.480 bit
+Valid  : 1.024 ×  1 =  1.024 bit
 ─────────────────────────────────
-Toplam :             54 272 bit = 53 kb = 6.625 kB
+Toplam :               54.272 bit = 53 kb = 6,625 kB
 ```
 
-**"4 kB önbellek" diye anılan yapı, bu örnekte silikonda 6.625 kB yer kaplıyor.**
-Veri dışı bitler toplamın **%39.6'sı**; veri boyutuna göre ek yük
-**%65.6**.
+**"4 kB önbellek" diye anılan yapı, bu örnekte silikonda 6,625 kB yer kaplıyor.**
+Veri dışı bitler toplamın **%39,6'sı**; veri boyutuna göre ek yük
+**%65,6**.
 
 ### Örnek 2: 16 kB veri, blok = 4 word, 64-bit adres
 
 ```
 Blok = 4 word = 16 bayt
-Satır sayısı = 16 kB / 16 bayt = (16 × 1024) / 16 = 1024  → index  = 10 bit
-                                                          → offset =  4 bit
-Tag = 64 − 10 − 4                                                  = 50 bit
+Satır sayısı = 16 kB / 16 bayt = (16 × 1.024) / 16 = 1.024  → index  = 10 bit
+                                                            → offset =  4 bit
+Tag = 64 − 10 − 4                                                    = 50 bit
 
-Data   : 1024 × 128 = 131 072 bit (= 16 kB)
-Tag    : 1024 ×  50 =  51 200 bit
-Valid  : 1024 ×   1 =   1 024 bit
+Data   : 1.024 × 128 = 131.072 bit (= 16 kB)
+Tag    : 1.024 ×  50 =  51.200 bit
+Valid  : 1.024 ×   1 =   1.024 bit
 ──────────────────────────────────
-Toplam :              183 296 bit = 179 kb = 22.375 kB
+Toplam :                183.296 bit = 179 kb = 22,375 kB
 ```
 
-**"16 kB önbellek" silikonda 22.375 kB.** Veri dışı bitler toplamın
-%28.5'i; veri boyutuna göre ek yük %39.8.
+**"16 kB önbellek" silikonda 22,375 kB.** Veri dışı bitler toplamın
+%28,5'i; veri boyutuna göre ek yük %39,8.
 
 Hocanın sözlü vurgusu tam bu noktada: bir işlemcinin "16 kB
 önbelleği var" denildiğinde bu yalnızca **data** kısmıdır. Bu örnekteki
 düzenlemede (64 bit adres, 4 word'lük blok) 16 kB veri sunabilmek için
-yaklaşık 22.4 kB SRAM gerekir; kesin değer adres genişliğine, blok
+yaklaşık 22,4 kB SRAM gerekir; kesin değer adres genişliğine, blok
 boyutuna ve ek durum bitlerine bağlıdır.
 
 Ve bu SRAM, Bölüm 68.3'te karşılaştırılan teknolojiler içinde bit
@@ -189,8 +189,8 @@ yaklaşık değerle GB başına **100 dolar**.
 | Blok boyutu | 1 word | **4 word** |
 | Adres genişliği | 32 bit | 64 bit |
 | Tag genişliği | 20 bit | 50 bit |
-| Veri dışı bitlerin toplam içindeki payı | %39.6 | **%28.5** |
-| Veriye göre ek yük | %65.6 | %39.8 |
+| Veri dışı bitlerin toplam içindeki payı | %39,6 | **%28,5** |
+| Veriye göre ek yük | %65,6 | %39,8 |
 
 İkinci örnekte tag daha uzun (64-bit adres yüzünden) ama veri dışı
 bitlerin payı da veriye göre ek yük de **daha düşük**. Sebebi blok boyutu: bir tag artık 32 bit değil

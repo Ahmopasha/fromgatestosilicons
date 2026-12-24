@@ -111,12 +111,12 @@ Hocanın uyarısı: matrisler önbelleğe sığmayacak kadar büyük olduğunda
 aynı hesap, yalnızca döngü sırası yüzünden **kat kat** yavaş
 çalışabilir. Ölçülmüş bir örnek MIT'nin 6.172 kodlu başarım mühendisliği
 (Performance Engineering of Software Systems) dersinden (Güz 2018, Ders 1):
-4096×4096'lık iki matrisin çarpımı, derleyici eniyilemesi olmadan i-j-k
-sırasıyla yaklaşık 1156 saniye, i-k-j sırasıyla yaklaşık 178 saniye
-sürüyor: 6.5 kat fark. Aynı kaynakta verilen, Cachegrind önbellek
+4.096×4.096'lık iki matrisin çarpımı, derleyici eniyilemesi olmadan i-j-k
+sırasıyla yaklaşık 1.156 saniye, i-k-j sırasıyla yaklaşık 178 saniye
+sürüyor: 6,5 kat fark. Aynı kaynakta verilen, Cachegrind önbellek
 benzetimiyle elde edilmiş değerlere göre son seviye önbelleğin
 (işlemciye en uzak önbellek; seviyeler 69.3'te anlatılıyor) cache miss
-oranı %7.7'den %1.0'a iniyor. Bu oran yalnızca `B` erişimlerine değil,
+oranı %7,7'den %1,0'a iniyor. Bu oran yalnızca `B` erişimlerine değil,
 programın bellek erişimlerinin geneline aittir. Farkın büyüklüğü matris
 boyutuna, önbellek yapısına ve derleyiciye bağlıdır.
 

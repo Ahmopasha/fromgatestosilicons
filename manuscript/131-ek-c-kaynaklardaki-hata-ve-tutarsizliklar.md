@@ -35,7 +35,7 @@ sütunda gösterilir.
 | K4 (III) | `week8/procedure.asm` | Başlık yorumu "birinci argümandan ikinciye kadar sayıların toplamı" diyor; `a0` = 5, `a1` = 10 için bu 45 eder, kodun sonucu 50 | Yorum kodun yaptığı işi (`a0` × `a1`) anlatmalı ya da döngü 61.4'teki gibi değiştirilmeli | Bölüm 61.4 |
 | K5 (III) | `week8/procedure.asm` | Sayaç ve toplam, ilklenmemiş `s0` kullanılarak sıfırlanmak isteniyor; `s0` 0 değilse sonuç yanlış çıkar | `s0` yerine `x0` kullanılmalı | Bölüm 61.4 |
 | K6 (III) | `lecture01` s.43, `lecture06` s.6 | Çift duyarlık (double precision) 32 bit yazılmış | 64 bit | Bölüm 43.5 |
-| K7 (III) | `lecture06` s.18 | Quad precision bias 16363 yazılmış | 16383 | Bölüm 56.2 |
+| K7 (III) | `lecture06` s.18 | Quad precision bias 16.363 yazılmış | 16.383 | Bölüm 56.2 |
 | K8 (III) | `lecture04` s.12 ve `week4/fsm_mealy.v` | S0 → S1 geçişinde durum diyagramı Y = 0, kod `y_o <= 1` diyor | Ders hangisinin doğru olduğunu söylemiyor; diyagram esas alınırsa dal `y_o <= 0` olmalı | Bölüm 51.3 |
 | K9 (III) | `lecture13` s.16 | Erişim izinin son iki satırı `10010 hit`, `10000 miss` yazılmış | `10010 miss`, `10000 hit` | Bölüm 70.3 |
 | K10 (III) | Vize çözüm anahtarı, soru 4 | CPI formülünün iki satırında `0.2+2`; `T(P2)` ara değeri 0,66 ms diye kesilmiş | `0.2*2` ve 0,667 ms; anahtarın sonuçları doğru | Bölüm 62.4 |

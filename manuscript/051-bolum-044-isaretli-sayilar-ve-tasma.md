@@ -183,16 +183,16 @@ ve macOS). C standardı yalnızca asgari genişlikleri belirler; örneğin
 |-----|----------|--------|
 | `unsigned char` | 8 bit işaretsiz | 0 … 255 |
 | `signed char` | 8 bit işaretli | −128 … 127 (−2⁷ … 2⁷−1) |
-| `int` | 32 bit işaretli | −2 147 483 648 … 2 147 483 647 (−2³¹ … 2³¹−1) |
+| `int` | 32 bit işaretli | −2.147.483.648 … 2.147.483.647 (−2³¹ … 2³¹−1) |
 | `long` | 64 bit işaretli | −2⁶³ … 2⁶³−1 |
-| `float` | 32 bit kayan noktalı | yaklaşık −3.4E+38 … +3.4E+38 |
-| `double` | 64 bit kayan noktalı | yaklaşık −1.8E+308 … +1.8E+308 |
+| `float` | 32 bit kayan noktalı | yaklaşık −3,4E+38 … +3,4E+38 |
+| `double` | 64 bit kayan noktalı | yaklaşık −1,8E+308 … +1,8E+308 |
 
 İki not: `int`'in aralığı tam olarak 2'ye tümleyenin asimetrisini
 taşıyor — negatif tarafta bir sayı fazla. Ve `float`/`double`
 satırları Bölüm 56'nın (IEEE-754) habercisi; aralıkların bu kadar geniş
 olmasının bedelinin *hassasiyet* olduğu orada ele alınır. En küçük
-pozitif normal değer `float` için ≈ 1.2E−38, `double` için ≈
-2.2E−308'dir.
+pozitif normal değer `float` için ≈ 1,2E−38, `double` için ≈
+2,2E−308'dir.
 
 *Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 3. dersinin ilk kısmına dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture02.pdf ders notundandır. Bu derste kod yoktur.*

@@ -2,7 +2,7 @@
 
 Bölüm 64 tek çevrimli tasarımın periyodunu en yavaş buyruğa
 kilitlediğini gösterdi. Bölüm 65 buyruğu adımlara böldü ama CPI'yı
-4.10'a çıkardı ve Bölüm 64.5'teki gecikmelerle net kazanç sağlamadı.
+4,10'a çıkardı ve Bölüm 64.5'teki gecikmelerle net kazanç sağlamadı.
 
 Boru hattı, ikisinin iyi yanlarını birleştiriyor: **çok çevrimlinin
 kısa periyodu, tek çevrimlininkine yakın bir CPI.**
@@ -75,17 +75,17 @@ Slayttaki zaman çizelgesi üç `lw` buyruğunu iki mikromimaride
 karşılaştırıyor:
 
 ```
-Tek çevrimli:  |◄─ 800 ─►|◄─ 800 ─►|◄─ 800 ─►|      = 2400 ps
+Tek çevrimli:  |◄─ 800 ─►|◄─ 800 ─►|◄─ 800 ─►|      = 2.400 ps
 
 Boru hatlı:    IF  Reg ALU Mem Reg
                    IF  Reg ALU Mem Reg
                        IF  Reg ALU Mem Reg
-               |◄────────── 1400 ps ──────────►|
+               |◄───────── 1.400 ps ──────────►|
 ```
 
-Hesapla: `(5 + 3 − 1) × 200 = 1400 ps`; hızlanma 2400 / 1400 ≈ **1.71 kat** (formülün genel hâli aşağıda).
+Hesapla: `(5 + 3 − 1) × 200 = 1.400 ps`; hızlanma 2.400 / 1.400 ≈ **1,71 kat** (formülün genel hâli aşağıda).
 
-### Hızlanma neden 1.71'de kalıyor?
+### Hızlanma neden 1,71'de kalıyor?
 
 Çünkü boru hattının **dolması** zaman alıyor. İlk buyruk beş aşamayı
 da geçmek zorunda; kazanç ancak sonraki buyruklar örtüştüğünde
@@ -103,15 +103,15 @@ Bütün buyruklar `lw` alınırsa, buyruk sayısı arttıkça:
 
 | Buyruk sayısı | Tek çevrimli | Boru hatlı | Hızlanma |
 |---------------|--------------|------------|----------|
-| 1 | 800 ps | 1000 ps | **0.80×** |
-| 3 | 2 400 ps | 1 400 ps | 1.71× |
-| 10 | 8 000 ps | 2 800 ps | 2.86× |
-| 100 | 80 000 ps | 20 800 ps | 3.85× |
-| 1 000 | 800 000 ps | 200 800 ps | 3.98× |
-| → ∞ | | | **4.00×** |
+| 1 | 800 ps | 1.000 ps | **0,80×** |
+| 3 | 2.400 ps | 1.400 ps | 1,71× |
+| 10 | 8.000 ps | 2.800 ps | 2,86× |
+| 100 | 80.000 ps | 20.800 ps | 3,85× |
+| 1.000 | 800.000 ps | 200.800 ps | 3,98× |
+| → ∞ | | | **4,00×** |
 
 İlk satır dikkat çekici: **tek buyruk için boru hattı daha yavaş.**
-1000 ps'ye karşı 800 ps. Bu, boru hattının tek bir buyruğu
+1.000 ps'ye karşı 800 ps. Bu, boru hattının tek bir buyruğu
 hızlandırmadığının sayısal örneği; nedeni aşağıda açıklanıyor.
 
 ### Gecikme (latency) ve iş hacmi (throughput)
@@ -126,9 +126,9 @@ buyruğun süresini kısaltmaz, hatta araya giren yazmaç gecikmeleri
 yüzünden **biraz uzatır.** Kazanç, donanım bloklarının aynı anda
 çalışmasından geliyor.
 
-Yukarıdaki tablo ayrımı sayıyla gösteriyor: tek buyruk için 800 → 1000 ps
-(latency kötüleşti), bin buyruk için 800 000 → 200 800 ps (throughput
-yaklaşık 4 kat, 3.98× iyileşti). Tablodaki gecikme artışı, 100 ps'lik
+Yukarıdaki tablo ayrımı sayıyla gösteriyor: tek buyruk için 800 → 1.000 ps
+(latency kötüleşti), bin buyruk için 800.000 → 200.800 ps (throughput
+yaklaşık 4 kat, 3,98× iyileşti). Tablodaki gecikme artışı, 100 ps'lik
 aşamaların da 200 ps'lik çevrim tutmasından geliyor; yazmaç gecikmeleri
 (66.5) bu süreyi ayrıca uzatır.
 
@@ -153,8 +153,8 @@ varsayımlarla çok sayıda buyruk için ulaşılan sınır değerlerdir):
 
 ```
 Aşamaların toplamı        : 800 ps
-5'e eşit bölünseydi       : 160 ps/aşama  →  hızlanma 5.00×
-Gerçek periyot            : 200 ps (en yavaş aşama)  →  hızlanma 4.00×
+5'e eşit bölünseydi       : 160 ps/aşama  →  hızlanma 5,00×
+Gerçek periyot            : 200 ps (en yavaş aşama)  →  hızlanma 4,00×
 Bir buyruk için toplam boş süre : 5 × 200 − 800 = 200 ps
 ```
 
@@ -226,7 +226,7 @@ Bu yazmaçlar iki maliyet getiriyor:
   tabloda bu yük ihmal edildi; Bölüm 65.5'teki hesapta ise
   90 ps'lik bu yükün ne kadar belirleyici olabildiği görülmüştü.
 
-66.2'deki, tek buyruk için "boru hattı daha yavaş" sonucu (800 → 1000 ps)
+66.2'deki, tek buyruk için "boru hattı daha yavaş" sonucu (800 → 1.000 ps)
 yalnızca aşama dengesizliğinden (66.3) geliyor; ikinci maliyet hesaba
 katılırsa tek buyruğun süresi daha da uzar.
 
@@ -238,7 +238,7 @@ denkleminin üç farklı noktasında duruyor:
 | | Periyot | CPI | Donanım | Denetim |
 |---|---------|-----|---------|---------|
 | **Tek çevrimli** | en yavaş **buyruk** (800 ps) | **1** | çok (2 bellek, 1 ALU + 2 toplayıcı) | kombinasyonel |
-| **Çok çevrimli** | en yavaş **aşama** (200 ps) | 4.10 (Bölüm 65'teki buyruk karışımıyla) | en az (1 bellek, 1 ALU) | FSM |
+| **Çok çevrimli** | en yavaş **aşama** (200 ps) | 4,10 (Bölüm 65'teki buyruk karışımıyla) | en az (1 bellek, 1 ALU) | FSM |
 | **Boru hatlı** | en yavaş **aşama** (200 ps) | **≈1** (tehlikeler hariç) | en çok: tek çevrimlinin birimleri + aşama yazmaçları | kombinasyonel çözme; sinyaller aşama yazmaçlarında taşınır + tehlike birimleri |
 
 Periyotlar 66.2'deki tablodan gelir ve yazmaç yükünü içermez. Bölüm

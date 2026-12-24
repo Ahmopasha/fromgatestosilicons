@@ -69,7 +69,7 @@ olarak böyle çalışır (senkron okuma), kod bunu doğru yansıtıyor.
 
 ## 19.5 Somut Örnek: Bölgelere Ayrılmış Bellek
 
-`verilog/week10/ram_ornek.v`, `ram.v`'yi saran ve 4096 adreslik alanı
+`verilog/week10/ram_ornek.v`, `ram.v`'yi saran ve 4.096 adreslik alanı
 dersteki bellek haritasına göre üç bölgeye ayıran bir örnek:
 
 | Adres aralığı | Bölge | Yazma | Okuma |

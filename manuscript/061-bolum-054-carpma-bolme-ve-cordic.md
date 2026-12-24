@@ -83,7 +83,7 @@ Dış döngü çarpanın bitlerinde, iç döngü kısmi çarpımın bitlerinde
 dolaşıyor. `pp << i` satırı, Bölüm 43.3'teki "sola kaydırma = ikiyle
 çarpma" kuralının doğrudan kullanımı. Bu algoritmayla N bitlik bir
 çarpma, N² AND işlemini ve N kısmi çarpımın toplanmasını gerektirir;
-32 bit için bu, 1024 AND işlemi ve 32 kısmi çarpım demektir.
+32 bit için bu, 1.024 AND işlemi ve 32 kısmi çarpım demektir.
 
 ### Bu `for`, Bölüm 49.7'deki `generate for` değil
 
@@ -119,7 +119,7 @@ parametresidir). Kod okurken hangisine bakıldığını bilmek gerekir.
 **Koda göre beklenen sonuçlar.** Kaydır-topla gövdesi ile `*`
 operatörü gövdesi aynı işlevi tanımlar; aşağıdaki değerler N = 32 için
 her ikisinde de geçerlidir. `max`, 32 bitlik en büyük işaretsiz
-sayıdır: 2³² − 1 = 4294967295.
+sayıdır: 2³² − 1 = 4.294.967.295.
 
 ```
   10 x 4       = 40
@@ -135,7 +135,7 @@ Dört bitlik el örneği için koda göre beklenen sonuç:
 
 El çarpmasının sonucuyla aynıdır.
 
-## 54.3 DSP blokları: 1069 LUT'tan 47 LUT'a
+## 54.3 DSP blokları: 1.069 LUT'tan 47 LUT'a
 
 Bölüm 53.3'te toplayıcılar için yaptığı deneyi, hoca çarpıcılar için
 de yapıyor — ve buradaki fark çok daha çarpıcı.
@@ -148,17 +148,17 @@ Artix-7 xc7a100tcsg324-1.
 
 | Ölçüt | Kaydır-topla (LUT) | `*` operatörü (DSP) | Oran |
 |-------|-------------------|---------------------|------|
-| Slice LUT | **1069** | **47** | 0.04× |
-| Slice | 290 | 12 | 0.04× |
-| Net | 2287 | 539 | 0.24× |
-| Leaf Cell | 1650 | 195 | 0.12× |
+| Slice LUT | **1.069** | **47** | 0,04× |
+| Slice | 290 | 12 | 0,04× |
+| Net | 2.287 | 539 | 0,24× |
+| Leaf Cell | 1.650 | 195 | 0,12× |
 | **DSP** | 0 | **4** | — |
-| Mantık katmanı | 19 | 17 | 0.89× |
-| Kritik yol | 25.161 ns | 21.154 ns | 0.84× |
+| Mantık katmanı | 19 | 17 | 0,89× |
+| Kritik yol | 25,161 ns | 21,154 ns | 0,84× |
 
-**LUT kullanımı 22.7 kat azalıyor** — 1069'dan 47'ye — ve bu raporda
-kritik yol da yaklaşık %16 kısalıyor (25.161 ns → 21.154 ns; kaba 1/T
-hesabıyla 39.7 MHz → 47.3 MHz). Bedeli, dört adet DSP bloğu.
+**LUT kullanımı 22,7 kat azalıyor** — 1.069'dan 47'ye — ve bu raporda
+kritik yol da yaklaşık %16 kısalıyor (25,161 ns → 21,154 ns; kaba 1/T
+hesabıyla 39,7 MHz → 47,3 MHz). Bedeli, dört adet DSP bloğu.
 
 Bu tablo Bölüm 53.3'tekinden farklı bir ders veriyor. Orada gerçek bir
 takas vardı: hız için alandan ödün verilir. Bu ölçümde takas neredeyse
@@ -193,8 +193,8 @@ gövde seçilir.
 > ayarlara göre değişir. Gecikmeler, zamanlama kısıtı verilmemiş
 > yollarda (Unconstrained Paths) giriş pininden çıkış pinine kadardır;
 > frekanslar yalnızca kaba bir 1/T göstergesidir. DSP sürümünde mantık
-> gecikmesi 8.266 ns'den 11.341 ns'ye çıkar, net gecikmesi 16.895
-> ns'den 9.813 ns'ye iner. Simülasyon yalnızca iki gövdenin *işlevsel*
+> gecikmesi 8,266 ns'den 11,341 ns'ye çıkar, net gecikmesi 16,895
+> ns'den 9,813 ns'ye iner. Simülasyon yalnızca iki gövdenin *işlevsel*
 > olarak denk olduğunu gösterebilir; kaynak kullanımı ve zamanlama
 > farkı yalnızca hedef FPGA için sentez ve implementation ile ölçülür.
 
@@ -280,7 +280,7 @@ amaçlı çarpıcı gerektirmemesidir: her adım kaydırma, toplama/çıkarma
 ve önceden hesaplanmış bir açı tablosuyla çalışır; ortaya çıkan sabit
 ölçek çarpanı çoğu zaman başlangıç değeri önceden ölçeklenerek
 giderilir. CORDIC'in bir adımı yalnızca birkaç toplayıcı ve kaydırma
-gerektirir; Bölüm 54.3'teki 1069 LUT'luk devre ise 32 kısmi çarpımı
+gerektirir; Bölüm 54.3'teki 1.069 LUT'luk devre ise 32 kısmi çarpımı
 tek bir kombinasyonel devrede toplayan tam bir çarpıcıdır. CORDIC, tek
 adımlık donanımını yineleyerek kullanabilir; bedeli daha çok adımdır.
 

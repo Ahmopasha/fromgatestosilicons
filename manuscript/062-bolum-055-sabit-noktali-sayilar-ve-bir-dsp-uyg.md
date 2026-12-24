@@ -11,8 +11,8 @@ birincisini işliyor; ikincisi Bölüm 56'nın konusu.
 ## 55.1 Ondalıklı taban dönüşümü — kısa hatırlatma
 
 Bu konu Bölüm 43.3 ve 43.4'te işlenmişti ve ders notunun ilk
-slaytları onu birebir tekrar ediyor: `0.6875 → 0.1011`, `0.513 →
-0.10000011 → 0.51171875`, ve dört bitte 0.513'ün ancak 0.5 olarak
+slaytları onu birebir tekrar ediyor: `0,6875 → 0,1011`, `0,513 →
+0,10000011 → 0,51171875`, ve dört bitte 0,513'ün ancak 0,5 olarak
 saklanabilmesi. Hoca da videoda bu hesabı yeniden elle yapıyor.
 
 Buradan taşınacak tek fikir, Bölüm 43.4'te "bilgi kaybı" başlığıyla
@@ -58,21 +58,21 @@ negatif olmasıdır — Bölüm 44.1'deki kısayolun aynısı:
 
 ### İki gösterim, aynı sayı
 
-Slayt `−2.375` sayısını iki yöntemle de kuruyor:
+Slayt `−2,375` sayısını iki yöntemle de kuruyor:
 
 | Yöntem | Adımlar | Sonuç |
 |--------|---------|-------|
-| İşaretli büyüklük | `2.375 = 0010.0110`, sonra işaret biti 1 yapılır | `1010.0110` |
-| 2'ye tümleyen | `0010.0110` → terslenir `1101.1001` → +1 LSB | `1101.1010` |
+| İşaretli büyüklük | `2,375 = 0010,0110`, sonra işaret biti 1 yapılır | `1010,0110` |
+| 2'ye tümleyen | `0010,0110` → terslenir `1101,1001` → +1 LSB | `1101,1010` |
 
-Buradaki 1 en sağdaki bite eklenir; Q4.4'te değeri 2⁻⁴ = 0.0625'tir.
+Buradaki 1 en sağdaki bite eklenir; Q4.4'te değeri 2⁻⁴ = 0,0625'tir.
 
 İkincisinin doğruluğu, ağırlıkları toplayarak sınanıyor:
 
 ```
 1101 = −8 + 4 + 1 = −3
-.1010 = 0.5 + 0.125 = 0.625
-−3 + 0.625 = −2.375   ✔
+0,1010 = 0,5 + 0,125 = 0,625
+−3 + 0,625 = −2,375   ✔
 ```
 
 Doğrulandı. Bölüm 44.2'de görüldüğü gibi donanım ikinci yöntemi seçer,
@@ -80,16 +80,16 @@ Doğrulandı. Bölüm 44.2'de görüldüğü gibi donanım ikinci yöntemi seçe
 
 ### Toplama gerçekten tam sayı toplaması
 
-Slaydın ikinci örneği bunu gösteriyor: `0.75 + (−0.625)`, Q4.4'te.
+Slaydın ikinci örneği bunu gösteriyor: `0,75 + (−0,625)`, Q4.4'te.
 
 ```
-   0.750   →           0000.1100
-  -0.625   →  +0.625 = 0000.1010 → 1'e tüml. 1111.0101 → +1 LSB → 1111.0110
+   0,750   →           0000,1100
+  -0,625   →  +0,625 = 0000,1010 → 1'e tüml. 1111,0101 → +1 LSB → 1111,0110
 
-     0000.1100
-   + 1111.0110
+     0000,1100
+   + 1111,0110
    ───────────
-     0000.0010   →  0.125     ✔  (0.75 − 0.625 = 0.125)
+     0000,0010   →  0,125     ✔  (0,75 − 0,625 = 0,125)
 ```
 
 Doğrulandı. **Nokta hesaba hiç girmedi.** Toplayıcı bitleri topladı,
@@ -108,14 +108,14 @@ göre genellikle daha hızlıdır ve daha az güç tüketir. Sıkça kullanılan
 |--------|--------|----------|
 | **Q1.15** (Q15) | `[−1, 1)`, 15 bit hassasiyet | En yaygın format |
 | **Q1.31** (Q31) | `[−1, 1)`, 31 bit | Ara sonuçlar için yüksek hassasiyet (örn. FFT) |
-| **U8.8** | `[0, 255.99609375]`, işaretsiz | ADC sensör okumaları |
+| **U8.8** | `[0; 255,99609375]`, işaretsiz | ADC sensör okumaları |
 
 Üçünün de ortak özelliği, 16 ya da 32 bitlik kelimelere tam
 oturmasıdır; işlemcilerin yazmaçları ve veri yolları bu
 genişliklerde çalıştığı için böyle biçimler verimli işlenir.
 
-Q1.15'in çözünürlüğü `2⁻¹⁵ = 0.000030517578125`, aralığı
-`[−1, 0.999969482421875]`.
+Q1.15'in çözünürlüğü `2⁻¹⁵ = 0,000030517578125`, aralığı
+`[−1; 0,999969482421875]`.
 
 ## 55.3 Verilog'da sabit nokta: yapılacak özel bir şey yok
 
@@ -152,7 +152,7 @@ adım ilerisi: bit örüntüsünün anlamı bitlerin içinde değil,
 **Toplama ve çıkarma için ek ölçekleme gerekmez.** Aynı Q formatındaki
 iki sayı, sıradan `signed` tam sayı gibi toplanır. 55.2'deki örnek tam
 olarak bunu gösterdi. Ancak sonuç aralığa sığmayabilir: Q1.15'te
-0.75 + 0.75 taşar ve −0.5 okunur; bu yüzden toplam bir bit geniş
+0,75 + 0,75 taşar ve −0,5 okunur; bu yüzden toplam bir bit geniş
 tutulur ya da doyurma uygulanır.
 
 **Çarpmada bit büyümesi var.** Bölüm 54.1'de görüldüğü gibi
@@ -194,14 +194,14 @@ Slayttaki arayüzden okunan tam spesifikasyon:
 | Yapı | Direct-Form (yukarıdaki toplamı doğrudan kuran yapı) FIR |
 | Derece (order) | 16 → **17 tap** |
 | Tasarım yöntemi | FIR, Equiripple (her bantta eşit tepeli dalgalanma), minimum order |
-| Örnekleme frekansı (Fs) | 20 000 Hz |
-| Geçirme bandı sınırı (Fpass) | 2 400 Hz |
-| Durdurma bandı sınırı (Fstop) | 4 800 Hz |
+| Örnekleme frekansı (Fs) | 20.000 Hz |
+| Geçirme bandı sınırı (Fpass) | 2.400 Hz |
+| Durdurma bandı sınırı (Fstop) | 4.800 Hz |
 | Geçirme bandı dalgalanması (Apass) | 1 dB |
 | Durdurma bandı bastırması (Astop) | 60 dB |
 
-60 dB bastırma, durdurma bandındaki genliğin **1000 kat**
-zayıflatılması demek. Geçiş bölgesi 2400 Hz genişliğinde, yani
+60 dB bastırma, durdurma bandındaki genliğin **1.000 kat**
+zayıflatılması demek. Geçiş bölgesi 2.400 Hz genişliğinde, yani
 örnekleme frekansının %12'si.
 
 ### Kuantalama: Q1.15'e indirmek
@@ -217,20 +217,20 @@ duruyor. İkisi karşılaştırıldı:
 
 ```
   #  Verilog (ikilik)     tamsayı   Q1.15 değeri        slayttaki değer
-  1  0000000001001000          72   0.002197265625      0.002197265625
-  2  1111111110101111         −81  −0.002471923828125  −0.002471923828125
+  1  0000000001001000          72   0,002197265625      0,002197265625
+  2  1111111110101111         −81  −0,002471923828125  −0,002471923828125
   ...
-  9  0010100100101001       10537   0.321563720703125   0.321563720703125
+  9  0010100100101001       10537   0,321563720703125   0,321563720703125
   ...
- 17  0000000001001000          72   0.002197265625      0.002197265625
+ 17  0000000001001000          72   0,002197265625      0,002197265625
 
   -> 17 katsayının 17'si de slayttaki kuantalanmış değerlerle birebir aynı
 ```
 
 Katsayı dizisi simetrik (`c₁ = c₁₇`, `c₂ = c₁₆`, …) — doğrusal fazlı
 (linear phase; bütün frekanslar aynı süre gecikir) FIR filtrenin
-imzası. Katsayıların toplamı 0.9007; yani DC kazancı (sabit girişe
-uygulanan kazanç) birimin biraz altında, yaklaşık −0.91 dB.
+imzası. Katsayıların toplamı 0,9007; yani DC kazancı (sabit girişe
+uygulanan kazanç) birimin biraz altında, yaklaşık −0,91 dB.
 
 Hocanın sözlü vurgusu bu adımla ilgili: 64 bitlik double yerine 16
 bitlik fixed-point kullanılınca frekans tepkisinde küçük farklılıklar
@@ -253,7 +253,7 @@ bir örneğin işlendiği çevrim sayısı) 1, yani 17 çarpıcı aynı anda
 çalışıyor, örnek başına tek saat çevrimi.
 
 **Dağıtık aritmetik** (distributed arithmetic, DA; `filter_da`): katlama çarpanı 16, adres
-genişliği 6, toplam LUT boyutu 2336 bit (tabloların bit sayısı;
+genişliği 6, toplam LUT boyutu 2.336 bit (tabloların bit sayısı;
 aşağıdaki FPGA LUT sayısından farklıdır). Çarpıcı yok. Giriş örnekleri
 bit bit işlenir; birkaç tap'in aynı ağırlıktaki bitleri bir tabloyu
 adresler (adres genişliği 6 olduğundan tablo başına en çok 6 tap) ve
@@ -298,9 +298,9 @@ bu bedel belirleyici olur.
 DSP bütçesi açısından ise durum farklıdır. Penceredeki "Available"
 sütununda 240 DSP görünür; bu, anılan Artix-7 parçasının 240 DSP48E1
 bloğuyla örtüşür. 19 DSP tahmini esas alınırsa bu kapasiteye tam paralel
-sürümden 12 tane sığar (240 / 19 ≈ 12.6); yalnızca 17 çarpım sayılır ve
+sürümden 12 tane sığar (240 / 19 ≈ 12,6); yalnızca 17 çarpım sayılır ve
 her biri tek bir DSP bloğuna yerleşirse bu sayı 14 olur
-(240 / 17 ≈ 14.1). DA sürümü DSP kullanmadığından bu sınıra takılmaz.
+(240 / 17 ≈ 14,1). DA sürümü DSP kullanmadığından bu sınıra takılmaz.
 
 ### İkisi gerçekten aynı sonucu mu veriyor?
 
@@ -309,7 +309,7 @@ doğrulama ortamında (Icarus Verilog 12.0) yapılan benzetimlerdendir ve
 denenen uyarım kümesiyle sınırlıdır.
 
 **Birincisi, MATLAB'ın ürettiği kendi kendini denetleyen testbench.**
-`filter_tb.v` 6755 satırlık, dürtü, basamak, rampa, chirp (frekansı
+`filter_tb.v` 6.755 satırlık, dürtü, basamak, rampa, chirp (frekansı
 zamanla değişen sinüs) ve gürültü uyarımları içeren ve beklenen
 çıkışları gömülü olarak taşıyan bir dosya. `filter_fixed` ile yapılan benzetimin çıktısı:
 

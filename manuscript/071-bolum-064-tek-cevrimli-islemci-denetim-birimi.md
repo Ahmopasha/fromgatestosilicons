@@ -291,7 +291,7 @@ Dört buyruğun toplam gecikmesi:
 
 ```
 Min periyot = 750 ps
-f_max = 1 / 750 ps = 1 / (750 × 10⁻¹² s) ≈ 1.33 × 10⁹ Hz = 1.33 GHz
+f_max = 1 / 750 ps = 1 / (750 × 10⁻¹² s) ≈ 1,33 × 10⁹ Hz = 1,33 GHz
 ```
 
 Slayt da `lw` için aynı sonucu verir.
@@ -332,7 +332,7 @@ tamamı lw ise: (28·580 + 34·590 + 35·750) / 97 ≈ 645 ps
 
 Yani buyrukların ihtiyaç duyduğu ortalama süre yaklaşık **610–645 ps**,
 ortalama israf **%14–18**.
-750 ps'nin bu ortalamaya oranı (**1.16–1.22**), her buyruk yalnızca kendi süresi kadar sürseydi elde edilecek varsayımsal, ideal hızlanmanın üst sınırıdır.
+750 ps'nin bu ortalamaya oranı (**1,16–1,22**), her buyruk yalnızca kendi süresi kadar sürseydi elde edilecek varsayımsal, ideal hızlanmanın üst sınırıdır.
 
 Slaydın kendi özeti:
 

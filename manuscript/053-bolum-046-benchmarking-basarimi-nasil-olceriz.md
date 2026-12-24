@@ -43,18 +43,18 @@ Dönemlere göre yıllık artış oranları şöyledir:
 
 | Dönem | Yıllık başarım artışı | İkiye katlanma süresi |
 |-------|----------------------|----------------------|
-| 1978 – 1986 | %25 | 3.1 yıl |
-| 1986 – 2003 | **%52** | **1.7 yıl** |
-| 2003 – 2011 | %23 | 3.3 yıl |
-| 2011 – 2015 | %12 | 6.1 yıl |
-| 2015 – 2018 | **%3.5** | **20.1 yıl** |
+| 1978 – 1986 | %25 | 3,1 yıl |
+| 1986 – 2003 | **%52** | **1,7 yıl** |
+| 2003 – 2011 | %23 | 3,3 yıl |
+| 2011 – 2015 | %12 | 6,1 yıl |
+| 2015 – 2018 | **%3,5** | **20,1 yıl** |
 
 İkiye katlanma süreleri yıllık artış oranından hesaplanmıştır: yıllık
-oran r ise süre ln 2 / ln(1 + r) yıldır (ör. r = 0.52 için yaklaşık 1.7
+oran r ise süre ln 2 / ln(1 + r) yıldır (ör. r = 0,52 için yaklaşık 1,7
 yıl).
 
 Tablo, başarım artışının 2003'ten sonra nasıl yavaşladığını gösteriyor. 1986–2003 arası
-altın çağda başarım her 1.7 yılda ikiye katlanıyordu. 2015–2018
+altın çağda başarım her 1,7 yılda ikiye katlanıyordu. 2015–2018
 dönemindeki hız sürerse ikiye katlanma yaklaşık **20 yıl** alır. Kırılma
 noktası 2003'tür; bu, Bölüm 45'te anlatıldığı gibi saat hızı artışının
 güç duvarına dayandığı 2004'ün hemen öncesidir ve güç duvarıyla yakından
@@ -62,11 +62,11 @@ ilişkilidir. Hoca da dersin girişinde SPECint grafiğini gösterip Bölüm
 45'teki güç duvarına geri atıf yapıyor.
 
 Eğrinin son dönemindeki iki işlemci de aynı yavaşlamaya işaret ediyor:
-2015'ten 2017'ye Intel Core i7'ler 4.0 GHz'ten 4.2 GHz'e çıkıyor ve
-VAX-11/780'e göre normalize edilmiş başarım değeri 49 870'ten 49 935'e
-geliyor. İki yılda yaklaşık binde 1.3. Bu değerler dönem ortalaması
+2015'ten 2017'ye Intel Core i7'ler 4,0 GHz'ten 4,2 GHz'e çıkıyor ve
+VAX-11/780'e göre normalize edilmiş başarım değeri 49.870'ten 49.935'e
+geliyor. İki yılda yaklaşık binde 1,3. Bu değerler dönem ortalaması
 değil, iki tekil işlemcinin değeridir; iki yıllık toplam artış bile
-%3.5'lik yıllık ortalamanın altındadır.
+%3,5'lik yıllık ortalamanın altındadır.
 
 ## 46.3 Üç benchmark
 
@@ -82,12 +82,12 @@ değerin MHz cinsinden saat hızına bölünmesiyle bulunan **DMIPS/MHz**
 biçiminde verilir. MHz'e bölünmüş değer saat hızından arındırılmış
 verimliliği gösterir; toplam hız için saat hızıyla çarpılması gerekir.
 Saniyedeki Dhrystone sayısı, test döngüsünün bir saniyede kaç kez
-yinelendiğidir; DMIPS = (saniyedeki Dhrystone sayısı) / 1757'dir ve 1 DMIPS,
+yinelendiğidir; DMIPS = (saniyedeki Dhrystone sayısı) / 1.757'dir ve 1 DMIPS,
 DEC VAX-11/780'in başarımına karşılık gelir. Adındaki MIPS'e karşın
 DMIPS, saniyede yürütülen komutların sayısı değil, DEC VAX-11/780'e göre
 göreli bir puandır.
 
-Örnek: **PicoRV32 → 0.516 DMIPS/MHz** (`ENABLE_FAST_MUL`, `ENABLE_DIV` ve
+Örnek: **PicoRV32 → 0,516 DMIPS/MHz** (`ENABLE_FAST_MUL`, `ENABLE_DIV` ve
 `BARREL_SHIFTER` seçeneklerinin açık olduğu yapılandırma).
 
 ### CoreMark
@@ -105,7 +105,7 @@ yelpazesinde çalışacak biçimde tasarlanmıştır. CoreMark puanı saniyedeki
 sayısıdır; DMIPS/MHz'te olduğu gibi, MHz'e bölünmüş değer
 (**CoreMark/MHz**) saat hızından arındırılmış verimliliği gösterir.
 
-Örnek: **Ibex RV32IMC → 2.47 CoreMark/MHz** (`small` yapılandırması).
+Örnek: **Ibex RV32IMC → 2,47 CoreMark/MHz** (`small` yapılandırması).
 
 > PicoRV32 ve Ibex, yaygın bilinen açık kaynak RISC-V
 > çekirdeklerindendir; ikisi de küçük, gömülü kullanıma yönelik

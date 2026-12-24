@@ -82,7 +82,7 @@ Yani sensör açılışta uyuyor. Sensörün ivme ölçümü üretmesi için ön
 
 İvmeölçer negatif değer üretebiliyor — kart yatayken ters çevrildiğinde Z ekseninde yaklaşık −1 g okunur. Bu değerler **2'ye tümleyen** (two's complement) formatında geliyor.
 
-Hoca veriyi UART'tan PC'ye gönderip Excel'de grafik çizmek isteyince sorun çıkıyor: `FFFF` ham değeri Excel'de 65535 olarak görünüyor, oysa işaretli karşılığı −1'dir (ham sayım; g cinsinden değer değil).
+Hoca veriyi UART'tan PC'ye gönderip Excel'de grafik çizmek isteyince sorun çıkıyor: `FFFF` ham değeri Excel'de 65.535 olarak görünüyor, oysa işaretli karşılığı −1'dir (ham sayım; g cinsinden değer değil).
 
 Düzeltme kuralı:
 
@@ -90,9 +90,9 @@ Düzeltme kuralı:
 Eğer sayı > 32767 ise:  sayı − 65536
 ```
 
-Excel'de bu, A2 hücresinde 0–65535 aralığında işaretsiz bir sayı varken `=EĞER(A2>32767; A2-65536; A2)` formülüyle uygulanır (İngilizce Excel'de işlev adı `IF`'tir; bağımsız değişken ayırıcısı bölge ayarına göre `;` ya da `,` olur). Örnek: `FFFF` → 65535 → −1.
+Excel'de bu, A2 hücresinde 0–65.535 aralığında işaretsiz bir sayı varken `=EĞER(A2>32767; A2-65536; A2)` formülüyle uygulanır (İngilizce Excel'de işlev adı `IF`'tir; bağımsız değişken ayırıcısı bölge ayarına göre `;` ya da `,` olur). Örnek: `FFFF` → 65.535 → −1.
 
-16 bitlik 2'ye tümleyende en anlamlı biti 1 olan desenler (işaretsiz okunduğunda 32768–65535) negatif sayıları temsil eder. Bu, işaretli tamsayılar için dijital tasarımda yaygın kullanılan gösterimdir ve Bölüm 26.2'deki `signed`/`unsigned` ayrımının pratikteki karşılığı. `std_logic_unsigned` kullanılıp negatif sayı beklenirse tam bu hataya düşülür.
+16 bitlik 2'ye tümleyende en anlamlı biti 1 olan desenler (işaretsiz okunduğunda 32.768–65.535) negatif sayıları temsil eder. Bu, işaretli tamsayılar için dijital tasarımda yaygın kullanılan gösterimdir ve Bölüm 26.2'deki `signed`/`unsigned` ayrımının pratikteki karşılığı. `std_logic_unsigned` kullanılıp negatif sayı beklenirse tam bu hataya düşülür.
 
 ### Komut baytları
 

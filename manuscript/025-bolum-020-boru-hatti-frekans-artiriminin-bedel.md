@@ -50,7 +50,7 @@ bunun açıkça yazılması önerilir:
 wire [9:0] d = {2'b00, a} + {2'b00, b};
 ```
 İki 8 bitlik değerin toplamı 9 bite sığar; hedefin 10 bit olması 20.5'teki
-modülle bağlantılıdır: oradaki formüllerden biri dört 8 bitlik değeri toplar (en fazla 1020), bu da 10 bit ister; toplama ve çıkarma içeren öteki üç formülün sonuçları da (−510 ile 510 arası) 2'ye tümleyen gösterimde 10 bit ister.
+modülle bağlantılıdır: oradaki formüllerden biri dört 8 bitlik değeri toplar (en fazla 1.020), bu da 10 bit ister; toplama ve çıkarma içeren öteki üç formülün sonuçları da (−510 ile 510 arası) 2'ye tümleyen gösterimde 10 bit ister.
 Birleştirme sonucu işaretsizdir; işaretli işlenenlerde
 sıfırla değil işaretle genişletme gerekir (`{{2{a[7]}}, a}`).
 Bu ifade doğru bit örüntüsünü verir ama türü yine işaretsizdir; sonucun işaretli değerlendirilmesi gereken yerde (ör. karşılaştırma) `$signed({{2{a[7]}}, a})` biçiminde sarılması gerekir; karşılaştırmanın işaretli yapılması için öteki işlenenin de işaretli olması gerekir, işlenenlerden biri işaretsizse Verilog karşılaştırmayı işaretsiz yapar.
@@ -113,8 +113,8 @@ Hangisinin kritik yol olduğunu ancak zamanlama raporu gösterir; 20.6'da anlat�
 
 Depoda bu modül için testbench yoktur; aşağıdaki değerler simülasyon çıktısı değil, kodun elle izlenmesiyle elde edilen beklenen değerlerdir.
 Modülün girişlerine `a_i=10, b_i=3, c_i=20, d_i=5, ctrl1_i=100, ctrl2_i=50` test vektörü
-uygulandığında (`ctrl_result` = 50 < 355, sm yolu seçilir), koda göre `e=22` ve `f=1002` beklenir: e = (10−3)+(20−5) = 22, f = (−10+3)+(−20+5) = −22. −22'nin 10 bitlik 2'ye tümleyen örüntüsü (1024 − 22 = 1002, yani 0x3EA) işaretsiz okunduğunda 1002'dir; `f` işaretsiz bildirildiğinden yazmaçtaki değer 1002 olarak görünür.
-Depo kodu genişletmeyi örtük bırakır; atama hedefi 10 bit olduğundan Verilog işlenenleri önce 10 bite genişletir ve tekli eksi dahil tüm işlemleri 10 bitte yapar; `f`'nin 1002 çıkması bundandır.
+uygulandığında (`ctrl_result` = 50 < 355, sm yolu seçilir), koda göre `e=22` ve `f=1002` beklenir: e = (10−3)+(20−5) = 22, f = (−10+3)+(−20+5) = −22. −22'nin 10 bitlik 2'ye tümleyen örüntüsü (1.024 − 22 = 1.002, yani 0x3EA) işaretsiz okunduğunda 1.002'dir; `f` işaretsiz bildirildiğinden yazmaçtaki değer 1.002 olarak görünür.
+Depo kodu genişletmeyi örtük bırakır; atama hedefi 10 bit olduğundan Verilog işlenenleri önce 10 bite genişletir ve tekli eksi dahil tüm işlemleri 10 bitte yapar; `f`'nin 1.002 çıkması bundandır.
 Girdi ilk yükselen kenardan önce uygulanır, o kenarda giriş
 yazmaçlarına alınır, sonuç izleyen kenarda `e` ve `f`'ye kaydedilir; yani sonuç, girdinin uygulanmasından sonraki ikinci yükselen kenarda çıkış yazmaçlarında görünür: girişin örneklendiği kenar ile sonucun kaydedildiği kenar arasında bir saat periyodu geçer.
 ```

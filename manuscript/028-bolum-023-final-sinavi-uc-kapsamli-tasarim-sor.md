@@ -53,7 +53,7 @@ Baştaki varsayılan sıfır atamaları iki iş görür: `number2_i`'nin ilgili 
 
 Bu, `number1_i` büyüklüğünün 0, 1, 2 ve 3 bit sola kaydırılmış (1, 2, 4 ve 8 ile çarpılmış) dört kopyasından, `number2_i`'nin ilgili biti 1 olanları toplayan, elle yazılmış bir çarpıcıdır (Bölüm 1.4: üst bitler taşmadığı sürece k bit sola kaydırma = 2^k ile çarpma; buradaki 8 bitlik kısmi çarpımlar bu koşulu sağlar); okulda öğretilen alt alta çarpmanın (long multiplication) donanım karşılığıdır.
 
-**Doğrulama:** İki 4-bit büyüklüğün 16×16 kombinasyonunun tamamı, dört işaret kombinasyonuyla birlikte (toplam 1024 durum), kodun mantığını birebir izleyen bir modelle tek tek test edildi; her durumda 9 bitin tamamı (işaret biti dahil) beklenenle karşılaştırıldı, hata bulunmadı.
+**Doğrulama:** İki 4-bit büyüklüğün 16×16 kombinasyonunun tamamı, dört işaret kombinasyonuyla birlikte (toplam 1.024 durum), kodun mantığını birebir izleyen bir modelle tek tek test edildi; her durumda 9 bitin tamamı (işaret biti dahil) beklenenle karşılaştırıldı, hata bulunmadı.
 Sınavın kendi iki örneği de (10110×00110→100100100, yani −6×6=−36;
 00110×00110→000100100, yani 6×6=36) birebir tutuyor.
 
@@ -131,7 +131,7 @@ Geçiş mantığı: `S_ZERO`'dayken giriş 1 olarak örneklenirse `S_ZERO2ONE`'a
 1 ms'lik süre, `soru3.v`'de `timer1ms` sayacıyla `c_clkfreq/1000` saat
 çevrimi olarak sayılır: sayaç `(c_clkfreq/1000)-1` değerine ulaşınca
 sıfırlanır ve `timertick1ms` 1 olur; varsayılan `c_clkfreq = 100000000`
-(100 MHz) için eşik 99 999, yani 100 000 saat çevrimidir.
+(100 MHz) için eşik 99.999, yani 100.000 saat çevrimidir.
 
 **Reset notu:** `soru3.v` reseti **senkron** kuruyor (`always@(posedge
 clk) begin if(rst)...`, rst hassasiyet listesinde yok); `soru2.v` ise

@@ -6,7 +6,7 @@
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders20/` — `block_ram.vhd`, `tb_block_ram.vhd`
 
-Şimdiye kadar veri tutmak için hep flip-flop kullanıldı. Bölüm 28.2'deki (Ders 10) 28 bitlik sayaç 28 flip-flop demekti. Peki 128 adet 16 bitlik kelimenin saklanması gerekirse? 2048 flip-flop ve bunları okumak için gereken geniş çoklayıcı — özel bellek bloklarına göre verimsiz bir çözüm.
+Şimdiye kadar veri tutmak için hep flip-flop kullanıldı. Bölüm 28.2'deki (Ders 10) 28 bitlik sayaç 28 flip-flop demekti. Peki 128 adet 16 bitlik kelimenin saklanması gerekirse? 2.048 flip-flop ve bunları okumak için gereken geniş çoklayıcı — özel bellek bloklarına göre verimsiz bir çözüm.
 
 FPGA'nın silikonunda bunun için ayrılmış özel bloklar var.
 
@@ -42,7 +42,7 @@ function clogb2( depth : in natural) return integer is
 | Kapasite | Büyük | Küçük |
 | Maliyet | Aygıttaki sınırlı sayıdaki BRAM bloklarından harcar | LUT harcar |
 
-Derste aynı kod iki kez sentezlenip raporlar karşılaştırılır: bu boyuttaki bellek (128 × 16 = 2048 bit) için raporda BRAM olarak **0,5 BRAM modülü**, distributed olarak **0 BRAM ama 32 LUT** görülür. Aynı hafıza, iki farklı kaynaktan. Vivado BRAM kullanımını 36 Kb'lik bloklar cinsinden raporlar; 0,5, bir adet 18 Kb'lik yarı bloğun (RAMB18) kullanıldığını gösterir. 128 derinlikli distributed RAM'da her bit için 2 LUT gerektiğinden 16 × 2 = 32 LUT değeri de bununla tutarlıdır. Seride kullanılan kart Nexys 4 DDR'dir (Artix-7 XC7A100T).
+Derste aynı kod iki kez sentezlenip raporlar karşılaştırılır: bu boyuttaki bellek (128 × 16 = 2.048 bit) için raporda BRAM olarak **0,5 BRAM modülü**, distributed olarak **0 BRAM ama 32 LUT** görülür. Aynı hafıza, iki farklı kaynaktan. Vivado BRAM kullanımını 36 Kb'lik bloklar cinsinden raporlar; 0,5, bir adet 18 Kb'lik yarı bloğun (RAMB18) kullanıldığını gösterir. 128 derinlikli distributed RAM'da her bit için 2 LUT gerektiğinden 16 × 2 = 32 LUT değeri de bununla tutarlıdır. Seride kullanılan kart Nexys 4 DDR'dir (Artix-7 XC7A100T).
 
 Büyük bellekler için BRAM, küçük bellekler (özellikle asenkron okuma gerektiğinde) için distributed RAM uygundur; seçim tasarımın gereksinimine göre yapılır.
 
@@ -197,7 +197,7 @@ Tasarımın tamamı kart olmadan da simülasyonla incelenebilir. `ders22` klasö
 
 1. **Hazırlık:** `ders22/block_ram.vhd` de aynı `clogb2` bildirimini içerir; 33.1'deki `clogb2` düzeltmesi (ya da `-frelaxed`) burada da gerekir. Dosyalar `--std=08` ile analiz edilir: önce `block_ram.vhd`, `uart_rx.vhd` ve `uart_tx.vhd`, sonra `top.vhd` ve testbench.
 2. **Testbench yapısı:** `top.vhd` (öteki üç modülü örnekleyen üst modül) DUT olarak örneklenir; `tx_o`'dan çıkan baytları çözmek için testbench içinde ayrı bir `uart_rx` örneği kullanılabilir.
-3. **Zamanlama:** Baud hızı, saat frekansı ve stop biti sayısı `top.vhd`'deki `c_baudrate` (115 200), `c_clkfreq` (100 000 000) ve `c_stopbit` (2) generic'lerinden okunur; bu değerlerle bir bit 868 saat çevrimi sürer. Simülasyonu kısaltmak için bu generic'ler testbench'te ezilerek daha yüksek bir baud hızı seçilebilir.
+3. **Zamanlama:** Baud hızı, saat frekansı ve stop biti sayısı `top.vhd`'deki `c_baudrate` (115.200), `c_clkfreq` (100.000.000) ve `c_stopbit` (2) generic'lerinden okunur; bu değerlerle bir bit 868 saat çevrimi sürer. Simülasyonu kısaltmak için bu generic'ler testbench'te ezilerek daha yüksek bir baud hızı seçilebilir.
 4. **Uyarı ve beklenen yanıt:** `rx_i` girişine `0A001122` komutu UART formatında bit bit sürülür (Bölüm 31.3'teki (Ders 18) frame yapısı kullanılarak), ardından `0B000000` gönderilir. Koda göre yanıt `S_TRANSMIT` durumunda dört bayt olarak üretilir: `0B` (komut baytı), `00` (adres), `11` ve `22` (verinin yüksek ve düşük baytı); `tx_o`'dan bu sıranın çıktığı doğrulanır.
 
 Kolay değil, ama bu başarıldığında UART, BRAM ve durum makinesinin birlikte nasıl çalıştığı anlaşılmış olur. Bölüm 30.1'de (Ders 45) anlatılan dosyadan okuma tekniği burada kullanılabilir: komut dizisi bir `.txt` dosyasına yazılır, testbench oradan okur.
@@ -218,11 +218,11 @@ Derste enable butonu basılı tutulurken 10 LED sözde rastgele bir düzende yan
 
 ### Üç teknik nokta
 
-**Neden 10 bit.** Derste toplam 556 yorum olduğu belirtilir. Maksimum uzunluklu 10 bitlik LFSR sıfır dışındaki 2¹⁰−1 = 1023 değeri dolaşır; 9 bitte bu sayı 2⁹−1 = 511'dir ve 556'yı karşılamaz. LFSR listede karşılığı olmayan bir değerde durursa çekilişin yinelenmesi gerekir.
+**Neden 10 bit.** Derste toplam 556 yorum olduğu belirtilir. Maksimum uzunluklu 10 bitlik LFSR sıfır dışındaki 2¹⁰−1 = 1.023 değeri dolaşır; 9 bitte bu sayı 2⁹−1 = 511'dir ve 556'yı karşılamaz. LFSR listede karşılığı olmayan bir değerde durursa çekilişin yinelenmesi gerekir.
 
 **Sıfır tuzağı.** Sıfırdan farklı bir seed ile başlatılan bu LFSR 0 değerine hiç ulaşmaz; seed olarak 0 verilirse de sonsuza dek 0'da kalır. Bu yüzden derste kura listesi 1'den başlatılır — "0. yoruma haksızlık olmasın" diye. İleride Bölüm 34'te (Ders 23) teorik olarak ele alınacak kural, burada pratik bir karara dönüşüyor.
 
-**Zamanlayıcı.** LFSR 100 MHz'de dönerse hiçbir insan onu "durduramaz" — her saniye yüz milyon değer geçer, bırakma anındaki LFSR değeri pratikte öngörülemez olur; istenen de budur, ama LED'lerde bir şey görülemez. Derste LFSR'nin kaydırma hızını LED'lerdeki değişimin fark edilebileceği bir hıza indiren bir zamanlayıcı eklenir. `lfsr.vhd`'deki `c_shiftfreq` generic'i (koda göre varsayılan 100 Hz; `c_clkfreq/c_shiftfreq` = 1 000 000 çevrimde bir kaydırma) tam bunun için. `tb_lfsr.vhd`'de ise simülasyon hızı için `c_shiftfreq` = 100 000 000 seçilmiştir; yani her saat çevriminde kaydırma yapılır.
+**Zamanlayıcı.** LFSR 100 MHz'de dönerse hiçbir insan onu "durduramaz" — her saniye yüz milyon değer geçer, bırakma anındaki LFSR değeri pratikte öngörülemez olur; istenen de budur, ama LED'lerde bir şey görülemez. Derste LFSR'nin kaydırma hızını LED'lerdeki değişimin fark edilebileceği bir hıza indiren bir zamanlayıcı eklenir. `lfsr.vhd`'deki `c_shiftfreq` generic'i (koda göre varsayılan 100 Hz; `c_clkfreq/c_shiftfreq` = 1.000.000 çevrimde bir kaydırma) tam bunun için. `tb_lfsr.vhd`'de ise simülasyon hızı için `c_shiftfreq` = 100.000.000 seçilmiştir; yani her saat çevriminde kaydırma yapılır.
 
 ### Hocanın tavsiyesi, ikinci kez
 

@@ -31,7 +31,7 @@ gösterilmediği anlamına gelir.
 | 13 | FSM'yi Verilog'a Dökmek: Üç Bloklu Şablon | 14 |
 | 14 | ASM/ASMD: Algoritmik Durum Makineleri ve Veri Yolu | 15 |
 | 15 | ASMD Devam: Öncelik Mantığı ve Kayan Ortalama Filtre | 16 |
-| 16 | Durağan Zaman Analizi (Static Timing Analysis) | 17 |
+| 16 | Statik Zamanlama Analizi (Static Timing Analysis) | 17 |
 | 17 | STA Uygulaması: Vivado'da Zamanlama Analizi | 18 |
 | 18 | Ara Sınav ve Bellek Hiyerarşisine Giriş | 19 |
 | 19 | FPGA Bellek Türleri ve Verilog'da RAM/ROM | 20 |
@@ -77,7 +77,7 @@ gösterilmediği anlamına gelir.
 | 49 | Verilog ile Kombinasyonel Devreler | 6, 7 |
 | 50 | Verilog ile Ardışıl Devreler: Flip-Flop ve Yazmaç | 7 |
 | 51 | Sayaç, Kaydırmalı Yazmaç ve Sonlu Durum Makineleri | 8 |
-| 52 | Durağan Zaman Analizi (Static Timing Analysis) | 8 |
+| 52 | Statik Zamanlama Analizi (Static Timing Analysis) | 8 |
 | 53 | Toplama ve Çıkarma: Ripple-Carry, Carry-Lookahead, Add/Sub | 9, 10 |
 | 54 | Çarpma, Bölme ve CORDIC | 10 |
 | 55 | Sabit Noktalı Sayılar ve Bir DSP Uygulaması | 11 |

@@ -41,7 +41,7 @@ signal datareg    : std_logic_vector (c_datawidth-1 downto 0) := f_seed(c_datawi
 
 `tb_lfsr.vhd`'de de `c_datawidth` bir generic olduğundan `poly_i` sinyalinin başlangıç değerindeki aynı kalıbın aynı hatayı vermesi, dolayısıyla GHDL'nin iki dosyayı da reddetmesi beklenir. Testbench, yükleme darbesinden önce `poly_i`'ye değer atadığı için başlangıç değeri önemsizdir; `(others => '0')` yeterlidir.
 
-Bu düzeltmeler uygulandığında, koda göre simülasyonun yaklaşık 11210 ns'de (testbench'te saat periyodu 10 ns; 20 çevrim bekleme + 1 çevrim yükleme darbesi + 1100 çevrim bekleme = 1121 çevrim) testbench'teki "SIM DONE" iletisiyle bitmesi beklenir. İleti `severity failure` ile verildiği için GHDL bunu hata olarak bildirir; bu beklenen bir durumdur.
+Bu düzeltmeler uygulandığında, koda göre simülasyonun yaklaşık 11.210 ns'de (testbench'te saat periyodu 10 ns; 20 çevrim bekleme + 1 çevrim yükleme darbesi + 1100 çevrim bekleme = 1.121 çevrim) testbench'teki "SIM DONE" iletisiyle bitmesi beklenir. İleti `severity failure` ile verildiği için GHDL bunu hata olarak bildirir; bu beklenen bir durumdur.
 
 ### LFSR nedir
 
@@ -49,9 +49,9 @@ LFSR (Linear Feedback Shift Register, doğrusal geri beslemeli kaydırmalı yazm
 
 Kullanım alanları: sözde rastgele gürültü üretimi, akış şifrelerinde yapı taşı (tek başına kriptografik açıdan güvenli değildir), telekomünikasyonda veri karıştırma (scrambling) ve yayılı spektrum, CRC hesaplama.
 
-**Polinom**, hangi bitlerden geri besleme alınacağını belirleyen seçimdir. n bitlik bir LFSR en fazla 2ⁿ−1 farklı durum üretir; sıfır durumu hariçtir çünkü hepsi sıfırken XOR sonsuza kadar sıfır üretir ve sistem kilitlenir. 10 bit için bu üst sınır 1023'tür.
+**Polinom**, hangi bitlerden geri besleme alınacağını belirleyen seçimdir. n bitlik bir LFSR en fazla 2ⁿ−1 farklı durum üretir; sıfır durumu hariçtir çünkü hepsi sıfırken XOR sonsuza kadar sıfır üretir ve sistem kilitlenir. 10 bit için bu üst sınır 1.023'tür.
 
-Ama **her polinom bu döngüyü vermez.** Bu azami uzunluğu veren polinomlara ilkel (primitive) polinom denir. 10 bit için derste x¹⁰ + x⁷ + 1 kullanılır: 1 tabanlı sayımla 7. ve 10. bitler, koddaki 0 tabanlı vektörde `polynomial(6)` ve `polynomial(9)`. Genel olarak xᵏ terimi `polynomial(k-1)` bitine karşılık gelir; polinomdaki +1 teriminin vektörde karşılığı yoktur, `polynomial(0)` x¹ terimidir. Derste ilkel olmayan bir polinom yüklendiğinde dizinin 1023 yerine 31 adımda tekrar ettiği gösterilir. Bu deney, polinom seçiminin önemini açıkça gösterir.
+Ama **her polinom bu döngüyü vermez.** Bu azami uzunluğu veren polinomlara ilkel (primitive) polinom denir. 10 bit için derste x¹⁰ + x⁷ + 1 kullanılır: 1 tabanlı sayımla 7. ve 10. bitler, koddaki 0 tabanlı vektörde `polynomial(6)` ve `polynomial(9)`. Genel olarak xᵏ terimi `polynomial(k-1)` bitine karşılık gelir; polinomdaki +1 teriminin vektörde karşılığı yoktur, `polynomial(0)` x¹ terimidir. Derste ilkel olmayan bir polinom yüklendiğinde dizinin 1.023 yerine 31 adımda tekrar ettiği gösterilir. Bu deney, polinom seçiminin önemini açıkça gösterir.
 
 ### Kodun kalbi
 
@@ -89,7 +89,7 @@ end if;
 end process;
 ```
 
-`timer`, kaydırmayı `c_timerlim` saat çevriminde bire yavaşlatır (`c_timerlim = c_clkfreq/c_shiftfreq`; varsayılan değerlerle 100 MHz / 100 Hz = 1 000 000, testbench'in geçirdiği `c_shiftfreq = 100_000_000` ile 1, yani her saat çevriminde bir kaydırma); `enable_i = '0'` iken `timer` saymaz ve LFSR durur. `number_o`, mimarinin sonundaki eş zamanlı `number_o <= datareg;` atamasıyla `datareg`'in çıkışa verilmiş hâlidir. Bölüm sonundaki alıştırmada geçen "adım", saat çevrimi değil kaydırma sayısıdır. Bu modülün kart üzerinde çekiliş için kullanımı Bölüm 33.3'te anlatılmıştır.
+`timer`, kaydırmayı `c_timerlim` saat çevriminde bire yavaşlatır (`c_timerlim = c_clkfreq/c_shiftfreq`; varsayılan değerlerle 100 MHz / 100 Hz = 1.000.000, testbench'in geçirdiği `c_shiftfreq = 100_000_000` ile 1, yani her saat çevriminde bir kaydırma); `enable_i = '0'` iken `timer` saymaz ve LFSR durur. `number_o`, mimarinin sonundaki eş zamanlı `number_o <= datareg;` atamasıyla `datareg`'in çıkışa verilmiş hâlidir. Bölüm sonundaki alıştırmada geçen "adım", saat çevrimi değil kaydırma sayısıdır. Bu modülün kart üzerinde çekiliş için kullanımı Bölüm 33.3'te anlatılmıştır.
 
 ### `variable` ve `for` döngüsü
 
@@ -138,6 +138,6 @@ ghdl -r --std=08 -fsynopsys tb_lfsr --wave=l.ghw --stop-time=3ms
 gtkwave l.ghw
 ```
 
-**Alıştırma:** `tb_lfsr.vhd`'deki `poly_i <= "1001000000";` satırı, dosyada yorum satırı olarak duran `"1001100001"` değeriyle (bitler 9, 6, 5 ve 0; x¹⁰ + x⁷ + x⁶ + x + 1) değiştirilir ve `number_o`'nun kaç adımda tekrar ettiği dalga formundan sayılır; koda göre beklenen değer 31'dir. Sayım `load_i` darbesinden sonraki kaydırmalardan başlatılır; darbeden önceki 20 çevrimde LFSR kendi başlangıç polinomu `"1000000000"` ile çalışır (yalnızca bit 9 geri beslenir) ve yazmaç içeriği yalnızca döner. 1023 yerine 31 adım görülmesi, bu polinomun ilkel olmamasından kaynaklanır; derste kullanılan ilkel polinom `"1001000000"` ile koda göre 1023 adım beklenir. Tekrar uzunluğu polinoma bağlıdır: başka ilkel polinomlar da 1023 adım verir, ilkel olmayanlarda periyot daha kısadır ve başlangıç durumuna göre değişebilir; en üst biti 0 olan polinomlarda dizi başlangıç durumuna dönmeyebilir.
+**Alıştırma:** `tb_lfsr.vhd`'deki `poly_i <= "1001000000";` satırı, dosyada yorum satırı olarak duran `"1001100001"` değeriyle (bitler 9, 6, 5 ve 0; x¹⁰ + x⁷ + x⁶ + x + 1) değiştirilir ve `number_o`'nun kaç adımda tekrar ettiği dalga formundan sayılır; koda göre beklenen değer 31'dir. Sayım `load_i` darbesinden sonraki kaydırmalardan başlatılır; darbeden önceki 20 çevrimde LFSR kendi başlangıç polinomu `"1000000000"` ile çalışır (yalnızca bit 9 geri beslenir) ve yazmaç içeriği yalnızca döner. 1.023 yerine 31 adım görülmesi, bu polinomun ilkel olmamasından kaynaklanır; derste kullanılan ilkel polinom `"1001000000"` ile koda göre 1.023 adım beklenir. Tekrar uzunluğu polinoma bağlıdır: başka ilkel polinomlar da 1.023 adım verir, ilkel olmayanlarda periyot daha kısadır ve başlangıç durumuna göre değişebilir; en üst biti 0 olan polinomlarda dizi başlangıç durumuna dönmeyebilir.
 
 *Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 23'üne dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders24 klasöründedir.*

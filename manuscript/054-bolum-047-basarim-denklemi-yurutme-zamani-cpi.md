@@ -30,10 +30,10 @@ hızlıdır."
 **Örnek.** A bir işi 10 saniyede, B aynı işi 15 saniyede bitiriyorsa:
 
 ```
-Başarım(A)/Başarım(B) = 15/10 = 1.5
+Başarım(A)/Başarım(B) = 15/10 = 1,5
 ```
 
-A, B'den 1.5 kat hızlıdır. Dikkat: pay ve payda ters döner — hızlı olan
+A, B'den 1,5 kat hızlıdır. Dikkat: pay ve payda ters döner — hızlı olan
 makinenin *süresi* küçüktür.
 
 ## 47.2 Saat çevrimi, frekans, periyot
@@ -46,7 +46,7 @@ Sık karşılaşılan frekanslar ve karşılık gelen periyotlar:
 
 | Frekans | Periyot | | Frekans | Periyot |
 |---------|---------|---|---------|---------|
-| 1 Hz | 1 s | | 333.3 MHz | 3 ns |
+| 1 Hz | 1 s | | 333,3 MHz | 3 ns |
 | 5 Hz | 200 ms | | 1 GHz | 1 ns |
 | 1 kHz | 1 ms | | 4 GHz | 250 ps |
 | 500 kHz | 2 µs | | 10 GHz | 100 ps |
@@ -54,7 +54,7 @@ Sık karşılaşılan frekanslar ve karşılık gelen periyotlar:
 | 100 MHz | 10 ns | | | |
 
 GHz düzeyindeki değerler kitabın ilerisi için önemlidir: 4 GHz'de bir
-saat çevrimi 250 pikosaniyedir. Bölüm 52'deki durağan zaman analizinde, kombinasyonel
+saat çevrimi 250 pikosaniyedir. Bölüm 52'deki statik zamanlama analizinde, kombinasyonel
 yolun gecikmesi flip-flop gecikmesi ve setup süresiyle birlikte
 hedeflenen saat periyoduna sığdırılır; Bölüm 63–64'te tek çevrimli
 işlemcinin en yavaş buyruğunun bütün saat periyodunu belirlemesi de aynı
@@ -87,12 +87,12 @@ Bölümün geri kalanı bu "nasıl"ı açıyor.
 çalışıyor. Aynı programı 6 saniyede bitirecek bir B bilgisayarı
 tasarlanacak. Tasarımcı saat frekansını epey artırabileceğini,
 ama bunun için işlemci tasarımında değişiklikler gerektiğini, bu
-değişikliklerin de aynı programın **1.2 katı kadar (%20 daha fazla) saat
+değişikliklerin de aynı programın **1,2 katı kadar (%20 daha fazla) saat
 çevrimi** tüketmesine yol açacağını söylüyor. B için hangi frekans hedeflenmeli?
 
 ```
 10 s = çevrim(A) / (2×10⁹ Hz)   → çevrim(A) = 20×10⁹
-çevrim(B) = 1.2 × 20×10⁹        = 24×10⁹
+çevrim(B) = 1,2 × 20×10⁹        = 24×10⁹
  6 s = 24×10⁹ / frekans(B)      → frekans(B) = 4 GHz
 ```
 
@@ -165,30 +165,30 @@ Aşağıdaki soru, hocanın en çok vurguladığı yanılgıyı hedefliyor.
 
 > **Soru.** Aynı ISA'nın iki farklı gerçeklenmesinde A bilgisayarı
 > 4 GHz'de, B bilgisayarı 2 GHz'de çalışıyor. Bir program derlendikten
-> sonra buyrukların CPI değeri A'da 2, B'de 1.2 oluyor. Program hangi
+> sonra buyrukların CPI değeri A'da 2, B'de 1,2 oluyor. Program hangi
 > bilgisayarda daha hızlı çalışır ve ne kadar?
 
 Çözüm:
 
 ```
 Saat_Çevrim(A) = BuyrukSayısı × 2
-Saat_Çevrim(B) = BuyrukSayısı × 1.2
+Saat_Çevrim(B) = BuyrukSayısı × 1,2
 
 Periyot(A) = 1 / (4 GHz) = 250 ps
 Periyot(B) = 1 / (2 GHz) = 500 ps
 
 YürütmeZamanı(A) = BuyrukSayısı × 2   × 250 ps = BuyrukSayısı × 500 ps
-YürütmeZamanı(B) = BuyrukSayısı × 1.2 × 500 ps = BuyrukSayısı × 600 ps
+YürütmeZamanı(B) = BuyrukSayısı × 1,2 × 500 ps = BuyrukSayısı × 600 ps
 
 Başarım(A)   YürütmeZamanı(B)   600 ps
-────────── = ──────────────── = ────── = 1.2
+────────── = ──────────────── = ────── = 1,2
 Başarım(B)   YürütmeZamanı(A)   500 ps
 ```
 
-**A bilgisayarı, B'den 1.2 kat hızlıdır.**
+**A bilgisayarı, B'den 1,2 kat hızlıdır.**
 
 Buradaki asıl ders, sayının kendisi değil, kurulan denge. A'nın frekansı
-iki katı, ama CPI'sı da 1.67 kat kötü. İki etki birbirini büyük ölçüde
+iki katı, ama CPI'sı da 1,67 kat kötü. İki etki birbirini büyük ölçüde
 götürüyor ve geriye yalnızca %20'lik bir fark kalıyor. Hocanın sözlü
 vurgusu tam burada:
 
@@ -198,7 +198,7 @@ vurgusu tam burada:
 > daha hızlı olabilir.
 
 Bu örnekte öyle olmadı — A yine de kazandı — ama az daha kaldı. B'nin
-CPI'sı 1.0 olsaydı iki makine eşitlenirdi; 1.0'ın altına inseydi B
+CPI'sı 1,0 olsaydı iki makine eşitlenirdi; 1,0'ın altına inseydi B
 kazanırdı (CPI'nın 1'in altına nasıl inebildiği 47.9'da anlatılıyor).
 
 ## 47.7 Denklemin tam hâli
@@ -254,9 +254,9 @@ Ders 5 denklemi üç şıklı bir problemle pekiştiriyor. Aynı ISA'yı
 
 | İşlemci | Frekans | CPI |
 |---------|---------|-----|
-| P1 | 3.0 GHz | 1.5 |
-| P2 | 2.5 GHz | 1.0 |
-| P3 | 4.0 GHz | 2.2 |
+| P1 | 3,0 GHz | 1,5 |
+| P2 | 2,5 GHz | 1,0 |
+| P3 | 4,0 GHz | 2,2 |
 
 **a) Saniyede işlenen buyruk sayısına göre işlemciler nasıl sıralanır?**
 
@@ -270,9 +270,9 @@ Saniye    Çevrim     Saniye    CPI
 
 | İşlemci | Hesap | Sonuç |
 |---------|-------|-------|
-| P1 | (1/1.5) × 3.0×10⁹ | 2.00 milyar buyruk/s |
-| P2 | (1/1.0) × 2.5×10⁹ | **2.50 milyar buyruk/s** |
-| P3 | (1/2.2) × 4.0×10⁹ | 1.82 milyar buyruk/s |
+| P1 | (1/1,5) × 3,0×10⁹ | 2,00 milyar buyruk/s |
+| P2 | (1/1,0) × 2,5×10⁹ | **2,50 milyar buyruk/s** |
+| P3 | (1/2,2) × 4,0×10⁹ | 1,82 milyar buyruk/s |
 
 **P2 > P1 > P3.**
 
@@ -282,7 +282,7 @@ burada başarım sıralamasıyla örtüşür. Buyruk sayıları farklı olsaydı
 buyruk/s tek başına yeterli bir ölçü olmazdı.
 
 Bu, Bölüm 47.6'daki yanılgının daha keskin hâli: **en yüksek frekanslı
-işlemci (P3, 4 GHz) sonuncu, en düşük frekanslı işlemci (P2, 2.5 GHz)
+işlemci (P3, 4 GHz) sonuncu, en düşük frekanslı işlemci (P2, 2,5 GHz)
 birinci.** CPI farkı frekans farkını tamamen götürüyor.
 
 **b) Her işlemci 10 saniye süren birer program yürütüyorsa, bu sürede
@@ -290,16 +290,16 @@ yürütülen buyruk ve çevrim sayıları nedir?**
 
 | İşlemci | Buyruk sayısı | Çevrim sayısı |
 |---------|---------------|---------------|
-| P1 | 20.00 milyar | 30 milyar |
-| P2 | 25.00 milyar | 25 milyar |
-| P3 | 18.18 milyar | 40 milyar |
+| P1 | 20,00 milyar | 30 milyar |
+| P2 | 25,00 milyar | 25 milyar |
+| P3 | 18,18 milyar | 40 milyar |
 
 Şıkkın gizli dersi şu: aynı süre, üç ayrı iş miktarı
 anlamına geliyor. P2 on saniyede 25 milyar buyruk işlerken P3 ancak
-18.18 milyar işleyebiliyor. P3, aynı 10 saniyede P2'den daha çok çevrim
+18,18 milyar işleyebiliyor. P3, aynı 10 saniyede P2'den daha çok çevrim
 (40 milyara karşı 25 milyar) harcadığı hâlde daha az buyruk tamamlar.
-P2'nin yürüttüğü 25 milyar buyruğu yürütmesi istenseydi 25 × 2.2 = 55
-milyar çevrime, yani 13.75 saniyeye ihtiyaç duyardı.
+P2'nin yürüttüğü 25 milyar buyruğu yürütmesi istenseydi 25 × 2,2 = 55
+milyar çevrime, yani 13,75 saniyeye ihtiyaç duyardı.
 
 **c) Yürütme zamanının %30 azaltılması isteniyor, ama bu değişiklik
 CPI'yı %20 artırıyor. Frekans ne oranda artmalı?**
@@ -309,14 +309,14 @@ YürütmeZamanı(Eski)   10   Buyruk × CPI(Eski) / Frekans(Eski)
 ─────────────────── = ── = ──────────────────────────────────
 YürütmeZamanı(Yeni)    7   Buyruk × CPI(Yeni) / Frekans(Yeni)
 
-Buyruk sayısı sabit, CPI(Yeni) = 1.2 × CPI(Eski):
+Buyruk sayısı sabit, CPI(Yeni) = 1,2 × CPI(Eski):
 
 Frekans(Yeni)   10        12
-───────────── = ── × 1.2 = ── = 1.714
+───────────── = ── × 1,2 = ── = 1,714
 Frekans(Eski)    7          7
 ```
 
-Frekans eski değerinin **1.714 katına** çıkmalı, yani yaklaşık %71
+Frekans eski değerinin **1,714 katına** çıkmalı, yani yaklaşık %71
 artmalı.
 
 Bu şık, Bölüm 47.3'teki tasarım probleminin genelleştirilmiş hâli:
@@ -402,7 +402,7 @@ Yürütme zamanı = 10/∞ + 90 = 90 saniye
 
 Yani çarpma işlemi tamamen bedava hâle gelseydi bile program 90
 saniyenin altına inemezdi. Elde edilebilecek **maksimum hızlanma
-1.111 kattır** ve müşterinin istediği 80 saniye (1.25 kat hızlanma)
+1,111 kattır** ve müşterinin istediği 80 saniye (1,25 kat hızlanma)
 bu tavanın üzerindedir. 80 saniye hedefine yalnızca çarpmayı
 hızlandırarak ulaşmak baştan imkânsızdı; zamanın %90'ını tutan kısma
 bakılması gerekirdi.

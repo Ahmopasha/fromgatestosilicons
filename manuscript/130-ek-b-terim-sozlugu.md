@@ -68,7 +68,7 @@ ayrıntılı anlatıldığı bölüm daha sonra gelebilir.
 | FSM | **sonlu durum makinesi** | Bölüm 11 | finite state machine; ilk kullanımda açılır |
 | ISA | **buyruk kümesi mimarisi** | Bölüm 42 | instruction set architecture |
 | CDC | **saat alanı geçişi** | Bölüm 24 | clock domain crossing |
-| STA | **durağan zaman analizi** | Bölüm 16 | static timing analysis; Bölüm 17 ve Kısım V'te **statik zamanlama analizi** olarak da geçer |
+| STA | **statik zamanlama analizi** | Bölüm 16 | static timing analysis |
 | CTS | **saat ağacı sentezi** | Bölüm 93 | clock tree synthesis |
 | PDK | **süreç tasarım kiti** | Bölüm 3 | process design kit |
 | RTL | **yazmaç transfer düzeyi** | Bölüm 4 | register transfer level |

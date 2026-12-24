@@ -22,7 +22,7 @@ Yani çerçeve aynı, elektriksel seviyeler farklı. Kod ikisinde de aynıdır; 
 
 İki cihaz arasında ortak bir saat kablosu yok. SPI'da ve I2C'de (Bölüm 35) saat hattı vardır; UART'ta yoktur.
 
-Bunun bedeli şu: iki taraf da veriyi **aynı hızda** okumak ve yazmak üzere önceden ayarlanmış olmalı. Bu hıza **baud rate** denir; sık kullanılan değerlerden biri 115200 baud'dur (UART'ta her sembol bir bit taşıdığı için bu, 115200 bit/s demektir).
+Bunun bedeli şu: iki taraf da veriyi **aynı hızda** okumak ve yazmak üzere önceden ayarlanmış olmalı. Bu hıza **baud rate** denir; sık kullanılan değerlerden biri 115.200 baud'dur (UART'ta her sembol bir bit taşıdığı için bu, 115.200 bit/s demektir).
 
 Baud hızları belirgin biçimde farklıysa alıcı bitleri yanlış anlarda örnekler ve anlamsız karakterler okunur; birkaç yüzdelik küçük farklar ise tolere edilir. Alıcı, stop bitini beklediği anda hattı '0' örneklerse buna framing error denir; baud uyuşmazlığı bunun yaygın nedenlerinden biridir. Terminalde anlamsız karakterler görülüyorsa ilk bakılacak yer baud ayarıdır.
 
@@ -54,7 +54,7 @@ Saat kablosu olmadığına göre bit sınırları nasıl belirlenir? Sayarak.
 constant c_bittimerlim : integer := c_clkfreq/c_baudrate;
 ```
 
-100 MHz saat ve 115200 baud için: 100.000.000 / 115.200 ≈ 868,06; tamsayı bölmesi kesri atar, `c_bittimerlim` = **868 çevrim** (8,68 µs). Yani her bit 868 saat vuruşu sürüyor. Verici her 868 çevrimde bir sonraki biti hatta koyuyor.
+100 MHz saat ve 115.200 baud için: 100.000.000 / 115.200 ≈ 868,06; tamsayı bölmesi kesri atar, `c_bittimerlim` = **868 çevrim** (8,68 µs). Yani her bit 868 saat vuruşu sürüyor. Verici her 868 çevrimde bir sonraki biti hatta koyuyor.
 
 Bölüm 28.2'deki (Ders 10) timer mantığının aynısı — sadece amacı LED yakmak değil, bit sınırı belirlemek.
 
@@ -161,7 +161,7 @@ c_stopbit  : integer := 2
 );
 ```
 
-Baud rate simülasyon için 10 Mbaud'a (10.000.000 baud) çıkarılmış. Gerçek 115200'de bir bit 868 çevrim sürerken burada 10 çevrim sürüyor — **yaklaşık 87 kat hızlanma.** Bir çerçeve (1 start + 8 veri + 2 stop = 11 bit) 11 × 100 ns = 1,1 µs sürer.
+Baud rate simülasyon için 10 Mbaud'a (10.000.000 baud) çıkarılmış. Gerçek 115.200'de bir bit 868 çevrim sürerken burada 10 çevrim sürüyor — **yaklaşık 87 kat hızlanma.** Bir çerçeve (1 start + 8 veri + 2 stop = 11 bit) 11 × 100 ns = 1,1 µs sürer.
 
 Bölüm 28.2'de (Ders 10) anlatılan generic ezme kalıbının ta kendisi, ama bu sefer saat frekansı yerine baud rate ezilmiş. Hoca kendisi de yapıyor. Simülasyonda zaman pahalı; mantığı test etmek için gerçek hızlara gerek yok.
 
@@ -177,7 +177,7 @@ ghdl -r --std=08 -fsynopsys tb_uart_tx --wave=t.ghw
 gtkwave t.ghw
 ```
 
-Koda göre beklenen: simülasyon "SIM DONE" mesajıyla sona erer. Koda göre beklenen bitiş zamanı 3415 ns'dir: ilk çerçeve 105 ns'deki saat kenarında başlar ve 110 çevrim (1,1 µs) sonra, 1205 ns'de biter; ikinci çerçeve 1315 ns'deki kenarda başlar ve 2415 ns'de biter; testbench `tx_done_tick_o`'nun bu yükselişinden sonra 1 µs daha bekler. Testbench "SIM DONE" mesajını `assert false … severity failure` ile verdiği için GHDL çıktısında bir assertion failure satırı görülür; bu, simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
+Koda göre beklenen: simülasyon "SIM DONE" mesajıyla sona erer. Koda göre beklenen bitiş zamanı 3.415 ns'dir: ilk çerçeve 105 ns'deki saat kenarında başlar ve 110 çevrim (1,1 µs) sonra, 1.205 ns'de biter; ikinci çerçeve 1.315 ns'deki kenarda başlar ve 2.415 ns'de biter; testbench `tx_done_tick_o`'nun bu yükselişinden sonra 1 µs daha bekler. Testbench "SIM DONE" mesajını `assert false … severity failure` ile verdiği için GHDL çıktısında bir assertion failure satırı görülür; bu, simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
 
 GTKWave'de `tx_o`, `state` ve `shreg` yan yana izlenir. Testbench önce `x"51"`, ardından `x"A3"` gönderir. `x"A3"` yani `10100011` için hatta çıkması gereken sıra: start('0'), sonra `1,1,0,0,0,1,0,1`, sonra stop('1'). Bit sırasını denetlemenin en doğrudan yolu, dalga formunda `tx_o`'yu start bitinden başlayarak 100 ns'lik bit aralıklarıyla izlemektir. Art arda aynı değerli bitlerde geçiş olmadığı için kenarlar değil aralıklar sayılır; stop alanı iki bit (200 ns) sürer.
 

@@ -191,7 +191,7 @@ python3 rv32i.py prog.bin --mem 0x120:4         # bellek dökümü (0x120'den ba
 `C` ve diğer uzantılar yoktur. `ecall` ve `ebreak` gerçek bir çağrı
 yapmaz, programı durdurur; `fence`, CSR ve uzantı buyrukları
 desteklenmeyen buyruk olarak programı durdurur. Yürütme varsayılan olarak
-10000 buyrukta kesilir; sınır `--max N` ile değiştirilir. Yürütme bitince
+10.000 buyrukta kesilir; sınır `--max N` ile değiştirilir. Yürütme bitince
 yazdırılan özet satırı (`[... instructions executed ...]`) yürütülen buyruk
 sayısını ve durma nedenini gösterir; `--trace` kullanılırsa bu satır adım
 satırlarından sonra gelir. Bellek 32

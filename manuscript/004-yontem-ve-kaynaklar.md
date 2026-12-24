@@ -432,7 +432,7 @@ metin içinde "videoya özgü, doğrulanamadı" notuyla belirtilir.
 | `week4/register.v` | ✖ | Port `rstn`, kod `rst` diyor — Bölüm 50.4 |
 | `week5/*.v` (CLA, çarpıcılar) | ✔ | Üç ayrı konfigürasyon test edildi — Bölüm 53–54 |
 | `week6/filter_fixed.v`, `filter_da.v`, `filter_tb.v` | ✔ | `filter_tb.v`, MATLAB'ın ürettiği beklenen çıkışları gömülü taşıyan, kendi kendini denetleyen bir testbench; Icarus Verilog ile `filter_fixed` üzerinde çalıştırıldığında TEST COMPLETED (PASSED) verdi. MATLAB kullanılmadı — Bölüm 55 |
-| `week6/fpu.v`, `tb_fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; deponun `tb_fpu.v` testbench'i ve Ek G.1'deki `fp_addsub_model.v` ile `iverilog -g2005` altında derlenip simüle edildi: toplama 8.0625, çıkarma 7.6875 doğru çıktı (7.875 ± 0.1875). Doğrulanan yalnızca çevre mantığı (yükleme, valid, ready); IP'nin iç davranışı doğrulanmadı — Bölüm 56 |
+| `week6/fpu.v`, `tb_fpu.v` | ◐ | Vivado `fp_addsub` IP çekirdeğini çağırıyor; deponun `tb_fpu.v` testbench'i ve Ek G.1'deki `fp_addsub_model.v` ile `iverilog -g2005` altında derlenip simüle edildi: toplama 8,0625, çıkarma 7,6875 doğru çıktı (7,875 ± 0,1875). Doğrulanan yalnızca çevre mantığı (yükleme, valid, ready); IP'nin iç davranışı doğrulanmadı — Bölüm 56 |
 
 **Assembly:**
 

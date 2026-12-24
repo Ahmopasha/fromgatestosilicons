@@ -47,6 +47,11 @@ Ayrıntılı tanımlar Yöntem ve Kaynaklar bölümünde (0.2 Doğrulama seviyel
 Bir iddianın yanında kendi işareti varsa o geçerlidir.
 Kendi işareti yoksa, iddiayı kapsayan en yakın işaretli başlığın (alt başlık ya da onun üst başlığı) işareti geçerlidir.
 
+Sayılar Türkçe yazım kuralına göre verilir: kesirler virgülle (`1,5`), binlikler
+noktayla (`20.000`) ayrılır. Kodda, komutlarda, araç çıktılarında ve sürüm
+numaralarında özgün yazım korunur. Kayan ve sabit noktalı sayılarda "nokta" tam
+kısım ile kesri ayıran yeri anlatır; metinde o yer de virgülle gösterilir.
+
 Çalıştırılarak elde edilen sonuçlar metinde böyle belirtilir; "koda göre
 beklenen" denen sonuçlar kaynak kod okunarak çıkarılmıştır. Vivado ve
 Vitis komutları ile kart üzerindeki gösterimler çalıştırılmamıştır;

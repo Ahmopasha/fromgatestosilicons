@@ -47,14 +47,14 @@ bunlardır.
   için baştaki `1` saklanmaz (gizli bit); hesap yapılırken yeniden başa
   eklenir.
 
-### Örnek: 85.125
+### Örnek: 85,125
 
 Slayt adım adım kuruyor:
 
 ```
-85     = 1010101          0.125 = .001
-85.125 = 1010101.001
-Bilimsel gösterim → 1.010101001 × 2⁶
+85     = 1010101          0,125 = 0,001
+85,125 = 1010101,001
+Bilimsel gösterim → 1,010101001 × 2⁶
 
 Sign             : 0
 Biased exponent  : 127 + 6 = 133 = 10000101
@@ -63,11 +63,11 @@ Mantissa         : 010101001 (23 bite tamamla) = 01010100100000000000000
 [0][10000101][01010100100000000000000] → 0x42AA4000
 ```
 
-### Örnek: −0.75
+### Örnek: −0,75
 
 ```
-0.75  = 0.110
-Bilimsel gösterim → 1.10 × 2⁻¹
+0,75  = 0,110
+Bilimsel gösterim → 1,10 × 2⁻¹
 
 Sign             : 1
 Biased exponent  : 127 − 1 = 126 = 01111110
@@ -98,17 +98,17 @@ Ve üç formatın karşılaştırması:
 | Format | Toplam | Sign | Exponent | Fraction | Bias |
 |--------|--------|------|----------|----------|------|
 | Single | 32 | 1 | 8 | 23 | 127 |
-| Double | 64 | 1 | 11 | 52 | 1023 |
-| Quad | 128 | 1 | 15 | 112 | 16383 |
+| Double | 64 | 1 | 11 | 52 | 1.023 |
+| Quad | 128 | 1 | 15 | 112 | 16.383 |
 
 > **Slaytta bir hata.** Slayttaki tabloda quad precision bias değeri
-> 16363 olarak geçer; doğrusu 16383'tür. Kural,
+> 16.363 olarak geçer; doğrusu 16.383'tür. Kural,
 > bias = 2^(exponent biti − 1) − 1'dir: single için 2⁷−1 = 127, double
-> için 2¹⁰−1 = 1023, quad için 2¹⁴−1 = 16383. Slayttaki değer büyük
+> için 2¹⁰−1 = 1.023, quad için 2¹⁴−1 = 16.383. Slayttaki değer büyük
 > olasılıkla bir dizgi hatasıdır (8 yerine 6 yazılmış).
 
 Slayt ayrıca temsil edilebilecek en büyük single precision sayıyı bir
-çevirici üzerinden gösteriyor: `0x7f7fffff = 3.40282346639 × 10³⁸`.
+çevirici üzerinden gösteriyor: `0x7f7fffff = 3,40282346639 × 10³⁸`.
 Bu, C'deki `FLT_MAX` değeridir.
 
 ### Yuvarlama
@@ -116,11 +116,11 @@ Bu, C'deki `FLT_MAX` değeridir.
 Ayrı bir slayt, kayan noktalı gösterimin de bilgi kaybından muaf
 olmadığını gösteriyor. Bir çevirici ekran görüntüsünde
 `1.434213423` girildiğinde saklanan değer `1.4342133998870849609375`
-oluyor ve dönüşüm hatası `−2.31 × 10⁻⁸` olarak raporlanıyor.
+oluyor ve dönüşüm hatası `−2,31 × 10⁻⁸` olarak raporlanıyor.
 
 İkinci örnek daha çarpıcı: `3123712467129421.123412412412` girildiğinde
 saklanan değer `3123712534511616`, dönüşüm hatası ise
-**+67 382 194.88**. Yani sayı büyüdükçe olası *mutlak* hatanın üst
+**+67.382.194,88**. Yani sayı büyüdükçe olası *mutlak* hatanın üst
 sınırı da büyür; çünkü mantissa bit sayısı sabittir ve sayının üssü
 arttıkça iki komşu temsil edilebilir sayı arasındaki mesafe açılır.
 
@@ -129,11 +129,11 @@ Bu, Bölüm 55'teki sabit nokta ile aradaki asıl farkı gösteriyor:
 | | Sabit nokta (Q1.15, 16 bit) | Kayan nokta (single, 32 bit) |
 |---|---|---|
 | Hassasiyet | mutlak, sabit (2⁻¹⁵) | göreli hassasiyet yaklaşık sabit (~2⁻²³); mutlak adım sayının büyüklüğüyle büyür |
-| Aralık | dar: [−1, 1) | çok geniş (±3.4×10³⁸) |
-| Yaklaşık ondalık basamak | ~4.5 | ~7.2 |
+| Aralık | dar: [−1, 1) | çok geniş (±3,4×10³⁸) |
+| Yaklaşık ondalık basamak | ~4,5 | ~7,2 |
 
 Basamak sayıları farklı bit genişliklerine aittir; aynı 32 bitle Q1.31
-tam ölçekte yaklaşık 9.3 basamak verir. Kayan noktanın asıl kazancı
+tam ölçekte yaklaşık 9,3 basamak verir. Kayan noktanın asıl kazancı
 basamak sayısı değil, aralıktır.
 
 Double precision'da saklanan 52 bit, gizli bitle birlikte 53 bit eder;
@@ -152,32 +152,32 @@ biçimde küçültür.
 
 Slaytlar toplama ve çarpmayı birer örnekle gösteriyor.
 
-**Toplama — `7.875 + 0.1875`:**
+**Toplama — `7,875 + 0,1875`:**
 
 ```
-7.875  : 111.111 = 1.11111 × 2²
-0.1875 : 0.0011  = 1.1     × 2⁻³
+7,875  : 111,111 = 1,11111 × 2²
+0,1875 : 0,0011  = 1,1     × 2⁻³
 
-Üsleri eşitle    : üs farkı 2 − (−3) = 5 → 5 bit sağa kaydır: 1.1 × 2⁻³ = 0.000011 × 2²
-Topla            : 1.111110 + 0.000011 = 10.000001 (× 2²)
-Normalize et     : 1.0000001 × 2³ = 1000.0001₂ = 8.0625
+Üsleri eşitle    : üs farkı 2 − (−3) = 5 → 5 bit sağa kaydır: 1,1 × 2⁻³ = 0,000011 × 2²
+Topla            : 1,111110 + 0,000011 = 10,000001 (× 2²)
+Normalize et     : 1,0000001 × 2³ = 1000,0001₂ = 8,0625
 Yuvarla          : gerekmez (sonuç 23 bite sığıyor)
 
 [0][10000010][00000010000000000000000] → 0x41010000
 ```
 
 Toplama için önce üsleri eşitlemek gerekir — küçük üslü sayı, üssü
-büyüğe eşitlenene kadar sağa kaydırılır. Sonuç: **8.0625**.
+büyüğe eşitlenene kadar sağa kaydırılır. Sonuç: **8,0625**.
 
-**Çarpma — `0.5 × (−0.4375)`:**
+**Çarpma — `0,5 × (−0,4375)`:**
 
 ```
-0.5    : 0.1    = 1.0  × 2⁻¹
-0.4375 : 0.0111 = 1.11 × 2⁻²
+0,5    : 0,1    = 1,0  × 2⁻¹
+0,4375 : 0,0111 = 1,11 × 2⁻²
 
 Üsleri topla     : −1 + (−2) = −3
-Mantisleri (gizli bit dahil) çarp : 1.0 × 1.11 = 1.11
-Sonuç            : −1.11 × 2⁻³ = −0.21875
+Mantisleri (gizli bit dahil) çarp : 1,0 × 1,11 = 1,11
+Sonuç            : −1,11 × 2⁻³ = −0,21875
 
 [1][01111100][11000000000000000000000] → 0xBE600000
 ```
@@ -365,7 +365,7 @@ iverilog -g2005 -o fpu.out verilog/week6/fpu.v verilog/week6/tb_fpu.v fp_addsub_
 
 Deponun kendi testbench'i (`verilog/week6/tb_fpu.v`) bu modelle
 çalıştırılabilir. Testbench'in kullandığı iki değer dikkat çekici:
-`32'h40fc0000` ve `32'h3e400000` — yani **7.875 ve 0.1875**, 56.3'teki
+`32'h40fc0000` ve `32'h3e400000` — yani **7,875 ve 0,1875**, 56.3'teki
 çözümlü toplama örneğinin kendisi. `tb_fpu.v` yalnızca `ready_o`'nun
 yükselen kenarını bekler ve `$finish` ile biter. Bu iki komut ekrana
 sonuç yazmaz. Değerleri görmek için testbench'in bir kopyasına
@@ -378,8 +378,8 @@ görüntüleyicisiyle (ör. GTKWave) açılır. `out_o`, eklenecek bir
 
 | `op` | işlem | beklenen `out_o` (hex) | ondalık karşılığı |
 |------|-------|------------------------|-------------------|
-| 0 | 7.875 + 0.1875 | `41010000` | 8.0625 |
-| 1 | 7.875 − 0.1875 | `40f60000` | 7.6875 |
+| 0 | 7,875 + 0,1875 | `41010000` | 8,0625 |
+| 1 | 7,875 − 0,1875 | `40f60000` | 7,6875 |
 
 Toplama sonucu, 56.3'teki çözümlü örnekle birebir örtüşüyor.
 

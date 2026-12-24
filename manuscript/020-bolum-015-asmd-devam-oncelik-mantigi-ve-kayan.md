@@ -75,7 +75,7 @@ Bölüm 8.5'teki sentezlenebilirlik uyarısı burada da geçerlidir: buradaki gi
 Burada 3 tampon + 1 yeni ölçüm = 4 terim, tek bir 2 bit sağa kaydırma
 (`>> 2`) ile 4'e bölünür; sabit kaydırma donanımda yalnızca bit
 seçimidir ve sonucun kesir kısmı atılır. Lidar ve kamera girişleri ile üç tampon elemanı
-(`olcum_buffer`) 8 bittir. `yeni_mesafe_olcum`'un `[8:0]` bildirimi, iki 8 bitlik sensör ölçümünün toplamının kaydırmadan önce 9 bitte, taşmadan hesaplanmasını sağlar; `yeni_mesafe_olcum`'un aldığı değer kaydırma sonrasıdır (ya da doğrudan lidar ölçümüdür) ve 255'i aşmaz. Böylece toplamdaki dört terimin her biri en çok 255, toplam en çok 1020'dir; N bitlik dört işaretsiz değerin toplamı N+2 bit gerektirir (8 bit için 10 bit). `olcum_ortalama` `[9:0]` olarak 10 bit
+(`olcum_buffer`) 8 bittir. `yeni_mesafe_olcum`'un `[8:0]` bildirimi, iki 8 bitlik sensör ölçümünün toplamının kaydırmadan önce 9 bitte, taşmadan hesaplanmasını sağlar; `yeni_mesafe_olcum`'un aldığı değer kaydırma sonrasıdır (ya da doğrudan lidar ölçümüdür) ve 255'i aşmaz. Böylece toplamdaki dört terimin her biri en çok 255, toplam en çok 1.020'dir; N bitlik dört işaretsiz değerin toplamı N+2 bit gerektirir (8 bit için 10 bit). `olcum_ortalama` `[9:0]` olarak 10 bit
 bildirildiği için toplam da bu genişlikte hesaplanır ve toplamada taşma
 olmaz.
 `olcum_ortalama` tampona yazılırken 8 bite kırpılır; ortalama 255'i

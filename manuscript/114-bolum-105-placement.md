@@ -63,7 +63,7 @@ Akış boyunca zamanlama tahmininin üç ana kademesi:
 | `PL_RESIZER_SETUP_MAX_BUFFER_PERCENT` | 50 | Setup onarımında eklenebilecek tampon üst sınırı (tasarımdaki hücre örneği sayısının yüzdesi) | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
 
 Bunun hücre sayısına yansıyan bir sonucu var. Videoda tasarımın
-"1000'e yakın logic cell" içerdiği söyleniyor ○. Kitap hazırlanırken
+"1.000'e yakın logic cell" içerdiği söyleniyor ○. Kitap hazırlanırken
 Yosys 0.33 ile alınan sentez çıktısında aynı tasarım 769 hücredir
 (Bölüm 102.5).
 Farkın bir bölümü resizer'ın eklediği tamponlardan, bir bölümü de videodaki akışın sentez aracı sürümünün ya da ayarlarının farklı olmasından gelebilir; videodaki sayıya tap ve endcap hücreleri de girmiş olabilir ◐.
@@ -94,7 +94,7 @@ if { ![info exists ::env(PL_TARGET_DENSITY)] } {
 Hücre dolgusunun (`GPL_CELL_PADDING`, PDK yapılandırmasından gelir; open_pdks'in OpenLane 2023.09.21'de sabitlenen `dd7771c384ed` sürümündeki `sky130_fd_sc_hd/config.tcl` dosyasında 0'dır) derste kullanılan PDK sürümünde de sıfır olduğu varsayılırsa `FP_CORE_UTIL = 45` için:
 
 ```
-(45 + 10 + 0) / 100 = 0.55
+(45 + 10 + 0) / 100 = 0,55
 ```
 
 0,55 bu varsayımla formülün verdiği değerle aynıdır ✔.

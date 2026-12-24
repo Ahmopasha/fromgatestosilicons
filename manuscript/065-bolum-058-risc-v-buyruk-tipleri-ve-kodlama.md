@@ -45,7 +45,7 @@ fazla **2⁷ = 128** farklı kod demek. RISC-V'te 32 bitlik buyrukların en
 düşük iki biti `11` olarak sabit olduğundan ayırt edici olarak 5 bit
 kalır; kullanılabilir ana opcode sayısı en çok 32'dir ve bunların bir
 bölümü daha uzun buyruklara ayrılmıştır. Buyruk sayısı ise
-büyüyebilir — Bölüm 57.6'da belirtildiği gibi x86'da yaklaşık 1400
+büyüyebilir — Bölüm 57.6'da belirtildiği gibi x86'da yaklaşık 1.400
 buyruk bulunuyor. RISC-V'te temel küme küçüktür; ek alanlar, benzer
 işlemlerin tek `opcode` altında toplanmasını ve uzantılara kodlama
 alanı kalmasını sağlar.
@@ -56,8 +56,8 @@ dağıtmak:
 | Alanlar | Kuramsal kombinasyon (yalnız bit sayısına göre) |
 |---------|-------------------------------------------------|
 | yalnız `opcode` (7 bit) | 128 |
-| `opcode` + `funct3` | 1 024 |
-| `opcode` + `funct3` + `funct7` | 131 072 |
+| `opcode` + `funct3` | 1.024 |
+| `opcode` + `funct3` + `funct7` | 131.072 |
 
 Yani `funct3` ve `funct7`, opcode alanının uzantısıdır. Her formatta
 bulunmazlar; bulunduklarında ise `opcode` gibi hep **aynı bit
@@ -171,13 +171,13 @@ yalnızca **5 bit** olurdu:
 | Yaklaşım | Offset genişliği | Kaç farklı değer |
 |----------|-----------------|------------------|
 | R-type'ta `rs2` alanını kullanmak | 5 bit | 32 |
-| I-type'ta ayrı `immediate` alanı | 12 bit | 4 096 |
+| I-type'ta ayrı `immediate` alanı | 12 bit | 4.096 |
 
 Slaydın ifadesiyle, 5 bitle yalnızca 32 değer üretilebilirdi ve bu
 derleyicinin verimsiz kod üretmesine yol açardı: aralığın dışında kalan
 her erişim için adresin önce ek buyruklarla hesaplanması gerekirdi.
 12 bitlik alan **128 kat** daha geniş bir offset aralığı sağlıyor:
-işaretli olarak −2048 … +2047 bayt.
+işaretli olarak −2.048 … +2.047 bayt.
 
 Çözüm, hocanın sözlü olarak vurguladığı biçimiyle şu: I-type'ta
 **ikinci kaynak yazmaçtan feragat edilmiş**, `rs2` ve `funct7` alanları

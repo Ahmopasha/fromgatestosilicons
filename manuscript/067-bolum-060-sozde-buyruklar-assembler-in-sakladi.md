@@ -71,17 +71,17 @@ alınmamıştır.
 `li`'nin iki satırı dikkat çekiyor. Slayt bunu *"myriad sequences"*
 (sayısız dizi) diye geçiyor; açılım sabitin değerine göre değişir, ancak
 RV32I'da en çok iki buyruk gerekir. Sabit işaretli 12 bitlik alana
-(-2048…2047) sığıyorsa tek `addi` yeter. Sığmıyorsa `lui` üst 20 biti
+(-2.048…2.047) sığıyorsa tek `addi` yeter. Sığmıyorsa `lui` üst 20 biti
 kurar, gerekiyorsa `addi` alt kısmı ekler; alt 12 bit sıfırsa `lui` tek
-başına yeter (ör. 4096 için `lui rd, 1`). `addi` immediate'i işaret
+başına yeter (ör. 4.096 için `lui rd, 1`). `addi` immediate'i işaret
 genişlettiği için alt 12 bitin en üst biti 1 ise `lui` değeri bir
-artırılır ve `addi` negatif bir değer ekler (ör. 4095 için `lui rd, 1` +
+artırılır ve `addi` negatif bir değer ekler (ör. 4.095 için `lui rd, 1` +
 `addi rd, rd, -1`). Beklenen açılım: `li x5, 42` tek buyruğa,
 `li x6, 100000` iki buyruğa açılır.
 
 Bu, Bölüm 58.3'teki 12 bitlik immediate sınırının pratikteki
-karşılığı. 100000 sayısı `0x186A0`; `lui` üst kısmı (`0x18`)
-yerleştiriyor, `addi` kalan alt 12 biti (`0x6A0` = 1696) ekliyor.
+karşılığı. 100.000 sayısı `0x186A0`; `lui` üst kısmı (`0x18`)
+yerleştiriyor, `addi` kalan alt 12 biti (`0x6A0` = 1.696) ekliyor.
 `0x18 << 12 = 98304`, `98304 + 1696 = 100000` ✔
 
 **Sıfırla karşılaştırma:**

@@ -178,7 +178,7 @@ yazılır, stream'den işlenenler sürülür, çıkış okunur.
 | `01` | 7 − 5 | `0x0000000000000002` |
 | `01` | 5 − 7 | `0xFFFFFFFFFFFFFFFE` |
 | `10` | 7 × 5 | `0x0000000000000023` |
-| `10` | 65536 × 65536 | `0x0000000100000000` |
+| `10` | 65.536 × 65.536 | `0x0000000100000000` |
 | `11` | 7, 5 (varsayılan dal: toplama) | `0x000000000000000C` |
 
 Bu değerleri sınayacak testbench çekirdeği Ek I.5'tedir.

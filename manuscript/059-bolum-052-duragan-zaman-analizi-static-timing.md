@@ -1,10 +1,10 @@
-# Bölüm 52 — Durağan Zaman Analizi (Static Timing Analysis)
+# Bölüm 52 — Statik Zamanlama Analizi (Static Timing Analysis)
 
 Bölüm 49.6'da bir kombinasyonel devrenin kritik yolu hesaplanmıştı: tek
-bitlik tam toplayıcı için 1.5 ns. Ama o hesap eksikti — flip-flop'ların
+bitlik tam toplayıcı için 1,5 ns. Ama o hesap eksikti — flip-flop'ların
 kendi zamanlama gereksinimleri hesaba katılmamıştı. Bu bölüm o eksiği
 kapatıyor ve **maksimum saat frekansının** flip-flop gecikmelerini de
-içeren temel formülünü veriyor. Durağan zaman analizi, devreye giriş
+içeren temel formülünü veriyor. Statik zamanlama analizi, devreye giriş
 vektörü uygulayıp simülasyon yapmadan, yolların gecikmelerini toplayarak
 zamanlama koşullarının sağlanıp sağlanmadığını denetler.
 
@@ -94,40 +94,40 @@ da hold için en kötü slack negatifse zamanlama karşılanmamıştır.
 
 ### Bölüm 49.6'ya geri dönüş
 
-Bölüm 49.6'da tek bitlik tam toplayıcı için `T_comb = 1.5 ns`
-bulunmuştu ve oradaki `f_max` tahmini `1/1.5 ns = 666.7 MHz`'di.
+Bölüm 49.6'da tek bitlik tam toplayıcı için `T_comb = 1,5 ns`
+bulunmuştu ve oradaki `f_max` tahmini `1/1,5 ns = 666,7 MHz`'di.
 O tahmin **iyimserdi**, çünkü flip-flop'lar hesaba katılmamıştı.
 
-Örnek flip-flop değerleriyle (`T_cq = 0.3 ns`, `T_setup = 0.2 ns`):
+Örnek flip-flop değerleriyle (`T_cq = 0,3 ns`, `T_setup = 0,2 ns`):
 
 | Yol | T_comb | T_period(min) | f_max |
 |-----|--------|---------------|-------|
-| Tek bit tam toplayıcı | 1.5 ns | 2.0 ns | **500 MHz** |
-| 32-bit ripple-carry | 26.3 ns | 26.8 ns | **37.3 MHz** |
-| Arka arkaya iki FF (T_comb = 0) | 0 ns | 0.5 ns | 2000 MHz |
+| Tek bit tam toplayıcı | 1,5 ns | 2,0 ns | **500 MHz** |
+| 32-bit ripple-carry | 26,3 ns | 26,8 ns | **37,3 MHz** |
+| Arka arkaya iki FF (T_comb = 0) | 0 ns | 0,5 ns | 2.000 MHz |
 
-32 bitlik değer, Bölüm 49.6'daki gecikmelerle ilk basamağın 1.5 ns'sine
-sonraki 31 basamağın 0.8'er ns'si eklenerek bulunur:
-`1.5 + 31 × 0.8 = 26.3 ns`. Bağlantı (wire) gecikmesi toplayıcı
-satırlarında Bölüm 49.6'daki gibi net başına 0.1 ns, son satırda sıfır
+32 bitlik değer, Bölüm 49.6'daki gecikmelerle ilk basamağın 1,5 ns'sine
+sonraki 31 basamağın 0,8'er ns'si eklenerek bulunur:
+`1,5 + 31 × 0,8 = 26,3 ns`. Bağlantı (wire) gecikmesi toplayıcı
+satırlarında Bölüm 49.6'daki gibi net başına 0,1 ns, son satırda sıfır
 kabul edilmiştir; gerçek devrede bağlantılar daha yavaşsa `f_max` daha
 düşük çıkar.
 
-Tek bitlik toplayıcı için 666.7 MHz değil, 500 MHz. Flip-flop'ların
-kendi payı (0.5 ns) toplam bütçenin dörtte birini yiyor.
+Tek bitlik toplayıcı için 666,7 MHz değil, 500 MHz. Flip-flop'ların
+kendi payı (0,5 ns) toplam bütçenin dörtte birini yiyor.
 
 Slack'in nasıl çalıştığını görmek için aynı yol üç hedef frekansta
 değerlendirilebilir:
 
 | Hedef | T_period | Setup slack | Sonuç |
 |-------|----------|-------------|-------|
-| 100 MHz | 10.00 ns | +8.00 ns | geçer, bol pay var |
-| 200 MHz | 5.00 ns | +3.00 ns | geçer |
-| 500 MHz | 2.00 ns | 0.00 ns | tam sınırda |
+| 100 MHz | 10,00 ns | +8,00 ns | geçer, bol pay var |
+| 200 MHz | 5,00 ns | +3,00 ns | geçer |
+| 500 MHz | 2,00 ns | 0,00 ns | tam sınırda |
 
 500 MHz'in üzerindeki her hedef negatif slack üretir.
 
-> Bu örnekte kullanılan `T_cq = 0.3 ns` ve `T_setup = 0.2 ns`
+> Bu örnekte kullanılan `T_cq = 0,3 ns` ve `T_setup = 0,2 ns`
 > değerleri örnektir; gerçek değerler kullanılan teknolojiye, hücre kütüphanesine, besleme
 > gerilimine ve sıcaklığa göre değişir. Bölüm 49.6'daki kapı
 > gecikmelerinin "25 °C için" verilmesinin sebebi de budur.

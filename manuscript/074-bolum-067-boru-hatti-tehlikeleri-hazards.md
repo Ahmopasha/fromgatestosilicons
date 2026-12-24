@@ -135,11 +135,11 @@ bağımlılık taşıyorsa,
 
 | Bağımlılık oranı | CPI |
 |------------------|-----|
-| %10 | 1.20 |
-| %20 | 1.40 |
-| %30 | 1.60 |
+| %10 | 1,20 |
+| %20 | 1,40 |
+| %30 | 1,60 |
 
-Bölüm 66.2'deki 4.00× hızlanma tavanı, %20 bağımlılıkta 2.86×'e
+Bölüm 66.2'deki 4,00× hızlanma tavanı, %20 bağımlılıkta 2,86×'e
 düşer.
 
 ### Asıl çözüm: forwarding
@@ -290,10 +290,10 @@ Bölüm 61.6'ya göre dallanma buyrukları tamsayı programlarının
 **%34'ünü** oluşturuyor. Her dallanmada iki çevrim kaybedilirse:
 
 ```
-CPI = 1 + 0.34 × 2 = 1.68
+CPI = 1 + 0,34 × 2 = 1,68
 ```
 
-Bu durumda Bölüm 66.2'deki 4.00× hızlanma tavanı yaklaşık 2.38×'e
+Bu durumda Bölüm 66.2'deki 4,00× hızlanma tavanı yaklaşık 2,38×'e
 düşer.
 
 ### Tahmin etmek
@@ -325,12 +325,12 @@ Tahmin isabetinin ne kadar belirleyici olduğu buradan görünüyor:
 
 | Dallanma oranı | Tahmin isabeti | CPI |
 |----------------|----------------|-----|
-| %34 | %0 (hep yanlış) | 1.68 |
-| %34 | %50 | 1.34 |
-| %34 | %90 | 1.07 |
-| %34 | %95 | 1.03 |
+| %34 | %0 (hep yanlış) | 1,68 |
+| %34 | %50 | 1,34 |
+| %34 | %90 | 1,07 |
+| %34 | %95 | 1,03 |
 
-İsabet %50'den %95'e çıktığında CPI 1.34'ten 1.03'e iniyor; yanlış
+İsabet %50'den %95'e çıktığında CPI 1,34'ten 1,03'e iniyor; yanlış
 tahmin cezası büyüdükçe bu fark da büyür. Slaydın ifadesi: *"Branch
 tahmin algoritmaları işlemci başarımında çok önemli bir rol
 oynamaktadır. Bu konuda çok detaylı araştırmalar yapılmıştır ve
@@ -433,7 +433,7 @@ kadar taşınıyor; örneğin `MemWrite` MEM aşamasına, `RegWrite` ve
 
 ## 67.6 Toplam tablo: boru hattı gerçekte ne kazandırıyor?
 
-Bölüm 66.2'deki ideal hızlanma 4.00×'ti. Tehlikeler bunu ne kadar
+Bölüm 66.2'deki ideal hızlanma 4,00×'ti. Tehlikeler bunu ne kadar
 aşağı çekiyor?
 
 Bölüm 61.6'daki dallanma payıyla (%34) kaba bir tahmin; load'ların
@@ -442,17 +442,17 @@ bütün buyrukların %21'i olduğu (veri transferlerinin toplam payı
 varsayılıyor:
 
 ```
-CPI = 1 + 0.34 × (yanılma oranı) × 2 + 0.21 × 0.5 × 1
-hızlanma = 4.00 / CPI
+CPI = 1 + 0,34 × (yanılma oranı) × 2 + 0,21 × 0,5 × 1
+hızlanma = 4,00 / CPI
 ```
 
 | Dallanma tahmin isabeti | Yaklaşık CPI | Tahmini hızlanma |
 |-------------------------|--------------|------------------|
-| %50 | 1.45 | 2.77× |
-| %90 | 1.17 | 3.41× |
-| %95 | 1.14 | 3.51× |
+| %50 | 1,45 | 2,77× |
+| %90 | 1,17 | 3,41× |
+| %95 | 1,14 | 3,51× |
 
-İdeal 4.00× ile bu tahmin arasındaki fark, tehlikelerin bedeli.
+İdeal 4,00× ile bu tahmin arasındaki fark, tehlikelerin bedeli.
 Hızlanma, yuvarlanmamış CPI ile hesaplanmıştır.
 
 > Bu hesap **bu kitabın tahminidir**; slaytlar bu birleştirmeyi

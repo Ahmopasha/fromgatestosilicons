@@ -104,7 +104,7 @@ Kaynak dersin müfredatı aşağıdadır:
 6. Hafta   — Durum makineleri, örnek tasarımlar, sayaçlar
 7. Hafta   — FSM örnekleri
 8. Hafta   — RTL/ASMD tasarımları
-9. Hafta   — Durağan zaman analizi (STA)
+9. Hafta   — Statik zamanlama analizi (STA)
    [Ara Sınav]
 10. Hafta  — Bellekler, FPGA'da RAM, OpenRAM
 11-12. Hafta — Boru hattı, FPGA/ASIC tasarım akışları

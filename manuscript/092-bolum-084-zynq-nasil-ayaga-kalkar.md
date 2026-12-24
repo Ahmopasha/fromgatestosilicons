@@ -152,7 +152,7 @@ ikisi ayrı zincirlerdir.
 
 JP11'in varsayılanı (GND, "PLL Used") Bölüm 78.3'teki saat zincirini
 mümkün kılan ayar: 33,333 MHz osilatör → IO PLL (PS PLL'lerinden biri,
-1000 MHz) → 100 MHz FCLK. Jumper 3V3'e alınırsa PLL'ler baypas edilir;
+1.000 MHz) → 100 MHz FCLK. Jumper 3V3'e alınırsa PLL'ler baypas edilir;
 saatler doğrudan 33,333 MHz girişinden türer ve bu frekanslar elde
 edilmez.
 

@@ -169,30 +169,30 @@ Organization and Design RISC-V Edition* kitabındadır.
 ### Esnekliğin bit maliyeti
 
 Slaytlar aynı önbelleği (16 kB veri, 4 word blok, 64-bit adres; kB,
-Bölüm 70.4'teki gibi 1024 bayttır) üç farklı ilişkilendirmeyle
+Bölüm 70.4'teki gibi 1.024 bayttır) üç farklı ilişkilendirmeyle
 boyutlandırıyor. Üçü de bu kitapta yeniden hesaplandı:
 
 | | Set sayısı | Index | Tag | Toplam bit | Boyut |
 |---|-----------|-------|-----|-----------|-------|
-| **Direct-mapped** | 1024 | 10 bit | 50 bit | 183 296 | 22.375 kB |
-| **8-way set-assoc.** | 128 | 7 bit | **53 bit** | 186 368 | 22.750 kB |
-| **Fully-associative** | 1 | **0 bit** | **60 bit** | 193 536 | 23.625 kB |
+| **Direct-mapped** | 1.024 | 10 bit | 50 bit | 183.296 | 22,375 kB |
+| **8-way set-assoc.** | 128 | 7 bit | **53 bit** | 186.368 | 22,750 kB |
+| **Fully-associative** | 1 | **0 bit** | **60 bit** | 193.536 | 23,625 kB |
 
 Tag = 64 − index − 4 bit byte offset (blok içi ofset). Byte offset 4
-bittir, çünkü blok 4 word × 4 bayt = 16 bayt = 2⁴ bayttır. Toplam bit = 1024
+bittir, çünkü blok 4 word × 4 bayt = 16 bayt = 2⁴ bayttır. Toplam bit = 1.024
 blok × (128 veri + tag + 1 valid); word 32 bit alınmıştır, dirty biti ve
 yer değiştirme politikasının (ör. LRU) tutacağı bitler hesaba
-katılmamıştır. Direct-mapped için: 1024 × (128 + 50 + 1) = 183 296 bit.
+katılmamıştır. Direct-mapped için: 1.024 × (128 + 50 + 1) = 183.296 bit.
 
 Tablodaki mekanizma net: **set sayısı azaldıkça index kısalıyor, tag
 uzuyor.** Toplam adres genişliği sabit (64 bit) olduğu için index'ten
 düşen her bit tag'e ekleniyor.
 
-Blok sayısı 16 kB / 16 bayt = 1024'tür; set sayısı = blok sayısı / yol sayısı.
+Blok sayısı 16 kB / 16 bayt = 1.024'tür; set sayısı = blok sayısı / yol sayısı.
 
-- Direct-mapped: 1024 / 1 = 1024 set → 10 bit index → 50 bit tag
-- 8-way: 1024 / 8 = 128 set → 7 bit index → 53 bit tag
-- Fully-associative: 1024 / 1024 = 1 set → 0 bit index → 60 bit tag
+- Direct-mapped: 1.024 / 1 = 1.024 set → 10 bit index → 50 bit tag
+- 8-way: 1.024 / 8 = 128 set → 7 bit index → 53 bit tag
+- Fully-associative: 1.024 / 1.024 = 1 set → 0 bit index → 60 bit tag
 
 Fully-associative'de index alanı **tamamen kayboluyor**, çünkü
 seçilecek bir set yok — veri her yerde olabilir.
@@ -201,17 +201,17 @@ Maliyet karşılaştırması:
 
 | | Direct-mapped'e göre ek bit maliyeti |
 |---|-------------------------------------|
-| 8-way | +%1.68 |
-| Fully-associative | +%5.59 |
+| 8-way | +%1,68 |
+| Fully-associative | +%5,59 |
 
 Yani bu hesapta, tag'in uzamasından doğan ek bit maliyeti küçük: 8-way
 için %2'nin, fully-associative için %6'nın altında. **Asıl maliyet
 bitlerde değil, karşılaştırma donanımında.** Fully-associative'de
-1024 tag'in aynı anda karşılaştırılması gerekiyor; bu, 1024 adet
+1.024 tag'in aynı anda karşılaştırılması gerekiyor; bu, 1.024 adet
 60-bit karşılaştırıcı demek. Aynı önbellekte direct-mapped için bir adet
 50-bit, 8-way için seçilen setteki sekiz tag'i aynı anda karşılaştıran
 sekiz adet 53-bit karşılaştırıcı yeterlidir. Karşılaştırmalar paralel yapılsa da
-adresin 1024 karşılaştırıcıya dağıtılması ve sonuçlardan doğru bloğun
+adresin 1.024 karşılaştırıcıya dağıtılması ve sonuçlardan doğru bloğun
 seçilmesi isabet süresini uzatır; Bölüm 52'deki gecikme mantığıyla bu
 yol kritik yolu belirleyebilir.
 

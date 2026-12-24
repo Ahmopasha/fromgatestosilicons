@@ -10,7 +10,7 @@ Bu bölümde FPGA'nın içine bir işlemci yerleştirilmesi ele alınır. SoC (S
 
 **Soft-CPU** — mevcut FPGA kaynakları (LUT, flip-flop, BRAM) kullanılarak sentezlenen işlemci. MicroBlaze (AMD/Xilinx) veya Nios II (Intel/Altera) gibi. MicroBlaze, Xilinx'in (AMD) tescilli bir IP çekirdeğidir ve Vivado araç zinciriyle kullanılır; açık kaynak soft-CPU'lar da vardır. İstenildiğinde silinip değiştirilebilir; hard-CPU'lara göre daha yavaştır.
 
-Bu bölümün dayandığı derste gösterilen yapılandırmada MicroBlaze 1919 LUT kullanır; bu, Nexys 4 DDR kartındaki Artix-7 XC7A100T'nin 63.400 LUT'unun yaklaşık **%3'üdür**. Kullanım işlemcinin yapılandırmasına göre değişir; bellek (BRAM), ara bağlantı ve çevre birimleri ayrıca kaynak tüketir. Bu yapılandırmada LUT kaynaklarının büyük bölümü diğer tasarım için boş kalır.
+Bu bölümün dayandığı derste gösterilen yapılandırmada MicroBlaze 1.919 LUT kullanır; bu, Nexys 4 DDR kartındaki Artix-7 XC7A100T'nin 63.400 LUT'unun yaklaşık **%3'üdür**. Kullanım işlemcinin yapılandırmasına göre değişir; bellek (BRAM), ara bağlantı ve çevre birimleri ayrıca kaynak tüketir. Bu yapılandırmada LUT kaynaklarının büyük bölümü diğer tasarım için boş kalır.
 
 ## 39.2 Neden paralel bir çipe sıralı bir işlemci konur
 

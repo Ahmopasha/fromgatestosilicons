@@ -218,7 +218,7 @@ içindeki büyümesi, Patterson ve Hennessy'nin ders kitabındaki bir
 | Yıl | Buyruk sayısı (yaklaşık) |
 |-----|--------------------------|
 | 1978 | ~80 |
-| 2018 | ~1400 |
+| 2018 | ~1.400 |
 
 Buyruk sayısı kırk yılda yaklaşık **17,5 katına** çıkmış; bu, yılda
 ortalama %7,4 büyüme demektir. Yani x86'nın buyruk kümesi yaklaşık **her on yılda bir ikiye katlanmış**. Ve bu artışın
@@ -228,7 +228,7 @@ için çok seyrek yapılır.
 Karşılaştırma için: güncel belirtimde RV32I taban kümesi **40
 buyruktur** (2019 öncesi sürümde 47 idi; CSR (denetim ve durum yazmacı) buyrukları `Zicsr`,
 `FENCE.I` ise `Zifencei` uzantısına ayrıldı). x86'nın 2018'deki
-yaklaşık 1400 buyruğu bunun yaklaşık **35 katıdır**; ancak bu sayı
+yaklaşık 1.400 buyruğu bunun yaklaşık **35 katıdır**; ancak bu sayı
 x86'nın bütün uzantılarını içerir, RV32I ise yalnızca taban tamsayı
 kümesidir.
 

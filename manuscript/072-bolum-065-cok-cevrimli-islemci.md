@@ -211,28 +211,28 @@ Slayttaki soru:
 > 4 ise bu program için CPI değeri nedir?
 
 ```
-CPI = 0.20 × 5 + 0.08 × 4 + 0.10 × 3 + 0.62 × 4
-    = 1.00   + 0.32   + 0.30   + 2.48
-    = 4.10
+CPI = 0,20 × 5 + 0,08 × 4 + 0,10 × 3 + 0,62 × 4
+    = 1,00   + 0,32   + 0,30   + 2,48
+    = 4,10
 ```
 
-Sonuç, slayttaki 4.10 cevabıyla aynıdır.
+Sonuç, slayttaki 4,10 cevabıyla aynıdır.
 
 | Sınıf | Oran | Çevrim | Katkı |
 |-------|------|--------|-------|
-| load | %20 | 5 | 1.00 |
-| store | %8 | 4 | 0.32 |
-| branch | %10 | 3 | 0.30 |
-| R-type | %62 | 4 | 2.48 |
-| **Toplam** | %100 | | **4.10** |
+| load | %20 | 5 | 1,00 |
+| store | %8 | 4 | 0,32 |
+| branch | %10 | 3 | 0,30 |
+| R-type | %62 | 4 | 2,48 |
+| **Toplam** | %100 | | **4,10** |
 
 Bu, Bölüm 47.8'deki CPI hesabının aynı kalıbı; farklı olan, çevrim
 sayılarının artık **mikromimarinin bir tasarım kararı** olması.
 
 Karşılaştırma için: Bölüm 61.6'daki dağılım kullanılsaydı CPI, `lw`
-ile `sw`'nin payına göre **3.65 ile 4.01 arasında** çıkardı. Atlama
+ile `sw`'nin payına göre **3,65 ile 4,01 arasında** çıkardı. Atlama
 buyrukları (%2) hesaba katılmamıştır; veri transferlerinin (%35) tamamı
-`sw` ise 3.65, tamamı `lw` ise 4.01 bulunur. Aralığın 4.10'un altında
+`sw` ise 3,65, tamamı `lw` ise 4,01 bulunur. Aralığın 4,10'un altında
 kalması, o dağılımda 3 çevrimlik dallanmaların payının (%34'e karşı
 %10) daha büyük olmasından gelir.
 
@@ -262,29 +262,29 @@ uzun adımlardır; karşılaştırma için PC + 4 yolu
 | | Tek çevrimli | Çok çevrimli |
 |---|---|---|
 | Periyot | 750 ps | **320 ps** |
-| f_max | 1.33 GHz | **3.13 GHz** |
-| CPI | **1.00** | 4.10 |
-| Buyruk başına süre | **750 ps** | 1312 ps |
+| f_max | 1,33 GHz | **3,13 GHz** |
+| CPI | **1,00** | 4,10 |
+| Buyruk başına süre | **750 ps** | 1.312 ps |
 
-**Frekans 2.34 katına çıktı, ama buyruk başına süre %75 uzadı.**
+**Frekans 2,34 katına çıktı, ama buyruk başına süre %75 uzadı.**
 
 Bu şaşırtıcı değil; nedenleri en açık biçimde `lw` örneğinde görülür:
-`lw` tek çevrimli tasarımda 750 ps sürerken, çok çevrimli tasarımda 5 × 320 = 1600 ps
+`lw` tek çevrimli tasarımda 750 ps sürerken, çok çevrimli tasarımda 5 × 320 = 1.600 ps
 sürüyor. 850 ps'lik farkın 350 ps'si yazmaç yükünden gelir
 (`T_cq + T_setup` için 100 ps yerine 5 × 90 = 450 ps), 500 ps'si ise
 eklenen çoklayıcıların (ör. `IorD`) gecikmesinden ve her adımın en uzun
 adıma eşitlenmesinden gelir (650 ps mantık gecikmesi yerine
-5 × 230 = 1150 ps; 230 ps = 30 ps çoklayıcı + 200 ps bellek).
+5 × 230 = 1.150 ps; 230 ps = 30 ps çoklayıcı + 200 ps bellek).
 
 Çok çevrimli tasarım ne zaman kazanır? Adımların gecikmeleri birbirine
 yakın, yazmaç yükü küçük ve buyrukların gerektirdiği toplam iş
 birbirinden çok farklı olduğunda — örneğin seyrek kullanılan çok uzun
 bir buyruk tek çevrimli periyodu uzatıyorsa. Bu sayılarla
-kazanabilmesi için CPI'nın **2.34'ün altında** kalması gerekirdi.
+kazanabilmesi için CPI'nın **2,34'ün altında** kalması gerekirdi.
 Çok çevrimli tasarım lehine iyimser bir varsayımla, yani tek çevrimli
 periyot 750 ps'de bırakılıp çok çevrimli periyotta yalnızca bellek
-erişimi (200 ps) sayılsa bile sınır **3.75** olurdu; 4.10'luk CPI bunun
-da üstündedir. En kısa buyruk bile 3 çevrim sürdüğü için 2.34 sınırına bu
+erişimi (200 ps) sayılsa bile sınır **3,75** olurdu; 4,10'luk CPI bunun
+da üstündedir. En kısa buyruk bile 3 çevrim sürdüğü için 2,34 sınırına bu
 tasarımda ulaşılamaz.
 
 > **Bu karşılaştırmanın sınırı.** İki sayı kümesi dersin farklı

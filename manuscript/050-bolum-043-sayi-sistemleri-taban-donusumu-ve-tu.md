@@ -83,12 +83,12 @@ kesir 0 olunca ya da ayrılan bit sayısı dolunca durulur.
 
 | Sayı | 2 ile çarpım | Tamsayı kısmı (bit) | Kalan kesir | Bit sırası |
 |------|--------------|---------------------|-------------|------------|
-| 0.6875 | 1.375 | 1 | 0.375 | −1 |
-| 0.375 | 0.75 | 0 | 0.75 | −2 |
-| 0.75 | 1.5 | 1 | 0.5 | −3 |
-| 0.5 | 1.0 | 1 | 0 | −4 |
+| 0,6875 | 1,375 | 1 | 0,375 | −1 |
+| 0,375 | 0,75 | 0 | 0,75 | −2 |
+| 0,75 | 1,5 | 1 | 0,5 | −3 |
+| 0,5 | 1,0 | 1 | 0 | −4 |
 
-`(0.6875)₁₀ = (0.1011)₂`. Sağlama: `0.1011₂ = 11/16 = 0.6875`.
+`(0,6875)₁₀ = (0,1011)₂`. Sağlama: `0,1011₂ = 11/16 = 0,6875`.
 
 Kaydırma kuralı, ilerideki bölümlerde çok kullanılacak:
 
@@ -106,22 +106,22 @@ dayanılan kural budur.
 
 ## 43.4 Sonlu bit sayısının bedeli: bilgi kaybı
 
-`(0.513)₁₀` sayısı, ondalıklı kısım için 8 bit ayrılarak ikiliğe
+`(0,513)₁₀` sayısı, ondalıklı kısım için 8 bit ayrılarak ikiliğe
 çevrildiğinde:
 
 ```
-0.513 → 0.10000011₂
+0,513 → 0,10000011₂
 ```
 
-Geri çevrildiğinde `0.10000011₂ = 0.51171875` bulunur. Yani saklanan
-sayı artık 0.513 değil. Aradaki fark 0.00128125, yani yaklaşık 0.0013'tür.
+Geri çevrildiğinde `0,10000011₂ = 0,51171875` bulunur. Yani saklanan
+sayı artık 0,513 değil. Aradaki fark 0,00128125, yani yaklaşık 0,0013'tür.
 
 **Bilgi kaybı yaşandı.** Ve bu, hesaplama hatası değil, temsil sınırı:
-0.513 sayısının ikilik açılımı sonlanmıyor, bir yerden kesilmesi
+0,513 sayısının ikilik açılımı sonlanmıyor, bir yerden kesilmesi
 gerekir.
 
-Ondalıklı kısım için 8 değil sadece **4 bit** ayrılsaydı, 0.513 ancak
-`0.1000₂ = 0.5` olarak saklanabilecekti.
+Ondalıklı kısım için 8 değil sadece **4 bit** ayrılsaydı, 0,513 ancak
+`0,1000₂ = 0,5` olarak saklanabilecekti.
 
 Kesir kısmına az bit ayırmak doğruluğu, tamsayı kısmına az bit ayırmak
 temsil aralığını azaltır. Kaç bitin nereye ayrılacağı bir tasarım
@@ -137,12 +137,12 @@ sabit uzunlukta bit ayrılır; sayı büyüse de küçülse de bu bölüşüm
 değişmez. 10 bit tamsayı + 8 bit ondalık ayrılmış bir formatta:
 
 ```
-(326.513)₁₀ ≈ (0101000110.10000011)₂
+(326,513)₁₀ ≈ (0101000110,10000011)₂
 ```
 
 Burada `326 = 101000110₂` (10 bite tamamlanmış hâli `0101000110`),
 ondalıklı kısım 43.4'teki gibi `10000011`'dir. Bu biçimde saklanan
-değer 326.51171875'tir.
+değer 326,51171875'tir.
 
 **Kayan noktalı (floating-point).** Noktanın yeri sabit değildir,
 sayının büyüklüğüne göre kayar. Bilgisayarlarda bunun standardı

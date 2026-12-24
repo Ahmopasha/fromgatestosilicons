@@ -1,7 +1,7 @@
-# Bölüm 16 — Durağan Zaman Analizi (Static Timing Analysis)
+# Bölüm 16 — Statik Zamanlama Analizi (Static Timing Analysis)
 
 Bu bölüm teoriktir; Verilog modülü içermez, yalnızca birkaç satırlık XDC saat kısıtı örneği verilir.
-Durağan zaman analizi (STA), simülasyon uyaranı gerektirmeden, modellenen
+Statik zamanlama analizi (STA), simülasyon uyaranı gerektirmeden, modellenen
 yol gecikmelerini saat ve zamanlama kısıtlarıyla karşılaştıran yöntemdir.
 Bölüm 10.4'ün "flip-flop kenarda örnekler" ilkesini niceliksel/fiziksel
 bir temele oturtur.

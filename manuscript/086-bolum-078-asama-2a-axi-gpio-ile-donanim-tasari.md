@@ -123,7 +123,7 @@ CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {33.333333}
 ```
 
 Yani zincir şöyle: kart üzerindeki 33,333 MHz osilatör → PS içindeki IO
-PLL (× 30 = 1000 MHz) → iki kademeli bölme (÷ 5 ÷ 2) → PL'ye 100 MHz.
+PLL (× 30 = 1.000 MHz) → iki kademeli bölme (÷ 5 ÷ 2) → PL'ye 100 MHz.
 
 **Burada bir ayrım var, dikkat gerektiriyor.** Bölüm 77'deki tasarım da
 100 MHz'de çalışıyordu, ama saati kart üzerindeki **ayrı** PL osilatöründen
@@ -145,7 +145,7 @@ CONFIG.PCW_APU_PERIPHERAL_FREQMHZ   {650}
 CONFIG.PCW_CPU_PERIPHERAL_DIVISOR0  {2}
 ```
 
-**650 MHz.** Yani ARM PLL 1300 MHz'de çalışıyor (33,333333 × 39 = 1300) ve
+**650 MHz.** Yani ARM PLL 1.300 MHz'de çalışıyor (33,333333 × 39 = 1.300) ve
 ikiye bölünüyor.
 
 İki sayı farklı şeyleri gösterir:

@@ -328,9 +328,9 @@ ulaşması gecikmelidir. Slayt 25 °C için şu varsayımları koyuyor:
 
 | Öge | Gecikme |
 |-----|---------|
-| AND ve OR kapıları | 0.3 ns |
-| XOR kapısı | 0.5 ns |
-| Bağlantı (net) | 0.1 ns |
+| AND ve OR kapıları | 0,3 ns |
+| XOR kapısı | 0,5 ns |
+| Bağlantı (net) | 0,1 ns |
 
 Bu değerlerle, 49.5'teki hiyerarşik tam toplayıcının girişten çıkışa
 bütün yolları hesaplanabilir. Tablodaki adlar slayttaki şemayı izler:
@@ -340,17 +340,17 @@ XOR1 ve AND2, A ile B'yi alan `HA1`'in kapılarıdır; XOR2 ve AND1,
 
 | Yol | Bileşenler | Toplam |
 |-----|-----------|--------|
-| A/B → XOR1 → XOR2 → S | 0.1+0.5+0.1+0.5+0.1 | **1.3 ns** |
-| Cin → XOR2 → S | 0.1+0.5+0.1 | 0.7 ns |
-| A/B → XOR1 → AND1 → OR → Cout | 0.1+0.5+0.1+0.3+0.1+0.3+0.1 | **1.5 ns** |
-| Cin → AND1 → OR → Cout | 0.1+0.3+0.1+0.3+0.1 | 0.9 ns |
-| A/B → AND2 → OR → Cout | 0.1+0.3+0.1+0.3+0.1 | 0.9 ns |
+| A/B → XOR1 → XOR2 → S | 0,1+0,5+0,1+0,5+0,1 | **1,3 ns** |
+| Cin → XOR2 → S | 0,1+0,5+0,1 | 0,7 ns |
+| A/B → XOR1 → AND1 → OR → Cout | 0,1+0,5+0,1+0,3+0,1+0,3+0,1 | **1,5 ns** |
+| Cin → AND1 → OR → Cout | 0,1+0,3+0,1+0,3+0,1 | 0,9 ns |
+| A/B → AND2 → OR → Cout | 0,1+0,3+0,1+0,3+0,1 | 0,9 ns |
 
-Slaytta iki sayı işaretli: S çıkışı için **1.3 ns**, Cout çıkışı için
-**1.5 ns**. İkisi de tablodaki toplamlarla tutarlıdır; diğer üç yol bu
+Slaytta iki sayı işaretli: S çıkışı için **1,3 ns**, Cout çıkışı için
+**1,5 ns**. İkisi de tablodaki toplamlarla tutarlıdır; diğer üç yol bu
 kitabın eklemesidir.
 
-**Kritik yol (critical path)**, bu yolların en uzunudur: 1.5 ns. Devrenin
+**Kritik yol (critical path)**, bu yolların en uzunudur: 1,5 ns. Devrenin
 hızını belirleyen budur — en kısa yol değil, en uzun yol. Hocanın sözlü
 vurgusu da tam bu noktada.
 
@@ -365,32 +365,32 @@ periyoduna alt sınır koyar. Yalnız bu blok bir saat çevrimine
 sığdırılacaksa:
 
 ```
-f_max = 1 / 1.5 ns = 666.7 MHz
+f_max = 1 / 1,5 ns = 666,7 MHz
 ```
 
 Karşılaştırma için: Bölüm 47.2'de gösterildiği gibi 4 GHz'de bir çevrim
 250 ps sürer. Slaytın varsayımsal gecikmeleriyle bu tek bitlik tam
-toplayıcı 1500 ps sürer; bu, 4 GHz'lik bir periyodun altı katıdır. Bu
+toplayıcı 1.500 ps sürer; bu, 4 GHz'lik bir periyodun altı katıdır. Bu
 değerler öğretim amaçlı varsayımlardır; gerçek kapı gecikmeleri üretim
 teknolojisine bağlıdır ve güncel teknolojilerde çok daha küçüktür.
 
 Daha çarpıcısı şu. 49.7'de kurulan ripple-carry toplayıcının 32 bitlik
 sürümünde taşıma biti 32 tam toplayıcıdan sırayla geçer; bu sürüm Bölüm
 53'te yeniden ele alınır. Her basamağın 49.5'teki hiyerarşik kapı
-yapısıyla kurulduğu varsayılırsa ilk basamakta A/B → Cout yolu 1.5 ns sürer. Kalan 31 basamakta taşıma
+yapısıyla kurulduğu varsayılırsa ilk basamakta A/B → Cout yolu 1,5 ns sürer. Kalan 31 basamakta taşıma
 yalnızca AND1 → OR üzerinden ilerler ve basamaklar arası bağlantı tek net
-sayıldığında basamak başına 0.3+0.1+0.3+0.1 = 0.8 ns ekler. İlk basamak
+sayıldığında basamak başına 0,3+0,1+0,3+0,1 = 0,8 ns ekler. İlk basamak
 farklıdır, çünkü sonraki basamaklarda XOR1 çıkışı taşıma gelmeden
 hazırdır:
 
 ```
-Kritik yol:      1.5 + 31 × 0.8 = 26.3 ns  →  f_max ≈ 38 MHz
-Kaba üst sınır:  32 × 1.5 ns = 48 ns
+Kritik yol:      1,5 + 31 × 0,8 = 26,3 ns  →  f_max ≈ 38 MHz
+Kaba üst sınır:  32 × 1,5 ns = 48 ns
 ```
 
-48 ns, her basamağa en kötü yol olan 1.5 ns'nin yazılmasıyla elde edilen
+48 ns, her basamağa en kötü yol olan 1,5 ns'nin yazılmasıyla elde edilen
 kaba bir üst sınırdır; gerçek kritik yol daha kısadır, çünkü ilk
-basamaktan sonra taşıma yalnızca 0.8 ns'lik Cin → Cout yolundan geçer.
+basamaktan sonra taşıma yalnızca 0,8 ns'lik Cin → Cout yolundan geçer.
 
 Yaklaşık otuz sekiz megahertz. Bir işlemcinin ALU'su böyle kurulursa bu
 varsayımlarla saat hızı bu düzeyde sınırlanır. Carry-lookahead
@@ -408,7 +408,7 @@ bağımsız, en kısa yola ilişkin ayrı bir koşuldur. Bütünlüklü hesap B�
 
 Ders 7'nin açılışı, tam toplayıcıdan çok bitli toplayıcıya geçiyor.
 Konu kombinasyonel devre olduğu için kitapta buraya, gecikme
-tartışmasının hemen ardına yerleştirildi. 49.6'da hesaplanan 26.3 ns, bu
+tartışmasının hemen ardına yerleştirildi. 49.6'da hesaplanan 26,3 ns, bu
 devrenin 32 bitlik hâli için, her basamağın hiyerarşik tam toplayıcıyla
 kurulduğu varsayımına dayanır; depodaki modül ise `+` ile yazılmış
 `full_adder`'ı örnekler.

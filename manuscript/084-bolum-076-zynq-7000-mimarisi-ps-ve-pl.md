@@ -57,9 +57,9 @@ Zynq 4 GB adres alanı kullanır. DS190'ın kendi tablosu:
 
 | Başlangıç adresi | Boyut | Ne var |
 |---|---|---|
-| `0x0000_0000` | 1024 MB | DDR DRAM ve OCM |
-| `0x4000_0000` | 1024 MB | **PL AXI slave portu #0** |
-| `0x8000_0000` | 1024 MB | **PL AXI slave portu #1** |
+| `0x0000_0000` | 1.024 MB | DDR DRAM ve OCM |
+| `0x4000_0000` | 1.024 MB | **PL AXI slave portu #0** |
+| `0x8000_0000` | 1.024 MB | **PL AXI slave portu #1** |
 | `0xE000_0000` | 256 MB | Giriş/çıkış çevre birimleri (IOP; UART, SPI, I2C gibi, bkz. 76.6) |
 | `0xF000_0000` | 128 MB | Ayrılmış |
 | `0xF800_0000` | 32 MB | APB üzerinden programlanabilir yazmaçlar |
