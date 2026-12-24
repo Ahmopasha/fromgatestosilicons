@@ -32,7 +32,7 @@ sayfasında bulunur.
   bu kitap için hazırlanan tablolar ve ekler)
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr) ile
   paylaşılır. `araclar/` altındaki derleme araçları ve kitapta "bu kitap için
-  yazıldı" diye işaretlenen kodlar (Ek G) MIT lisanslıdır. Kaynaktan doğrudan alınan
+  yazıldı" diye işaretlenen kodlar (Ek G ve Ek I) MIT lisanslıdır. Kaynaktan doğrudan alınan
   malzeme bu lisansların dışındadır. Ayrıntılar `LICENSE` dosyasında.
 
 Kaynak gösterirken hem bu kitabı hem de asıl kaynağı, yani hocanın ders serilerini anmak

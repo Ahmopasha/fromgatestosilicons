@@ -69,7 +69,7 @@ Mehmet Burak Aykenar'ın izni, derlemenin bu lisansla paylaşılmasını açık�
 Yani bu derlemeyi ticari olmayan amaçlarla çoğaltabilir, paylaşabilir (yeniden dağıtabilir) ve uyarlayabilirsin. Paylaşırken kaynak göstermen, lisansa bağlantı vermen ve değişiklik yaptıysan bunu belirtmen gerekir. Ticari amaçla kullanamazsın. Uyarlamanı paylaşırsan aynı lisansla (ya da lisansın izin verdiği uyumlu bir lisansla) paylaşman gerekir.
 
 Bu kitap için sıfırdan yazılmış kodlar ise [MIT lisansı](https://opensource.org/license/mit) ile paylaşılmaktadır; MIT yalnızca `araclar/` klasöründeki kodları ve kitapta "bu kitap için yazıldı" diye işaretlenen kodları kapsar.
-Kitap için yazılan kodlar Ek G'de (Bu kitap için yazılan yardımcı kodlar) toplanıyor.
+Kitap için yazılan kodlar Ek G'de (Bu kitap için yazılan yardımcı kodlar) ve Ek I'de (Kaynak kodlar) toplanıyor.
 Bu kodları serbestçe kullanabilirsin; tek koşul, kodun tamamını ya da önemli bir bölümünü içeren her kopyaya lisansın telif ve izin bildirimini eklemendir.
 Lisans metni ve telif bildirimi kitabın GitHub deposundaki ([github.com/Ahmopasha/fromgatestosilicons](https://github.com/Ahmopasha/fromgatestosilicons)) `LICENSE` dosyasındadır.
 Kaynak koddan çevrilen ya da uyarlanan kodlar (Ek D'dekiler dahil) MIT kapsamında değildir; bunlar derlemenin CC BY-NC-SA 4.0 lisansına tabidir.
