@@ -1,85 +1,106 @@
 # Ek K — Komut referansı
 
-## K.1 Standalone OpenLane
+Bu ek, Kısım V'te geçen komutları ve dosya yollarını toplar. OpenLane
+komutları `2023.09.21` sürümüne göredir. Caravel projesi, kendi Makefile'ındaki `OPENLANE_TAG` ile belirlenen sürümü kurar (incelenen şablonda 2023.07.19-1, Bölüm 111.5); K.4'teki dosya adları o sürümde küçük farklar gösterebilir.
+
+## K.1 Bağımsız OpenLane kurulumu
 
 ```bash
 # Kurulum
 git clone https://github.com/The-OpenROAD-Project/OpenLane.git
 cd OpenLane
+git checkout 2023.09.21       # bu ekin esas aldığı sürüm
 make                          # = make get-openlane + make pdk
-make test                     # spm tasarımıyla uçtan uca doğrulama
+make test                     # spm tasarımıyla uçtan uca deneme
 
 # Konteynere girme
 make mount
 
-# Tam akış (otomatik)
+# Tam akış (konteynerin içinde)
 ./flow.tcl -design <klasör>
-./flow.tcl -design <klasör> -tag <etiket> -overwrite
-./flow.tcl -design <yol/klasör>          # designs/ altında olmak zorunda değil
+./flow.tcl -design <klasör> -tag <etiket> -overwrite   # aynı etiketli önceki çalışmayı siler
+./flow.tcl -design <yol/klasör>                        # designs/ altında olması gerekmez
+./flow.tcl -design <klasör> -last_run                  # en son çalışmanın etiketiyle sürdür
 
-# Etkileşimli akış
+# Yapılandırma iskeleti (config.json) oluşturma
+./flow.tcl -design <klasör> -init_design_config -add_to_designs
+
+# Etkileşimli kip: Tcl konsolunu açar
 ./flow.tcl -interactive
-  prep -design <klasör>
-  run_synthesis
-  run_floorplan
-  run_placement
-  run_cts
-  run_routing
-
-# Yardımcılar
-./flow.tcl -design <klasör> -init_design_config   # config.json iskeleti
-./flow.tcl -design <klasör> -last_run             # son çalışmayı aç
-make clean_runs
 ```
+
+Konsolda yazılan komutlar Tcl'dir; aşağıdaki dizi yönlendirmeye kadarki ana adımları verir, akışın tamamı değildir (CTS sonrası zamanlama onarımı ve sign-off adımları yoktur; sign-off için Bölüm 108):
+
+```tcl
+prep -design <klasör>
+run_synthesis
+run_floorplan
+run_placement
+run_cts
+run_routing
+```
+
+Konteynerin dışında, `make clean_runs` `designs/`, `designs/ci/` ve `tests/` altındaki bütün tasarımların `runs/` dizinlerini ve `_build/it_tc_logs` dizinini siler (Bölüm 97.3).
 
 ## K.2 Caravel kullanıcı projesi
 
 ```bash
-# Şablondan depo türet (GitHub: "Use this template")
+# Önce GitHub'da "Use this template" ile depo türetilir (Bölüm 111.1)
 git clone git@github.com:<kullanici>/<depo>.git
 cd <depo>
 
-export PDK=sky130A            # zaten varsayılan
-make setup                    # 9 hedef: bağımlılıklar, OpenLane, PDK (volare), precheck
+export PDK=sky130A            # Makefile'daki varsayılan da budur
+# OPENLANE_ROOT tanımlıysa K.1'deki klonu göstermesin: make setup o dizini silip yeniden klonlar
+make setup                    # bağımlılıklar, OpenLane, PDK, precheck (Bölüm 111.4)
 
-# Blok sertleştirme (klasör adı = hedef adı)
-make user_proj_example
-make user_project_wrapper
-make <kendi_bloğunuz>
+# Blok sertleştirme: hedefin adı openlane/ altındaki klasörün adıdır
+make user_proj_example        # örnek blok
+make <blok_klasoru>           # kendi bloğunuz
+make user_project_wrapper     # en son: blokları içeren wrapper
 
-# Ön kontrol
-make precheck
+# Tape-out ön kontrolü (Bölüm 112.7)
+make run-precheck
+DISABLE_LVS=1 make run-precheck   # LVS, OEB ve PDN denetimleri olmadan
 ```
 
-## K.3 Doğrulama araçları (kitapta kullanılanlar)
+## K.3 Linter ve sentez araçları
 
 ```bash
-# Linting — OpenLane'in kullandığı tam komut
+# Linter: OpenLane'in çağırdığı komutun çekirdeği (Bölüm 101.2)
 verilator -Wall --lint-only --Wno-DECLFILENAME \
           --top-module <tasarım> <dosyalar> -Wno-fatal --relative-includes
+```
 
-# Sentez — OpenLane'in adım sırası
-yosys -s syn.ys
-#   read_verilog / hierarchy -check -top / proc_* / opt_expr
-#   [flatten] / fsm / alumacc / share / memory_map / techmap
-#   dfflibmap -liberty <lib> / abc -D <ps> -liberty <lib> -script <strateji>
-#   setundef -zero / hilomap / splitnets / insbuf
-#   stat -top <tasarım> -liberty <lib>
+OpenLane sentezi `scripts/yosys/synth.tcl` ile yapar; adımların sırası
+Bölüm 102.3'tedir. Yosys tek başına kullanılacaksa hücre sayısını ve alanı görmek için sadeleştirilmiş bir dizi yeterlidir (Bölüm 99.2):
+
+```text
+read_verilog <dosyalar>
+synth -top <tasarım> -flatten
+dfflibmap -liberty <lib>
+abc -liberty <lib>
+stat -top <tasarım> -liberty <lib>
 ```
 
 ## K.4 Önemli dosya yolları
 
+`<n>`, dosyayı üreten adımın sıra numarasıdır (Bölüm 98.6). `<tasarım>`, yapılandırmadaki `DESIGN_NAME` değeridir (üst modülün adı); klasör adıyla aynı olmayabilir. Yollar tasarım klasörüne göredir; Caravel projesinde bu klasör `openlane/<blok_klasoru>/`'dur.
+
 ```
-runs/<tag>/
-├── config.tcl                          ← çözümlenmiş nihai yapılandırma
-├── logs/synthesis/linter.log           ← linter (sayı öneki YOK)
-├── logs/routing/<n>-detailed.log       ← TritonRoute
+<tasarım klasörü>/runs/<etiket>/
+├── config.tcl                             ← çözümlenmiş yapılandırma
+├── logs/synthesis/linter.log              ← linter; sayı öneki yok
+├── logs/routing/<n>-detailed.log          ← ayrıntılı yönlendirme
 ├── reports/synthesis/<n>-synthesis.<strateji>.stat.rpt
-├── reports/signoff/<tasarım>.xor.gds
-├── results/synthesis/<tasarım>.nl.v    ← güçsüz netlist
-├── results/synthesis/<tasarım>.pnl.v   ← güçlü netlist (LVS için)
+├── reports/signoff/<tasarım>.xor.gds      ← Magic ile KLayout farkı
+├── results/synthesis/<tasarım>.v          ← sentez netlist'i
 ├── results/floorplan/<tasarım>.def
-├── results/cts/                        ← .def/.sdc/.odb var, .v YOK
-├── tmp/cts/<tasarım>.resized.*         ← saat tamponlu netlist burada
-└── results/signoff/<tasarım>.gds       ← NİHAİ ÇIKTI
+├── results/cts/<tasarım>.def, .sdc, .odb  ← netlist yok (Bölüm 106.5)
+├── tmp/cts/<n>-<tasarım>.resized.nl.v     ← saat tamponlu netlist
+├── results/routing/<tasarım>.nl.v         ← yönlendirme sonrası netlist
+├── results/routing/<tasarım>.pnl.v        ← aynısı, güç bağlantılarıyla
+├── results/signoff/<tasarım>.gds          ← nihai GDS
+└── results/final/                         ← nihai çıktıların kopyaları
 ```
+
+`tmp/cts/` altındaki netlist'i CTS sonrası zamanlama onarımı adımı yazar; bu adım tam akışta `PL_RESIZER_TIMING_OPTIMIZATIONS` açıkken (varsayılan) çalışır, K.1'deki etkileşimli dizide yoktur.
