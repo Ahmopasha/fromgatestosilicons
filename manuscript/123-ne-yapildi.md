@@ -1,18 +1,21 @@
 # Ne yapıldı
 
-Beş oynatma listesi, 132 video, yaklaşık dört yıllık bir ders külliyatı
-tek bir referansa dönüştürüldü. Sonuç 112 bölüm ve 12 ek.
+Mehmet Burak Aykenar'ın Aralık 2020 ile 2024 başı arasında yayımladığı beş
+oynatma listesi ve 132 video tek bir referansa dönüştürüldü. Sonuç 112
+bölüm ve 12 ek.
 
 Bölümler video sırasına değil konuya göre dizildi. Kitabın omurgası şu:
-Bölüm 93–96'da bir mantık kapısıyla başlıyorsun, Bölüm 97–100'de onu bir FPGA'da
-gerçekliyorsun, Bölüm 101–109'da aynı parçalardan bir işlemci kuruyorsun,
-Bölüm 110–112'de o işlemciyi gerçek bir SoC'un içinde çalıştırıyorsun ve
-Kısım V'te tasarımını silikona göndermeye hazırlıyorsun.
+Kısım I'de (Bölüm 1–23) mantık kapılarından başlanır; Kısım II'de (24–41)
+VHDL ile FPGA tasarımına geçilir; Kısım III'te (42–73) bir işlemcinin veri
+yolu ve denetimi çizim düzeyinde tasarlanır; Kısım IV'te (74–92) Zynq'in
+hazır ARM Cortex-A9 çekirdekleri programlanabilir mantıkla aynı SoC'ta
+birlikte kullanılır; Kısım V'te (93–112) bir tasarımın RTL'den GDSII'ye
+uzanan çip akışı anlatılır.
 
 | | |
 |---|---|
 | Bölüm | 112 (5 kısım) |
 | Ek | 12 |
 | Kaynak video | 132 |
-| Kaynak eşlemesi kayıtlı bölüm | 103 / 112 |
-| Bulunan hata ve tutarsızlık | 62 yapılı kayıt + 19 ayrıntılı bölüm |
+| Video eşlemesi kayıtlı bölüm | 108 / 112 |
+| Bulunan hata ve tutarsızlık | 62 yapılı kayıt (Ek C; ayrıca 19 alt bölümlük dizin) |
