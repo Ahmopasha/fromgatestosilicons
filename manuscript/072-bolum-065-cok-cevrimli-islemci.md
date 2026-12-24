@@ -2,14 +2,15 @@
 
 Bölüm 64.5 tek çevrimli tasarımın sorununu sayıyla gösterdi: periyot
 en yavaş buyruğa (750 ps) kilitleniyor ve R-type buyruklar süresinin
-%27'sini boş bekliyor.
+%23'ünü boş bekliyor.
 
 Çok çevrimli (multi-cycle) tasarımın fikri basit: **buyruğu
-adımlara böl, her adımı bir saat çevriminde yap.** Böylece periyot
+adımlara bölmek ve her adımı bir saat çevriminde yapmak.** Böylece periyot
 en yavaş *buyruğa* değil, en yavaş *adıma* göre belirlenir.
 
 Slaydın koyduğu çerçeve: her adım bir saat vuruşunda gerçekleşecek
-ve RISC-V ISA'da buyruklar için **CPI 3, 4 veya 5** olabilecek.
+ve bu gerçeklemede ele alınan RISC-V buyrukları (`lw`, `sw`, R-type,
+`beq`) **3, 4 veya 5** çevrim sürecek.
 
 ## 65.1 Yeni bileşen: ara yazmaçlar
 
@@ -25,8 +26,8 @@ Slayttaki şemada bu amaçla eklenen yazmaçlar:
 
 | Yazmaç | Ne tutar |
 |--------|----------|
-| **IR** (Instruction Yazmaç) | Bellekten okunan 32 bitlik buyruk |
-| **MDR** (Memory Data Yazmaç) | Veri belleğinden okunan değer |
+| **IR** (Instruction Register, buyruk yazmacı) | Bellekten okunan 32 bitlik buyruk |
+| **MDR** (Memory Data Register, bellek veri yazmacı) | Bellekten okunan veri (`lw` için) |
 | **A** | Yazmaç dosyasından okunan birinci operand |
 | **B** | Yazmaç dosyasından okunan ikinci operand |
 | **ALUOut** | ALU'nun ürettiği sonuç |
@@ -43,8 +44,8 @@ kitapta kurulan yapı taşının işlemci ölçeğinde kullanımı.
 
 Ara yazmaçların bedeli ödendikten sonra kazanç geliyor ve Bölüm 63.4'te kurulan ilkeyi tersine çeviriyor.
 
-Tek çevrimli tasarımda "her iş için ayrı donanım" gerekiyordu, çünkü
-her şey aynı çevrimde olmak zorundaydı. Çok çevrimli tasarımda ise
+Tek çevrimli tasarımda "aynı çevrimde birlikte yapılacak işler için
+ayrı donanım" gerekiyordu, çünkü her şey aynı çevrimde olmak zorundaydı. Çok çevrimli tasarımda ise
 işler farklı çevrimlere yayıldığı için **aynı donanım birden çok kez
 kullanılabiliyor.**
 
@@ -54,15 +55,16 @@ Hocanın sözlü olarak vurguladığı iki birleştirme:
 kez belleğe gidilemediği için Instruction Memory ve Data Memory diye
 iki ayrı blok konmuştu. Çok çevrimli tasarımda buyruk getirme
 (1. adım) ve veri erişimi (4. adım) farklı çevrimlerde olduğundan
-**tek bir bellek bloğu** ikisini de karşılıyor. Şemada bunu `IorD`
-(Instruction or Data) sinyali seçiyor.
+**tek bir bellek bloğu** ikisini de karşılıyor. Çok çevrimli
+veriyolunda `IorD` (Instruction or Data) sinyali bellek adresini PC ile
+`ALUOut` arasından seçer.
 
 **Tek ALU.** Tek çevrimli tasarımda üç ayrı toplama birimi vardı
 (Bölüm 63.5): ALU, PC+4 toplayıcısı, dallanma toplayıcısı. Çok
 çevrimli tasarımda hepsi **aynı ALU'da** yapılıyor — farklı
-çevrimlerde. Şemada ALU'nun girişlerini `ALUSrcA` ve `ALUSrcB`
-çoklayıcıları seçiyor; `ALUSrcB`'nin üç seçeneği var (`B`, sabit `4`,
-immediate).
+çevrimlerde. `ALUSrcA` ALU'nun birinci girişini PC ile `A` arasından
+seçer; ikinci girişi seçen `ALUSrcB`'nin üç seçeneği var (`B`, sabit
+`4`, immediate).
 
 Karşılaştırma:
 
@@ -72,12 +74,15 @@ Karşılaştırma:
 | ALU / toplayıcı | 3 (ALU + 2 Add) | **1** |
 | Ara yazmaç | yok | 5 (IR, MDR, A, B, ALUOut) |
 
-Beş büyük birim ikiye iniyor. Hocanın ifadesiyle bu, silikon alanı
-israfını devasa oranda azaltıyor.
+Bellek bloğu ve toplayıcı sayısı azalır; buna karşılık ara yazmaçlar,
+çoklayıcılar ve daha karmaşık bir denetim eklenir. Net alan kazancı
+gerçeklemeye bağlıdır.
 
-Şemada ayrıca yeni kontrol sinyalleri beliriyor: `IRWrite` (IR ne
-zaman güncellensin), `PCWrite` ve `PCWriteCond` (PC koşulsuz mu
-koşullu mu yazılsın), `PCSource` (PC'ye hangi değer gitsin).
+Çok çevrimli veriyolunda ayrıca yeni kontrol sinyalleri beliriyor:
+`IRWrite` (IR ne zaman güncellensin), `PCWrite` ve `PCWriteCond` (PC
+koşulsuz mu koşullu mu yazılsın), `PCSource`. `PCSource`, PC'ye ALU
+çıkışının (PC + 4) mı yoksa `ALUOut`'taki dallanma hedefinin mi
+yazılacağını seçer.
 `PCWriteCond`, `Zero` ile AND'lenerek koşullu dallanmayı gerçekliyor —
 Bölüm 63.6'daki `PCSrc = Branch AND Zero` ilişkisinin çok çevrimli
 karşılığı.
@@ -112,23 +117,33 @@ yapılıyor.
 ```
 A      <= Reg[IR[19:15]];      // rs1
 B      <= Reg[IR[24:20]];      // rs2
-ALUOut <= PC + immediate;      // olası dallanma hedefi
+ALUOut <= PC + immediate;      // olası dallanma hedefi (PC için alttaki nota bkz.)
 ```
+
+**Not:** RISC-V'te dallanma ofseti buyruğun kendi adresine eklenir. Oysa
+PC 1. adımda PC + 4 olarak güncellenmiştir; satır yazıldığı gibi
+uygulanırsa hedef 4 bayt ileri kayar. Bu nedenle gerçeklemede getirme
+adımındaki PC değeri ayrı bir yazmaçta (ör. `OldPC <= PC;`) saklanır ve
+`ALUOut <= OldPC + immediate;` hesaplanır. Slayttaki gösterim bu
+ayrıntıyı atlar; bu, 65.1'deki beş ara yazmaca ek bir yazmaç ve
+`ALUSrcA` çoklayıcısına üçüncü bir seçenek (`OldPC`) demektir. 65.2'deki
+iki seçenekli anlatım slayttaki veriyoluna aittir.
 
 Üçüncü satır dikkate değer: buyruğun ne olduğu **henüz
 bilinmiyorken** dallanma hedefi peşinen hesaplanıyor. Buyruk dallanma
 çıkmazsa bu hesap boşa gider, ama ALU zaten o çevrimde başka bir işle
-meşgul değil — yani bedava.
+meşgul değil — yani ek çevrim ya da ek toplayıcı gerektirmez.
 
 Bu, **spekülatif hesaplama** fikrinin en yalın biçimi. Bölüm 67'de
 dallanma tahmini (branch prediction) işlenirken aynı mantığın çok
-daha gelişmiş hâlini göreceğiz.
+daha gelişmiş hâli ele alınır.
 
 `IR[19:15]` ve `IR[24:20]` alan konumlarının Bölüm 58.1'deki
-şemayla birebir uyuştuğuna dikkat: `rs1` ve `rs2` her buyruk tipinde
-aynı bitlerde. Buyruk daha çözülmeden yazmaç dosyasına adres
+şemayla birebir uyuştuğuna dikkat: `rs1` ve `rs2`, bulundukları her
+buyruk biçiminde aynı bitlerdedir; alanı içermeyen buyruklarda okunan
+değer kullanılmaz. Buyruk daha çözülmeden yazmaç dosyasına adres
 verilebilmesinin sebebi bu — RISC felsefesinin üçüncü maddesinin
-(Bölüm 57.6) somut kazancı.
+(Bölüm 57.5) somut kazancı.
 
 ### 3. Adım — Execution / Address Computation / Branch Completion
 
@@ -142,8 +157,8 @@ ayrışıyor:
 | `beq` | `if (A == B) PC <= ALUOut` |
 
 `beq` satırındaki incelik slaytta özellikle vurgulanmış: `ALUOut`
-yazmacında **bir önceki çevrimde** (2. adım) `PC + immediate` değeri
-yazılmıştı. Yani dallanma hedefi hazır bekliyor; bu adımda yalnızca
+yazmacına **bir önceki çevrimde** (2. adım) dallanma hedefi
+(buyruğun adresi + immediate) yazılmıştı. Yani dallanma hedefi hazır bekliyor; bu adımda yalnızca
 karşılaştırma yapılıp PC güncelleniyor.
 
 Sonuç olarak **`beq` üçüncü adımda biter** — CPI = 3.
@@ -156,8 +171,10 @@ Sonuç olarak **`beq` üçüncü adımda biter** — CPI = 3.
 | `sw` | `Memory[ALUOut] <= B` |
 | R-type | `Reg[IR[11:7]] <= ALUOut` |
 
-`lw` okuduğu değeri doğrudan yazmaca yazamıyor; önce `MDR`'ye
-alıyor ki bir sonraki çevrimde kullanılabilsin.
+`lw` okuduğu değeri aynı çevrimde yazmaç dosyasına yazmaz; bellek okuma
+ile yazmaca yazma tek adıma konsaydı o adım, dolayısıyla periyot
+uzardı. Bu yüzden değer önce `MDR`'ye alınır ve bir sonraki çevrimde
+yazılır.
 
 **R-type ve `sw` dördüncü adımda biter** — CPI = 4.
 
@@ -180,7 +197,7 @@ Reg[IR[11:7]] <= MDR;
 | `lw` | 5 |
 
 Slaydın altındaki Patterson-Hennessy notu önemli bir noktayı
-açıklıyor: çok çevrimli gerçeklenmede, mevcut buyruk biter bitmez
+açıklıyor: çok çevrimli gerçeklemede, mevcut buyruk biter bitmez
 yenisi başlatılır. Yani boş adımlar diye bir şey yoktur — `beq`
 üçüncü adımda bitince dördüncü ve beşinci adımlar beklenmez.
 
@@ -199,7 +216,7 @@ CPI = 0.20 × 5 + 0.08 × 4 + 0.10 × 3 + 0.62 × 4
     = 4.10
 ```
 
-Doğrulandı.
+Sonuç, slayttaki 4.10 cevabıyla aynıdır.
 
 | Sınıf | Oran | Çevrim | Katkı |
 |-------|------|--------|-------|
@@ -207,124 +224,117 @@ Doğrulandı.
 | store | %8 | 4 | 0.32 |
 | branch | %10 | 3 | 0.30 |
 | R-type | %62 | 4 | 2.48 |
-| **Toplam** | %100 | | **45.10** |
+| **Toplam** | %100 | | **4.10** |
 
 Bu, Bölüm 47.8'deki CPI hesabının aynı kalıbı; farklı olan, çevrim
 sayılarının artık **mikromimarinin bir tasarım kararı** olması.
 
-Karşılaştırma için: Bölüm 61.6'daki gerçek buyruk dağılımı
-kullanılsaydı CPI **44.87** çıkardı. Slayttaki örnek dağılım biraz
-daha ALU ağırlıklı, ama sonuç aynı mertebede.
+Karşılaştırma için: Bölüm 61.6'daki dağılım kullanılsaydı CPI, `lw`
+ile `sw`'nin payına göre **3.65 ile 4.01 arasında** çıkardı. Atlama
+buyrukları (%2) hesaba katılmamıştır; veri transferlerinin (%35) tamamı
+`sw` ise 3.65, tamamı `lw` ise 4.01 bulunur. Aralığın 4.10'un altında
+kalması, o dağılımda 3 çevrimlik dallanmaların payının (%34'e karşı
+%10) daha büyük olmasından gelir.
 
-## 65.5 Peki gerçekten kazandık mı?
+## 65.5 Peki gerçekten kazanç var mı?
 
-Ders bu soruyu sormuyor, ama Bölüm 64.5'teki gecikme değerleriyle
-sormak mümkün. Sonuç öğretici.
+Ders bu soruyu sormuyor; aşağıdaki hesap ve yorum bu kitabın
+eklemesidir. Soruyu Bölüm 64.5'teki gecikme değerleriyle sormak mümkün,
+sonuç da öğretici.
 
 Çok çevrimli tasarımda periyot, **en yavaş tek adıma** göre
 belirlenir. Her adım bir yazmaçla başlayıp bir yazmaçla bittiğine
 göre, Bölüm 52.3'ün formülü geçerli:
 
 ```
-T_period = T_cq + (en yavaş adım bileşeni) + T_setup
-         =  40  +          200             +   60    = 300 ps
+T_period = T_cq + Mux + Mem_Read + T_setup
+         =  40  + 30  +   200    +   50    = 320 ps
 ```
 
-En yavaş adım bileşeni bellek erişimi (200 ps).
+En yavaş bileşen bellek erişimidir (200 ps). Denetim mantığının
+gecikmesi sayılmamıştır; gerçek periyot daha uzun olur. Bellek adresi
+`IorD` çoklayıcısından geçer (30 ps); sonuç IR ya da MDR'ye yazıldığı
+için setup süresi 50 ps'dir (60 ps yazmaç dosyasına aittir). Bellekten
+okuyan adımlar (buyruk getirme ve `lw`'nin bellek okuması) bu nedenle en
+uzun adımlardır; karşılaştırma için PC + 4 yolu
+40 + 30 + 120 + 30 + 50 = 270 ps sürer.
 
 | | Tek çevrimli | Çok çevrimli |
 |---|---|---|
-| Periyot | 750 ps | **300 ps** |
-| f_max | 1.33 GHz | **3.33 GHz** |
-| CPI | **42.00** | 4.10 |
-| Buyruk başına süre | **750 ps** | 1230 ps |
+| Periyot | 750 ps | **320 ps** |
+| f_max | 1.33 GHz | **3.13 GHz** |
+| CPI | **1.00** | 4.10 |
+| Buyruk başına süre | **750 ps** | 1312 ps |
 
-**Frekans 2.5 kat arttı, ama buyruk başına süre %64 kötüleşti.**
+**Frekans 2.34 katına çıktı, ama buyruk başına süre %75 uzadı.**
 
-Bu şaşırtıcı değil, sebebi hesapta görünüyor: `lw` tek çevrimli
-tasarımda 750 ps sürerken, çok çevrimli tasarımda 5 × 300 = 1500 ps
-sürüyor. Adımlara bölmenin bedeli, her adıma eklenen
-`T_cq + T_setup = 100 ps`'lik yazmaç yükü. Beş adım için bu
-500 ps ek maliyet demek.
+Bu şaşırtıcı değil; nedenleri en açık biçimde `lw` örneğinde görülür:
+`lw` tek çevrimli tasarımda 750 ps sürerken, çok çevrimli tasarımda 5 × 320 = 1600 ps
+sürüyor. 850 ps'lik farkın 350 ps'si yazmaç yükünden gelir
+(`T_cq + T_setup` için 100 ps yerine 5 × 90 = 450 ps), 500 ps'si ise
+eklenen çoklayıcıların (ör. `IorD`) gecikmesinden ve her adımın en uzun
+adıma eşitlenmesinden gelir (650 ps mantık gecikmesi yerine
+5 × 230 = 1150 ps; 230 ps = 30 ps çoklayıcı + 200 ps bellek).
 
-Çok çevrimli tasarım ne zaman kazanır? Bileşen gecikmeleri çok daha
-dengesiz olduğunda — örneğin bellek erişimi diğer her şeyden çok daha
-yavaşsa. Klasik ders kitabı örneklerinde durum böyledir. Bu sayılarla
-kazanabilmesi için CPI'nın **43.50'nin altında** kalması gerekirdi;
-ara yazmaç yükü sayılmasa bile (periyot 200 ps) sınır **44.75**
-olurdu.
+Çok çevrimli tasarım ne zaman kazanır? Adımların gecikmeleri birbirine
+yakın, yazmaç yükü küçük ve buyrukların gerektirdiği toplam iş
+birbirinden çok farklı olduğunda — örneğin seyrek kullanılan çok uzun
+bir buyruk tek çevrimli periyodu uzatıyorsa. Bu sayılarla
+kazanabilmesi için CPI'nın **2.34'ün altında** kalması gerekirdi.
+Çok çevrimli tasarım lehine iyimser bir varsayımla, yani tek çevrimli
+periyot 750 ps'de bırakılıp çok çevrimli periyotta yalnızca bellek
+erişimi (200 ps) sayılsa bile sınır **3.75** olurdu; 4.10'luk CPI bunun
+da üstündedir. En kısa buyruk bile 3 çevrim sürdüğü için 2.34 sınırına bu
+tasarımda ulaşılamaz.
 
-> **Bu karşılaştırmanın sınırı.** İki sayı kümesi farklı
-> slaytlardan geliyor: 750 ps'lik gecikme dökümü `lecture11.pdf`
-> s.10'dan, %20/%8/%10/%62 dağılımı ise s.19'dan. İkisi aynı örneğin
+> **Bu karşılaştırmanın sınırı.** İki sayı kümesi dersin farklı
+> örneklerinden geliyor: gecikme değerleri Bölüm 64.5'teki örnekten,
+> %20/%8/%10/%62 dağılımı ise 65.4'teki sorudan. İkisi aynı örneğin
 > parçası değil ve slaytlar bu karşılaştırmayı yapmıyor. Sonuç,
 > seçilen gecikme değerlerine duyarlıdır.
 
 > **O hâlde çok çevrimli tasarımın asıl faydası nedir?**
 >
-> **Birincisi alan.** 65.2'de görüldüğü gibi beş büyük birim ikiye
-> iniyor. Gömülü bir sistemde bu belirleyici olabilir.
+> **Birincisi alan.** 65.2'de görüldüğü gibi donanım paylaşımı alan
+> tasarrufu sağlayabilir; gömülü bir sistemde bu belirleyici olabilir.
 >
-> **İkincisi, ve asıl önemlisi: boru hattına köprü.** Hocanın sözlü
-> vurgusu tam bu: modern işlemcilerin asıl sırrı boru hattı
-> (pipeline) mimarisidir, ama tek çevrimli tasarımdan doğrudan boru
-> hattına geçmek mümkün değildir. Boru hattı kurabilmek için
-> buyrukların önce **aşamalara bölünmüş olması** gerekir. Çok çevrimli
-> tasarım, o bölmeyi yapan adımdır.
+> **İkincisi boru hattına köprü.** Hoca, boru hattının (pipeline)
+> modern işlemciler için önemini vurguluyor. Çok çevrimli tasarım,
+> buyruğu aşamalara bölme ve ara sonuçları yazmaçta tutma fikrini
+> tanıttığı için boru hattına öğretici bir geçiş sağlar; boru hattı tek
+> çevrimli veriyolu aşamalara bölünerek de kurulabilir.
 >
-> Bölüm 66'da göreceğimiz gibi boru hattı, çok çevrimli tasarımın
-> kısa periyodunu korurken CPI'yı tekrar 1'e yaklaştırır — yani iki
-> mimarinin iyi yanlarını birleştirir.
-
-Bu hesap ve yorum bu kitabın eklemesidir; ders bu karşılaştırmayı
-yapmıyor.
+> Bölüm 66'da görüleceği gibi boru hattı, kısa periyodu 1'e yakın bir
+> CPI ile birleştirir; buna karşılık donanım paylaşımı büyük ölçüde
+> geri verilir.
 
 ## 65.6 Denetim artık bir FSM
 
 Bölüm 64.3'te tek çevrimli denetimin **kombinasyonel** bir devre
-olduğu, çünkü "hangi aşamadayız" sorusunun bulunmadığı söylenmişti.
+olduğu, çünkü hangi aşamada olunduğunu izlemenin gerekmediği söylenmişti.
 
-Çok çevrimli tasarımda o soru var. Aynı buyruk beş çevrime yayıldığına
-göre, denetim biriminin hangi adımda olunduğunu **hatırlaması**
-gerekiyor. Yani denetim artık bir **sonlu durum makinesidir**.
+Çok çevrimli tasarımda ise bu gerekiyor. Bir buyruk üç ila beş çevrime
+yayıldığı için denetim birimi hangi adımda olunduğunu **hatırlamak** zorundadır. Yani denetim artık bir **sonlu durum makinesidir**.
 
-Bölüm 51.3'te Moore ve Mealy makinelerini kurmuştuk; çok çevrimli
+Bölüm 51.3'te Moore ve Mealy makineleri kurulmuştu; çok çevrimli
 denetim birimi tam olarak o yapının bir örneği:
 
-- **Durumlar** = yürütme adımları (fetch, decode, execute, memory,
-  write-back)
-- **Girişler** = buyruğun opcode'u ve `Zero` sinyali
+- **Durumlar** = fetch ve decode için birer ortak durum; sonraki
+  adımlar Moore gerçeklemesinde buyruk tipine göre ayrı durumlara
+  bölünür (ör. adres hesabı, R-type yürütme, dallanma, bellek okuma,
+  bellek yazma). Durum sayısı adım sayısından fazladır.
+- **Girişler** = buyruğun opcode'u
 - **Çıkışlar** = kontrol sinyalleri (`IorD`, `IRWrite`, `ALUSrcA`,
   `ALUSrcB`, `PCWrite`, `PCWriteCond`, `PCSource`, …)
+
+`Zero` ise FSM dışında, PC yazma izni mantığında
+`PCWrite OR (PCWriteCond AND Zero)` biçiminde kullanılır.
 
 Durum geçişleri buyruk tipine bağlı: fetch ve decode her buyrukta
 ortak, sonra opcode'a göre farklı dallara ayrılıyor ve buyruk bitince
 fetch durumuna dönülüyor.
 
-Kitabın Bölüm 48–52'de kurduğu iki yapı taşı — yazmaç (Bölüm 50.4) ve FSM
+Kitabın Bölüm 49–52'de kurduğu iki yapı taşı — yazmaç (Bölüm 50.4) ve FSM
 (Bölüm 51.3) — çok çevrimli işlemcide birlikte kullanılıyor.
 
----
-
-**Bölüm 65 kaynak notu**
-
-- **24.1-24.2** — `lecture11.pdf` s.12-13 (s.13 görsel olarak
-  okundu; Patterson-Hennessy Şekil e4.5.4). Ara yazmaçlar ve kontrol
-  sinyalleri şemadan okunmuştur. Donanım paylaşımı vurgusu ve ara
-  yazmaç maliyeti **hocanın sözlü anlatımından**; karşılaştırma
-  tablosu bu kitabın düzenlemesidir.
-- **65.3** — s.14-18 (s.18 görsel olarak okundu; Şekil e4.5.6).
-  Beş adımın tamamı ve RTL ifadeleri slayttadır. Spekülatif dallanma
-  hedefi hesabı yorumu ve `rs1`/`rs2` alan konumlarının Bölüm 57.6
-  ile bağlantısı bu kitabın eklemesidir.
-- **65.4** — s.19. Soru ve `4.10` cevabı slayttadır; hesap bu kitapta
-  yeniden yapılmıştır.
-- **65.5** — **Tamamen bu kitabın eklemesidir.** Ders bu
-  karşılaştırmayı yapmıyor. Periyot hesabı Bölüm 52.3'ün formülüyle,
-  gecikme değerleri Bölüm 64.5'ten (yani `lecture11.pdf` s.10)
-  alınmıştır. "Boru hattına köprü" gerekçesi **hocanın sözlü
-  anlatımından**.
-- **65.6** — Denetimin FSM'ye dönüştüğü tespiti bu kitabın
-  eklemesidir; slaytlarda çok çevrimli denetim FSM'si ayrıca
-  çizilmemiştir.
-- **Kod durumu:** Depoda kod **yok** (—).
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 21. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture11.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*
