@@ -1,20 +1,17 @@
 # Ek D — VHDL ↔ Verilog köprüsü
 
-Bu kitap iki donanım tanımlama dili kullanır. Bölüm 93–96 ve III Verilog'la,
-Bölüm 97–100 VHDL'le ilerler. Bu bir tutarsızlık değil, kaynak derslerin
-gerçekliği: aynı hoca aynı kavramları iki farklı seride iki farklı dille
-anlatıyor. Ayrı kitaplarda bu bir kusurdu; birleşik kitapta fırsata
-dönüşüyor, çünkü aynı devrenin iki dildeki karşılığını yan yana koymak
-mümkün.
+Bu kitap iki donanım tanımlama dili kullanır: Kısım I, III ve V'te kod
+Verilog'la, Kısım II ve IV'te VHDL'ledir. Bu bir tutarsızlık değildir;
+kaynak dersler aynı kavramları farklı serilerde farklı dillerle anlatır.
+Bu ek aynı devrenin iki dildeki karşılığını yan yana koyar.
 
-Bu ekin amacı bir dili öğretmek değil. Amaç şu: bir kısımda öğrendiğin
-yapıyı diğer kısımda tanıyabilmen.
+Amaç bir dili öğretmek değil, bir kısımda öğrenilen yapının öbür kısımda
+tanınmasını sağlamaktır.
 
-> **Bu ekteki bütün kod çalıştırıldı.** İki tasarım da iki dilde yazıldı,
-> GHDL 4.1.0 ve Icarus Verilog 12.0 ile simüle edildi ve çıktıları
-> **satır satır karşılaştırıldı**. Komutlar ve sonuçlar D.4'te.
-
----
+> Bu ekteki tasarımlar derslerdeki örneklerden uyarlanmıştır (lisans için
+> Önsöz'e bakın). D.4'teki çıktılar koda göre
+> beklenen değerlerdir; testbench'ler yazıldıktan sonra aynı yerdeki
+> komutlarla iki dilde sınanabilir.
 
 ## D.1 Yapı karşılıkları
 
@@ -25,28 +22,26 @@ yapıyı diğer kısımda tanıyabilmen.
 | Giriş portu | `port ( a : in std_logic )` | `input wire a` |
 | Vektör | `std_logic_vector(N-1 downto 0)` | `wire [N-1:0]` |
 | Sürekli atama | `q <= a and b;` (mimarî içinde) | `assign q = a & b;` |
-| Kombinasyonel blok | `process(a, b)` | `always @(*)` |
+| Kombinasyonel blok | `process(all)` (VHDL-2008) ya da okunan bütün sinyallerin listesi | `always @(*)` |
 | Saatli blok | `process(clk)` + `if rising_edge(clk)` | `always @(posedge clk)` |
-| Sinyal ataması | `<=` | `<=` (non-blocking) |
-| Değişken ataması | `:=` (`variable`) | `=` (blocking) |
+| Saatli blokta atama | `<=` (sinyal) | `<=` (non-blocking) |
+| Hemen etkili atama | `:=` (`variable`) | `=` (blocking) |
 | Birleştirme | `a & b` | `{a, b}` |
-| Yineleme | `(others => '0')` | `{N{1'b0}}` |
+| Bütün bitleri sıfırlama | `(others => '0')` | `{N{1'b0}}` |
 | Sabit | `constant N : integer := 4;` | `localparam N = 4;` |
-| Koşullu ifade | `x when k else y` | `k ? x : y` |
+| Koşullu atama | `q <= x when k = '1' else y;` | `assign q = k ? x : y;` |
 | Örnekleme | `u1 : entity work.alt port map (...)` | `alt u1 (...);` |
 | İsimli port bağlama | `port map (clk => clk)` | `.clk(clk)` |
 | Yorum | `--` | `//` veya `/* */` |
 | Blok sonu | `end process;` `end architecture;` | `end` `endmodule` |
-| Simülasyon durdurma | `wait;` / `std.env.finish` | `$finish` |
+| Simülasyonu bitirme | `std.env.finish` (VHDL-2008) | `$finish` |
 | Ekrana yazma | `write` + `writeline(output, l)` | `$display` |
-
----
 
 ## D.2 Aynı devre, iki dil: N-bit sayaç
 
-Genel parametre, senkron sıfırlama, yetkilendirme ve terminal sayım
-çıkışı. Bölüm 93–96'da Verilog'la, Bölüm 97–100'de VHDL'le karşına çıkan yapının
-tam karşılığı.
+Örnek; genişlik parametresi, senkron sıfırlama, sayma izni (enable) ve son
+değer (terminal count) çıkışı olan bir sayaçtır. Benzer sayaçlar Bölüm 12
+ve 51'de Verilog'la, Bölüm 28'de VHDL'le anlatılır.
 
 **VHDL**
 
@@ -104,22 +99,32 @@ module counter #(parameter N = 4)
 endmodule
 ```
 
-Dikkat edilecek tek asimetri son iki satırda. VHDL'de sayaç `unsigned`
-tutulur ve çıkışa verilirken `std_logic_vector`'a **açıkça** dönüştürülür;
-Verilog'da `reg [N-1:0]` hem sayı hem bit demeti olarak davrandığı için
-böyle bir dönüşüm yoktur. Bu, iki dil arasındaki en temel felsefe farkının
-görünür hâli: VHDL katı tipli, Verilog gevşek.
+İki kod arasındaki asıl fark çıkış atamasındadır. VHDL'de sayaç `unsigned`
+türünde tutulur ve çıkışa verilirken `std_logic_vector`'a **açıkça**
+dönüştürülür; Verilog'da `reg [N-1:0]` hem sayı hem bit demeti olarak
+kullanılabildiği için böyle bir dönüşüm yoktur. VHDL güçlü tipli bir
+dildir, Verilog'un tip denetimi ise gevşektir.
 
----
+VHDL'deki `2**N - 1` ifadesi `integer` olarak hesaplanır; bu yazım
+`N` 30'u geçmediği sürece kullanılabilir.
 
 ## D.3 Aynı FSM, iki dil
 
-Üç durumlu Moore makinesi: girişte arka arkaya iki `1` görünce çıkış
-yükselir ve giriş `1` kaldığı sürece yüksek kalır.
+Örnek, üç durumlu bir Moore makinesidir: girişte arka arkaya iki saat
+kenarında `1` örneklenince çıkış yükselir ve giriş `1` kaldığı sürece
+yüksek kalır.
 
 **VHDL — numaralandırılmış tip**
 
 ```vhdl
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity fsm is
+  port ( clk, rst, x : in  std_logic;
+         y           : out std_logic );
+end entity;
+
 architecture rtl of fsm is
   type durum_t is (S0, S1, S2);
   signal durum, sonraki : durum_t;
@@ -162,28 +167,29 @@ module fsm (input wire clk, rst, x, output wire y);
       S0: sonraki = x ? S1 : S0;
       S1: sonraki = x ? S2 : S0;
       S2: sonraki = x ? S2 : S0;
-      default: sonraki = S0;         // ← Verilog'da zorunlu, VHDL'de gereksiz
+      default: sonraki = S0;         // yazılmazsa 2'd3 için latch oluşur
     endcase
 
   assign y = (durum == S2);          // 3) Moore çıkışı
 endmodule
 ```
 
-Üç bloklu şablon (durum yazmacı / sonraki durum / çıkış) iki dilde de
-aynıdır; Bölüm 13 ve Bölüm 29'da anlatılan yapının ta kendisi.
+Üç bloklu şablon (durum yazmacı, sonraki durum, çıkış) iki dilde de
+aynıdır ve Bölüm 13'te anlatılır.
 
-Aradaki fark `default` satırında. VHDL'de `durum_t` yalnızca üç değer
-alabilir, `case` bunların üçünü de kapsar ve derleyici kapsamın tam
-olduğunu bilir. Verilog'da `durum` iki bitlik bir `reg`'dir, yani `2'd3`
-değerini de alabilir; o durumu yazmazsan sentez aracı `sonraki`'yi
-korumak zorunda kalır ve **istemediğin bir latch üretir**. VHDL'nin katı
-tipliliği burada bir güvenlik ağı sağlıyor.
+Fark `default` satırındadır. VHDL'de `durum_t` yalnızca üç değer alabilir;
+`case` deyiminin bütün değerleri kapsaması dilin kuralıdır, eksik bir dal
+derleme hatası verir. Verilog'da `durum` iki bitlik bir `reg`'dir ve
+`2'd3` değerini de alabilir; bu değer için `sonraki`'ye atama yapılmazsa
+eski değerin korunması gerekir ve sentez aracı **istenmeyen bir latch**
+üretir. `default` dalı bunu önler.
 
----
+## D.4 İki sürümü karşılaştırma
 
-## D.4 Doğrulama
-
-Dört dosya da bu kitap için yazıldı ve çalıştırıldı.
+Tasarımlar `counter.vhd` ve `counter.v` adlarıyla, testbench'leri de
+`tb_counter.vhd` ve `tb_counter.v` adlarıyla kaydedildiğinde iki dilde
+şöyle çalıştırılır (testbench iskeleti Ek E'de, GHDL seçenekleri Ek
+F'dedir):
 
 ```bash
 # VHDL
@@ -199,81 +205,97 @@ vvp tb_counter.vvp > verilog.out
 diff vhdl.out verilog.out
 ```
 
-Sayaç testi 18 saat çevrimi izler. Her iki simülatörün ürettiği 18 satır
-**birebir aynıdır**; tek fark Icarus'un eklediği `$finish` bildirimidir.
-İlk ve son satırlar:
+FSM için aynı komutlar `counter` yerine `fsm` yazılarak (`fsm.vhd`,
+`tb_fsm.vhd`, `fsm.v`, `tb_fsm.v`) kullanılır.
+
+İki testbench aynı girişleri sürer ve her yükselen kenardan sonra aynı
+biçimde bir satır yazarsa tasarım satırlarının aynı olması beklenir;
+araçların eklediği iletiler (dosya adı, zaman, `$finish` bildirimi)
+farklıdır. `rst = 0`, `en = 1` ve `N = 4` iken, sayaç 0'dan başlatılıp 18
+yükselen kenar izlendiğinde koda göre beklenen satırlardan bazıları:
 
 ```
 cev 0  q=0001 tc=0
-cev 14 q=1111 tc=1     ← terminal sayım
-cev 15 q=0000 tc=0     ← sarma
+cev 14 q=1111 tc=1     ← son değer
+cev 15 q=0000 tc=0     ← başa dönüş
 cev 17 q=0010 tc=0
 ```
 
-FSM testi `011011101100` dizisini uygular. Çıktı yine iki dilde birebir
-aynı; `y` yalnızca arka arkaya iki `1`'den sonra yükseliyor:
+FSM'ye S0 durumundan başlayarak her çevrimde bir bit olmak üzere
+`011011101100` dizisi verildiğinde koda göre beklenen ilk adımlar (`y`,
+yükselen kenardan sonraki değerdir):
 
 ```
+adim 0 x=0 y=0
 adim 1 x=1 y=0
 adim 2 x=1 y=1     ← ikinci 1, çıkış yükseldi
 adim 3 x=0 y=0
 ```
 
----
-
 ## D.5 Aynı görünüp aynı olmayanlar
 
-Köprüyü geçerken asıl tehlike bunlar. Hepsi iki dilde de yasal koddur,
-yani derleyici seni uyarmaz.
+İki dil arasında kod taşırken sık hata çıkaran noktalardan bazıları aşağıdadır.
+Bir bölümü öbür dilde de geçerli kod olarak kalır ve derleyici uyarmaz.
 
-**`reg` yazmaç demek değildir.** Verilog'da `reg`, "bir `always` bloğunda
-atanır" demektir; kombinasyonel `always @(*)` içinde atanan `reg` düpedüz
-tel olur. VHDL'de `signal` da aynı şekilde bellek anlamına gelmez. Bellek,
-saatli blokta atama yapmaktan doğar. Bölüm 9.2 bu yanlış anlaşılmayı
-ayrıntısıyla ele alıyor.
+**`reg` yazmaç demek değildir.** Verilog'da `reg`, yordamsal bir blokta
+(`always`, `initial`) atanabilen bir değişken türüdür. Kombinasyonel
+`always @(*)` içinde bütün yollarda değer alan bir `reg`, sentezde bellek
+elemanına dönüşmez. VHDL'de `signal` da tek başına bellek anlamına gelmez.
+Yazmaç, saat kenarına bağlı atamadan doğar. Konu Bölüm 9.2'de ayrıntılı
+ele alınır.
 
-**`<=` iki dilde aynı şey değildir.** VHDL'de `<=` sinyal atamasıdır ve
-`variable` için `:=` kullanılır. Verilog'da `<=` non-blocking, `=`
-blocking atamadır. Kural şudur: saatli blokta `<=`, kombinasyonel blokta
-`=` (Verilog) — VHDL'de sinyalle çalışıyorsan zaten hep `<=`.
+**`<=` iki dilde tam olarak aynı şey değildir.** VHDL'de `<=` sinyal
+atamasıdır; `variable` için `:=` kullanılır. Verilog'da `<=` non-blocking,
+`=` blocking atamadır. Verilog'daki yaygın kural saatli blokta `<=`,
+kombinasyonel blokta `=` kullanmaktır; VHDL'de sinyallere her iki blokta da
+`<=` ile atanır. Ancak bu atama kombinasyonel `process` içinde de hemen
+etkili olmaz; aynı çalışmada sinyal okunursa eski değeri görülür.
+Verilog'daki `=` gibi ara değer gerekiyorsa `variable` ve `:=` kullanılır.
+İki dilde de `<=` ifade içinde "küçük ya da eşit" işlecidir.
 
-**`&` iki dilde birbirinin tam tersidir.** VHDL'de `&` birleştirmedir
-(`"01" & "10"` → `"0110"`). Verilog'da `&` bit düzeyinde AND'dir;
-birleştirme `{}` ile yapılır. İki dil arasında kod taşırken en sessiz
-hata kaynağı budur.
+**`&` iki dilde farklı işlem yapar.** VHDL'de `&` birleştirmedir
+(`"01" & "10"` → `"0110"`). Verilog'da `&` bit düzeyinde VE işlemidir;
+birleştirme `{}` ile yapılır. VHDL'den olduğu gibi taşınan bir `a & b`
+Verilog'da da derlenir, ama yanlış sonuç verir.
 
 **`posedge` ile `rising_edge` aynı değildir.** `rising_edge(clk)` yalnızca
-`'0'`→`'1'` geçişinde doğrudur. Verilog'un `posedge`'i `x`→`1` ve `z`→`1`
-geçişlerinde de tetiklenir. Simülasyonun ilk anlarında, `clk` henüz
-tanımsızken, iki dil farklı davranabilir.
+`'0'`→`'1'` geçişinde doğrudur (zayıf değerler `'L'` ve `'H'` de 0 ve 1
+sayılır). Verilog'da `posedge`, `0`→`1` geçişinin yanında `0`→`x`, `0`→`z`,
+`x`→`1` ve `z`→`1` geçişlerinde de tetiklenir. Simülasyonun ilk anlarında,
+`clk` henüz belirsizken, iki dil bu yüzden farklı davranabilir.
 
-**Vektör yönü serbesttir ama karışır.** VHDL'de hem `downto` hem `to`
-yasaldır; `to` kullanılan bir vektörde `v(0)` en anlamlı bittir. Verilog'da
-`[N-1:0]` yerine `[0:N-1]` yazmak aynı sonucu doğurur. Karışık yönlü iki
-vektörü birbirine atadığında derleyici ses çıkarmaz, bitler ters gider.
+**Vektör yönü.** VHDL'de `downto` da `to` da yazılabilir; Verilog'da
+karşılıkları `[N-1:0]` ve `[0:N-1]` biçimleridir. İki dilde de soldaki bit
+en anlamlı bittir; bu yüzden `(0 to 7)` bildiriminde `v(0)` en anlamlı
+bit olur. Aynı genişlikte ama yönleri farklı iki vektör arasındaki atamada
+en soldaki bit en soldaki bite gider: sayı değeri korunur, ama aynı indis
+iki tarafta farklı bitleri gösterir.
+Hata genellikle tek tek bitlere indisle erişirken ortaya çıkar.
 
-**Genişlik uyumu.** Verilog dar operandı sessizce genişletir; VHDL
-`numeric_std` ile çalışırken genişlikler tutmazsa hata verir. Verilog'un
-bu esnekliği yazmayı kolaylaştırır, hata bulmayı zorlaştırır.
+**Genişlik uyumu.** Verilog'da atamanın iki yanı farklı genişlikteyse dar
+değer genişletilir, geniş değerin üst bitleri kesilir; araç en çok uyarı
+verir. VHDL'de atamanın iki yanı aynı uzunlukta olmalıdır, uymazsa derleme
+ya da simülasyon hata verir. `numeric_std` toplama işleci farklı
+uzunlukta operandları kabul eder; sonuç uzun olanın genişliğindedir ve
+elde biti için ayrıca yer açılmaz.
 
-**İlk değer.** VHDL'de bir `std_logic` sinyalin varsayılan başlangıcı
-`'U'`, `integer`'ınki ise `integer'left` yani çok büyük bir negatif
-sayıdır — Bölüm 92.3'te anlatılan gerçek bir çökme bu yüzden yaşandı.
-Verilog'da `reg` `x` ile başlar. İkisinde de sentezde başlangıç değerine
-güvenmek yerine sıfırlama devresi kurulur.
-
----
+**İlk değer.** VHDL'de başlangıç değeri verilmeyen bir sinyal, tipinin en
+soldaki değeriyle başlar: `std_logic` için `'U'`, `integer` için
+`integer'left` (yaygın araçlarda −2.147.483.648). Bölüm 92.3'te bunun
+simülasyonu sıfırıncı anda durdurması beklenen bir örneği anlatılır.
+Verilog'da `reg` `x` ile başlar. Sentezde FPGA yazmaçlarının başlangıç
+değeri yapılandırmayla yüklenebilir; ASIC'te böyle bir olanak yoktur ve
+başlangıç durumu sıfırlama ile kurulur.
 
 ## D.6 Hangi kısımda hangisi
 
-| Kısım | Dil | Neden |
+| Kısım | HDL | Not |
 |---|---|---|
-| I — Mantıksal Devre | Verilog | Kaynak ders Verilog kullanıyor |
-| II — VHDL ile FPGA | VHDL | Kaynak ders VHDL kullanıyor |
-| III — Bilgisayar Mimarisi | Verilog | Bölüm 93–96 ile aynı çizgide |
-| IV — Zynq SoC | VHDL + C | Özel IP VHDL, sürücü C |
+| I — Mantıksal Devre Tasarımı | Verilog | Kaynak dersin dili |
+| II — VHDL ile FPGA Programlama | VHDL | Kaynak dersin dili |
+| III — Bilgisayar Mimarisi | Verilog | Ayrıca RISC-V assembly |
+| IV — Zynq SoC | VHDL | IP'ler VHDL, sürücüler C |
 | V — Çip Tasarımı | Verilog | OpenLane akışının girdisi |
 
-Pratik sonuç: **FPGA tarafında iki dil de yaşıyor, ASIC tarafında ağırlık
-Verilog'da.** Kısım V'e geçtiğinde OpenLane'e verdiğin RTL Verilog
-olacak. Bölüm 97–100'de VHDL öğrendiysen, D.1'deki tabloyu yanına al.
+Kısım II ya da IV'ten Kısım V'e geçerken D.1'deki tablo başvuru olarak
+kullanılabilir.
