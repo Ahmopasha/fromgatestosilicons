@@ -1,89 +1,95 @@
 # Ek H — Araç Komutları
 
-Bu kitaptaki VHDL doğrulamaları GHDL 4.1.0 (Ubuntu 24.04) ile yapıldı.
+Bu ek, Kısım IV'teki örnekleri kart ve Vivado olmadan incelemek isteyen
+okur için komutları toplar. Komutlar araçların belgelerinden ve
+kaynaklarından derlenmiştir; araç sürümü değiştikçe uyarlanmaları
+gerekebilir. Kabuk komutları bash içindir; zsh, `$OPTS` gibi tırnaksız
+bir değişkeni sözcüklere ayırmaz.
+
+## H.1 GHDL
+
+Temel adımlar, seçenekler ve hata iletileri Ek F'dedir; kurulum Bölüm
+24'tedir. Kısaca:
 
 ```bash
-# Kurulum
-sudo apt-get install -y ghdl
-
-# Analiz (derleme)
-ghdl -a --std=08 dosya.vhd
-
-# Elaborate (bağlama)
-ghdl -e --std=08 tepe_birim_adi
-
-# Çalıştırma; kendiliğinden bitmeyen testbench'ler için süre sınırı şart
-ghdl -r --std=08 tb_adi --stop-time=100ns
-
-# Sentez kipi: RTL'den çıkarsanan donanımı gösterir
-ghdl synth --std=08 birim_adi
+ghdl -a --std=08 dosya.vhd                      # analiz
+ghdl -e --std=08 tb_adi                         # elaborasyon
+ghdl -r --std=08 tb_adi --stop-time=100ns       # çalıştırma, süre sınırıyla
+ghdl --synth --std=08 birim_adi                 # RTL'den çıkarsanan netlist
 ```
 
-**Notlar.**
+`ghdl --synth` bir FPGA sentezi değildir: LUT eşlemesi yapmaz ve
+Vivado'nun kaynak raporunun yerini tutmaz. Yazdığı netlist, koddan hangi
+yazmaçların çıkarsandığını görmeye yarar (Bölüm 77.2). BUFG ve MMCM gibi
+Xilinx ilkellerini örnekleyen dosyalar, bu ilkellerin simülasyon
+kütüphanesi (UNISIM) ayrıca derlenmeden simülasyonda kullanılamaz;
+dosyada `library unisim;` satırı varsa hata daha analiz adımında
+(`ghdl -a`) çıkar.
 
-- Varlık (entity) adları GHDL'de küçük harfe çevrilir; `ghdl -e tb_Ders3`
-  değil `ghdl -e tb_ders3` yazılmalı.
-- `--std=08` bu kitapta `to_string` gibi VHDL-2008 işlevleri için gerekli.
-- `ghdl synth` gerçek bir FPGA sentezi değildir: LUT/flip-flop eşlemesi
-  yapmaz, Vivado'nun utilization raporunun yerini tutmaz. Ama **hangi
-  yazmaçların çıkarsandığını** gösterir; bu kitapta o amaçla kullanıldı.
-- Xilinx'e özgü ilkelleri (BUFG, MMCM, block RAM) içeren kaynaklar GHDL
-  ile sentezlenemez; o dosyalar yalnızca analiz edilebilir.
+## H.2 UVVM testbench'lerinin derlenmesi
 
-**UVVM'in GHDL ile derlenmesi.** Bölüm 82.9'daki testbench için gerekli.
-Üç tuzağı var, üçü de burada:
+Bölüm 82.9 ve 83.6'da anlatılan testbench'ler UVVM'nin BFM paketlerini
+kullanır. Aşağıdaki sıra UVVM deposunun kendi derleme listesine dayanır:
 
 ```bash
 git clone --depth 1 https://github.com/UVVM/UVVM.git
 mkdir -p libs/uvvm_util libs/work
 OPTS="--std=08 -frelaxed"
 
-# 1) uvvm_util, kendi derleme sirasi dosyasindaki sirayla
-grep -oP '(?<=^\.\./src/).*\.vhd' UVVM/uvvm_util/script/compile_order.txt |
-while read f; do
+# 1) uvvm_util: deponun kendi listesindeki sırayla
+sed -n 's#^\.\./src/##p' UVVM/uvvm_util/script/compile_order.txt |
+while read -r f; do
   ghdl -a $OPTS --work=uvvm_util --workdir=libs/uvvm_util \
-       -Plibs/uvvm_util "UVVM/uvvm_util/src/$f"
+       "UVVM/uvvm_util/src/$f"
 done
 
-# 2) BFM paketini de uvvm_util kutuphanesine derle (asagidaki nota bak)
-ghdl -a $OPTS --work=uvvm_util --workdir=libs/uvvm_util -Plibs/uvvm_util \
+# 2) BFM paketi: testbench onu uvvm_util kütüphanesinde arar
+ghdl -a $OPTS --work=uvvm_util --workdir=libs/uvvm_util \
      UVVM/bitvis_vip_axilite/src/axilite_bfm_pkg.vhd
 
-# 3) tasarim ve testbench
-ghdl -a $OPTS --workdir=libs/work -Plibs/uvvm_util mba_ledsw_v1_0_S00_AXI.vhd
-ghdl -a $OPTS --workdir=libs/work -Plibs/uvvm_util mba_ledsw_v1_0.vhd
-ghdl -a $OPTS --workdir=libs/work -Plibs/uvvm_util tb_axilite.vhd
+# 3) tasarım ve testbench
+for f in mba_ledsw_v1_0_S00_AXI.vhd mba_ledsw_v1_0.vhd tb_axilite.vhd; do
+  ghdl -a $OPTS --workdir=libs/work -Plibs/uvvm_util "$f"
+done
+ghdl -e $OPTS --workdir=libs/work -Plibs/uvvm_util tb_axilite
 ghdl -r $OPTS --workdir=libs/work -Plibs/uvvm_util tb_axilite --stop-time=10us
 ```
 
-- **`-frelaxed` zorunlu.** Onsuz `string_methods_pkg.vhd`'de
-  "type of a shared variable must be a protected type" hatası alınır.
-  GHDL bunu kendi hata mesajında öneriyor ama kolay gözden kaçıyor.
-  Bayrak her aşamada (`-a`, `-e`, `-r`) verilmeli.
-- **BFM paketi `uvvm_util` kütüphanesine derlenmeli.** UVVM'in kendi
-  düzeninde `axilite_bfm_pkg` `bitvis_vip_axilite` kütüphanesine girer,
-  ama hocanın testbench'i `use uvvm_util.axilite_bfm_pkg.all;` diyor.
-  BFM'yi tam VVC çerçevesi olmadan kullanırken yaygın bir kısayol.
-- **Tam VVC çerçevesi gerekmiyor.** `axilite_vvc.vhd` ve türevleri
-  `uvvm_vvc_framework` ile `bitvis_vip_scoreboard` kütüphanelerini ister
-  ve bu testbench için derlenmelerine gerek yok; yalnızca
-  `axilite_bfm_pkg` yeterli.
-- AXI-Stream için aynı yöntem, `bitvis_vip_axistream/src/axistream_bfm_pkg.vhd`
-  ile (Ders 18 testbench'i bunu kullanıyor).
+- **`-frelaxed` gerekir ve `--std`'den sonra yazılır.** UVVM, VHDL-2002
+  ve sonrasının izin vermediği türden paylaşılan değişkenler kullanır.
+  Seçenek verilmezse GHDL `type of a shared variable must be a protected
+  type` hatasını verir (Ek F.3).
+- **BFM paketi `uvvm_util` kütüphanesine derlenir.** UVVM'nin kendi
+  düzeninde `axilite_bfm_pkg`, `bitvis_vip_axilite` kütüphanesindedir;
+  hocanın testbench'i ise `use uvvm_util.axilite_bfm_pkg.all;` yazar.
+- **VVC çerçevesi gerekmez.** Bu testbench yalnızca BFM paketini
+  kullanır; `axilite_vvc.vhd` gibi dosyalar ve onların istediği
+  `uvvm_vvc_framework` kütüphanesi derlenmez.
+- **AXI4-Full testbench'i** (`tb_axifull.vhd`) ayrıca `axi_bfm_pkg` ve
+  `uart_bfm_pkg` paketlerini ister (Ek I.4).
+- **AXI-Stream** için aynı yöntem
+  `bitvis_vip_axistream/src/axistream_bfm_pkg.vhd` ile uygulanır; `ders18`
+  klasöründeki testbench bunu kullanır, ama dosya tamamlanmamıştır
+  (Bölüm 91.9).
 
-**`.xsa` dosyasının incelenmesi.** Vivado kurulu olmadan da donanım
-teslim paketinin içi okunabilir; dosya aslında bir ZIP arşividir:
+## H.3 `.xsa` dosyasının incelenmesi
+
+Vivado kurulu olmadan da donanım teslim paketinin içi okunabilir; dosya
+bir ZIP arşividir (Bölüm 85.2):
 
 ```bash
-unzip -l system_wrapper.xsa          # icerik listesi
-unzip system_wrapper.xsa
+unzip -l system_wrapper.xsa          # içerik listesi
+mkdir -p xsa && unzip system_wrapper.xsa -d xsa && cd xsa
 
-python3 -c "import json;print(json.load(open('xsa.json')))"   # ustveri
-od -c system_wrapper.bit | head -6                            # bitstream basligi
-grep -c EMIT_MASKWRITE ps7_init.c                             # PS yazmac yazma sayisi
+python3 -m json.tool xsa.json                  # üstveri
+od -c system_wrapper.bit | head -6             # bitstream başlığı
+grep -c EMIT_MASKWRITE ps7_init.c              # EMIT_MASKWRITE geçen satır sayısı
 ```
 
-`ps7_init.c` içindeki başlatma dizilerini ayrı ayrı saymak için:
+Bölüm 85.3'teki gibi `ps7_init.c` içindeki başlatma dizilerinin her
+birindeki EMIT_MASKWRITE ve EMIT_WRITE çağrılarını saymak için (betik
+yalnızca `ps7_*_init_data_*` dizilerini sayar; `ps7_post_config_*` ve
+`ps7_debug_*` dizileri sayıma girmez):
 
 ```python
 import re
@@ -94,16 +100,24 @@ for m in re.finditer(r'unsigned long (ps7_\w+_data_\w+)\[\].*?\n(.*?)\n\};', src
         print(f'{m.group(1):<34} {n:>4}')
 ```
 
-**Xilinx sürücü kaynağının indirilmesi.** Vitis kurulu olmadan da BSP
-sürücülerinin kaynağı okunabilir ve derlenebilir:
+## H.4 Xilinx sürücü kaynağının indirilmesi
+
+Vitis kurulu olmadan da BSP sürücülerinin kaynağı okunabilir ve
+masaüstünde derlenebilir:
 
 ```bash
 B=https://raw.githubusercontent.com/Xilinx/embeddedsw/master/XilinxProcessorIPLib/drivers
-curl -O $B/gpio/src/xgpio.c
-curl -O $B/gpio/src/xgpio.h
-curl -O $B/gpio/src/xgpio_l.h
+curl -fO $B/gpio/src/xgpio.c
+curl -fO $B/gpio/src/xgpio.h
+curl -fO $B/gpio/src/xgpio_l.h
 ```
 
-Derlemek için Xilinx BSP başlıklarının yerine asgari saplamalar gerekir
-(`xil_types.h`, `xil_io.h`, `xstatus.h`, `xil_assert.h`,
-`xparameters.h`). Bu kitapta kullanılan saplamalar Ek I.2'de.
+`master` dalı güncel sürümü verir; videolardaki 2020.1 sürümü için adreste
+`master` yerine o sürümün etiketi (`xilinx-v2020.1`) yazılabilir.
+Masaüstünde derlemek için Xilinx başlıklarının yerine küçük taklit
+dosyalar gerekir: `xil_types.h`, `xil_assert.h`, `xstatus.h` ve
+`xil_io.h`. Bunlardan `xil_io.h`, sürücünün donanım erişimini bir diziye
+yönlendirir ve Ek I.2'dedir. Öbür üçünü okur yazar; yalnızca sürücünün
+kullandığı türleri (`u32`, `UINTPTR`), sabitleri (`TRUE`,
+`XIL_COMPONENT_IS_READY`, durum kodları) ve `Xil_Assert…` makrolarını
+tanımlamaları yeterlidir.
