@@ -3,7 +3,11 @@
 Ders 1'de kurulum adımları ekranda tek tek yazılmıyor; hocanın gösterdiği
 şey önceden başlatılmış bir akışın sonu ve ürettiği dosyalar. Ders 3
 ("Teknofest Çip Tasarım Yarışması için Openlane Kurulumu ve İncelemesi")
-depo dizinlerini tanıtıyor. Bu bölüm ikisini birleştiriyor.
+depo dizinlerini tanıtıyor. Bu bölüm ikisini birleştiriyor. Depo
+alıntıları, Ders 3'ün yayın günüyle (14 Temmuz 2022) aynı tarihli
+`2022.07.14_01.36.48` etiketindendir; Makefile hedefleri, PDK
+değişkenleri ve `TEST_DESIGN` satırı `2022.06.11_01.51.35` etiketinde de
+aynıdır.
 
 > **Başlıktaki isim değişikliği** ○
 > Ders 3'ten itibaren bazı videolar "YONGA (ÇİP) TASARIMI" adıyla
@@ -15,11 +19,10 @@ depo dizinlerini tanıtıyor. Bu bölüm ikisini birleştiriyor.
 ## 97.1 Deponun dizinleri ✔
 
 Ders 3'te hoca üç dizini tanıtıyor: `designs/`, `pdks/`, `configuration/`.
-Burada kitaba yazılması gereken bir ayrım var, çünkü **üçünden yalnızca
-ikisi depoda var.**
+Burada önemli bir ayrım var: üçünden yalnızca ikisi depoda bulunur.
 
-`git clone` sonrası üst dizin (etiket `2022.07.14_01.36.48`, videonun
-yayın tarihiyle aynı gün):
+`2022.07.14_01.36.48` etiketine geçildikten sonra deponun kök dizinindeki
+başlıca dosya ve dizinler:
 
 ```
 Makefile  flow.tcl  env.py  run_designs.py
@@ -29,9 +32,9 @@ tests/  regression_results/  .github/
 
 | Dizin | Depoda var mı | İçeriği |
 |---|---|---|
-| `designs/` | ✔ evet | Tasarımlar. Hazır örnekler (`spm`, `picorv32`…) ve kendi tasarımlarınız buraya. |
+| `designs/` | ✔ evet | Tasarımlar. Hazır örnekler (`spm`, `picorv32a`…) burada durur; kullanıcı tasarımları da buraya konur. |
 | `configuration/` | ✔ evet | OpenLane'in **varsayılan** değerleri. Bölüm 97.2'de. |
-| `scripts/` | ✔ evet | Akışı yürüten Tcl/Python script'leri. Kitap boyunca alıntılanan yer. |
+| `scripts/` | ✔ evet | Akışı yürüten Tcl/Python script'leri. Sonraki bölümlerde sık sık alıntılanır. |
 | `dependencies/` | ✔ evet | Araç ve PDK commit sabitleri (Bölüm 94.2). |
 | `pdks/` | ✘ **hayır** | Klonda yoktur. `make pdk` tarafından oluşturulur. |
 
@@ -42,20 +45,36 @@ export PDK_ROOT ?= ./pdks
 ```
 
 Yani varsayılan konum depo içinde `./pdks`, ama **`PDK_ROOT` ortam
-değişkeniyle başka yere alınabilir.** Bunun pratik değeri var: PDK
-birkaç gigabayt ve OpenLane sürümünden bağımsız olarak paylaşılabilir.
-Birden fazla OpenLane kopyasıyla çalışıyorsanız `PDK_ROOT`'u ortak bir
-dizine göstermek disk ve zaman kazandırır.
+değişkeniyle başka yere alınabilir.** PDK birkaç gigabayt yer tutar.
+Aynı PDK commit'ini bekleyen OpenLane kopyaları ortak bir `PDK_ROOT`
+kullanabilir; bu, disk ve zaman kazandırır. Farklı OpenLane sürümleri
+farklı PDK commit'leri bekleyebileceği için (Bölüm 97.4) ortak dizin
+yalnızca aynı commit'leri kullanan kopyalar için güvenlidir.
 
-Kurulum sırası özet olarak: `git clone` → `make` (yani
-`make get-openlane` + `make pdk`) → `make test`. Detayı Bölüm 97.3–97.4'te.
+Makefile yolu için GNU Make, Python 3.6+ (pip ve virtualenv ile),
+Git 2.35+ ve çalışır durumda Docker 19.03.12+ önceden kurulu olmalıdır;
+README, Ubuntu ve macOS için kurulum komutları verir.
+Kurulum sırası özet olarak:
+`git clone https://github.com/The-OpenROAD-Project/OpenLane` →
+`cd OpenLane` → `git checkout 2022.07.14_01.36.48` → `make` (yani
+`make get-openlane` + `make pdk`) → `make test`. Ayrıntısı Bölüm 97.3–97.5'te.
+Dizin yapısı ve varsayılanlar sürüme bağlıdır; güncel dalda PDK kurulumu
+ve varsayılan konumlar farklı olabilir. Bu sıra, etiketin Makefile'ından
+ve kurulum belgesinden derlenmiştir; kitap hazırlanırken
+çalıştırılmamıştır. Eski etiketlere ait Docker imajının ve hazır PDK'nin
+erişilebilirliği zamanla değişebilir.
 
 ## 97.2 `configuration/` — varsayılanların yaşadığı yer ✔
 
-Bu dizin kitabın geri kalanının en çok başvuracağı yer. `config.tcl`'de
-yazmadığınız her değişkenin değeri buradan geliyor.
+Bu dizine sonraki bölümlerde sık sık başvurulur. Tasarım
+yapılandırmasında verilmeyen genel akış değişkenlerinin varsayılanları
+buradadır. PDK'ye ve standart hücre kütüphanesine özgü değerler PDK'nin
+kendi yapılandırma dosyalarından gelir; `DESIGN_NAME` gibi bazı
+değişkenlerin ise varsayılanı yoktur.
 
-| Dosya | Tanımladığı değişken sayısı |
+Etiket `2022.07.14_01.36.48`:
+
+| Dosya | Varsayılan atama sayısı |
 |---|---|
 | `general.tcl` | 46 |
 | `floorplan.tcl` | 33 |
@@ -67,9 +86,14 @@ yazmadığınız her değişkenin değeri buradan geliyor.
 | `extraction.tcl` | 4 |
 | `lvs.tcl` | 3 |
 
-Toplam 171 varsayılan değişken. Hocanın deposundaki `config.tcl`
-(Yöntem ve Kaynaklar bölümü) bunlardan yalnızca ~35'ini geçersiz kılıyor; geri kalan 136'sı
-sessizce varsayılanla çalışıyor.
+Toplam 171 varsayılan atama, 170 ayrı değişken; sayı sürüme göre
+değişir. Hocanın deposundaki `config.tcl` (Yöntem ve Kaynaklar bölümü)
+47 ayrı değişken atar; bunların 24'ü bu etiketin varsayılan listesinde
+yer alır. Kalanlar (`DESIGN_NAME`, `VERILOG_FILES`, `CLOCK_PORT`,
+`DIE_AREA` gibi) bu listede bulunmaz. Dosya depoya 2 Ocak 2024'te
+eklenmiştir ve sonraki OpenLane sürümleriyle kullanılmak üzere
+yazılmıştır; karşılaştırma bu nedenle yalnızca yaklaşık bir fikir verir:
+bir tasarım dosyası genel varsayılanların küçük bir bölümünü değiştirir.
 
 Okuma sırası `configuration/load_order.txt` dosyasında sabit:
 
@@ -78,49 +102,68 @@ general.tcl  checkers.tcl  synthesis.tcl  floorplan.tcl  cts.tcl
 placement.tcl  routing.tcl  extraction.tcl  lvs.tcl
 ```
 
-Sonra tasarımın kendi `config.tcl`'i okunur ve üzerine yazar. Bir
-parametrenin nihai değerinden emin olmak isterseniz gidilecek yer yine
-`runs/<tag>/config.tcl` (Bölüm 98.5).
+PDK'nin ve standart hücre kütüphanesinin yapılandırması ayrı bir kaynak
+olarak yüklenir. Tasarımın kendi yapılandırma dosyası (`config.tcl` ya da
+`config.json`) hem genel varsayılanların hem bu değerlerin üzerine yazar.
+Bir parametrenin nihai değeri için bakılacak yer, akışın ürettiği
+birleşik dosyadır: `designs/<tasarım>/runs/<tag>/config.tcl` (Bölüm 98.5).
 
 ## 97.3 Makefile hedefleri ✔
 
-`Makefile`, etiket `2022.06.11_01.51.35`:
+`Makefile`, etiket `2022.07.14_01.36.48`:
 
 | Hedef | Ne yapar |
 |---|---|
 | `make` / `make all` | `get-openlane` + `pdk` |
 | `make pull-openlane` | Hazır Docker imajını çeker |
-| `make get-openlane` | İmajı çeker ve sürüm uyumunu kontrol eder |
-| `make pdk` | Sabitlenmiş commit'lerden PDK'yi kurar |
+| `make get-openlane` | Hazır imajı çekmeyi dener; çekilemezse imajı yerelde derler |
+| `make pdk` | Volare ile sabitlenmiş sürümdeki PDK'yi indirip etkinleştirir (Bölüm 97.4) |
 | `make mount` | Docker konteynerine interaktif girer |
 | `make test` | Küçük bir tasarım üzerinde uçtan uca akış çalıştırır |
-| `make quick_run` | Aynı tasarımı etiketsiz çalıştırır |
-| `make clean_runs` / `veryclean` | Çalışma çıktılarını siler |
+| `make quick_run` | Aynı örnek tasarımı `-tag` vermeden çalıştırır; çalışma dizini tarih-saat damgasıyla adlandırılır (Bölüm 97.5) |
+| `make clean_runs` | `designs/*/runs`, `tests/*/runs` ve `_build/it_tc_logs` dizinlerini siler |
+| `make veryclean` | `git clean -fdX` çalıştırır: `.gitignore`'da listelenen izlenmeyen her şeyi, depo içindeki `./pdks` dahil, siler |
 
-Kurulumun Docker üzerinden yapıldığı buradan kesin: `Makefile` içindeki
-tüm çalıştırma hedefleri `$(ENV_COMMAND)` üzerinden geçiyor ve
-`DOCKER_OPTIONS` değişkenini kullanıyor. Yerel (Docker'sız) kurulum bu
-sürümde desteklenen yol değil.
+Akışı çalıştıran hedefler (`test`, `quick_run`) komutlarını
+`$(ENV_COMMAND)` ile çalıştırır. Bu değişken, verilen komutu OpenLane
+Docker konteyneri içinde çalıştıran `docker run` komutunu tutar ve
+`DOCKER_OPTIONS` değişkenini içerir. `make mount` da aynı imajdan
+etkileşimli bir konteyner açar. Docker'sız yerel kurulum ise ayrı bir belgede
+(`docs/source/local_installs.md`; `python3 ./env.py local-install`)
+anlatılan bir seçenektir.
 
-Makefile'da ayrıca Linux'ta GUI'nin çalışması için gereken ayarlar da hazır
-geliyor — `DISPLAY` ve `/tmp/.X11-unix` konteynere bağlanıyor. Bu, Ders
-13'te KLayout'un ve ara derslerde OpenROAD GUI'sinin konteyner içinden
-açılabilmesini sağlayan şey.
+Makefile'da Linux'ta GUI'nin çalışması için gereken ayarlar da hazır
+geliyor. `DISPLAY` ortam değişkeni konteynere aktarılır, `/tmp/.X11-unix`
+dizini de bağlanır. Bu ayarlar, ana makinede bir X sunucusu çalışıyor ve
+konteynere erişim izni veriliyorsa KLayout'un (Bölüm 109) ve OpenROAD
+GUI'sinin (Bölüm 105) konteyner içinden açılmasına olanak tanır.
 
 ## 97.4 PDK kurulumu ✔
+
+`Makefile`, PDK kaynaklarının (SkyWater PDK ve open_pdks) sabitlenmiş
+commit'lerini `dependencies/tool.py` yardımcı betiğiyle
+`dependencies/tool_metadata.yml` dosyasından okuyan iki değişken
+tanımlar; `make pdk` bunları doğrudan kullanmaz.
+
+`Makefile`, etiket `2022.07.14_01.36.48`:
 
 ```makefile
 SKYWATER_COMMIT ?= $(shell $(PYTHON_BIN) ./dependencies/tool.py sky130 -f commit)
 OPEN_PDKS_COMMIT ?= $(shell $(PYTHON_BIN) ./dependencies/tool.py open_pdks -f commit)
 ```
 
-`make pdk` bu iki commit'i `tool_metadata.yml`'den okuyup kurar. Yani PDK
-sürümü kullanıcı seçimi değil, **OpenLane sürümünün bir fonksiyonu**.
-OpenLane'i güncellediğinizde PDK de değişebilir. İlerideki derslerde aynı
-tasarımın farklı zamanlarda farklı sayısal sonuç vermesi durumunda ilk
-bakılacak yer burası.
+`make pdk`, önceden derlenmiş PDK sürümlerini indirip etkinleştiren Volare
+aracıyla `dependencies/tool_metadata.yml` dosyasındaki open_pdks
+commit'ine karşılık gelen hazır PDK'yi indirir; yukarıdaki iki değişken ise PDK'yi
+kaynaktan derleyen hedeflerde kullanılır. Yani PDK sürümünü **varsayılan
+olarak OpenLane sürümü belirler**. OpenLane güncellendiğinde PDK de
+değişebilir. Aynı tasarım farklı zamanlarda farklı sayısal sonuç
+veriyorsa OpenLane sürümü, ona bağlı araç sürümleri ve PDK commit'i
+karşılaştırılmalıdır.
 
 ## 97.5 `make test` gerçekte ne yapar ✔
+
+`Makefile`, etiket `2022.07.14_01.36.48`:
 
 ```makefile
 test:
@@ -133,9 +176,12 @@ test:
 
 Üç şey açığa çıkıyor:
 
-1. **Test tasarımı `spm`.** `Makefile` içinde `TEST_DESIGN ?= spm`.
-   `spm` = serial-parallel multiplier, OpenLane'in kendi örnek
-   tasarımlarından biri. Yapılandırması küçük ve sade:
+1. **Varsayılan test tasarımı `spm`.** Aynı etikette `Makefile` içinde
+   `TEST_DESIGN ?= spm`. `?=` ataması yalnızca varsayılanı belirler;
+   `make test TEST_DESIGN=<ad>` ile başka bir tasarım verilebilir.
+   `spm` = serial-parallel multiplier, OpenLane'in
+   kendi örnek tasarımlarından biri. Aynı etiketteki yapılandırması küçük
+   ve sade:
 
    ```json
    {
@@ -150,18 +196,25 @@ test:
    }
    ```
    (`designs/spm/config.json`)
+   `CLOCK_PERIOD` nanosaniye cinsindendir; dosya içeriğinde nokta ondalık
+   ayırıcıdır, yani saat periyodu 10 ns'dir.
 
 2. **Çalışma etiketi `openlane_test`.** `-tag` parametresi çalışma
    dizininin adını belirler; verilmezse tarih-saat damgası kullanılır.
+   `-overwrite` ise aynı etiketli önceki bir çalışma varsa onun üzerine
+   yazar: eski `config.tcl` silinir ve çalışma baştan başlar (Bölüm 98.5);
+   eski günlükler dizinde kalabilir.
 
-3. **Başarı ölçütü tek bir dosyanın varlığı:**
-   `runs/openlane_test/results/signoff/spm.gds`. Bu yolun tam olarak bu
-   olması Bölüm 98.4'teki tutarsızlığı çözen kanıt.
+3. **Son denetim tek bir dosyanın varlığıdır:**
+   `designs/spm/runs/openlane_test/results/signoff/spm.gds`. Akış hatasız
+   biterse bu dosyaya bakılıp "Basic test passed" ya da "Basic test failed" yazılır;
+   "failed" durumunda `make` yine sıfır çıkış koduyla biter. Akış hata
+   koduyla sonlanırsa `make` bu denetime geçmeden durur. Makefile son GDS
+   dosyasını bu sürümde `results/signoff/` altında arar; sonuç dizinleri
+   Bölüm 98.4'te ele alınıyor.
 
 > **Ders 1'deki "örnek proje" büyük ihtimalle `spm`** ◐
-> Video başlığı "Örnek Proje Derlenmesi" diyor ve Gemini özeti tasarımın
-> adının okunamadığını belirtiyor. OpenLane'in kurulum sonrası önerdiği
-> tek doğrulama adımı `make test` ve o da `spm` çalıştırıyor. Kesin
-> demiyorum, ama videoda `runs/` altında `openlane_test` adlı bir klasör
-> görülüyorsa tasarım `spm`'dir. Videoyu tekrar açma imkânın olursa bu
-> tek satırlık teyit kitaptaki bir ○'yu ✔'e çevirir.
+> Videonun başlığı "Örnek Proje Derlenmesi"dir; tasarımın adı kesin
+> olarak belirlenememiştir. Makefile'daki hazır doğrulama hedefi olan
+> `make test` varsayılan olarak `spm` tasarımını çalıştırdığı için örnek
+> projenin `spm` olması olasıdır; bu bir çıkarımdır.
