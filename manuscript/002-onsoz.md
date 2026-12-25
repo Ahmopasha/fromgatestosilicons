@@ -65,8 +65,8 @@ Depolarda yer alan üçüncü taraf dosyalar kendi sahiplerinin lisanslarına ta
 **Bu derlemenin kendisi** — bölüm düzeni, yazılan açıklamalar,
 doğrulama kayıtları ve bu kitap için hazırlanan tablolar ve ekler (kitapta "bu kitap için yazıldı" diye işaretlenen kodlar ve kitabın deposundaki `araclar/` klasörü hariç) —
 [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ile paylaşılmaktadır.
-Mehmet Burak Aykenar'ın izni, derlemenin bu lisansla paylaşılmasını açıkça kapsar.
-Yani bu derlemeyi ticari olmayan amaçlarla çoğaltabilir, paylaşabilir (yeniden dağıtabilir) ve uyarlayabilirsin. Paylaşırken kaynak göstermen, lisansa bağlantı vermen ve değişiklik yaptıysan bunu belirtmen gerekir. Ticari amaçla kullanamazsın. Uyarlamanı paylaşırsan aynı lisansla (ya da lisansın izin verdiği uyumlu bir lisansla) paylaşman gerekir.
+Mehmet Burak Aykenar'ın izni, kitabın ücretsiz olarak paylaşılmasını kapsar.
+Lisansa göre bu derlemeyi ticari olmayan amaçlarla çoğaltabilir, paylaşabilir (yeniden dağıtabilir) ve uyarlayabilirsin. Paylaşırken kaynak göstermen, lisansa bağlantı vermen ve değişiklik yaptıysan bunu belirtmen gerekir. Ticari amaçla kullanamazsın. Uyarlamanı paylaşırsan aynı lisansla (ya da lisansın izin verdiği uyumlu bir lisansla) paylaşman gerekir.
 
 Bu kitap için sıfırdan yazılmış kodlar ise [MIT lisansı](https://opensource.org/license/mit) ile paylaşılmaktadır; MIT yalnızca `araclar/` klasöründeki kodları ve kitapta "bu kitap için yazıldı" diye işaretlenen kodları kapsar.
 Kitap için yazılan kodlar Ek G'de (Bu kitap için yazılan yardımcı kodlar) ve Ek I'de (Kaynak kodlar) toplanıyor.
