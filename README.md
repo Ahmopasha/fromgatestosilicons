@@ -12,7 +12,7 @@ olacak biçimde, Leanpub'ın kullandığı düzende tutulur; PDF bu dosyalardan 
 Her sürümün PDF'i ayrıca bu deponun [Releases](https://github.com/Ahmopasha/fromgatestosilicons/releases)
 sayfasında bulunur.
 
-112 bölüm, 12 ek, yaklaşık 590 sayfa.
+112 bölüm, 12 ek, yaklaşık 640 sayfa.
 
 <br clear="right">
 
@@ -97,6 +97,7 @@ manuscript/                          kitabın kaynağı, Leanpub düzeninde
 resim/kapak.jpg, kapak.png          kapak (2550×3300)
 araclar/birlestir.py                 bölümleri tek dosyada birleştirir, isteğe bağlı PDF
 araclar/pdf/baslik.tex               PDF biçimlendirmesi
+araclar/pdf/duzen.lua                PDF yerleşimi: kısım sayfaları, tablo sütun genişlikleri
 BAKIM.md                             kilitli kararlar (terim politikası, yapı), yapılmış denetimler
 YOL_HARITASI.md                      bilinen hatalar ve sıradaki işler
 LEANPUB.md                           Leanpub sayfasının künyesi (başlık, açıklama, etiketler)

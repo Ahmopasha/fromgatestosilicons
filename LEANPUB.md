@@ -22,7 +22,7 @@ testbench'ler çalıştırıldı, ölçümler yeniden yapıldı. Her iddianın h
 düzeyde doğrulandığı üç işaretle gösteriliyor. Kaynak materyalde bulunan
 38 hata ve tutarsızlık gizlenmedi, ayrı bir ekte kataloglandı.
 
-112 bölüm, 12 ek, 590 sayfa. Ücretsizdir.
+112 bölüm, 12 ek, 640 sayfa. Ücretsizdir.
 
 **Kategoriler:** Computer Science / Hardware / Engineering
 

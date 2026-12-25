@@ -50,6 +50,10 @@ bölünmeleri yok; onlara yapılan atıflar bölüm aralığına çevrildi.
 
 ## PDF derleme notları
 
-- Biçimlendirme `araclar/pdf/baslik.tex` dosyasında; `araclar/birlestir.py --pdf` onu kullanır.
+- Biçimlendirme `araclar/pdf/baslik.tex` ve `araclar/pdf/duzen.lua` dosyalarında; `araclar/birlestir.py --pdf` ikisini de kullanır.
+- Leanpub düzeninde bölüm "# ", alt bölüm "## " ile yazılır; betik birleştirirken bunları bir düzey indirir. İndirmezse
+  her alt bölüm yeni sayfada açılır ve PDF 2.000 sayfayı geçer. Beklenen uzunluk yaklaşık 640 sayfadır.
+- Kapak sayfasındaki alt başlık ve "ders serilerinden, kendisinin izniyle derlenmiştir" satırı `birlestir.py` içindeki
+  `KUNYE`'den gelir; bu satır hocaya verilen söz gereği PDF'te kalmalıdır.
 - Leanpub kaynağında emoji metne çevrilmiştir (📺→**Video:**, 🖥→**Ekran:**, 📁→**Dosya:**); yeni metinde de bu biçim kullanılır.
 - pandoc hatası bir boru hattında yutulabilir: çıkış kodunu ayrıca kontrol et, yoksa eski PDF yerinde kalır.

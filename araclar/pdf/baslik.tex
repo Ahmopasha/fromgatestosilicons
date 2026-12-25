@@ -5,6 +5,8 @@
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{%
   breaklines,breakanywhere,commandchars=\\\{\},fontsize=\small}
 \fvset{breaklines=true,breakanywhere=true,fontsize=\small}
+% Dili belirtilmemiş kod blokları da sayfa dışına taşmasın; satır boşluktan bölünür.
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere=false,fontsize=\small}
 \AtBeginEnvironment{longtable}{\footnotesize}
 \setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
 \setlength{\emergencystretch}{3em}
@@ -12,7 +14,9 @@
 \hbadness=10000
 \usepackage{titlesec}
 \titleformat{\chapter}[display]
-  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{18pt}{\Huge}
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{18pt}{\Huge\raggedright}
+\titleformat*{\section}{\normalfont\Large\bfseries\raggedright}
+\titleformat*{\subsection}{\normalfont\large\bfseries\raggedright}
 \titlespacing*{\chapter}{0pt}{-20pt}{28pt}
 \usepackage{newunicodechar}
 \newfontfamily\isaretfont{DejaVu Sans}
@@ -28,3 +32,16 @@
 \newunicodechar{④}{{\isaretfont ④}}
 \usepackage[htt]{hyphenat}
 \setlength{\tabcolsep}{4pt}
+% Yarım bırakılmış JSON/Makefile örnekleri "hata" sanılıp kırmızı basılmasın.
+\renewcommand{\ErrorTok}[1]{#1}
+\makeatletter
+% Kısım başlığının altındaki tanıtım satırları ayrı sayfaya atılmasın.
+\renewcommand{\@endpart}{\par\vspace{2em}}
+% Sayfa üstü başlıkları büyük harfe çevrilmesin: Türkçe kural İngilizce
+% terimleri bozuyor (Benchmarking -> BENCHMARKİNG).
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+% İçindekilerde üç haneli sayfa numaraları kenar boşluğuna taşmasın.
+\renewcommand{\@pnumwidth}{2em}
+\renewcommand{\@tocrmarg}{3em}
+\makeatother

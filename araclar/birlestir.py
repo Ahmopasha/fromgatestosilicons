@@ -6,6 +6,7 @@ Kullanım (depo kökünden):
     python3 araclar/birlestir.py --pdf   ayrıca cikti/KAPIDAN_SILIKONA.pdf (pandoc + xelatex)
 """
 import argparse
+import datetime
 import re
 import shutil
 import subprocess
@@ -16,9 +17,21 @@ KOK = Path(__file__).resolve().parent.parent
 MANUSCRIPT = KOK / "manuscript"
 CIKTI = KOK / "cikti"
 BASLIK_TEX = KOK / "araclar" / "pdf" / "baslik.tex"
+DUZEN_LUA = KOK / "araclar" / "pdf" / "duzen.lua"
 
-# Leanpub'ın kısım sözdizimi "-# BAŞLIK"; tek dosyada düz "# " başlığa çevrilir.
-KISIM = re.compile(r"^-# ", re.MULTILINE)
+# PDF'in kapak sayfası
+KUNYE = {
+    "title": "Kapıdan Silikona",
+    "subtitle": "Mantıksal devre tasarımından çip üretimine, beş derslik bir yol",
+    "author": "Mehmet Burak Aykenar’ın ders serilerinden, kendisinin izniyle derlenmiştir",
+}
+AYLAR = ("Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık").split()
+
+# Leanpub düzeninde kısım "-# ", bölüm "# ", alt bölüm "## " ile yazılır. Tek dosyada
+# kısım en üst düzeydir; bu yüzden kısım "# " olur, öteki başlıklar bir düzey aşağı iner.
+KISIM = re.compile(r"^-# ")
+BASLIK = re.compile(r"^#{1,5} ")
+KOD_CITI = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
 def bolum_listesi():
@@ -35,11 +48,30 @@ def bolum_listesi():
     return adlar
 
 
+def basliklari_kaydir(metin):
+    """Başlıkları tek dosya düzenine çevirir; kod bloklarındaki "# " satırlarına dokunmaz."""
+    satirlar = []
+    cit = None
+    for satir in metin.split("\n"):
+        m = KOD_CITI.match(satir)
+        if cit is None and m:
+            cit = m.group(1)
+        elif cit is not None:
+            if m and m.group(1).startswith(cit) and not m.group(2).strip():
+                cit = None
+        elif KISIM.match(satir):
+            satir = satir[1:]
+        elif BASLIK.match(satir):
+            satir = "#" + satir
+        satirlar.append(satir)
+    return "\n".join(satirlar)
+
+
 def birlestir(adlar):
     parcalar = []
     for a in adlar:
         metin = (MANUSCRIPT / a).read_text(encoding="utf-8")
-        parcalar.append(KISIM.sub("# ", metin).rstrip() + "\n")
+        parcalar.append(basliklari_kaydir(metin).rstrip() + "\n")
     CIKTI.mkdir(exist_ok=True)
     hedef = CIKTI / "KAPIDAN_SILIKONA.md"
     hedef.write_text("\n\n".join(parcalar), encoding="utf-8")
@@ -55,7 +87,7 @@ def pdf(kaynak):
     hedef = CIKTI / "KAPIDAN_SILIKONA.pdf"
     komut = [
         "pandoc", str(kaynak), "-o", str(hedef),
-        "--from", "markdown-yaml_metadata_block",
+        "--from", "markdown-yaml_metadata_block+autolink_bare_uris",
         "--pdf-engine=xelatex",
         "--top-level-division=part",
         "--toc", "--toc-depth=2",
@@ -69,8 +101,11 @@ def pdf(kaynak):
         "-V", "monofont=DejaVu Sans Mono",
         "-V", "colorlinks=true",
         "-V", "linkcolor=RoyalBlue",
-        "-M", "title=Kapıdan Silikona",
+        "--lua-filter", str(DUZEN_LUA),
     ]
+    bugun = datetime.date.today()
+    for alan, deger in {**KUNYE, "date": f"{AYLAR[bugun.month - 1]} {bugun.year}"}.items():
+        komut += ["-M", f"{alan}={deger}"]
     subprocess.run(komut, check=True)
     print(f"PDF: {hedef.relative_to(KOK)}")
 
