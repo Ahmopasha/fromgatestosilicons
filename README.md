@@ -68,10 +68,18 @@ biçimde beş kısma yerleştirildi. Kısımlar arasındaki bağlar (Kısım I'd
 zamanlama analizinin Kısım V'te OpenSTA çıktısı olarak dönmesi gibi) metin içinde açıkça
 kuruldu.
 
-**Doğrulama.** Ekranda geçen kod, mümkün olan her yerde bulunup çalıştırıldı: depolar
-klonlandı, testbench'ler çalıştırıldı, ölçümler yeniden yapıldı. Her iddianın hangi
-düzeyde doğrulandığı `✔`, `◐` ve `○` işaretleriyle gösterilir; anlamları kitabın
-"Yöntem ve Kaynaklar" bölümünde.
+**Doğrulama.** Depolar klonlandı, kaynak dosyalar okundu ve kodun bir bölümü çalıştırıldı;
+çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verilir. Kısım III, IV ve V'te
+bilgilerin hangi düzeyde doğrulandığı `✔`, `◐` ve `○` işaretleriyle gösterilir; anlamları
+kitabın "Yöntem ve Kaynaklar" bölümünde. Hangi araçların çalıştırıldığı "Nasıl doğrulandı"
+sayfasında yazılıdır.
+
+**Yapay zekâ kullanımı.** Metnin yazımı ve kaynaklarla karşılaştırılması Claude ile birlikte
+yürütüldü. Videoların içeriği, Google Gemini'nin çıkardığı özetler üzerinden işlendi. Bütün
+bölümler ve ekler birden çok yapay zekâ modeline inceletildi; önerilerin çoğunda hangisinin
+uygulanacağına Claude karar verdi. Kitabın geneline ilişkin kararlar ve yayımlama kararı
+çalışmanın sahibine aittir. Bu sürüm itibarıyla kitabı baştan sona bir uzman denetlemedi.
+Ayrıntısı önsözde.
 
 **Bulunan hatalar.** Kaynak materyalde bulunan 38 hata ve tutarsızlık gizlenmedi,
 kaynağı ve doğrusuyla birlikte **Ek C**'de listelendi.

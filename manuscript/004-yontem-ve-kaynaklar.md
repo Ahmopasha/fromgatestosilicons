@@ -585,7 +585,8 @@ Bu kısım dört ayrı kaynak katmanından derleniyor. Aynı sürüm ve aynı ya
    OpenROAD ve Yosys belgeleri.
 4. **Video kaydı ve transkripti** — [Çip Tasarımı Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn50933bLMsXUxmsQMSdaIjEMRcB)
    oynatma listesinden: hocanın sözlü anlatımı, ekranda gösterdiği
-   sayılar, canlı çözdüğü hatalar.
+   sayılar, canlı çözdüğü hatalar. Bunlara Google Gemini'nin çıkardığı
+   özetler üzerinden ulaşıldı (bkz. Önsöz, Yapay zekâ kullanımı).
 
 Bu sıralama OpenLane'e ilişkin iddialar için geçerlidir; PDK ve Caravel'e ilişkin iddialarda ilgili projenin kendi kaynağı (madde 3) esas alınır. Bir OpenLane varsayılanı ile derste görülen değer arasındaki fark tek başına çelişki sayılmaz: varsayılanlar incelenen etikete, derste kullanılan değerler saptanabildiği ölçüde dersin yapılandırmasına (`config.tcl` ya da videoda görünen ayar) bağlanarak verilir.
 

@@ -6,7 +6,7 @@ bir anlatının parçaları: mantıksal devre tasarımı, VHDL ile FPGA
 programlama, bilgisayar mimarisi, Zynq üzerinde donanım/yazılım tasarımı
 ve açık kaynak araçlarla çip tasarımı.
 
-Serileri tek tek izlerken fark ettiğim şey şuydu: beşi aslında tek bir
+Seriler yan yana konduğunda ortaya çıkan şey şu: beşi aslında tek bir
 hikâyeyi anlatıyor. Bir mantık kapısıyla başlıyorsun, sonunda kendi tasarımının yerleşimini (GDSII) çıkarıyorsun.
 Ama bu hikâye beş ayrı oynatma listesine dağılmış hâlde; onu baştan sona bir bütün olarak görmek zor.
 Videolar da ders sırasını izliyor: konular dersin akışı içinde işleniyor, sen ise altı ay sonra "Karnaugh haritası nasıldı" diye dönüyorsun ve hangi videonun 34. dakikasında olduğunu bilmiyorsun.
@@ -19,8 +19,8 @@ bir yol olacak şekilde beş kısma yerleştirildi.
 
 Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 
-**Teknik iddialar, kaynakların izin verdiği ölçüde bağımsız olarak doğrulandı.** Depolar klonlandı, kaynak dosyalar okundu, kodun bir bölümü çalıştırıldı,
-sayısal sonuçlar yeniden hesaplandı ya da ölçüldü. Çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verildi. Doğrulanamayan şeyler
+**Teknik iddialar, kaynakların izin verdiği ölçüde kaynak kodla ve belgelerle karşılaştırıldı.** Depolar klonlandı, kaynak dosyalar okundu, kodun bir bölümü çalıştırıldı,
+sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verildi. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
 **Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 38 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
@@ -43,7 +43,7 @@ Alıştırma yok; kaynak serilerdeki sınavlar ilgili bölümlerde çözümleriy
 ## Kaynak, izin ve emek
 
 Buradaki teknik içeriğin tamamı Mehmet Burak Aykenar'ın emeğine
-dayanıyor. Bu kitap onun anlattıklarını düzenleyen ve doğrulayan bağımsız bir derlemedir.
+dayanıyor. Bu kitap onun anlattıklarını düzenleyen ve kaynaklarla karşılaştıran bağımsız bir derlemedir.
 
 **Kitap, hocanın verdiği yayın izniyle yayımlanıyor ve düzeltmelerle güncellenmeye devam ediyor.**
 İzin, ders serilerinin sahibi Mehmet Burak Aykenar tarafından Eylül 2026'da, kitabın o tarihteki tamamı ve kaynak materyalde bulunan hata ve tutarsızlıkların listesi kendisine gösterildikten sonra açıkça verilmiştir.
@@ -52,6 +52,17 @@ Kitap ücretsizdir ve hiçbir gelir elde edilmemektedir.
 Doğrulama, düzenleme, kod çalıştırma ve bu metnin yazımı sırasında yapılmış
 her hata bana aittir.
 Düzeltmeler memnuniyetle karşılanır; bunları GitHub deposunun Issues sayfasına iletebilirsin: [github.com/Ahmopasha/fromgatestosilicons/issues](https://github.com/Ahmopasha/fromgatestosilicons/issues).
+
+## Yapay zekâ kullanımı
+
+Bu kitabın metni Claude ile birlikte yazıldı. Yapay zekânın hangi işte kullanıldığı aşağıdadır:
+
+- **Videolar:** Derslerin sözlü içeriği kitaba, Google Gemini'nin videolardan çıkardığı özetler üzerinden girdi. Kitapta "videoya özgü" denen ya da `○` ile işaretlenen bilgiler bu özetlere dayanır; özetler videolarla tek tek karşılaştırılmadı.
+- **Metin ve karşılaştırma:** Depoların ve belgelerin okunması, kodların çalıştırılması, sonuçların hesaplanması ve metnin yazımı Claude ile yürütüldü.
+- **Gözden geçirme:** Aralık 2026'da bütün bölümler ve ekler birden çok yapay zekâ modeline (Claude, GPT, Gemini ve başkaları) inceletildi. Önerilerin çoğunda hangisinin uygulanacağına Claude karar verdi.
+- **Derleyenin payı:** Kaynak serilerin seçimi, hocayla yazışma, kitabın geneline ilişkin kararlar ve yayımlama kararı bana aittir.
+
+Yapay zekâ modellerinin birbirini denetlemesi, konuyu bilen bir insanın denetiminin yerini tutmaz. Bu sürüm itibarıyla kitabı baştan sona bir uzman denetlemedi. Buradaki bir bilgiyi kendi tasarımında kullanmadan önce kaynağından denetle; hangi bölümün hangi videoya dayandığı Ek A'dadır.
 
 ## Kullanım ve lisans
 

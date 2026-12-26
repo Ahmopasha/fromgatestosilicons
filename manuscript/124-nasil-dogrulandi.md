@@ -1,8 +1,8 @@
 # Nasıl doğrulandı
 
 Beş seride de aynı kaynak önceliği izlendi; çalıştırarak doğrulamanın
-kapsamı ise kısımdan kısma değişti. Video transkript özetleri hocanın
-sözlü vurgusunu taşıdı; GitHub depoları, ders notu PDF'leri ve üretici
+kapsamı ise kısımdan kısma değişti. Google Gemini ile çıkarılan video
+özetleri hocanın sözlü vurgusunu taşıdı; GitHub depoları, ders notu PDF'leri ve üretici
 veri sayfaları kod, tanım ve sayısal değerler için temel alındı. İkisi
 çeliştiğinde **kaynak kod ve birincil belge esas alındı**, çelişki de
 kitaba yazıldı.
