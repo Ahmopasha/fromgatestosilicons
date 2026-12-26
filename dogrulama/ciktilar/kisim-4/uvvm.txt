@@ -1,0 +1,72 @@
+UVVM 376cc25, 2026-12-17: uvvm_util-obj08.cf derlendi, 0 hata
+
+--- Bölüm 82.9: tb_axilite
+axi_write 0, axilite_write 1, axilite_check 1, uart_expect OK 0
+UVVM/uvvm_util/src/methods_pkg.vhd:3409:7:@1ps:(report note): log file name set: UVVM_Log.txt
+UVVM/uvvm_util/src/methods_pkg.vhd:3379:7:@1ps:(report note): alert file name set: UVVM_Alert.txt
+***  TB_WARNING #1  ***
+0.001 ns   (Util buried)
+Time stamp has been truncated to 1 decimal(s) in the next log message - settable in adaptations_pkg. (Actual time stamp has more decimals than
+displayed) 
+This alert is shown once only.
+ID_LOG_HDR                         0.0 ns  Start Simulation of TB for custom axi lite IP
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ID_BFM                           352.5 ns  axilite_check(A:x"0", x"0000003C")=> OK, received data = x"3C". '0x3C expected'
+ID_BFM                           492.5 ns  axilite_write(A:x"4", x"0000003C")=> completed. '0x3C is written'
+ID_POS_ACK                       592.5 ns  check_value(slv, x"3C") => OK. Value was x"3C".
+*** FINAL SUMMARY OF ALL ALERTS ***
+REGARDED   EXPECTED  IGNORED      Comment?
+NOTE         :      0         0         0         ok
+TB_NOTE      :      0         0         0         ok
+WARNING      :      0         0         0         ok
+TB_WARNING   :      1         0         0         *** TB_WARNING ***
+MANUAL_CHECK :      0         0         0         ok
+ERROR        :      0         0         0         ok
+TB_ERROR     :      0         0         0         ok
+FAILURE      :      0         0         0         ok
+TB_FAILURE   :      0         0         0         ok
+>> Simulation SUCCESS: No mismatch between counted and expected serious alerts, but mismatch in minor alerts
+ID_LOG_HDR                      1592.5 ns  SIMULATION COMPLETED
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+simulation stopped @1592501ps
+
+--- Bölüm 83.6: tb_axifull, depodaki hâliyle
+axi_write 0, axilite_write 0, axilite_check 0, uart_expect OK 0
+ghdl:error: bound check failure at ders9/uart_axifull_v1_0_S01_AXI.vhd:286
+ghdl:error: simulation failed
+
+--- tb_axifull, iki sinyale başlangıç değeri verilince (:= 0)
+axi_write 66, axilite_write 6, axilite_check 0, uart_expect OK 264
+ID_BFM                           272.5 ns  axi_write(A:x"000", (x"03020100"))=> completed.
+ID_BFM                           372.5 ns  axi_write(A:x"004", (x"07060504"))=> completed.
+ID_BFM                         97890.0 ns  uart_expect(x"00")=> OK, received data = x"00" after 1 occurrences and 91157.498 ns.
+ID_BFM                        193390.0 ns  uart_expect(x"01")=> OK, received data = x"1" after 1 occurrences and 95499.998 ns.
+*** FINAL SUMMARY OF ALL ALERTS ***
+REGARDED   EXPECTED  IGNORED      Comment?
+NOTE         :      0         0         0         ok
+TB_NOTE      :      0         0         0         ok
+WARNING      :      0         0         0         ok
+TB_WARNING   :      1         0         0         *** TB_WARNING ***
+MANUAL_CHECK :      0         0         0         ok
+ERROR        :      0         0         0         ok
+TB_ERROR     :      0         0         0         ok
+FAILURE      :      0         0         0         ok
+TB_FAILURE   :      0         0         0         ok
+>> Simulation SUCCESS: No mismatch between counted and expected serious alerts, but mismatch in minor alerts
+ID_LOG_HDR                  25311532.5 ns  SIMULATION COMPLETED
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+simulation stopped @25311532501ps
+
+--- Bölüm 91.9: ders18 testbench'i
+ders18/tb_coprocessor_axistream_v1_0.vhd:43:60:error: no declaration for "c_s00_axis_tdata_width"
+ders18/tb_coprocessor_axistream_v1_0.vhd:51:60:error: no declaration for "c_m00_axis_tdata_width"
+ders18/tb_coprocessor_axistream_v1_0.vhd:58:7:error: no declaration for "c_s00_axis_tdata_width"
+ders18/tb_coprocessor_axistream_v1_0.vhd:71:19:error: unit "coprocessor_axistream_v1_0" not found in library "work"
+ders18/tb_coprocessor_axistream_v1_0.vhd:109:51:error: no declaration for "c_axifull_data_width"
+ders18/tb_coprocessor_axistream_v1_0.vhd:110:40:error: no declaration for "c_axifull_addr_width"
+ders18/tb_coprocessor_axistream_v1_0.vhd:145:26:error: cannot resolve overloading for subprogram call
+ders18/tb_coprocessor_axistream_v1_0.vhd:203:5:error: target (variable "v_exp_data_array") is not a signal
+ders18/tb_coprocessor_axistream_v1_0.vhd:214:21:error: cannot resolve overloading for subprogram call
+ders18/tb_coprocessor_axistream_v1_0.vhd:220:5:error: target (variable "v_data_array") is not a signal
+ders18/tb_coprocessor_axistream_v1_0.vhd:231:23:error: cannot resolve overloading for subprogram call
+ders18/tb_coprocessor_axistream_v1_0.vhd:237:23:error: no function declarations for operator "*"

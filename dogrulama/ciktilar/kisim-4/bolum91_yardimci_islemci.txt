@@ -1,0 +1,26 @@
+=== Bolum 91.5 ve 91.6'daki degerler ===
+  op=0  7 + 5 -> 0x000000000000000C   [OK]
+  op=0  100 + (-30) -> 0x0000000000000046   [OK]
+  op=1  7 - 5 -> 0x0000000000000002   [OK]
+  op=1  5 - 7 -> 0xFFFFFFFFFFFFFFFE   [OK]
+  op=2  7 * 5 -> 0x0000000000000023   [OK]
+  op=2  65536 * 65536 -> 0x0000000100000000   [OK]
+  op=3  7, 5 (varsayilan dal) -> 0x000000000000000C   [OK]
+  op=2  (-2) * 3 -> 0x00000002FFFFFFFA   [OK]
+  op=0  0x7FFFFFFF + 1 -> 0xFFFFFFFF80000000   [OK]
+  rastgele 2000 cift, op=0: fark 0
+  rastgele 2000 cift, op=1: fark 0
+  rastgele 2000 cift, op=2: fark 0
+=== Akis denetimi: 1..1000 gonderiliyor (kaynak AXI4-Stream kuralina uyuyor) ===
+  alici hep hazir:
+    kabul edilen giris 1000, cikista aktarilan 1000; kaybolan 0, yinelenen 0, el sikismadan geri cekilen tvalid 0
+  alici cevrimlerin %30'unda hazir degil:
+    kabul edilen giris 1000, cikista aktarilan 673; kaybolan 480, yinelenen 153, el sikismadan geri cekilen tvalid 326
+simulation stopped @325865ns
+--- derleme seçenekleri
+ghdl -a --std=08: use of synopsys package "std_logic_arith" needs the -fsynopsys option
+ghdl -a --std=93: use of synopsys package "std_logic_arith" needs the -fsynopsys option
+ghdl -a --std=93 -fsynopsys: operator "=" is overloaded
+ghdl -a --std=93 -fsynopsys -fexplicit: hatasız
+ghdl -a --std=08 -fsynopsys: hatasız
+axis_coprocessor_v1_0: BUFG=2 CARRY4=28 DSP48E1=4 FDRE=234 FDSE=3 IBUF=128 LUT2=112 LUT3=2 LUT4=2 LUT5=1 LUT6=114 MUXF7=16 OBUF=108

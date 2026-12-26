@@ -1,0 +1,41 @@
+=== TEST 1: ofset 0x04'e yazmak LED'leri suruyor mu? ===
+  Xil_Out32(BASE+0x04, 0x000000AB)   BRESP=00
+  led_o = 0xAB   beklenen 0xAB   [OK]
+  Xil_Out32(BASE+0x04, 0x0000003C)   BRESP=00
+  led_o = 0x3C   beklenen 0x3C   [OK]
+=== TEST 2: ofset 0x00'dan okumak anahtarlari veriyor mu? ===
+  Xil_In32 (BASE+0x00)  -> 0x0000005A   RRESP=00
+  beklenen 0x0000005A   [OK]
+  Xil_In32 (BASE+0x00)  -> 0x000000F1   RRESP=00
+  beklenen 0x000000F1   [OK]
+=== TEST 3: ofset 0x00'a yazmak ise yariyor mu? (yaramamali) ===
+  Xil_Out32(BASE+0x00, 0xFFFFFFFF)   BRESP=00
+  Xil_In32 (BASE+0x00)  -> 0x000000F1   RRESP=00
+  beklenen 0x000000F1   [OK]
+=== TEST 4: ofset 0x00'a yazmak LED'leri degistirmez ===
+  Xil_Out32(BASE+0x00, 0x00000099)   BRESP=00
+  ofset 0x00'a 0x99 yazildi; led_o = 0x3C   [OK]
+=== TEST 5: Xil_Out8 (bayt yazma, WSTRB=0001) ===
+  Xil_Out32(BASE+0x04, 0xFFFFFFFF)   BRESP=00
+  AXI yazma: WDATA=0xDEADBE5A, WSTRB=0001; led_o = 0x5A   [OK]
+  Xil_In32 (BASE+0x04)  -> 0xFFFFFF5A   RRESP=00
+  ust baytlar korundu mu? [OK]
+=== 82.3: tek yazma, sonra tek okuma (her satir bir yukselen kenar; valid-ready) ===
+  Xil_Out32(BASE+0x04, 0x00000000)   BRESP=00
+  0 | AW 00 | W 00 | B 00 | AR 00 | R 00 | led 0x00
+  1 | AW 10 | W 10 | B 01 | AR 00 | R 00 | led 0x00
+  2 | AW 11 | W 11 | B 01 | AR 00 | R 00 | led 0x00
+  3 | AW 00 | W 00 | B 11 | AR 00 | R 00 | led 0xAB
+  4 | AW 00 | W 00 | B 00 | AR 00 | R 00 | led 0xAB
+  5 | AW 00 | W 00 | B 00 | AR 00 | R 00 | led 0xAB
+  6 | AW 00 | W 00 | B 00 | AR 00 | R 00 | led 0xAB
+  7 | AW 00 | W 00 | B 00 | AR 10 | R 01 | led 0xAB
+  8 | AW 00 | W 00 | B 00 | AR 11 | R 01 | led 0xAB
+  9 | AW 00 | W 00 | B 00 | AR 00 | R 11 | led 0xAB
+=== reset sonrasi kullanilmayan yazmaclar ===
+  10 | AW 00 | W 00 | B 00 | AR 00 | R 00 | led 0xAB
+  Xil_Out32(BASE+0x08, 0x12345678)   BRESP=00
+  Xil_In32 (BASE+0x08)  -> 0x12345678   RRESP=00
+  Xil_Out32(BASE+0x0C, 0x9ABCDEF0)   BRESP=00
+  Xil_In32 (BASE+0x0C)  -> 0x9ABCDEF0   RRESP=00
+simulation stopped @810ns

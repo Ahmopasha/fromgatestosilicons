@@ -1,0 +1,43 @@
+tb_ders3.vhd:33:13:@5ns:(report note): 5000000 fs  00000001  UUUUUUUU   00000001
+tb_ders3.vhd:33:13:@15ns:(report note): 15000000 fs  10101010  00000001   10101010
+tb_ders3.vhd:33:13:@25ns:(report note): 25000000 fs  11111111  10101010   11111111
+tb_ders3.vhd:33:13:@35ns:(report note): 35000000 fs  00001111  11111111   00001111
+tb_ders3.vhd:33:13:@45ns:(report note): 45000000 fs  01010101  00001111   01010101
+tb_ders3.vhd:33:13:@55ns:(report note): 55000000 fs  00000000  01010101   00000000
+ghdl:info: simulation stopped by --stop-time @1us
+--- ders3_top, GHDL'in netlist'i
+architecture rtl of ders3_top is
+  signal wrap_clk: std_logic;
+  subtype typwrap_switch_i is std_logic_vector (7 downto 0);
+  signal wrap_switch_i: typwrap_switch_i;
+  subtype typwrap_led_o is std_logic_vector (7 downto 0);
+  signal wrap_led_o: typwrap_led_o;
+  signal n6_q : std_logic_vector (7 downto 0);
+begin
+  wrap_clk <= clk;
+  wrap_switch_i <= typwrap_switch_i(switch_i);
+  led_o <= std_logic_vector(wrap_led_o);
+  wrap_led_o <= n6_q;
+  -- ders3_top.vhd:14:9
+  process (wrap_clk)
+  begin
+    if rising_edge (wrap_clk) then
+      n6_q <= wrap_switch_i;
+    end if;
+  end process;
+end rtl;
+--- ders3_comb, GHDL'in netlist'i
+architecture rtl of ders3_comb is
+  signal wrap_clk: std_logic;
+  subtype typwrap_switch_i is std_logic_vector (7 downto 0);
+  signal wrap_switch_i: typwrap_switch_i;
+  subtype typwrap_led_o is std_logic_vector (7 downto 0);
+  signal wrap_led_o: typwrap_led_o;
+begin
+  wrap_clk <= clk;
+  wrap_switch_i <= typwrap_switch_i(switch_i);
+  led_o <= std_logic_vector(wrap_led_o);
+  wrap_led_o <= wrap_switch_i;
+end rtl;
+ders3_top: BUFG=1 FDRE=8 IBUF=9 OBUF=8
+ders3_comb: IBUF=9 OBUF=8

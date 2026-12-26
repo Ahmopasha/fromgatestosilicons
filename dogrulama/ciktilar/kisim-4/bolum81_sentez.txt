@@ -1,0 +1,12 @@
+mba_ledsw_v1_0: BUFG=1 FDRE=135 FDSE=3 IBUF=65 LUT2=1 LUT3=1 LUT4=2 LUT5=25 LUT6=22 MUXF7=12 OBUF=49
+--- eniyilemeden önceki flip-flop'lar (adet x genişlik)
+ 6x1 2x2 4x32 2x4, toplam 146
+--- 218. satırdaki yorum açılınca:  slv_reg0 <= (others => '0');
+  Xil_In32 (BASE+0x00)  -> 0x000000XX   RRESP=00
+error: multiple assignments for "slv_reg0" offsets 0:7
+--- 231. satırdaki yorum açılınca:  slv_reg0(byte_index*8+7 downto byte_index*8) <= S_AXI_WDATA(byte_index*8+7 downto byte_index*8);
+  Xil_In32 (BASE+0x00)  -> 0xXXXXXXXX   RRESP=00
+error: multiple assignments for "slv_reg0" offsets 0:7
+--- 259. satırdaki yorum açılınca:  slv_reg0 <= slv_reg0;
+  Xil_In32 (BASE+0x00)  -> 0xXXXXXXXX   RRESP=00
+error: multiple assignments for "slv_reg0" offsets 0:7

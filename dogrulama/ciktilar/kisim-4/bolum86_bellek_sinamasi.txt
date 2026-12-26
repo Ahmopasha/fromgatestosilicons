@@ -1,0 +1,24 @@
+60 dosya derlendi (embeddedsw xilinx_v2021.1 = f16ead73)
+init_platform
+--Starting Memory Test Application--
+NOTE: This application runs with D-Cache disabled.As a result, cacheline requests will not be generated
+Testing memory region: ps7_ddr_0_S_AXI_BASEADDR
+    Memory Controller: ps7_ddr_0
+         Base Address: 0xD 
+                 Size: 0x1FF00000 bytes 
+          32-bit test: PASSED!
+          16-bit test: PASSED!
+           8-bit test: PASSED!
+Testing memory region: ps7_ram_1_S_AXI_BASEADDR
+    Memory Controller: ps7_ram_1
+         Base Address: 0xD 
+                 Size: 0xFE00 bytes 
+          32-bit test: PASSED!
+          16-bit test: PASSED!
+           8-bit test: PASSED!
+--Memory Test Application Complete--
+Successfully ran Memory Test Applicationcleanup_platform (programin sonu)
+main dondu: 0
+
+00000000 T _vector_table
+00000cc8 T main

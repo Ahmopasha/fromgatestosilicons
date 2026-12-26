@@ -1,0 +1,8 @@
+--- iki yazma, BREADY 10 cevrim bekletiliyor
+  kabul edilen adres: 2, kabul edilen veri: 2, yanit: 2
+--- iki okuma (0x4, 0x8), RREADY 10 cevrim bekletiliyor
+  415000000 fs  AR kabul, adres 0x4
+  435000000 fs  AR kabul, adres 0x8
+  515000000 fs  R aktarimi, veri 0x000000AB
+  kabul edilen adres: 2, yanit: 1
+simulation stopped @635ns

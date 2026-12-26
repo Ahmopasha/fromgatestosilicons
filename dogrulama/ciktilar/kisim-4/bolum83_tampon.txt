@@ -1,0 +1,23 @@
+--- depodaki S01_AXI, değiştirilmeden
+ghdl:error: bound check failure at ders9/uart_axifull_v1_0_S01_AXI.vhd:286
+ghdl:error: simulation failed
+--- iki sinyale başlangıç değeri verilince
+199c199
+< 	signal aw_wrap_size : integer;
+---
+> 	signal aw_wrap_size : integer := 0;
+203c203
+< 	signal ar_wrap_size : integer;
+---
+> 	signal ar_wrap_size : integer := 0;
+rastgele burst'ler, bekleme false: 326 yazma, 274 okuma, 4809 vurus, fark 0
+rastgele burst'ler, bekleme true: 277 yazma, 323 okuma, 4886 vurus, fark 0
+16 vurusluk burst yazma: 20 cevrim
+16 vurusluk burst okuma: 33 cevrim
+--- UART (10 Mbaud)
+  uzunluk 20: gelen bayt 20
+    bellekle ayni: 20
+  0xBA sifirlanmadan yeniden yazildi: gelen bayt 0
+  sifirlanip yeniden, uzunluk 4: gelen bayt 4
+  uzunluk 0: gelen bayt 1024
+simulation stopped @1589605ns

@@ -1,0 +1,76 @@
+
+=== ders14/system.tcl: 644 satır
+  create_project project_1 myproj -part xc7z020clg484-1
+  set_property BOARD_PART digilentinc.com:zedboard:part0:1.1 [current_project]
+  CONFIG.PCW_* satırı: 383, bunların PCW_MIO_* olanı: 218
+  açık çevre birimleri: ENET0, QSPI, SD0, UART1, USB0
+  CRYSTAL_PERIPHERAL_FREQMHZ=33.333333; IO_IO_PLL_FREQMHZ=1000.000; FCLK0_PERIPHERAL_DIVISOR0=5; FCLK0_PERIPHERAL_DIVISOR1=2; FPGA0_PERIPHERAL_FREQMHZ=100; UART_PERIPHERAL_FREQMHZ=100; UART1_UART1_IO=MIO 48 .. 49; APU_PERIPHERAL_FREQMHZ=650; ACT_APU_PERIPHERAL_FREQMHZ=650.000000; UIPARAM_DDR_FREQ_MHZ=525; UIPARAM_DDR_PARTNO=MT41K128M16 JT-125
+  MIO gerilim grupları: 0-15 LVCMOS 3.3V, 16-27 HSTL 1.8V, 28-53 LVCMOS 1.8V
+  IP'ler: axi_bram_ctrl_0 (axi_bram_ctrl:4.1), axi_bram_ctrl_0_bram (blk_mem_gen:8.4), axi_smc (smartconnect:1.0), processing_system7_0 (processing_system7:5.5), rst_ps7_0_100M (proc_sys_reset:5.0)
+  axi_bram_ctrl_0: SINGLE_PORT_BRAM=1
+  axi_smc: NUM_SI=1
+  adres: processing_system7_0/Data    0x40000000 + 0x00008000  axi_bram_ctrl_0/S_AXI/Mem0
+
+=== ders15/system.tcl: 685 satır
+  create_project project_1 myproj -part xc7z020clg484-1
+  set_property BOARD_PART digilentinc.com:zedboard:part0:1.1 [current_project]
+  CONFIG.PCW_* satırı: 386, bunların PCW_MIO_* olanı: 218
+  açık çevre birimleri: ENET0, QSPI, SD0, TTC0, UART1, USB0
+  CRYSTAL_PERIPHERAL_FREQMHZ=33.333333; IO_IO_PLL_FREQMHZ=1000.000; FCLK0_PERIPHERAL_DIVISOR0=5; FCLK0_PERIPHERAL_DIVISOR1=2; FPGA0_PERIPHERAL_FREQMHZ=100; UART_PERIPHERAL_FREQMHZ=100; UART1_UART1_IO=MIO 48 .. 49; APU_PERIPHERAL_FREQMHZ=650; ACT_APU_PERIPHERAL_FREQMHZ=650.000000; UIPARAM_DDR_FREQ_MHZ=525; UIPARAM_DDR_PARTNO=MT41K128M16 JT-125; USE_S_AXI_HP0=1; USE_FABRIC_INTERRUPT=1; IRQ_F2P_INTR=1
+  MIO gerilim grupları: 0-15 LVCMOS 3.3V, 16-27 HSTL 1.8V, 28-53 LVCMOS 1.8V
+  IP'ler: axi_bram_ctrl_0 (axi_bram_ctrl:4.1), axi_bram_ctrl_0_bram (blk_mem_gen:8.4), axi_bram_ctrl_1 (axi_bram_ctrl:4.1), axi_cdma_0 (axi_cdma:4.1), axi_mem_intercon (axi_interconnect:2.1), processing_system7_0 (processing_system7:5.5), ps7_0_axi_periph (axi_interconnect:2.1), rst_ps7_0_100M (proc_sys_reset:5.0)
+  axi_bram_ctrl_0: SINGLE_PORT_BRAM=1
+  axi_bram_ctrl_0_bram: Assume_Synchronous_Clk=true, Enable_B=Use_ENB_Pin, Memory_Type=True_Dual_Port_RAM, Port_B_Clock=100, Port_B_Enable_Rate=100, Port_B_Write_Rate=50, Use_RSTB_Pin=true
+  axi_bram_ctrl_1: SINGLE_PORT_BRAM=1
+  axi_cdma_0: C_INCLUDE_SG=0, C_M_AXI_DATA_WIDTH=32, C_M_AXI_MAX_BURST_LEN=64
+  axi_mem_intercon: NUM_MI=2
+  ps7_0_axi_periph: NUM_MI=2
+  adres: axi_cdma_0/Data              0xC0000000 + 0x00008000  axi_bram_ctrl_0/S_AXI/Mem0
+  adres: axi_cdma_0/Data              0x00000000 + 0x20000000  processing_system7_0/S_AXI_HP0/HP0_DDR_LOWOCM
+  adres: processing_system7_0/Data    0x40000000 + 0x00008000  axi_bram_ctrl_1/S_AXI/Mem0
+  adres: processing_system7_0/Data    0x7E200000 + 0x00010000  axi_cdma_0/S_AXI_LITE/Reg
+  bağlantı: axi_cdma_0/M_AXI -> axi_mem_intercon/S00_AXI
+  bağlantı: axi_mem_intercon/M00_AXI -> processing_system7_0/S_AXI_HP0
+  bağlantı: processing_system7_0/M_AXI_GP0 -> ps7_0_axi_periph/S00_AXI
+  bağlantı: axi_cdma_0/cdma_introut -> processing_system7_0/IRQ_F2P
+
+=== ders16/system.tcl: 651 satır
+  create_project project_1 myproj -part xc7z020clg484-1
+  set_property BOARD_PART digilentinc.com:zedboard:part0:1.1 [current_project]
+  CONFIG.PCW_* satırı: 385, bunların PCW_MIO_* olanı: 218
+  açık çevre birimleri: ENET0, QSPI, SD0, TTC0, UART1, USB0
+  CRYSTAL_PERIPHERAL_FREQMHZ=33.333333; IO_IO_PLL_FREQMHZ=1000.000; FCLK0_PERIPHERAL_DIVISOR0=5; FCLK0_PERIPHERAL_DIVISOR1=2; FPGA0_PERIPHERAL_FREQMHZ=100; UART_PERIPHERAL_FREQMHZ=100; UART1_UART1_IO=MIO 48 .. 49; APU_PERIPHERAL_FREQMHZ=650; ACT_APU_PERIPHERAL_FREQMHZ=650.000000; UIPARAM_DDR_FREQ_MHZ=525; UIPARAM_DDR_PARTNO=MT41K128M16 JT-125; USE_FABRIC_INTERRUPT=1; IRQ_F2P_INTR=1
+  MIO gerilim grupları: 0-15 LVCMOS 3.3V, 16-27 HSTL 1.8V, 28-53 LVCMOS 1.8V
+  IP'ler: axi_fifo_mm_s_0 (axi_fifo_mm_s:4.2), ila_0 (ila:6.2), processing_system7_0 (processing_system7:5.5), ps7_0_axi_periph (axi_interconnect:2.1), rst_ps7_0_100M (proc_sys_reset:5.0)
+  axi_fifo_mm_s_0: C_USE_TX_CTRL=0
+  ila_0: C_NUM_OF_PROBES=9, C_SLOT_0_AXI_PROTOCOL=AXI4S
+  ps7_0_axi_periph: NUM_MI=1
+  adres: processing_system7_0/Data    0x43C00000 + 0x00010000  axi_fifo_mm_s_0/S_AXI/Mem0
+  bağlantı: processing_system7_0/M_AXI_GP0 -> ps7_0_axi_periph/S00_AXI
+  bağlantı: axi_fifo_mm_s_0/interrupt -> processing_system7_0/IRQ_F2P
+
+=== ders14/system_wrapper.xsa: 485359 bayt, 15 dosya
+    4045674  system_wrapper.bit
+    2961542  ps7_init.html
+     544919  ps7_init_gpl.c
+     544302  ps7_init.c
+     483119  system_axi_smc_0.hwh
+     169126  system.hwh
+      69596  zed_board.jpg
+      35921  ps7_init.tcl
+       4413  ps7_init_gpl.h
+       3795  ps7_init.h
+       3429  system_wrapper.mmi
+       3092  system.bda
+       2929  xsa.json
+       1551  sysdef.xml
+       1371  xsa.xml
+  bitstream başlığı: 0system_wrapper;UserID=0XFFFFFFFF;Version=2021.1 | 7z020clg484 | 2023/01/15 | 23:30:05
+  xsa.json: {"boardId": "zedboard", "description": "Vivado generated Hardware Platform", "fpgaDevice": "xc7z020"}
+  ps7_init.c: 12355 satır
+  silikon 3_0: pll_init_data 22, clock_init_data 12, ddr_init_data 80, mio_init_data 73, peripherals_init_data 17, post_config 4, debug 3; beş ana dizi 204
+  MIO_PIN yazmaçlarına yazma: 54
+  silikon 2_0: pll_init_data 22, clock_init_data 12, ddr_init_data 81, mio_init_data 73, peripherals_init_data 17, post_config 4, debug 3; beş ana dizi 205
+  silikon 1_0: pll_init_data 22, clock_init_data 12, ddr_init_data 79, mio_init_data 73, peripherals_init_data 17, post_config 4, debug 3; beş ana dizi 203
+  üç silikon sürümünün bütün dizileri: 633
+  ps7_init içindeki sıra: ps7_mio_init_data, ps7_pll_init_data, ps7_clock_init_data, ps7_ddr_init_data, ps7_peripherals_init_data

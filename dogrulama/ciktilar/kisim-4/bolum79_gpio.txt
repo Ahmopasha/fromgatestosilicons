@@ -1,0 +1,48 @@
+--- xgpio.c, embeddedsw xilinx-v2020.1 (338150ab, 2020-06-03)
+  YAZ  0x41200004 (ofset 0x04) <- 0xFF
+  YAZ  0x4120000C (ofset 0x0C) <- 0x00
+  OKU  0x41200000 (ofset 0x00) -> 0x07
+  YAZ  0x41200008 (ofset 0x08) <- 0x07
+anahtar 0x07 -> LED 0x07
+  OKU  0x41200000 (ofset 0x00) -> 0xAA
+  YAZ  0x41200008 (ofset 0x08) <- 0xAA
+anahtar 0xAA -> LED 0xAA
+  OKU  0x41200000 (ofset 0x00) -> 0xF0
+  YAZ  0x41200008 (ofset 0x08) <- 0xF0
+anahtar 0xF0 -> LED 0xF0
+--- xgpio.c, embeddedsw xilinx_v2021.1 (f16ead73, 2021-06-23)
+  YAZ  0x41200004 (ofset 0x04) <- 0xFF
+  YAZ  0x4120000C (ofset 0x0C) <- 0x00
+  OKU  0x41200000 (ofset 0x00) -> 0x07
+  YAZ  0x41200008 (ofset 0x08) <- 0x07
+anahtar 0x07 -> LED 0x07
+  OKU  0x41200000 (ofset 0x00) -> 0xAA
+  YAZ  0x41200008 (ofset 0x08) <- 0xAA
+anahtar 0xAA -> LED 0xAA
+  OKU  0x41200000 (ofset 0x00) -> 0xF0
+  YAZ  0x41200008 (ofset 0x08) <- 0xF0
+anahtar 0xF0 -> LED 0xF0
+--- xgpio.c, embeddedsw HEAD (5aebf0de, 2026-11-18)
+  YAZ  0x41200004 (ofset 0x04) <- 0xFF
+  YAZ  0x4120000C (ofset 0x0C) <- 0x00
+  OKU  0x41200000 (ofset 0x00) -> 0x07
+  YAZ  0x41200008 (ofset 0x08) <- 0x07
+anahtar 0x07 -> LED 0x07
+  OKU  0x41200000 (ofset 0x00) -> 0xAA
+  YAZ  0x41200008 (ofset 0x08) <- 0xAA
+anahtar 0xAA -> LED 0xAA
+  OKU  0x41200000 (ofset 0x00) -> 0xF0
+  YAZ  0x41200008 (ofset 0x08) <- 0xF0
+anahtar 0xF0 -> LED 0xF0
+--- XGpio_Initialize, HEAD (klasik akış)
+HEAD/xgpio_sinit.c: In function 'XGpio_Initialize':
+HEAD/xgpio_sinit.c:164:25: error: 'XST_DEVICE_NOT_FOUND' undeclared (first use in this function)
+  164 |                 return (XST_DEVICE_NOT_FOUND);
+      |                         ^~~~~~~~~~~~~~~~~~~~
+HEAD/xgpio_sinit.c:164:25: note: each undeclared identifier is reported only once for each function it appears in
+--- XGpio_Initialize, HEAD -DSDT
+HEAD/xgpio_sinit.c: In function 'XGpio_Initialize':
+HEAD/xgpio_sinit.c:164:25: error: 'XST_DEVICE_NOT_FOUND' undeclared (first use in this function)
+  164 |                 return (XST_DEVICE_NOT_FOUND);
+      |                         ^~~~~~~~~~~~~~~~~~~~
+HEAD/xgpio_sinit.c:164:25: note: each undeclared identifier is reported only once for each function it appears in

@@ -1,0 +1,54 @@
+60 dosya derlendi (embeddedsw xilinx_v2021.1 = f16ead73)
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+--- ders14, -O0
+init_platform
+cleanup_platform (programin sonu)
+main dondu: 0
+--- ders14, -O2
+init_platform
+cleanup_platform (programin sonu)
+main dondu: 0
+1f000000 D Dst_BRAM
+0010c9c0 B Dst_DDR
+ffff0000 D Dst_OCM
+--- -O2: Done bekleyen döngüler
+101710:	str	r0, [r6, #8]
+101714:	sub	r0, fp, #8
+101718:	bl	103ac8 <XTime_GetTime>
+10171c:	ldr	r3, [r6, #8]
+101720:	cmp	r3, #0
+101724:	bne	10176c <main+0x244>
+101728:	ldr	r3, [r6]
+10172c:	cmp	r3, #0
+101730:	bne	10176c <main+0x244>
+101734:	b	101734 <main+0x20c>
+101738:	ldr	r3, [r6]
+10173c:	cmp	r3, #0
+101740:	bne	10168c <main+0x164>
+101744:	b	101744 <main+0x21c>
+--
+1017ec:	str	r0, [r6, #8]
+1017f0:	sub	r0, fp, #8
+1017f4:	bl	103ac8 <XTime_GetTime>
+1017f8:	ldr	r3, [r6, #8]
+1017fc:	cmp	r3, #0
+101800:	bne	101814 <main+0x2ec>
+101804:	ldr	r3, [r6]
+101808:	cmp	r3, #0
+10180c:	bne	101814 <main+0x2ec>
+101810:	b	101810 <main+0x2e8>
+--- kendine dallanan buyruk sayısı
+ders14/zynq_psdma_tutorial.c -O0: 0
+ders14/zynq_psdma_tutorial.c -O2: 3
+ders15/znyq_axi_cdma_tutorial.c -O0: 0
+ders15/znyq_axi_cdma_tutorial.c -O2: 3
+ders16/helloworld.c -O0: 0
+ders16/helloworld.c -O2: 0
+--- bağlayıcı betikleri: Dst_OCM ve Dst_BRAM'in yeri
+ders14:
+40000000 D Dst_BRAM
+ffff0000 D Dst_OCM
+ders15:
+warning: memory region `axi_bram_ctrl_0_Mem0' not declared
+00000000 D Dst_BRAM
+ffff0000 D Dst_OCM
