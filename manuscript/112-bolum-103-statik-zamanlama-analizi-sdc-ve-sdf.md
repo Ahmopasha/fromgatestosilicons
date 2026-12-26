@@ -180,16 +180,19 @@ Birden fazla köşe tanımlıysa her köşe için ayrı dosya yazılıyor
 (`<tasarım>.<köşe>.sdf`), tek köşe varsa tek dosya. Sentez sonrası SDF,
 çalıştırma klasöründe (`runs/<tag>/`) `results/synthesis/` altına yazılır.
 
-## 103.6 Neden interconnect gecikmeleri sıfır ◐
+## 103.6 Neden interconnect gecikmeleri sıfır ✔
 
-Videodaki en değerli gözlem bu ve gerekçesi de doğru. SDF'de sıfır
-değerli `INTERCONNECT` satırı görülüyor (videodan ○):
+Videodaki en değerli gözlem bu ve gerekçesi de doğru: sentez sonrası
+SDF'de `INTERCONNECT` satırlarının değerleri sıfırdır. Aynı tasarım kitap
+için OpenLane `2023.09.21` ile sentezlendi (Bölüm 97.6); üretilen
+`results/synthesis/i2c_master_top.sdf` dosyasında 2.327 `INTERCONNECT`
+satırı var ve hepsi sıfır:
 
 ```
-(INTERCONNECT <kaynak> <hedef> (0.000:0.000:0.000))
+(INTERCONNECT wb_clk_i _1166_.CLK (0.000:0.000:0.000))
 ```
 
-Bu satır şematik örnektir; gerçek bir dosyadan alınmamıştır. Parantez
+İlk iki alan bağlantının kaynağı ve hedefidir. Parantez
 içindeki üç değer sırasıyla en küçük, tipik ve en büyük gecikmedir
 (min:typ:max). Sıfır görülmesinin sebebi akışın henüz sentez aşamasında olması. Hücrelerin
 fiziksel yerleri belirlenmediği (Bölüm 104–105) ve kablolar çekilmediği
@@ -214,6 +217,27 @@ gerçekleşen arasındaki pay) görünmesi, yönlendirme sonrasında da görüle
 anlamına gelmez. Kablo gecikmesinin payı tasarıma ve kablo uzunluğuna
 bağlıdır; uzun bağlantılarda belirgin olabilir.
 
+Aynı çalıştırmada (A çalıştırması, Bölüm 97.6; saat periyodu SDC'den 10 ns) akış
+boyunca okunan en kötü setup payı şöyle değişti ✔:
+
+| Aşama | En kötü setup payı | En kötü hold payı |
+|---|---|---|
+| Sentez sonrası | 7,50 ns | 0,41 ns |
+| Yerleştirme sonrası | 7,69 ns | 0,45 ns |
+| CTS sonrası | 7,69 ns | 0,45 ns |
+| Global yönlendirme sonrası | 7,80 ns | 0,42 ns |
+| Sign-off, tipik köşe (SPEF ile) | 7,42 ns | 0,45 ns |
+| Sign-off, yavaş köşe (SPEF ile) | **4,88 ns** | 0,92 ns |
+| Sign-off, hızlı köşe (SPEF ile) | 8,39 ns | **0,28 ns** |
+
+Bu küçük tasarımda gerçek kabloların etkisi azdır: tipik köşede pay
+sentezdeki tahminden yalnızca 0,08 ns aşağıdadır. Ara aşamalarda payın
+artması, resizer'ın sürücüleri büyütmesinden ve tampon eklemesinden gelir
+(Bölüm 105.2). Asıl büyük fark kablodan değil köşeden doğuyor: yavaş
+köşede setup payı 2,5 ns daha küçüktür, hold payı ise hızlı köşede en
+küçüktür. Bu, Bölüm 103.4'te anlatılan "setup yavaş köşede, hold hızlı
+köşede denetlenir" kuralının sayılarla görünüşüdür.
+
 ## 103.7 SDF'deki `nor3` gecikmeleri — liberty ile karşılaştırma ◐
 
 Videoda `nor3` hücresi için A girişinden Y çıkışına iki değer okunuyor:
@@ -237,6 +261,13 @@ giriş eğimi ~0,05–0,12 ns, yük ~0,005 pF. Örneğin 0,0051 pF yükte, eğim
 0,0531 ns iken yükselme 0,2245 ns ve düşme 0,0566 ns; eğim 0,1225 ns iken
 0,2492 ns ve 0,0820 ns'dir. Okunan değerler liberty tablosuyla uyumludur;
 hangi eğim ve yük için hesaplandıkları bilinmemektedir ◐.
+
+Kitap için üretilen SDF'deki `nor3` hücreleri de aynı mertebededir ✔:
+`sky130_fd_sc_hd__nor3_2` hücresinin 12 örneğinde A→Y yükselmesi
+0,17–0,34 ns, düşmesi 0,05–0,10 ns arasındadır (A çalıştırması, sentez
+sonrası, tipik köşe). Videodakine en yakın çift 0,224 ns ve 0,071 ns'dir. OpenLane'in kırptığı kütüphanede (Bölüm
+102.6) `nor3_1` bulunmadığı için sentez `nor3_2` seçmiştir; videodaki
+hücre de büyük olasılıkla `nor3_2`'dir ◐.
 
 **Asıl ilginç olan oran.** Yükselme gecikmesi düşme gecikmesinin
 3,2 katı. Bu farkın temel nedeni NOR kapısının topolojisidir; büyüklüğü
@@ -267,8 +298,8 @@ yüzden yolun gecikmesini de etkiler.
 
 ## 103.8 Bu bölümün sınırları ◐
 
-Bu bölüm için OpenSTA çalıştırılmadı; araç OpenLane kapsayıcısında ve
-OpenROAD içinde hazır bulunur. Bu bölümdeki doğrulamalar canlı bir
-zamanlama raporuna değil, liberty dosyasına ve OpenLane kaynak koduna
-dayanır. `(INTERCONNECT ...)` satırının biçimi gerçek bir `.sdf`
-dosyasıyla doğrulanmadı (○).
+103.6'daki zamanlama değerleri ve SDF satırları, kitap için çalıştırılan
+OpenLane `2023.09.21` akışından (OpenSTA) alınmıştır (Bölüm 97.6). Öteki
+doğrulamalar liberty dosyasına ve OpenLane kaynak koduna dayanır. Videoda
+okunan tek tek gecikme değerleri (0,234, 0,073 ve 0,573) videonun kendi
+SDF dosyasına aittir ve birebir yeniden üretilememiştir ○.

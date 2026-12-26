@@ -214,8 +214,8 @@ OpenLane'in komutuyla çalıştırıldığında:
 
 **Verilator'ın işaretlediği ilk üç satır: 194, 211, 212.** Videoda
 hocanın okuduğu satırlar da bunlardır; bu, aynı kaynak revizyonunun
-kullanıldığını destekler. Toplam uyarı sayısı ise yeniden üretilmemiştir
-(Bölüm 101.7). `NEEDTIMINGOPT` kodun geçersiz olduğunu değil, Verilator'a
+kullanıldığını destekler. Toplam uyarı sayısının nereden geldiği Bölüm
+101.7'dedir. `NEEDTIMINGOPT` kodun geçersiz olduğunu değil, Verilator'a
 bu gecikmelerin nasıl ele alınacağının (`--timing` ya da `--no-timing`)
 söylenmediğini bildirir.
 
@@ -223,7 +223,7 @@ Aşağıdaki dağılım, aynı komuta `--no-timing` eklenerek ve yalnızca
 tasarım dosyalarıyla alınmıştır. `--no-timing`, Verilator'a gecikmeleri
 yok saymasını söyler; bu durumda `<= #1` atamaları hata yerine
 `ASSIGNDLY` uyarısı üretir. OpenLane bu anahtarı geçirmez; kendi
-`linter.log` dosyasındaki dağılım farklı olabilir.
+`linter.log` dosyasındaki dağılım farklıdır (Bölüm 101.7).
 
 | Uyarı türü | Adet | Ne demek |
 |---|---|---|
@@ -271,50 +271,45 @@ gecikme yoktur. Verilator genişliği sözdizimsel olarak denetler: sağ taraf 1
 sonra üst iki bit zaten 0'dır; 14 bitlik `filter_cnt`'e atamada bilgi
 kaybolmaz. Uyarı burada zararsızdır.
 
-## 101.7 "673 uyarı" nereden geliyor? ◐
+## 101.7 "673 uyarı" nereden geliyor? ✔
 
 Videoda `QUIT_ON_LINTER_ERRORS 0` yapıldıktan sonra 673 uyarı
 görüldüğü söyleniyor. Yalnızca tasarım dosyalarıyla ölçülen sayı
-**236**'dır. Bu ölçüm OpenLane'in komutuyla birebir aynı koşulda
-alınmamıştır: OpenLane'in komutunda olduğu gibi `--timing` de
-`--no-timing` de verilmediğinde gecikmeli atamalar uyarı değil
-`NEEDTIMINGOPT` hatası olarak raporlanır. Bu yüzden 236 ile 673 doğrudan
-karşılaştırılamaz.
-
-Aradaki fark için olası bir açıklama `LINTER_INCLUDE_PDK_MODELS`
-değişkeni. Varsayılanı 1 (Bölüm 101.3) ve OpenLane bu durumda PDK'nin standart hücre
-modellerini de kara kutu (yalnızca giriş-çıkış uçları tanımlı, içi boş
-modül) haline getirip linter'a veriyor
+**236**'dır. Aradaki farkı `LINTER_INCLUDE_PDK_MODELS` değişkeni
+açıklar. Varsayılanı 1'dir (Bölüm 101.3) ve OpenLane bu durumda PDK'nin
+standart hücre modellerini de kara kutu (yalnızca giriş-çıkış uçları
+tanımlı, içi boş modül) haline getirip linter'a verir
 (`scripts/tcl_commands/synthesis.tcl`, `2023.09.21`, `pdk_model_blackbox` listesi).
-Tasarımın kendi uyarılarına, kütüphane modellerinden gelenler ekleniyor
-olabilir.
 
-Bölüm 95.5'te `sky130_fd_sc_hd` kütüphanesinde **437** fiziksel hücre
-sayılmıştı.
+Bu, kitap için OpenLane `2023.09.21` imajının içindeki Verilator'la (5.009
+geliştirme sürümü) sınandı (Bölüm 97.6). OpenLane'in ürettiği kara kutu
+dosyasında **437** modül vardır; Bölüm 95.5'teki fiziksel hücre sayısıyla
+aynıdır. Her modül için tam bir `TIMESCALEMOD` uyarısı ("timescale missing
+on this module") yazılır, çünkü tasarım dosyalarında `` `timescale ``
+bulunur, kara kutu modüllerinde bulunmaz. Aynı dosyalarla, üç ayrı
+seçenekle alınan sayım:
+
+| Verilator'a verilen seçenek | `%Warning` satırı | `%Error` satırı |
+|---|---|---|
+| (yok; OpenLane'in kendi komutu) | 438 | 51 |
+| `--timing` | 439 | 0 |
+| `--no-timing` | **673** | 0 |
 
 ```
-236 (tasarım) + 437 (kütüphane hücresi) = 673
+234 ASSIGNDLY + 1 CASEINCOMPLETE + 1 WIDTHTRUNC   = 236 (tasarım)
+437 TIMESCALEMOD                                  = 437 (kütüphane hücreleri)
+236 + 437                                         = 673
 ```
 
-Toplam 673'e eşittir; ancak bu yalnızca bir tahmindir ve rastlantı da
-olabilir. Her kara kutu modelin tam olarak bir uyarı ürettiği
-doğrulanmamıştır, iki sayı birbirinden bağımsız ölçümlerdir ve ölçüm
-koşulları da farklıdır (yukarıdaki not). Tahminin bilinen bir zayıflığı da
-vardır: OpenLane'in komutunda gecikmeli atamalar `%Error-NEEDTIMINGOPT`
-satırı olarak yazılır ve `%Warning` sayımına girmez (Bölüm 101.5); bu
-durumda tasarımın uyarı katkısının 236 olması beklenmez. Kara kutu model
-sayısının 437 olduğu da doğrulanmamıştır. Eşitlik bu yüzden bir açıklama
-olarak değil, sayısal bir örtüşme olarak okunmalıdır. Kesin yanıt için
-videodaki `linter.log` dosyası gerekir.
+Videodaki sayı böylece birebir elde edildi: 673 uyarının 437'si tasarımla
+ilgisizdir, 234'ü gecikme işaretlemesidir, geriye incelenecek iki uyarı
+kalır.
 
-> **Sürüm uyarısı** ◐
-> Bölüm 101.6'daki çıktılar kitap hazırlanırken Verilator 5.020 ile
-> alınmıştır; OpenLane `2023.09.21` ise `947402bc5762` commit'ini sabitler. İkisi de
-> Verilator 5.x kuşağıdır; `NEEDTIMINGOPT` hatası yalnızca 5.x'te vardır,
-> 4.x'te `<= #1` yalnızca uyarı üretirdi. Karşılaştırılabilen satır
-> numaraları videodakilerle eşleşmektedir; ancak OpenLane'in sabitlediği
-> sürümle ayrıca ölçüm yapılmadığından uyarı türleri ve toplam sayı farklı
-> çıkabilir.
+Açık kalan tek nokta sürümdür ◐. `2023.09.21` sürümünün kendi komutu
+gecikmeleri uyarı değil hata saydığı için 673 değil, 438 uyarı ve 51 hata
+verir (Verilator 50 hatadan sonra durur; 51'inci satır kapanış satırıdır). 673
+sayısı, gecikmeleri uyarı olarak raporlayan bir Verilator'la alınmıştır;
+bu, videodaki ortamın `2023.09.21` imajından farklı olduğunu gösterir.
 
 ## 101.8 Doğru çözüm ile pratik çözüm ○ ✔
 
@@ -359,13 +354,14 @@ Kitabın tavsiyesi: `QUIT_ON_LINTER_ERRORS 0` yapıldığında
 `linter.log` mutlaka elle okunmalı. Sayıya bakmak yetmez: kitap
 hazırlanırken `--no-timing` eklenerek alınan ölçümde 236 uyarının 234'ü
 gecikme işaretlemesidir; OpenLane'in komutunda bu atamalar uyarı değil
-`%Error-NEEDTIMINGOPT` hatası olarak raporlanır (Bölüm 101.6), bunların
-kaçının OpenLane'in log'unda listelendiği ise doğrulanmamıştır.
+`%Error-NEEDTIMINGOPT` hatası olarak raporlanır (Bölüm 101.6) ve
+`2023.09.21` sürümünün log'una ilk 50'si yazılır (Bölüm 101.7).
 Kalan ikisinden `WIDTHTRUNC` incelendiğinde zararsız çıkar,
 `CASEINCOMPLETE` ise `full_case` yorumu nedeniyle gözden geçirilmelidir.
 Bu ayrım sayıya bakılarak değil, ancak mesajlar tek tek okunarak
-yapılabilir. Bu iki uyarı `--no-timing` ile alınan ölçümde görülmüştür; OpenLane'in kendi `linter.log` dosyasında yer
-alıp almadıkları doğrulanmamıştır. Hata içeren bir log'da bir uyarının
+yapılabilir. OpenLane'in kendi `linter.log` dosyasında bunlardan yalnızca `WIDTHTRUNC`
+görülür; `CASEINCOMPLETE` yoktur, çünkü Verilator hata sınırına ulaşıp o
+denetime gelmeden durmuştur ✔. Hata içeren bir log'da bir uyarının
 bulunmaması, tasarımın o denetimden temiz geçtiği anlamına gelmez.
 
 ## 101.9 Akışı bilerek durdurmak ○ ✔

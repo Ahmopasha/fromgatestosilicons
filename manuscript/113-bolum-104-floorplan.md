@@ -124,8 +124,10 @@ pindir.
 > **33, güç pinlerini içermez** ✔
 > 33 yalnızca sinyal pinlerinin sayısıdır. Besleme ve toprak pinleri
 > (Caravel kullanıcı alanındaki adlarıyla `vccd1`/`vssd1`; standart
-> hücrelerde VPWR/VGND) de sayılsaydı toplam 35 olurdu. Güç pinlerini IO yerleştirici değil PDN adımı
-> oluşturur.
+> hücrelerde VPWR/VGND) de sayılırsa toplam 35'tir: kitap için çalıştırılan
+> akışta (Bölüm 97.6) floorplan sonrası DEF dosyası `PINS 35` satırıyla
+> başlar ve bunların ikisi `vccd1` ile `vssd1`'dir. Güç pinlerini IO
+> yerleştirici değil PDN adımı oluşturur.
 
 ## 104.5 Pin yerleşimi ve `pin_order.cfg` ✔ ○
 
@@ -212,6 +214,13 @@ aynı satırdaki tap hücreleri 26 µm (2 × 13) aralıklıdır ve komşu satır
 kenarlarındaki satırlarda 13 µm'dir (`src/tap/src/tapcell.cpp`, OpenROAD
 commit 0b8b7ae255f8).
 
+Bu düzen üretilen DEF'te de görülür ✔ (A çalıştırması, Bölüm 97.6): 102
+satıra 1.144 tap ve 204 endcap hücresi konmuştur; ardışık tap hücreleri iç
+satırlarda 25,76 µm, ilk ve son satırda 12,88 µm aralıklıdır ve komşu
+satırlarda 12,88 µm kaydırılmıştır. Ölçülerin 26 ve 13 µm'den biraz küçük
+olması, konumların 0,46 µm'lik site ızgarasına aşağı yuvarlanmasındandır
+(28 × 0,46 = 12,88).
+
 Floorplan sırasında yalnızca `FP_WELLTAP_CELL` ve `FP_ENDCAP_CELL`
 hücreleri konur. `DECAP_CELL` ve `FILL_CELL` listelerindeki dolgu
 hücreleri yönlendirme aşamasındaki `ins_fill_cells` adımında eklenir
@@ -237,12 +246,12 @@ Dikkat: `FP_ENDCAP_CELL` de bir decap hücresidir (`decap_3`). Endcap, her
 standart hücre satırının iki ucuna konan hücredir; burada satır uçlarını,
 yani çekirdeğin sol ve sağ kenarını kapatmak için kullanılıyor.
 
-## 104.7 "35,07 µm" nereden geliyor ✔ ◐ ○
+## 104.7 "35,07 µm" nereden geliyor ✔ ○
 
 Strap, çekirdeği boydan boya geçen güç hattı; core ring, çekirdeği
 çevreleyen güç halkasıdır. Videoda cetvelle iki strap arasındaki mesafe
-**35,07 µm** ölçülüyor ○. Bu değer büyük olasılıkla sabit bir varsayılan
-değil, hesaplanmış bir değerdir ◐.
+**35,07 µm** ölçülüyor ○. Bu değer sabit bir varsayılan değil,
+OpenLane'in çekirdek boyutundan hesapladığı bir değerdir.
 
 PDK'nin verdiği PDN sabitleri:
 
@@ -283,39 +292,39 @@ veya çekirdek yüksekliği HOFFSET + HPITCH toplamından küçük ya da ona
 eşitse (koşullardan birinin sağlanması yeter), VPITCH çekirdek
 genişliğinin, HPITCH çekirdek yüksekliğinin **dörtte biri**, offset'ler de
 sekizde biri olarak yeniden hesaplanıp imalat ızgarasına oturtuluyor
-(`snap_to_grid.py`). Hücre alanından ve %45 doluluk hedefinden aşağıda
-bulunan yaklaşık 126 µm'lik kenar, varsayılan VPITCH'ten (153,6 µm),
-dolayısıyla VOFFSET + VPITCH toplamından da küçüktür; bu yüzden otomatik
-ayarın devreye girmesi beklenir ◐. Strap ölçümünden çıkarılan
-yaklaşık 140 µm de VPITCH'ten küçüktür, ama o
-çıkarım otomatik ayarın devreye girdiğini zaten varsayar; onu kanıtlamaz.
+(`snap_to_grid.py`).
 
 ```
 VPITCH = core_width / 4      HPITCH = core_height / 4
 VOFFSET = core_width / 8     HOFFSET = core_height / 8
 ```
 
-Buradan geriye doğru çıkarım ◐: videodaki ölçümün aynı ağın iki dikey strap'i
-arasında yapıldığı varsayılırsa 35,07 × 4 ≈ 140 µm çekirdek genişliği
-bulunur. 35,07 µm'nin dört katına en yakın site genişliği katı
-305 × 0,46 = 140,30 µm'dir; bunun dörtte biri 35,075 µm'dir. Bu değer
-0,005 µm'lik imalat ızgarasına zaten oturur; `snap_to_grid.py`'nin aşağı
-yuvarlaması kayan noktalı hesaba bağlı olarak 35,07 ya da 35,075
-verebilir. Videoda okunan 35,07 µm ile fark en çok bir ızgara adımıdır;
-değerler uyumludur ◐. Kare çekirdek varsayımıyla alan yaklaşık 19.700 µm² olur.
-Karşılaştırma için, Bölüm 102.5'te kitap hazırlanırken Yosys 0.33 ile
-alınan hücre alanı 7.126 µm²; %45 doluluk hedefiyle 15.835 µm² çekirdek
-gerekiyor (kenar ~126 µm). İki değer aynı mertebededir, ama yaklaşık
-14 µm'lik kenar farkı (alanda yaklaşık %24) kenar boşluğuyla ya da
-ızgaraya oturtmayla açıklanamaz. Videodaki netlist'in hücre alanı farklı
-olabilir ya da ölçülen uzaklık pitch olmayabilir; floorplan log'u olmadan
-ayırt edilemez ◐.
+Bu, hocanın I2C tasarımıyla sınandı ✔. Depodaki `config.tcl`'de yoruma
+alınmış `FP_SIZING relative` satırı etkinleştirilip akış OpenLane
+`2023.09.21` ile çalıştırıldı (B çalıştırması, Bölüm 97.6); başka hiçbir
+ayara dokunulmadı:
 
-Depodaki I2C yapılandırması (104.3) bu ölçümü açıklamaz: 300 × 300 µm'lik
-kalıpta çekirdek genişliği yaklaşık 289 µm'dir, bu değer VOFFSET + VPITCH
-toplamından (169,92 µm) büyüktür ve otomatik ayar devreye girmez; dosya
-PDN aralıklarını da değiştirmez. Videodaki 35,07 µm bu yüzden daha küçük
-bir çekirdekle yapılmış başka bir çalışmaya ait görünüyor ◐.
+| | `2023.09.21` | `2024.01.12` | Video ○ |
+|---|---|---|---|
+| Sentez sonrası hücre alanı | 9.297,67 µm² | 9.114,99 µm² | — |
+| Çekirdek | 143,52 × 141,44 µm | 142,14 × 141,44 µm | — |
+| `FP_PDN_VPITCH` | **35,875 µm** | **35,535 µm** | **35,07 µm** |
+| `FP_PDN_HPITCH` | 35,360 µm | 35,360 µm | — |
+
+Hücre alanı %45 doluluk hedefine bölünür (9.297,67 / 0,45 ≈ 20.660 µm²),
+kare bir çekirdek için kenar yaklaşık 143,7 µm çıkar ve site ızgarasına
+oturtulur; dörtte biri strap aralığıdır. Akış bu sırada aşağıdaki uyarıyı
+da verir. Videodaki 35,07 µm, geriye doğru gidildiğinde yaklaşık 140,3 µm'lik
+bir çekirdek genişliğine (305 site) ve yaklaşık 8.900 µm² hücre alanına
+karşılık gelir. Buradaki iki değerle fark %1–2'dir ve videodaki sentezin
+biraz daha az hücre üretmiş olmasıyla uyumludur (videoda 691 hücre, burada
+739 ve 726; Bölüm 102.6). Demek ki videodaki ölçüm, `relative` kipte
+çalıştırılmış bir akışta ve aynı ağın iki dikey strap'i arasında
+yapılmıştır; bunu kesinleştirecek tek şey videodaki `config.tcl`'dir ◐.
+
+Deponun `absolute` kipteki 300 × 300 µm'lik hali ise bu ölçümü vermez ✔: orada
+çekirdek 288,88 × 277,44 µm'dir, otomatik ayar devreye girmez ve strap
+aralıkları varsayılan 153,6 ve 153,18 µm'de kalır (A çalıştırması).
 
 > **Pratik sonuç**
 > `FP_PDN_AUTO_ADJUST` açıkken çekirdek varsayılan pitch için küçükse,
@@ -356,22 +365,22 @@ paylaşımı tablosu Bölüm 107.4'te.
 ## 104.9 GUI'de neden hiçbir kapı görünmüyor ○ ✔
 
 Hocanın uyarısı yerinde: floorplan sonrasında mantık hücreleri henüz
-yerleştirilmemiştir. DEF'te yerleştirilmemiş (unplaced) bileşen olarak
-bulunabilirler, ama GUI'de bir konumları yoktur. Bu aşamada
+yerleştirilmemiştir. DEF'te bileşen olarak listelenirler, ama
+koordinatları yoktur. Bu aşamada
 yerleştirilmiş olanlar sınırlar, pinler, güç ağı ve tap/endcap
 hücreleridir.
 
-Makro içermeyen bu tasarımda `run_floorplan`'ın çağrı sırası bunu
-doğruluyor — hiçbir adımda mantık hücresi yerleştirilmiyor. Global ve detaylı yerleştirme Bölüm 105'in
+A çalıştırmasının (Bölüm 97.6) floorplan sonrası DEF'i bunu sayıyla gösterir ✔:
+2.087 bileşenin 1.348'i (1.144 tap ve 204 endcap) `FIXED` konumludur;
+geriye kalan 739 mantık hücresinin hiçbirinde konum bilgisi yoktur. Global ve detaylı yerleştirme Bölüm 105'in
 konusudur.
 
 ## 104.10 Bu bölümün sınırları ◐
 
-Bu bölümde OpenROAD akışı çalıştırılmadı. Bilgiler OpenLane ve
-OpenROAD kaynak koduna, OpenLane belgesine, `open_pdks`
+Çekirdek boyutları, PDN aralıkları, tap/endcap ve pin sayıları kitap için
+çalıştırılan OpenLane akışlarından alınmıştır (Bölüm 97.6). Öteki bilgiler
+OpenLane ve OpenROAD kaynak koduna, OpenLane belgesine, `open_pdks`
 yapılandırmasına, PDK belgelerine, hocanın depolarındaki yapılandırma
-dosyalarına ve tasarımın Verilog koduna dayanır; 104.7'deki hücre alanı
-kitap hazırlanırken Yosys 0.33 ile alınmıştır (Bölüm 102.5). Videodan
-gelen değerler ○ ile işaretlidir. 104.7'deki yaklaşık 140 µm'lik
-çekirdek genişliği bir çıkarımdır; `init_floorplan` log'undaki
-`CORE_AREA` satırıyla karşılaştırılabilir.
+dosyalarına ve tasarımın Verilog koduna dayanır. Videodan gelen değerler
+○ ile işaretlidir. OpenROAD'un grafik arayüzü kitap için açılmadı; GUI'ye
+ilişkin gözlemler videodandır.

@@ -106,70 +106,69 @@ karşılaştırması OpenLane'de ayrı bir kip: `SYNTH_EXPLORE` açıldığında
 hepsi tek tek çalıştırılıp `reports/synthesis/exploration_analysis.html`
 üretiliyor (Bölüm 99.1).
 
-## 102.5 Flatten deneyi ◐
+## 102.5 Flatten deneyi ✔
 
-Videoda flatten'in hücre sayısını düşürdüğü söyleniyor. Bu, videonun ölçülebilir iddialarından biri; kitap hazırlanırken sınandı.
+Videoda flatten'in hücre sayısını düşürdüğü söyleniyor: `SYNTH_NO_FLAT = 1` iken 774, `0` iken 691 hücre.
+Bu, videonun ölçülebilir iddialarından biridir; kitap için OpenLane'in kendi sentez adımı çalıştırılarak sınandı.
 
-**Kurulum:** Bölüm 101'de doğrulanan aynı tasarım (OpenCores I2C master,
-SVN rev 76), Yosys 0.33, `sky130_fd_sc_hd__tt_025C_1v80.lib`,
-OpenLane `2023.09.21` sürümündeki `synth.tcl` adım sırası ve `AREA 0` ABC zinciri, PDK'nin
-kendi sürücü hücresi (`sky130_fd_sc_hd__inv_2`) ve 33,442 fF yük.
+**Kurulum:** Bölüm 101'de doğrulanan tasarımın hocanın `mbaykenar/openlane-designs` deposundaki hali ve aynı depodaki `config.tcl`; OpenLane `2023.09.21` imajı (Yosys 0.30+48) ve o sürümün PDK'si (Bölüm 97.6).
+Hocanın dosyasında strateji `DELAY 3`'tür; karşılaştırma için OpenLane'in varsayılanı olan `AREA 0` da ölçüldü.
 
-| | Hücre | Alan |
-|---|---|---|
-| `SYNTH_NO_FLAT = 0` (flatten) | 769 | **7.125,58 µm²** |
-| `SYNTH_NO_FLAT = 1` (hiyerarşik sentez, yalnızca ilk aşama) | 748 | **7.284,49 µm²** |
-| Fark | −21 | **+158,91 µm² (%+2,2)** |
+| Strateji | `SYNTH_NO_FLAT` | Hücre | Hücre alanı |
+|---|---|---|---|
+| `DELAY 3` (hocanın dosyası) | 0 (flatten) | **739** | **9.297,67 µm²** |
+| `DELAY 3` | 1 | 790 | 9.975,82 µm² |
+| `AREA 0` (varsayılan) | 0 (flatten) | **670** | **8.255,42 µm²** |
+| `AREA 0` | 1 | 705 | 8.550,70 µm² |
 
-Hücre sayısına ilişkin iddia bu ölçümde doğrulanmadı: flatten 769, hiyerarşik ilk aşama 748 hücre verdi; flatten 21 hücre fazla, ama daha az alan kaplıyor (ayrıntısı 102.6'da).
+**Hocanın gözlemi doğru:** flatten hem hücre sayısını hem alanı düşürüyor.
+Fark `DELAY 3` ile 51 hücre ve %6,8 alan, `AREA 0` ile 35 hücre ve %3,5 alandır (oranlar hiyerarşik sonuca göre).
+Aynı deney dokuz stratejinin dokuzunda ve iki OpenLane sürümünde (`2023.09.21` ve `2024.01.12`) yinelendi; on sekiz karşılaştırmanın hepsinde düz sentez daha az hücre ve daha az alan verdi.
+Kazancın büyüklüğü ise stratejiye göre çok değişti: alanda en az %2,2, en çok %14,1.
 
-Bu tasarımda flip-flop sayısı iki durumda da aynı: **154**; hücre sayısındaki fark kombinasyonel mantıktan geliyor.
+Bu tasarımda flip-flop sayısı bütün ölçümlerde aynı: **154**; fark kombinasyonel mantıktan geliyor.
 Başka tasarımlarda düzleştirme, sınır ötesinde sabit kalan, kullanılmayan ya da yinelenen flip-flop'ların silinmesine yol açarak bu sayıyı da değiştirebilir.
 
-**Bu ölçümde hiyerarşi korunarak yapılan ilk aşama sentezi %2,2 daha fazla alan kaplıyor; OpenLane'in ikinci (düzleştirme ve strateji) geçişi ölçülmediğinden akışın nihai sonucu farklı olabilir.**
-Bu oran üç kaynak dosyada toplam 1.220 satırlık bir çevre biriminde ölçüldü; farkın büyüklüğü tasarıma bağlıdır, modül sınırlarının ne kadar optimizasyonu engellediğine göre daha büyük ya da daha küçük olabilir.
-Bu ölçüm genel bir oran vermez.
+Bu oranlar üç kaynak dosyada toplam 1.220 satırlık bir çevre biriminde ölçüldü; farkın büyüklüğü tasarıma bağlıdır ve genel bir oran sayılmamalıdır.
 
-## 102.6 Ama sayılar birebir tutmadı — ve bu önemli ◐
+## 102.6 Sayılar neden birebir tutmuyor ◐
 
-Videoda I2C master tasarımı için verilen rakamlar 691 (`SYNTH_NO_FLAT = 0`) ve 774 (`SYNTH_NO_FLAT = 1`).
-Kitap hazırlanırken Yosys 0.33 ile alınan ölçümde 769 ve 748 çıktı.
-774 iki aşamalı akışın nihai sonucu olabilir; buradaki 748 ise yalnızca ilk aşamaya aittir.
+Yön aynı, büyüklük mertebesi aynı, ama sayılar birebir değil: videoda 691 ve 774, hocanın sonradan yayımladığı dosyayla burada 739 ve 790.
+Videodaki iki sayı denenen bileşimlerin (dokuz strateji, iki OpenLane sürümü; ayrıca tampon ekleme, boyutlandırma ve toplayıcı ayarları) hiçbirinde çıkmadı.
+Videodaki çalışmanın sürümü ve ayarları bilinmediği için farkın nedeni kesinleştirilemez; ama aşağıdaki aralık, bu büyüklükte bir farkın yalnızca ayarlardan doğabileceğini gösterir:
 
-Büyüklük mertebesi aynı, ama **yön farklı**: videoda flatten hücre
-sayısını *düşürüyor*, buradaki ölçümde *yükseltiyor*.
-Videoda alan ölçümü verilmiyor; alanın da azaldığı sonucuna hücre sayısından varılıyor.
-Buradaki ölçümde flatten ile alan azalıyor, hücre sayısı ise artıyor.
+| OpenLane `2023.09.21`, `SYNTH_NO_FLAT = 0` | Hücre | Hücre alanı |
+|---|---|---|
+| En az hücre (`AREA 1`) | 641 | 8.068,99 µm² |
+| Hocanın dosyası (`DELAY 3`) | 739 | 9.297,67 µm² |
+| En çok hücre (`AREA 3`) | 988 | 10.399,97 µm² |
 
-Denenen ve elenen olasılıklar:
+Aynı kod, aynı araç ve aynı kütüphaneyle, yalnızca strateji değiştirilerek hücre sayısı 641 ile 988 arasında oynuyor.
+Bu yüzden bir hücre sayısı, hangi sürüm ve hangi stratejiyle alındığı yazılmadan karşılaştırılmamalıdır.
 
-- **Saat periyodu değil.** 10, 20, 50 ve 100 ns için çalıştırıldı; dört değerde de sonuç birebir aynı (769 / 748).
-- **Yalnızca PDK hücrelerine eşleme değil.** PDK hücrelerine eşlemeden önceki `_pre.stat` sayımında da flatten daha yüksek: 971'e karşı 931; bu ölçümdeki yön eşlemeden önce ortaya çıkıyor. Videonun bu aşamadaki sayıları bilinmediğinden bu sayım videoyla doğrudan karşılaştırılamaz.
+> **Bu kitabın eski ölçümü yanıltıcıydı** ✔
+> Kitabın önceki sürümünde bu deney OpenLane'in kendisiyle değil, ayrı kurulmuş bir Yosys 0.33 ile, sentez betiğinin adımları elle taklit edilerek yapılmıştı.
+> O ölçüm düz sentez için 769, hiyerarşik sentez için 748 hücre vermiş, kitap da hocanın gözleminin "doğrulanmadığını" yazmıştı.
+> Gerçek akış çalıştırılınca yön tersine döndü ve hocanın haklı olduğu görüldü.
+> Nedeni de bulundu ✔: OpenLane senteze kütüphanenin tamamını değil, PDK'nin `no_synth.cells` ve `drc_exclude.cells` listelerindeki hücreler çıkarılmış bir kopyasını (`trimmed.lib`) verir. Taklit edilen zincirde kütüphane kırpılmamıştı.
+> Bu listeler boşaltılıp OpenLane yeniden çalıştırıldığında 769 hücre ve 7.126,84 µm² çıkar; yani eski ölçüm yinelenir. Akışın gerçekte kullandığı kütüphaneyle aynı tasarım %16 daha büyüktür (8.255,42 µm²).
+> Ders: bir akışın sonucu, akışın bir parçası benzetilerek değil, akışın kendisi çalıştırılarak sınanır.
 
-**Sınanmamış olası nedenler.** (1) OpenLane'in `SYNTH_NO_FLAT = 1` iken yaptığı ikinci geçiş (düzleştirme ve strateji) bu ölçümde yoktur; 774/748 farkına ve yön değişimine katkısı olabilir, ancak bu geçiş zaten standart hücrelere eşlenmiş netlist üzerinde çalıştığından etkisi sınırlı kalabilir. İkinci geçişin çalışmadığı `SYNTH_NO_FLAT = 0` durumundaki 691/769 farkını açıklamaz. (2) Yosys/ABC sürümleri farklıdır: OpenLane `2023.09.21` Yosys'i kendi sabitlediği commit'ten derler, buradaki çıktı ise kitap hazırlanırken Yosys 0.33 ile alınmıştır; bu, iki durumu da etkileyebilir. Yapılandırma değişkenleri, sentez dışında tutulan hücre listesi, OpenLane sürümü, PDK sürümü ve RTL sürümü gibi başka farklar da dışlanmadı. (3) Sentez stratejisi farklı olabilir: hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırması `SYNTH_STRATEGY` için `DELAY 3` kullanır, buradaki ölçüm ise varsayılan `AREA 0` ile alınmıştır; strateji, eşlenen hücre sayısını doğrudan etkiler. Videodaki çalışmanın da `DELAY 3` ile yapıldığı doğrulanmadı. Videoda kullanılan OpenLane sürümü doğrulanmadı; ikinci geçişe dayanan açıklama, o sürümün de `2023.09.21` gibi davrandığı varsayımına bağlıdır. Hangisinin belirleyici olduğu sınanmadı.
-
-**Buradan çıkan asıl ders şu:** hücre sayısı ile alan aynı şey değil.
-Buradaki ölçümde hiyerarşik sürüm *daha az* hücre kullanıyor ama *daha
-fazla* alan kaplıyor:
-hücre başına ortalama alan daha büyük (yaklaşık 9,74 µm²'ye karşı 9,27 µm²); bu, daha karmaşık ya da daha yüksek sürücülü hücrelerin seçilmesinden kaynaklanabilir, hücre dağılımı incelenmedi.
-Hücre sayısı alan için kaba bir ipucu olabilir, ancak bu ölçümde olduğu gibi ters yönü de gösterebilir.
+Hücre sayısı ile alan yine de aynı şey değildir.
+Yukarıdaki tabloda `DELAY 0` ile alınan 704 hücre 9.057 µm², `DELAY 4` ile alınan 756 hücre 9.106 µm² tutar: hücre sayısı %7 artarken alan yalnızca %0,5 artar.
 Alan karşılaştırılırken bakılması gereken değer, `.stat.rpt` dosyasının en altındaki `Chip area` satırıdır.
 Bu değer yonganın fiziksel (die) alanı değil, netlist'teki standart hücre alanlarının toplamıdır.
 
-> **Not** ◐
-> Buradaki sonucun farklı çıkması, videodaki 691/774 değerlerinin yanlış olduğunu göstermez; bunlar videonun kendi ortamında alınmış, burada yeniden elde edilemeyen değerlerdir.
-> Sonuç, akışın nasıl çalıştırıldığına ve olasılıkla araç sürümüne bağlıdır; tek bir ölçüm genel kural sayılmamalıdır.
-
-## 102.7 Netlist'te ne değişiyor ◐
+## 102.7 Netlist'te ne değişiyor ✔
 
 `results/synthesis/` altındaki nihai netlist iki durumda da tek modüldür; üç modüllü görünüm, `SYNTH_NO_FLAT = 1` iken ilk aşamanın çıktısı olan `<tasarım>.hierarchy.nl.v` dosyasındadır.
-Aşağıdaki örnekler kısaltılmıştır; hücre ve alan sayıları OpenLane çalıştırmasından değil, 102.5'teki ölçümden (kitap hazırlanırken Yosys 0.33 ile alınan çıktı) gelir.
+Aşağıdaki örnekler kısaltılmıştır; sayılar 102.5'teki `DELAY 3` çalıştırmasından gelir.
 
 **Flatten (varsayılan):** tek bir modül tanımı.
 
 ```verilog
 module i2c_master_top(wb_clk_i, wb_rst_i, arst_i, wb_adr_i, ...);
-  // 769 hücrenin tamamı burada, düz liste halinde
+  // 739 hücrenin tamamı burada, düz liste halinde
 endmodule
 ```
 
@@ -191,25 +190,26 @@ module i2c_master_top(wb_clk_i, wb_rst_i, arst_i, ...);
 endmodule
 ```
 
-`<tasarım>.hierarchy.nl.v` üzerinde çalıştırılan `stat` her modülü ayrı ayrı raporlar (yöntem 102.8'de); hangi alt modülün ne kadar alan kapladığını görmenin en kolay yolu budur.
-Yaklaşık dağılım:
+`<tasarım>.hierarchy.nl.v` üzerinde çalıştırılan `stat` her modülü ayrı ayrı raporlar (yöntem 102.8'de); hangi alt modülün ne kadar alan kapladığını görmenin en kolay yolu budur:
 
 | Modül | Hücre | Alan |
 |---|---|---|
-| `i2c_master_bit_ctrl` | 370 | 3.580,93 µm² |
-| `i2c_master_byte_ctrl` | 145 | 1.296,24 µm² |
-| `i2c_master_top` (kendi mantığı) | 229 | 2.414,82 µm² |
+| `i2c_master_bit_ctrl` | 409 | 5.092,38 µm² |
+| `i2c_master_byte_ctrl` (kendi mantığı) | 131 | 1.684,12 µm² |
+| `i2c_master_top` (kendi mantığı) | 250 | 3.199,32 µm² |
+| **Toplam** | **790** | **9.975,82 µm²** |
 
-Tablonun toplamı (744 hücre; 7.291,99 µm²) 102.5'teki hiyerarşik toplamla (748 hücre; 7.284,49 µm²) birebir tutmaz; ölçüm yinelenmedi, farkın nedeni bilinmiyor; değerler yaklaşık dağılım olarak okunmalıdır.
+Toplam, 102.5'teki `SYNTH_NO_FLAT = 1` satırıyla birebir aynıdır.
+Yosys'in modül başına raporunda son iki modülün sayısı birer fazla (132 ve 251) görünür, çünkü `stat` içerdikleri alt modül örneğini de hücre sayar.
 
-Alanın yarısına yakınını bit kontrolcüsü yiyor.
+Alanın yarısını bit kontrolcüsü kaplıyor.
 Düz netlist'in `stat` raporunda, dolayısıyla OpenLane'in nihai `.stat.rpt` dosyasında modül başına bu döküm yer almaz.
 
 ## 102.8 Ne zaman hiyerarşi korunur ○ ✔
 
 Videoda flatten'in üstünlüğü vurgulanıyor. Yine de `SYNTH_NO_FLAT = 1` bir durumda yararlıdır: alanın hangi modüle gittiğini görmek (102.7'deki tablo).
 Modül başına alan dökümü, `.hierarchy.nl.v` dosyası Yosys'te okunup `stat -liberty <lib>` çalıştırılarak alınır.
-Bu döküm ilk aşamaya aittir; nihai netlist'in alan dağılımı olarak okunmamalıdır, toplamı nihai `.stat.rpt` dosyasındaki `Chip area` değeriyle birebir tutmayabilir.
+Bu döküm hiyerarşik sentezin sonucudur; düz sentezde (`SYNTH_NO_FLAT = 0`) mantık modül sınırlarını aşarak sadeleştirildiği için oranlar değişebilir.
 
 Hocanın kendi `config.tcl`'i (picorv32) iki değişkende de `2023.09.21` sürümündeki varsayılanı koruyor:
 
