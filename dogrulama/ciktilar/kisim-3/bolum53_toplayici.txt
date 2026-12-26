@@ -1,0 +1,20 @@
+--- deponun testbench'leri (gözlemciyle)
+CLA 156 + 233 + 0 = {0, 389}   RCA = {0, 389}
+CLA -33 + 233 + 0 = {1, 200}   RCA = {1, 200}
+CLA -33 + 233 + 1 = {1, 201}   RCA = {1, 201}
+verilog/week5/tb_cla32.v:37: $finish called at 30000 (1ps)
+verilog/week5/tb_ripple_carry_adder.v:39: $finish called at 30000 (1ps)
+--- rastgele
+CLA32, RCA ve + : 200000 rastgele giris, hata = 0
+--- add_sub, USE_CARRY_LOOK_AHEAD
+toplam/fark hatasi=0; cikarmada cout: 'odunc yok' ile uyan=25148, 'odunc var' ile uyan=0
+5-3: cout=1
+3-5: cout=0
+--- add_sub, ADD_SUB_OPERATOR
+toplam/fark hatasi=0; cikarmada cout: 'odunc yok' ile uyan=0, 'odunc var' ile uyan=25148
+5-3: cout=0
+3-5: cout=1
+--- add_sub, HICBIRI
+toplam/fark hatasi=0; cikarmada cout: 'odunc yok' ile uyan=25148, 'odunc var' ile uyan=0
+5-3: cout=1
+3-5: cout=0

@@ -190,12 +190,10 @@ Başarım(B)   YürütmeZamanı(A)   500 ps
 Buradaki asıl ders, sayının kendisi değil, kurulan denge. A'nın frekansı
 iki katı, ama CPI'sı da 1,67 kat kötü. İki etki birbirini büyük ölçüde
 götürüyor ve geriye yalnızca %20'lik bir fark kalıyor. Hocanın sözlü
-vurgusu tam burada:
-
-> Pazarda en yaygın yanılgı, "GHz'i yüksek olan her zaman daha
-> hızlıdır" inancıdır. Yanlıştır. Mikromimarideki farklar yüzünden
-> 2 GHz'lik bir işlemci, CPI'sını düşürerek 4 GHz'lik bir işlemciden
-> daha hızlı olabilir.
+vurgusu tam burada: GHz'i yüksek olan işlemcinin her zaman daha hızlı
+olduğu inancı yaygın bir yanılgıdır. Mikromimarideki farklar yüzünden
+2 GHz'lik bir işlemci, CPI'sı yeterince düşükse 4 GHz'lik bir
+işlemciden daha hızlı olabilir.
 
 Bu örnekte öyle olmadı — A yine de kazandı — ama az daha kaldı. B'nin
 CPI'sı 1,0 olsaydı iki makine eşitlenirdi; 1,0'ın altına inseydi B

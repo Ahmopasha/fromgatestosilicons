@@ -1,0 +1,6 @@
+--- rv32i, -O0
+00000000 00000050 T main
+			28: R_RISCV_CALL_PLT	__mulsi3
+--- rv32imc, -O0
+00000000 0000002c T main
+  1a:	02f707b3          	mul	a5,a4,a5

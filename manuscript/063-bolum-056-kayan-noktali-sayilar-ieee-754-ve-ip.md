@@ -333,8 +333,8 @@ sınırlamasıdır.
 
 ### Depoda olmayan parça
 
-Bu modül tek başına **derlenmiyor**. Icarus Verilog ile derlendiğinde
-koda göre beklenen hata şuna benzer:
+Bu modül tek başına **derlenmiyor**. Icarus Verilog 12.0'ın verdiği
+hata:
 
 ```
 fpu.v:22: error: Unknown module type: fp_addsub
@@ -372,16 +372,17 @@ sonuç yazmaz. Değerleri görmek için testbench'in bir kopyasına
 `initial begin $dumpfile("fpu.vcd"); $dumpvars(0, tb_fpu); end`
 satırı eklenebilir; oluşan `fpu.vcd` dosyası bir dalga formu
 görüntüleyicisiyle (ör. GTKWave) açılır. `out_o`, eklenecek bir
-`$display` ile de gözlenebilir. Koda göre iki işlem için
-`out_o` çıkışında beklenen değerler (özet tablo; testbench'in ekran
-çıktısı değildir):
+`$display` ile de gözlenebilir. Bu yolla yapılan simülasyonda iki
+işlemin sonucu (özet tablo; testbench'in kendi ekran çıktısı değildir):
 
-| `op` | işlem | beklenen `out_o` (hex) | ondalık karşılığı |
+| `op` | işlem | `out_o` (hex) | ondalık karşılığı |
 |------|-------|------------------------|-------------------|
 | 0 | 7,875 + 0,1875 | `41010000` | 8,0625 |
 | 1 | 7,875 − 0,1875 | `40f60000` | 7,6875 |
 
-Toplama sonucu, 56.3'teki çözümlü örnekle birebir örtüşüyor.
+Toplama sonucu, 56.3'teki çözümlü örnekle birebir örtüşüyor. Aynı iki
+değer, `lecture06.pdf`'in 28. sayfasında gerçek Xilinx IP'siyle alınmış
+Vivado dalga formunda da `out_o` üzerinde görülür.
 
 > **Bu doğrulamanın sınırı.** Yerine-koyma modeli gerçek Xilinx IP'si
 > değildir. Boru hattı derinliği, yuvarlama modu ve özel değer

@@ -127,7 +127,10 @@ adımındaki PC değeri ayrı bir yazmaçta (ör. `OldPC <= PC;`) saklanır ve
 `ALUOut <= OldPC + immediate;` hesaplanır. Slayttaki gösterim bu
 ayrıntıyı atlar; bu, 65.1'deki beş ara yazmaca ek bir yazmaç ve
 `ALUSrcA` çoklayıcısına üçüncü bir seçenek (`OldPC`) demektir. 65.2'deki
-iki seçenekli anlatım slayttaki veriyoluna aittir.
+iki seçenekli anlatım slayttaki veriyoluna aittir. Kitap için yazılan
+çok çevrimli işlemcide iki yazım da denendi: slayttaki satırla
+dallanma, hedef buyruğu atlayıp bir sonrakine gitti; `OldPC` ile doğru
+buyruğa gitti.
 
 Üçüncü satır dikkate değer: buyruğun ne olduğu **henüz
 bilinmiyorken** dallanma hedefi peşinen hesaplanıyor. Buyruk dallanma
@@ -336,5 +339,12 @@ fetch durumuna dönülüyor.
 
 Kitabın Bölüm 49–52'de kurduğu iki yapı taşı — yazmaç (Bölüm 50.4) ve FSM
 (Bölüm 51.3) — çok çevrimli işlemcide birlikte kullanılıyor.
+
+> **Çalıştırma sonucu.** 65.2–65.6'da anlatılan tasarım, tek bellek ve
+> tek ALU ile, dokuz durumlu bir FSM olarak kitap için Verilog'a çevrildi
+> (`cok_cevrim`). Bölüm 63.6'daki 300 rastgele programda yazmaçlar ve
+> bellek yorumlayıcıyla aynı çıktı; çevrim sayıları da 65.3'teki 3, 4 ve
+> 5'lik adımların toplamına eşitti. 65.4'teki karışımla yazılan 100
+> buyrukluk program 410 çevrim sürdü: CPI = 4,10.
 
 *Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 21. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture11.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*

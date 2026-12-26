@@ -116,9 +116,10 @@ kombinasyonel bir devredir.
 sentez sırasında sabit olarak belirlenebilmesidir (burada sınır, N
 parametresidir). Kod okurken hangisine bakıldığını bilmek gerekir.
 
-**Koda göre beklenen sonuçlar.** Kaydır-topla gövdesi ile `*`
-operatörü gövdesi aynı işlevi tanımlar; aşağıdaki değerler N = 32 için
-her ikisinde de geçerlidir. `max`, 32 bitlik en büyük işaretsiz
+**Simülasyon sonuçları.** Kaydır-topla gövdesi ile `*` operatörü
+gövdesi 20.000 rastgele girişte aynı sonucu verdi; N = 4 seçildiğinde
+256 giriş çiftinin tamamı da doğru çıktı. Aşağıdaki değerler N = 32 için
+her iki gövdeden alınmıştır. `max`, 32 bitlik en büyük işaretsiz
 sayıdır: 2³² − 1 = 4.294.967.295.
 
 ```
@@ -127,7 +128,7 @@ sayıdır: 2³² − 1 = 4.294.967.295.
   max x max    = 18446744065119617025
 ```
 
-Dört bitlik el örneği için koda göre beklenen sonuç:
+Dört bitlik el örneğinin sonucu:
 
 ```
   14 x 10 = 140   (ikilik: 10001100)
@@ -194,7 +195,11 @@ gövde seçilir.
 > yollarda (Unconstrained Paths) giriş pininden çıkış pinine kadardır;
 > frekanslar yalnızca kaba bir 1/T göstergesidir. DSP sürümünde mantık
 > gecikmesi 8,266 ns'den 11,341 ns'ye çıkar, net gecikmesi 16,895
-> ns'den 9,813 ns'ye iner. Simülasyon yalnızca iki gövdenin *işlevsel*
+> ns'den 9,813 ns'ye iner. `*` operatörlü gövde Yosys 0.33 ile
+> sentezlendiğinde de aynı sayılar çıktı: 4 DSP bloğu ve 47 LUT.
+> Kaydır-topla gövdesinde ise Yosys 2.448 LUT kullandı; bu gövdede
+> sonuç, aracın toplama zincirini ne kadar iyi düzenlediğine çok bağlıdır.
+> Simülasyon yalnızca iki gövdenin *işlevsel*
 > olarak denk olduğunu gösterebilir; kaynak kullanımı ve zamanlama
 > farkı yalnızca hedef FPGA için sentez ve implementation ile ölçülür.
 
@@ -231,8 +236,8 @@ sonucun alt 32 biti aynı kalır, üst 32 biti ise negatif operandlarda
 farklı çıkabilirdi. Bölüm 54.1'de alt yarı için tek bir `mul`, üst
 yarı için ayrı `mulh`/`mulhu`/`mulhsu` bulunmasının nedeni de budur.
 
-Slayttaki `tb_mults` testbench'i sekiz vektör deniyor. Bu vektörler
-için koda göre beklenen sonuçlar:
+Slayttaki `tb_mults` testbench'i sekiz vektör deniyor. Testbench
+çalıştırıldığında çıkan sonuçlar:
 
 ```
      a       b   |  mul_o (onluk) |  mul_o (hex)
@@ -248,7 +253,7 @@ için koda göre beklenen sonuçlar:
 
 Bu değerler derste gösterilen dalga formundakilerle örtüşür.
 
-Beklenen sonuçlarda dört işaret kombinasyonu da kurala uyar:
+Sonuçlarda dört işaret kombinasyonu da kurala uyar:
 `(+)×(+)` ve `(−)×(−)` pozitif, `(−)×(+)` ve `(+)×(−)` negatif.
 
 ## 54.5 Bölme, karekök ve CORDIC — isim düzeyinde
@@ -284,9 +289,8 @@ gerektirir; Bölüm 54.3'teki 1.069 LUT'luk devre ise 32 kısmi çarpımı
 tek bir kombinasyonel devrede toplayan tam bir çarpıcıdır. CORDIC, tek
 adımlık donanımını yineleyerek kullanabilir; bedeli daha çok adımdır.
 
-Hoca aritmetik konusunu "CORDIC, çarpma ve bölme dahil bütün aritmetik
-işlemlerden bahsetmiş olduk, aritmetik kısmını kapattık" sözleriyle
-kapatıyor.
+Hoca aritmetik konusunu, CORDIC, çarpma ve bölme dahil bütün aritmetik
+işlemlerden söz edilmiş olduğunu belirterek kapatıyor.
 
 ## 54.6 Canlı Vivado oturumu
 

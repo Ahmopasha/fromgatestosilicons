@@ -1,0 +1,19 @@
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+--- süre, eniyilemesiz (-O0)
+ijk n=1024: 6.98 s, sonucun özeti d0f778babbe21b1f
+ikj n=1024: 2.86 s, sonucun özeti d0f778babbe21b1f
+ijk n=1500: 14.86 s, sonucun özeti 1eabce1759751f91
+ikj n=1500: 8.41 s, sonucun özeti 1eabce1759751f91
+--- Cachegrind: 16 kB 8-way L1, 256 kB 16-way son seviye, 64 baytlık blok; -O1, n=300
+ijk:
+  D refs:         60,101,092  (58,017,449 rd   + 2,083,643 wr)
+  D1  misses:     30,601,904  (30,488,957 rd   +   112,947 wr)
+  LLd misses:      3,433,122  ( 3,410,222 rd   +    22,900 wr)
+  D1  miss rate:        50.9% (      52.6%     +       5.4%  )
+  LLd miss rate:         5.7% (       5.9%     +       1.1%  )
+ikj:
+  D refs:         87,011,389  (58,017,747 rd   + 28,993,642 wr)
+  D1  misses:      3,434,053  ( 3,411,106 rd   +     22,947 wr)
+  LLd misses:      3,433,557  ( 3,410,657 rd   +     22,900 wr)
+  D1  miss rate:         3.9% (       5.9%     +        0.1%  )
+  LLd miss rate:         3.9% (       5.9%     +        0.1%  )

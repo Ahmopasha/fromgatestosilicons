@@ -188,9 +188,9 @@ loop:
     jr   ra
 ```
 
-Koda göre beklenen sonuç (`_start` 0 adresindeyken ve bütün yazmaçlar
-sıfırdan başlarken, Ek G.2'deki yorumlayıcıyla ve elle izlendiğinde):
-`ecall` dahil 39 buyruk yürütülür ve program `ecall` ile durur. Beklenen yazmaç değerleri:
+Program Ek G.2'deki yorumlayıcıda yürütüldüğünde (`_start` 0 adresindeyken
+ve bütün yazmaçlar sıfırdan başlarken) `ecall` dahil 39 buyruk işlenir ve
+program `ecall` ile durur. Yazmaç değerleri:
 
 ```
 ra(x1)=12   s1(x9)=10   a0(x10)=50   a1(x11)=10   s2(x18)=50
@@ -213,7 +213,8 @@ Sonuç **50**.
 > `a0`'dan başlatılması ve döngü koşulunun üst sınırı da kapsaması
 > (`blt s1, a1, loop` yerine `bge a1, s1, loop`) gerekirdi. Bu üç
 > değişiklikle sonuç `5+6+7+8+9+10 = 45` olur; `blt` kalsaydı 10
-> eklenmez, sonuç 35 çıkardı.
+> eklenmez, sonuç 35 çıkardı. (İki sonuç da programın değiştirilmiş
+> kopyaları yürütülerek denetlendi.)
 
 Dikkat çekici olan, **satır içi yorumların doğru olması**:
 `# girdi sayısını toplama ekle` (özgünü:
@@ -244,7 +245,8 @@ ilklenmelidir (`addi s1, a0, 0`).
 Yazmaçların sıfırdan başladığı bir benzetim ortamında bu eksiklik
 sonucu etkilemez. Gerçek bir sistemde `s0` çağıranın
 bıraktığı herhangi bir değeri taşıyabilir ve sonuç tahmin edilemez
-olurdu. `s0`'ı okumak tek başına sözleşmeyi bozmaz; buradaki sorun
+olurdu: yorumlayıcıda `s0` 1.000 ile başlatıldığında aynı program 50
+yerine 1.005 döndürdü. `s0`'ı okumak tek başına sözleşmeyi bozmaz; buradaki sorun
 yalnızca değerinin belirsiz olmasıdır. Sözleşmeye aykırı olan nokta
 başkadır: prosedür, **korunmalı (saved)** `s1` ve `s2` yazmaçlarını
 yığıta saklamadan değiştiriyor. Bunların ya prolog ve epilogda saklanıp

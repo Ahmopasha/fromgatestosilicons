@@ -127,8 +127,9 @@ or  x5,x19,x3                            IF  DEC  EXE  MEM  WB
 getirilir, bağımlılık Decode aşamasında fark edilir ve buyruk orada
 bekletilir; kayıp yine iki çevrimdir.
 
-Çalışıyor ama bedeli ağır. Hocanın sözlü ifadesiyle bu "kolaycılık",
-boru hattının kazancının önemli bir kısmını geri veriyor.
+Çalışıyor ama bedeli ağır. Hoca sözlü olarak bunun kolaya kaçmak
+olduğunu söylüyor: boru hattının kazancının önemli bir kısmı geri
+veriliyor.
 
 Sayıyla: buyrukların belirli bir oranı, iki bubble gerektiren bir
 bağımlılık taşıyorsa,
@@ -204,8 +205,8 @@ lw  x19,0(x1)   IF(1) DEC(2) EXE(3) MEM(4) ← veri 4. çevrimin sonunda hazır
 sub x2,x19,x3         IF(2) DEC(3) EXE(4)  ← veriyi 4. çevrimin başında istiyor
 ```
 
-Hocanın ifadesiyle: zaman makinesi olmadan mümkün değil. Veriyi
-geçmişe göndermek gerekirdi.
+Hocanın sözlü benzetmesi zaman makinesi üzerine: iletme burada işe
+yaramaz, çünkü veriyi geçmişe göndermek gerekirdi.
 
 Bu duruma **load-use hazard** denir ve buyruk sırası değişmediği
 sürece donanımdaki çözümü **bir çevrim stall**:
@@ -394,7 +395,9 @@ değiştirmesi için **iki ardışık yanılma** gerekiyor; zayıf durumda tek
 yanılma yeter. Tek bitlik bir tahminci, tekrar tekrar çalıştırılan
 bir döngünün son turunda yanılıp yön değiştirir ve aynı döngüye
 yeniden girildiğinde ilk turda tekrar yanılır — iki bit, döngünün her
-çalıştırılışındaki iki hatayı bire indiriyor.
+çalıştırılışındaki iki hatayı bire indiriyor. Koşulu döngü sonunda
+sınanan, 10 turluk bir döngü 20 kez çalıştırılarak yapılan hesapta bir
+bitlik tahminci 39, iki bitlik tahminci 20 kez yanıldı.
 
 Bu, Bölüm 51.3'te kurulan Moore makinesinin işlemci tasarımındaki bir
 uygulamasıdır.
@@ -430,6 +433,27 @@ kontrol sinyalleri için de geçerli — ana kontrol biriminin buyruktan
 çözdüğü sinyaller Decode'da üretiliyor ve kullanılacakları aşamaya
 kadar taşınıyor; örneğin `MemWrite` MEM aşamasına, `RegWrite` ve
 `MemtoReg` ise WB aşamasına kadar gidiyor.
+
+### Kuralların çalıştırılarak sınanması
+
+67.2–67.5'teki kurallar kitap için Verilog'a çevrilen beş aşamalı
+işlemcide (`boru_hatti`) sınandı. İletme (forwarding) ve dallanma tahmini
+açılıp kapatılabiliyor. Bölüm 63.6'daki 300 rastgele program üç ayarda da
+yorumlayıcıyla aynı sonucu verdi. Her programın çevrim sayısı ayrıca bu
+bölümdeki kurallarla elle hesaplandı; hesap ile simülasyon hiçbir
+programda ayrışmadı. Bölümdeki örneklerin çevrim sayıları:
+
+| Örnek | İletme yok | İletme var |
+|-------|-----------|-----------|
+| `add`/`sub`/`and`/`or` (4 buyruk) | 10 | **8** (bekleme yok) |
+| `lw` ve onu izleyen `sub` (2 buyruk) | 8 | 7 (bir bekleme) |
+| Derleyici örneği, özgün sıra (7 buyruk) | 19 | 13 (iki bekleme) |
+| Derleyici örneği, yeniden sıralanmış (7 buyruk) | 16 | **11** (bekleme yok) |
+
+Beklemesiz bir akışta çevrim sayısı buyruk sayısı + 4'tür. Alınan her
+dallanma iki çevrim ekledi. %34'ü alınan dallanma olan 100 buyrukluk
+programda CPI, boru hattının dolduğu ilk 4 çevrim çıkarıldığında
+67.4'teki gibi 1,68 oldu.
 
 ## 67.6 Toplam tablo: boru hattı gerçekte ne kazandırıyor?
 

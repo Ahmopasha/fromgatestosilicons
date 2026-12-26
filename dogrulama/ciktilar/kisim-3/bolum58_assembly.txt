@@ -1,0 +1,14 @@
+Bölüm 58 kodlamaları: kitaptaki kod = assembler'ın ürettiği
+  ok add x9, x20, x21     015A04B3 015A04B3
+  ok sub x9, x20, x21     415A04B3 415A04B3
+  ok sll x9, x20, x21     015A14B3 015A14B3
+  ok slt x9, x20, x21     015A24B3 015A24B3
+  ok sltu x9, x20, x21    015A34B3 015A34B3
+  ok xor x9, x20, x21     015A44B3 015A44B3
+  ok srl x9, x20, x21     015A54B3 015A54B3
+  ok sra x9, x20, x21     415A54B3 415A54B3
+  ok or x9, x20, x21      015A64B3 015A64B3
+  ok and x9, x20, x21     015A74B3 015A74B3
+  ok addi x9, x20, 100    064A0493 064A0493
+  ok lw x9, 4(x20)        004A2483 004A2483
+  ok sw x9, 40(x20)       029A2423 029A2423

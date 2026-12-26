@@ -1,0 +1,4 @@
+--- cla32 = '+' (bütün girişler)
+SAT proof finished - no model found: SUCCESS!
+--- ripple_carry_adder = '+' (bütün girişler)
+SAT proof finished - no model found: SUCCESS!

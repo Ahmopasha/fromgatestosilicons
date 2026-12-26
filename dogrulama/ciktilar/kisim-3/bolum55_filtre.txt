@@ -1,0 +1,16 @@
+--- MATLAB'ın testbench'i
+**************TEST COMPLETED (PASSED)**************
+verilog/week6/filter_tb.v:6605: $stop called at 31980 (1ns)
+--- filter_da ile filter_fixed
+gecikme 0 ornek: 1444 / 4979 esit
+gecikme 1 ornek: 4979 / 4979 esit
+gecikme 2 ornek: 1444 / 4979 esit
+gecikme 3 ornek: 1923 / 4979 esit
+gecikme 4 ornek: 1438 / 4979 esit
+gecikme 5 ornek: 1915 / 4979 esit
+gecikme 6 ornek: 1432 / 4979 esit
+gecikme 7 ornek: 1907 / 4979 esit
+tb_bolum55.v:22: $finish called at 800036000 (1ps)
+--- 7 serisi hücreleri (Yosys; Vivado değildir)
+filter_fixed: CARRY4=55 DSP48E1=17 FDCE=304 LUT2=144 LUT3=56 LUT4=5 LUT5=6 LUT6=44
+filter_da: CARRY4=16 FDCE=369 FDPE=4 LUT2=23 LUT3=38 LUT4=25 LUT5=32 LUT6=28

@@ -1,0 +1,9 @@
+Bölüm 62: vize
+  1: 50725361 A3AAF1 59.25 -213
+  2: t0(x5)=3  t1(x6)=3  a0(x10)=7  a1(x11)=4  a2(x12)=6  a3(x13)=3  a4(x14)=6  t4(x29)=6
+     başka girişlerle hata: 0
+  4: CPI 2.60 2.00; süre 1.040 ms 0.667 ms; oran 1.560; 1.04/0.66 = 1.5758
+  3c: d = 11 ns, c-XOR-d = 6 ns, e = 8 ns
+  5: t0(x5)=10  t1(x6)=4  t2(x7)=7  a0(x10)=256  a1(x11)=272  t3(x28)=10 mem[0x110]=10
+     {-1,-5,-9} için anahtar -9 , önerilen düzeltme -1
+     512 üçlü: anahtar, en az biri pozitifken ya da t3 en büyükken hata 0, öteki hatalar 34; önerilen düzeltme hata 0

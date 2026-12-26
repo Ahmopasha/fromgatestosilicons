@@ -42,7 +42,7 @@ korur.
 Buradaki ince nokta, `if (en_i)` koşulunun bir `else` dalının olmamasıdır — `en_i` sıfırken `count_o`'ya hiçbir atama yapılmaz, ki ardışıl bir blokta bunun anlamı "değeri koru"dur.
 Aynı eksik atama kombinasyonel bir blokta olsaydı, Bölüm 49'da anlatıldığı gibi istenmeyen bir latch üretirdi; burada zaten flip-flop amaçlandığı için sorun yok.
 
-**Beklenen davranış.** N=4 için koda göre beklenen değerler:
+**Simülasyon sonucu.** N=4 için:
 
 ```
   çevrim | count_o
@@ -112,8 +112,7 @@ ve aynı saat kenarında çalışan bloklar arasındaki yarış durumunu
 ortadan kaldırır. Hocanın "saate bağlı her değişkende mutlaka `<=` kullanın" vurgusunun
 sebebi budur.
 
-**Beklenen davranış.** `8'b0000_0001` yüklenip kaydırıldığında koda
-göre beklenen değerler (N=8; yüklemeden sonra `load_i=0`, `en_i=1`,
+**Simülasyon sonucu.** `8'b0000_0001` yüklenip kaydırıldığında (N=8; yüklemeden sonra `load_i=0`, `en_i=1`,
 `datain_i=0`):
 
 ```
@@ -244,7 +243,7 @@ girişe bağlı olur.
 
 Tablo, reset sonrası S0'dan X=0 ile S2'ye geçildikten sonraki andan
 başlar; `y` sütunları saat kenarından sonraki değeri gösterir. Aynı X
-dizisi iki makineye birden verildiğinde koda göre beklenen davranış:
+dizisi iki makineye birden verildiğinde simülasyonun çıktısı:
 
 ```
   #  | x | Moore durum -> sonraki | y_moore || Mealy durum -> sonraki | y_mealy

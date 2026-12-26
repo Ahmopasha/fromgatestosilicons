@@ -1,0 +1,19 @@
+--- slayttaki
+$ iverilog -g2005 -o y slayt.v
+slayt.v:12: error: q_o is not a valid l-value in register.
+slayt.v:7:      : q_o is declared here as wire.
+slayt.v:14: error: q_o is not a valid l-value in register.
+slayt.v:7:      : q_o is declared here as wire.
+2 error(s) during elaboration.
+(çıkış kodu 2)
+--- depodaki
+$ iverilog -g2005 -o y register.v
+register.v:11: error: Unable to bind wire/reg/memory `rst' in `register'
+register.v:11: error: Unable to elaborate condition expression.
+Elaboration failed
+(çıkış kodu 1)
+--- düzeltilmiş
+$ iverilog -g2005 -o y duzeltilmis.v
+--- depo geçmişi
+1dbfc32 Update register.v
+cc4d5d4 Add week4 Verilog codes

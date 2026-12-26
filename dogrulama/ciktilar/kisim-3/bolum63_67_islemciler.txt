@@ -1,0 +1,32 @@
+300 rastgele program, 15880 yürütülen buyruk, 5 işlemci düzeni; yazmaç, bellek ve çevrim sayısı uyuşmazlığı: 0
+  tek çevrimli                               CPI = 1.000
+  çok çevrimli                               CPI = 4.122
+  boru hattı, iletim ve not-taken tahmini    CPI = 1.261
+  boru hattı, iletim var, tahmin yok         CPI = 1.391
+  boru hattı, iletim yok, tahmin yok         CPI = 1.596
+
+Kitaptaki örnekler (uyuşmazlık: 0); çevrim sayıları sondaki durma buyruğu çıkarılarak verilmiştir
+  67.3 veri tehlikesi: 4 buyruk
+    tek çevrimli: 4, çok çevrimli: 16, boru hattı, iletim ve not-taken tahmini: 8, boru hattı, iletim var, tahmin yok: 8, boru hattı, iletim yok, tahmin yok: 10
+  67.3 load-use: 2 buyruk
+    tek çevrimli: 2, çok çevrimli: 9, boru hattı, iletim ve not-taken tahmini: 7, boru hattı, iletim var, tahmin yok: 7, boru hattı, iletim yok, tahmin yok: 8
+  67.3 derleyici, özgün sıra: 7 buyruk
+    tek çevrimli: 7, çok çevrimli: 31, boru hattı, iletim ve not-taken tahmini: 13, boru hattı, iletim var, tahmin yok: 13, boru hattı, iletim yok, tahmin yok: 19
+  67.3 derleyici, yeniden sıralı: 7 buyruk
+    tek çevrimli: 7, çok çevrimli: 31, boru hattı, iletim ve not-taken tahmini: 11, boru hattı, iletim var, tahmin yok: 11, boru hattı, iletim yok, tahmin yok: 16
+  67.4 alınmayan beq: 7 buyruk
+    tek çevrimli: 7, çok çevrimli: 28, boru hattı, iletim ve not-taken tahmini: 11, boru hattı, iletim var, tahmin yok: 13, boru hattı, iletim yok, tahmin yok: 13
+  67.4 alınan beq: 6 buyruk
+    tek çevrimli: 6, çok çevrimli: 23, boru hattı, iletim ve not-taken tahmini: 12, boru hattı, iletim var, tahmin yok: 12, boru hattı, iletim yok, tahmin yok: 12
+  66.1 bağımsız 5 buyruk: 5 buyruk
+    tek çevrimli: 5, çok çevrimli: 20, boru hattı, iletim ve not-taken tahmini: 9, boru hattı, iletim var, tahmin yok: 9, boru hattı, iletim yok, tahmin yok: 9
+  67.4 100 buyrukta 34 alınan beq: 100 buyruk
+    tek çevrimli: 100, çok çevrimli: 366, boru hattı, iletim ve not-taken tahmini: 172, boru hattı, iletim var, tahmin yok: 172, boru hattı, iletim yok, tahmin yok: 172
+    çok çevrimli CPI = 3.66; boru hattı (tahmin yok) CPI, dolma süresi hariç = 1.68
+  65.4 karışımı (20 lw, 8 sw, 10 beq, 62 R): 100 buyruk
+    tek çevrimli: 100, çok çevrimli: 410, boru hattı, iletim ve not-taken tahmini: 124, boru hattı, iletim var, tahmin yok: 124, boru hattı, iletim yok, tahmin yok: 124
+    çok çevrimli CPI = 4.10; boru hattı (tahmin yok) CPI, dolma süresi hariç = 1.20
+
+65.3 notu: slayttaki 'ALUOut <= PC + immediate' yazıldığı gibi uygulanırsa
+  OldPC ile: x1=0 x2=2048 x3=2048 (doğrusu x1=0, x2=x3=2048), 16 çevrim
+  slayttaki gibi: x1=0 x2=0 x3=2048 (doğrusu x1=0, x2=x3=2048), 11 çevrim

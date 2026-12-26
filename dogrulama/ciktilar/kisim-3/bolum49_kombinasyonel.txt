@@ -1,0 +1,62 @@
+x y z | F1 F2 (bool_func) | F1 F2 (bool_func_wire)
+0 0 0 |  0  0 | 0 0
+0 0 1 |  1  1 | 1 1
+0 1 0 |  0  0 | 0 0
+0 1 1 |  0  1 | 0 1
+1 0 0 |  1  1 | 1 1
+1 0 1 |  1  1 | 1 1
+1 1 0 |  1  0 | 1 0
+1 1 1 |  1  0 | 1 0
+sel i1 i0 | dataflow behav behav_reg
+0 0 0 | 0 0 0
+0 0 1 | 1 1 1
+0 1 0 | 0 0 0
+0 1 1 | 1 1 1
+1 0 0 | 0 0 0
+1 0 1 | 0 0 0
+1 1 0 | 1 1 1
+1 1 1 | 1 1 1
+mux_4_1: secilen = i{sel1,sel0}, 64 giris, hata=0
+A B Cin | HA(s,c) | FA(s,c) | FA_hier(s,c)
+0 0 0 | 0,0 | 0,0 | 0,0
+0 0 1 | 0,0 | 1,0 | 1,0
+0 1 0 | 1,0 | 1,0 | 1,0
+0 1 1 | 1,0 | 0,1 | 0,1
+1 0 0 | 1,0 | 1,0 | 1,0
+1 0 1 | 1,0 | 0,1 | 0,1
+1 1 0 | 0,1 | 0,1 | 0,1
+1 1 1 | 0,1 | 1,1 | 1,1
+4'b1001 + 4'b0111 = {cout=1, s=0000}; RCA 512 giris
+ornek adi: tb_bolum49, TOPLAM HATA = 0
+--- alt modül verilmeden
+$ iverilog -g2005 -o y verilog/week3/full_adder_hier.v
+verilog/week3/full_adder_hier.v:12: error: Unknown module type: half_adder
+verilog/week3/full_adder_hier.v:20: error: Unknown module type: half_adder
+3 error(s) during elaboration.
+*** These modules were missing:
+        half_adder referenced 2 times.
+***
+(çıkış kodu 3)
+$ iverilog -g2005 -o y verilog/week3/full_adder_hier.v verilog/week3/half_adder.v
+--- örnek adları
+VCD info: dumpfile dump.vcd opened for output.
+$scope module ad $end
+$scope module R $end
+$scope begin genblk1[0] $end
+$scope module full_adder_inst $end
+$upscope $end
+$upscope $end
+$scope begin genblk1[1] $end
+$scope module full_adder_inst $end
+$upscope $end
+$upscope $end
+$scope begin genblk1[2] $end
+$scope module full_adder_inst $end
+$upscope $end
+$upscope $end
+$scope begin genblk1[3] $end
+$scope module full_adder_inst $end
+$upscope $end
+$upscope $end
+$upscope $end
+$upscope $end

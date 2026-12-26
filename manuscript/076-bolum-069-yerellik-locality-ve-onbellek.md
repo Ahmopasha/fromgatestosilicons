@@ -120,6 +120,19 @@ oranı %7,7'den %1,0'a iniyor. Bu oran yalnızca `B` erişimlerine değil,
 programın bellek erişimlerinin geneline aittir. Farkın büyüklüğü matris
 boyutuna, önbellek yapısına ve derleyiciye bağlıdır.
 
+Aynı iki döngü kitap için de çalıştırıldı (gcc 13.3, eniyileme kapalı,
+bulutta bir Intel Xeon sunucu). 1.024×1.024'lük matrislerde i-j-k sırası
+yaklaşık 7,0 saniye, i-k-j sırası 2,9 saniye sürdü: 2,4 kat fark. Sonuç
+matrisleri bit düzeyinde aynıydı. Farkın MIT ölçümünden küçük olması,
+matrislerin 16 kat daha küçük, sunucunun önbelleğinin ise çok büyük
+olmasıyla uyumludur. Önbelleğin payını yalıtmak için iki sürüm
+Cachegrind'de de yürütüldü (300×300 matris, 16 kB'lık 8-way L1, 64
+baytlık blok): i-j-k sırasında L1 veri önbelleğinde 30,6 milyon, i-k-j
+sırasında 3,4 milyon cache miss sayıldı. Bu, yukarıdaki açıklamanın
+öngördüğü sonuçtur: yavaş sürümde 27 milyon `B` erişiminin her biri
+ıskalar, hızlı sürümde ise 64 baytlık blokta sekiz sayı bulunduğu için
+sekiz erişimde bir.
+
 Bu, Bölüm 47.7'deki CPU zamanı denkleminin (buyruk sayısı × CPI × saat
 periyodu) ilginç bir köşesi: cache miss'lerde belleği beklerken geçen
 çevrimler CPI terimini büyütüyor. Yapılan çarpma ve toplama sayısı aynı.

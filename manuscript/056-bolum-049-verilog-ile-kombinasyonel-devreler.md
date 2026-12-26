@@ -80,7 +80,7 @@ assign f2_o = w4 | w5 | w6;
 şemadaki bir düğüme, her `assign` bir kapıya denk geliyor. Birincisi
 aynı devreyi her çıkış için tek bir ifadeyle tarif ediyor.
 
-**Koda göre beklenen çıkışlar.** Sekiz giriş bileşiminin tamamı için:
+**Simülasyon çıktısı.** Sekiz giriş bileşiminin tamamı için:
 
 ```
   x y z |  F1 F2   (her iki modül de aynı)
@@ -173,7 +173,7 @@ bağlıyor, üçüncü sürüm ise doğrudan çıkışı `output reg` ilan ediyo
 > Yukarıdaki üç modülün üçü de tamamen kombinasyonel devredir; hiçbirinde
 > saat yok. Gerçek yazmaç Bölüm 50'nin konusu.
 
-**Koda göre beklenen çıkışlar.** Sekiz giriş bileşiminin tamamında üç
+**Simülasyon çıktısı.** Sekiz giriş bileşiminin tamamında üç
 gerçeklenme:
 
 ```
@@ -281,7 +281,7 @@ ikincisinde `(A⊕B)=0` ama `A·B=1`, yine 1. `A≠B` olduğunda ilk ifade
 olduğunda iki ifade de 0 verir. Bu üç durum bütün giriş bileşimlerini
 kapsar.
 
-**Koda göre beklenen çıkışlar.** Sekiz giriş bileşiminin tamamı için:
+**Simülasyon çıktısı.** Sekiz giriş bileşiminin tamamı için:
 
 ```
   A B Cin | HA(s,c) | FA(s,c) | FA_hier(s,c)
@@ -300,10 +300,10 @@ toplayıcıdan kurulan `full_adder_hier` — sekiz giriş bileşiminin
 tamamında aynı sonucu verir; bu sonuç slayttaki denklemlerle de uyuşur.
 
 > **Derleme notu.** `week3/full_adder_hier.v` tek başına derlenmez; bu
-> durumda beklenen hata:
+> durumda Icarus Verilog 12.0'ın verdiği hata:
 >
 > ```
-> error: Unknown module type: half_adder
+> full_adder_hier.v:12: error: Unknown module type: half_adder
 > ```
 >
 > Icarus varsayılan olarak alt modül dosyalarını aramaz; dosya komut
@@ -391,6 +391,15 @@ Kaba üst sınır:  32 × 1,5 ns = 48 ns
 48 ns, her basamağa en kötü yol olan 1,5 ns'nin yazılmasıyla elde edilen
 kaba bir üst sınırdır; gerçek kritik yol daha kısadır, çünkü ilk
 basamaktan sonra taşıma yalnızca 0,8 ns'lik Cin → Cout yolundan geçer.
+
+> **Simülasyonla denetim.** Kitap için, her kapısı ve bağlantısı
+> yukarıdaki gecikmeleri taşıyan bir model kuruldu. Tek tam toplayıcıda
+> S en geç 1,3 ns'de, Cout en geç 1,5 ns'de değişti; 32 bitlik zincirde
+> taşımayı baştan sona taşıyan geçişte son çıkış 26,3 ns'de oturdu.
+> Buna karşılık rastgele seçilen 20.000 geçişte görülen en geç değişim
+> 13,5 ns'de kaldı: rastgele girişler en kötü yolu denemedi. Kritik yolun
+> simülasyonla değil, bütün yolları tek tek sayan statik zamanlama
+> analiziyle aranmasının nedeni budur (Bölüm 52).
 
 Yaklaşık otuz sekiz megahertz. Bir işlemcinin ALU'su böyle kurulursa bu
 varsayımlarla saat hızı bu düzeyde sınırlanır. Carry-lookahead
@@ -502,7 +511,7 @@ week5/ripple_carry_adder.v :  #(parameter N = 32)
 ripple-carry toplayıcıyı CLA toplayıcıyla karşılaştırmak için
 kullanılıyor (Bölüm 53).
 
-**Koda göre beklenen sonuç.** 4 bitlik bir örnek:
+**Simülasyon sonucu.** Modül 512 giriş bileşiminin tamamında (iki 4 bitlik sayı ve `cin_i`) doğru toplamı verdi. Bir örnek:
 
 ```
   4'b1001 + 4'b0111 = {cout=1, s=0000} = 16

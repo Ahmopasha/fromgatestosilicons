@@ -193,9 +193,12 @@ ele alınıyor. Altı örneğin hepsinin deponun `assembly/week8` klasöründe
 karşılığı var; dosyalarda aynı örnekler başlangıç değerleriyle birlikte
 yer alıyor.
 
-Aşağıdaki yazmaç ve bellek değerleri koda göre beklenen sonuçlardır.
-Sonuçlar Ek G.2'deki yorumlayıcıyla ve elle doğrulanmıştır; slayttaki
-ekran görüntüleri de aynı değerleri gösterir.
+Aşağıdaki yazmaç ve bellek değerleri, programlar GNU assembler ile
+çevrilip Ek G.2'deki yorumlayıcıda yürütülerek alınmıştır; slayttaki
+ekran görüntüleri de aynı değerleri gösterir. Yorumlayıcının kendisi de
+sınandı: yaklaşık 4.700 rastgele RV32I buyruğu hem onda hem de QEMU
+benzeticisinde (`qemu-riscv32`) yürütüldü ve 32 yazmacın hepsi aynı
+çıktı.
 
 ### Aritmetik — `add.asm`
 
@@ -248,7 +251,7 @@ olduğuna göre `my_array[8]` taban adresten `8 × 4 = 32` bayt,
 Depodaki `lw_sw.asm` bir yazım hatası içerir (düzeltmesi 59.5'te);
 aşağıdaki değerler düzeltilmiş hâle göredir.
 
-Koda göre beklenen sonuç (taban adres `0x100`, `h = 50`, `my_array[8] = 40`):
+Sonuç (taban adres `0x100`, `h = 50`, `my_array[8] = 40`):
 
 ```
   s1(x9)=90   s5(x21)=50   s6(x22)=256
@@ -349,7 +352,7 @@ edilirdi (ör. `beq x5,x5,Exit`).
 Koşulsuz atlama için standart yazım ise `j Exit`'tir; Bölüm 60'ta
 görüleceği gibi bu, `beq`'e değil `jal x0, Exit`'e açılır.
 
-`a=2, b=2, d=40, e=30` için koda göre beklenen sonuç:
+`a=2, b=2, d=40, e=30` için sonuç:
 
 ```
   s5(x21)=70     c = 40 + 30
@@ -469,8 +472,7 @@ Slayt örneklerini depodaki dosyalarla karakter karakter
 karşılaştırınca iki hata çıktı: **biri depoda da var, öbürü depoda yok.**
 
 **Birincisi: `sw x9,48,(x22)`.** Bellek erişimi slaydında fazladan bir
-virgül var. GNU assembler'ın bu satırı reddetmesi beklenir; beklenen
-hata iletisi:
+virgül var. GNU assembler (binutils 2.42) bu satırı reddeder:
 
 ```
 Error: illegal operands `sw x9,48,(x22)'
@@ -480,7 +482,7 @@ Bu hata **depoda da var**: `week8/lw_sw.asm` satır 12'de aynı
 fazladan virgül duruyor. Slayttaki ekran görüntüsünde hocanın VS Code
 içindeki simülatörü bu satırı kabul ediyor ve `0x130` adresine 90
 yazıyor. Doğrusu `sw x9,48(x22)`; düzeltilince program
-`my_array[12] = h + my_array[8]` işlemini yapar (yukarıdaki beklenen değerler düzeltilmiş hâle göredir).
+`my_array[12] = h + my_array[8]` işlemini yapar (yukarıdaki değerler düzeltilmiş hâle göredir).
 
 **İkincisi: `slri x20,x20,3`.** Kaydırma slaydında böyle bir buyruk
 yazıyor. RV32I'da `slri` diye bir buyruk **yok**; doğrusu `srli`

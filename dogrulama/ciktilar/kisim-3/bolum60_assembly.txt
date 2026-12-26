@@ -1,0 +1,50 @@
+Bölüm 60: sözde-buyruk ile kitaptaki karşılığı aynı makine kodunu veriyor mu?
+  25 satır karşılaştırıldı, farklı: 0
+$ objdump -d
+
+p.o:     file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <L-0x28>:
+   0:	02a00293          	li	t0,42
+   4:	00018337          	lui	t1,0x18
+   8:	6a030313          	addi	t1,t1,1696 # 186a0 <L+0x18678>
+   c:	000013b7          	lui	t2,0x1
+  10:	00001e37          	lui	t3,0x1
+  14:	fffe0e13          	addi	t3,t3,-1 # fff <L+0xfd7>
+  18:	fff2c413          	not	s0,t0
+  1c:	00c0006f          	j	28 <L>
+  20:	00534463          	blt	t1,t0,28 <L>
+  24:	00000013          	nop
+
+00000028 <L>:
+  28:	00008067          	ret
+  2c:	00000097          	auipc	ra,0x0
+  30:	000080e7          	jalr	ra # 2c <L+0x4>
+  34:	00000317          	auipc	t1,0x0
+  38:	00030067          	jr	t1 # 34 <L+0xc>
+$ objdump -d -M no-aliases
+
+p.o:     file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <L-0x28>:
+   0:	02a00293          	addi	t0,zero,42
+   4:	00018337          	lui	t1,0x18
+   8:	6a030313          	addi	t1,t1,1696 # 186a0 <L+0x18678>
+   c:	000013b7          	lui	t2,0x1
+  10:	00001e37          	lui	t3,0x1
+  14:	fffe0e13          	addi	t3,t3,-1 # fff <L+0xfd7>
+  18:	fff2c413          	xori	s0,t0,-1
+  1c:	00c0006f          	jal	zero,28 <L>
+  20:	00534463          	blt	t1,t0,28 <L>
+  24:	00000013          	addi	zero,zero,0
+
+00000028 <L>:
+  28:	00008067          	jalr	zero,0(ra)
+  2c:	00000097          	auipc	ra,0x0
+  30:	000080e7          	jalr	ra,0(ra) # 2c <L+0x4>
+  34:	00000317          	auipc	t1,0x0
+  38:	00030067          	jalr	zero,0(t1) # 34 <L+0xc>

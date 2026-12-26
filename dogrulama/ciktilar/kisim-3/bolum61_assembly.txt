@@ -1,0 +1,6 @@
+Bölüm 61: procedure.asm ve leaf_example
+  olduğu gibi: 39 buyruk, ra(x1)=12  s1(x9)=10  a0(x10)=50  a1(x11)=10  a7(x17)=10  s2(x18)=50
+  s0 = 1000 ile başlarsa: a0=1005
+  s0 yerine x0: a0=50
+  üç değişiklikle: a0=45; blt kalırsa: 35
+  leaf_example(36, 64, -23, 24): a0=99 sp=0x10000 x5=111 x6=222 x20=333

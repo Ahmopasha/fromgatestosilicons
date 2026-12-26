@@ -261,6 +261,11 @@ Modern işlemcilerin boru hattı kullanmasının sebebi bu. Bölüm 65.5'te
 çok çevrimli tasarımın boru hattına öğretici bir geçiş sağladığı
 söylenmişti; geçişin öbür ucu burası.
 
+> **Çalıştırma sonucu.** Beş aşamalı boru hattı da kitap için Verilog'a
+> çevrildi (`boru_hatti`). Birbirine bağımlı olmayan beş buyruk, 66.1'deki
+> çizimde olduğu gibi 9 çevrimde (5 + 5 − 1) tamamlandı; aynı program tek
+> çevrimli işlemcide 5, çok çevrimlide 20 çevrim sürdü.
+
 Bir uyarıyla: tablodaki CPI ≈ 1 değeri **tehlikeler hesaba
 katılmadan** geçerli. Gerçek değer daha yüksek olacak ve ne kadar
 yüksek olacağı Bölüm 67'nin konusu.

@@ -145,17 +145,21 @@ ikinci `cla1`'in `cin_i`'sine bağlanıyor.
 Toplamda 32 bitlik toplayıcı için **31 adet `prop_gen` ve 32 adet
 `cla1`** örnekleniyor. Ağaç beş katman derinliğindedir. En kötü yolda grup sinyalleri ağaçta yukarı çıkar, taşıma sonra aşağı iner; yol yaklaşık dokuz `prop_gen` kademesinden (2·log₂N − 1) geçer. Gecikme artık N ile değil log₂N ile büyür.
 
-**Doğrulama.** CLA32, ripple-carry ve Verilog'un kendi `+` işleminin
-rastgele vektörlerle karşılaştırılmasında koda göre beklenen sonuç:
+Kitap için iki toplayıcı Yosys 0.33 ile iki girişli kapılara
+indirgendiğinde en uzun yol RCA'da 65, CLA32'de 19 kapı çıktı.
 
-```
-  adder equivalence: 0 errors over 20000 random vectors
-```
-
-Rastgele tarama denkliği kanıtlamaz, yalnızca karşı örnek arar.
+**Doğrulama.** CLA32, ripple-carry ve Verilog'un kendi `+` işlemi
+200.000 rastgele girişte karşılaştırıldı; fark çıkmadı. Rastgele tarama
+denkliği kanıtlamaz, yalnızca karşı örnek arar. Bu yüzden ikinci bir yol
+izlendi: Yosys'in SAT çözücüsüne "iki devrenin çıkışının farklı olduğu
+bir giriş var mı?" sorusu soruldu. Yanıt iki toplayıcı için de "yok"
+oldu; yani ikisi de 2⁶⁵ girişin hepsinde `+` ile aynı sonucu verir.
+Bu yöntemin adı **biçimsel denklik denetimidir** (formal equivalence
+checking).
 
 Ders notundaki benzetim dalga formunda üç test vektörü yer alır
-(sonuçlar 389, 200 ve 201). Bu vektörler için koda göre beklenen çıktı:
+(sonuçlar 389, 200 ve 201). Deponun testbench'leri çalıştırıldığında bu
+vektörlerin çıktısı:
 
 ```
   CLA  156 + 233 + 0 = {cout=0, s=389}    RCA = {0, 389}
@@ -248,6 +252,11 @@ kullanır; elle yazılmış CLA hiyerarşisinde ise aracın niyeti anlaması
 ve aynı bloklara eşlemesi her zaman garanti değildir. 7 serisinde yalın
 bir `+` işlemi tipik olarak bit başına yaklaşık bir LUT ve CARRY4
 zinciriyle gerçeklenir; 81 LUT'un bunu neden aştığı bilinmiyor.
+Kitap için yapılan denemede Yosys 0.33, 7 serisi hedefiyle yalın 32 bitlik
+`+` için 32 LUT ve 9 CARRY4, `add_sub`'ın `ADD_SUB_OPERATOR` gövdesi için
+33 LUT ve 18 CARRY4 kullandı. Farklı bir araç olduğundan sayılar Vivado
+raporuyla doğrudan karşılaştırılamaz; yine de 81 LUT'u açıklayan bir
+sonuç çıkmadı.
 
 Bu, hedef teknolojiyi bilmenin neden gerektiğine bir örnektir. Aynı
 üç kod bir ASIC akışında sentezlenseydi sıralama farklı çıkabilirdi.
@@ -312,7 +321,9 @@ Dolayısıyla `cout = 1` demek **"ödünç yok"** demektir.
 Sol taraf 33 bit olduğu için Verilog işlenenleri 33 bite genişletir (işaretsiz işlenenlerde sıfırla) ve çıkarmayı bu genişlikte yapar; `A < B` ise en üst bit 1 çıkar.
 Dolayısıyla `cout = 1` demek **"ödünç var"** demektir.
 
-Tam ters.
+Tam ters. Simülasyonda 5 − 3 için `cout`, elle kurulan iki gövdede 1,
+davranışsal gövdede 0 çıktı; 3 − 5 için tersi görüldü. 50.000 rastgele
+girişte toplam ve fark bitleri üç gövdede de doğruydu.
 
 > **Bu neden önemli.** Üç konfigürasyon "aynı modülün üç
 > gerçeklenmesi" diye sunuluyor ve toplam ve fark bitleri gerçekten aynı. Ama

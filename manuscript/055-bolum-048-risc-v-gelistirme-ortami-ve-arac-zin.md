@@ -191,15 +191,15 @@ Slaydın verdiği ödev dört adımlı:
    hocayı collaborator (ortak çalışan; slaytta "contributor") olarak
    ekleyin.
 
-Ödevin C kodu ve çözümü **Yöntem ve Kaynaklar bölümündedir**. Koda göre
-beklenen, `rv32i`'de `c = a * b` satırının `__mulsi3` çağrısına,
-`rv32imc`'de tek bir `mul` buyruğuna dönüşmesi ve `main`'in belirgin
-biçimde kısalmasıdır. `rv32i` temel buyruk kümesinde çarpma buyruğu
+Ödevin C kodu ve çözümü **Yöntem ve Kaynaklar bölümündedir**. Kod
+derlendiğinde `c = a * b` satırı `rv32i`'de `__mulsi3` çağrısına,
+`rv32imc`'de tek bir `mul` buyruğuna dönüşür ve `main` belirgin
+biçimde kısalır. `rv32i` temel buyruk kümesinde çarpma buyruğu
 yoktur; derleyici bu yüzden çarpmayı, kendi destek kitaplığındaki
 (libgcc) `__mulsi3` işlevini çağırarak yapar. gcc 13.2.0, binutils
 2.42 ve picolibc başlıklarıyla, `-O0` düzeyinde derlenen nesne
-dosyasında (`-c`) beklenen `main` boyutu `rv32i` için 80, `rv32imc`
-için 44 bayttır; kesin boyut derleyici sürümüne, optimizasyon düzeyine
+dosyasında (`-c`) `main` boyutu `rv32i` için 80, `rv32imc` için
+44 bayt ölçüldü; kesin boyut derleyici sürümüne, optimizasyon düzeyine
 ve dosyanın bağlanmış olup olmadığına bağlıdır. 48.5'teki komut
 bağlanmış dosya ürettiğinden, bağlayıcının `__mulsi3` çağrısını
 kısaltabilmesi nedeniyle `rv32i` için görülen boyut birkaç bayt farklı
@@ -207,8 +207,8 @@ kısaltabilmesi nedeniyle `rv32i` için görülen boyut birkaç bayt farklı
 
 > **Dikkat.** Ödevdeki seçenek `rv32im` değil `rv32imc`'dir; yani `M`
 > (tamsayı çarpma ve bölme) uzantısının yanında `C` (sıkıştırılmış
-> buyruk) uzantısı da devrededir. Koda göre beklenen boyut kazancı,
-> `M` ve `C` uzantılarının birleşik etkisidir.
+> buyruk) uzantısı da devrededir. Ölçülen boyut kazancı, `M` ve `C`
+> uzantılarının birleşik etkisidir.
 
 Dördüncü madde slaytta yazılı olsa da, hocanın videodaki sözlü
 vurgusu daha sert: bilgisayar mühendisliği dördüncü sınıf öğrencisi

@@ -13,16 +13,16 @@ Kısım III'ün izlediği yol:
 | 48–52 | Geliştirme ortamı, Verilog, zaman analizi | Slayt + video + depodaki kod |
 | 53–56 | Aritmetik devreler ve sayı gösterimleri | Slayt + video + depodaki kod |
 | 57–62 | RISC-V ISA, assembly ve vize soruları | Slayt + video + depodaki kod |
-| 63–67 | İşlemci mikromimarisi | Slayt + video + elle hesap |
-| 68–71 | Bellek hiyerarşisi ve önbellek | Slayt + video + elle hesap |
+| 63–67 | İşlemci mikromimarisi | Slayt + video + kitap için yazılan ve çalıştırılan Verilog + hesap |
+| 68–71 | Bellek hiyerarşisi ve önbellek | Slayt + video + hesap; Bölüm 69.2'nin döngüleri çalıştırıldı |
 | 72–73 | Mikrodenetleyiciler, SoC ve kapanış | Slayt + video (Bölüm 72); Bölüm 73 bu kısmın özetidir |
 
-Bölüm 48–62'de deponun `verilog/` ve `assembly/` (vize çözümleri `assembly/midterm/`) klasörlerindeki kod kullanıldı; Bölüm 63–71'in konuları için depoda kod yoktur.
+Bölüm 48–62'de deponun `verilog/` ve `assembly/` (vize çözümleri `assembly/midterm/`) klasörlerindeki kod kullanıldı; Bölüm 63–71'in konuları için dersin deposunda kod yoktur.
 
 ## 73.2 Doğrulama özeti
 
 Depodaki her Verilog ve assembly dosyasının durumu Yöntem ve Kaynaklar 0.7'deki tablodadır: `register.v` ve `lw_sw.asm` özgün hâlleriyle derlenmez, `fpu.v` depoda bulunmayan bir IP çekirdeğini çağırır; diğerleri derlenir.
-Sınamalar denenen girişlerle sınırlıdır; bölümlerde programlar için verilen değerler, aksi belirtilmedikçe koda göre beklenen değerlerdir.
+Bölümlerde programlar ve modüller için verilen değerler çalıştırılarak alınmıştır: Verilog kodu Icarus Verilog 12.0 ve Yosys 0.33 ile, assembly programları GNU assembler (binutils 2.42) ve Ek G.2'deki yorumlayıcıyla, sayısal hesaplar da bir Python betiğiyle yeniden yapılmıştır. Sınamalar, bütün girişlerin denendiği ya da denkliğin kanıtlandığı belirtilmedikçe, denenen girişlerle sınırlıdır. Betikler ve çıktıları kitabın GitHub deposunda `dogrulama/kisim-3` ve `dogrulama/ciktilar/kisim-3` klasörlerindedir.
 
 ### Bulunan hatalar
 
@@ -38,7 +38,9 @@ Kaynak materyalde saptanan ve bu kısımda düzeltmesi verilen hatalar:
 | `lecture06` s.18 | Quad precision bias 16.363 — 16.383 olmalı | 56.2 |
 | `lecture08` s.12 | `slri` — `srli` olmalı (depoda düzeltilmiş) | 59.5 |
 | `lecture04` s.12 (Mealy) | Durum diyagramı ile kod uyuşmuyor | 51.3 |
+| `lecture11` s.12 | Dallanma hedefi `PC + immediate` diye verilmiş; PC bu sırada 4 artırılmış olduğundan hedef 4 bayt kayar | 65.3 |
 | `lecture13` s.16 | Bellek erişim dizisinin son iki erişiminde hit/miss etiketleri yer değiştirmiş | 70.3 |
+| `lecture06` s.9 ve 11 | Filtre hedefleri 1 dB dalgalanma ve 60 dB bastırma; üretilen filtre 1,73 dB ve 55 dB veriyor | 55.4 |
 | Vize çözüm anahtarı | Bir dizgi hatası ve erken kesilmiş bir ara değer (sonuçlar doğru) | 62.4 |
 
 Bulguların gerekçeleri ilgili bölümlerdedir.
@@ -57,11 +59,13 @@ Ders bunlara girmez; tasarlanan işlemci işletim sistemi olmadan (bare-metal) �
 
 **Depoda karşılığı olmayanlar.** İşlemci tasarımının (Bölüm 63–67) ve
 bellek sisteminin (Bölüm 68–71) Verilog gerçeklenmesi.
-Bu bölümler ders notlarına, videolara ve elle yapılan hesaplara dayanır.
+İşlemciler kitap için yazıldı ve sınandı; ancak yalnızca yedi buyruğu
+destekler ve bir FPGA'da denenmedi. Önbelleğin Verilog gerçeklenmesi
+yazılmadı; bu bölümler ders notlarına, videolara ve hesaplara dayanır.
 
 **Doğrulanamayanlar.** Vivado sentez ve zamanlama raporları
-(Bölüm 53.3, 54.3, 56.4), MATLAB kaynak tahminleri (Bölüm 55.4) ve
-`fp_addsub` IP çekirdeğinin iç davranışı (Bölüm 56.5). Raporlar ve tahminler slayttan alındı ve öyle işaretlendi. `fp_addsub` IP çekirdeği depoda bulunmadığı için iç davranışı sınanamadı; Ek G'deki `fp_addsub_model.v` onun yerine yazılmış bir modeldir, çekirdeğin kendisi değildir.
+(Bölüm 53.3, 54.3, 56.4), filtrelerin kaynak tablosu (Bölüm 55.4) ve
+`fp_addsub` IP çekirdeğinin iç davranışı (Bölüm 56.5). Raporlar ve tahminler slayttan alındı ve öyle işaretlendi; Yosys ile yapılan denemeler farklı bir araca ait olduğundan bu raporların yerini tutmaz. `fp_addsub` IP çekirdeği depoda bulunmadığı için iç davranışı sınanamadı; Ek G'deki `fp_addsub_model.v` onun yerine yazılmış bir modeldir, çekirdeğin kendisi değildir.
 
 **%30 ağırlıklı proje.** Bölüm 42.1'de belirtildiği gibi dersin
 değerlendirmesinin en büyük kalemi proje, ama ne slaytlarda ne
@@ -76,7 +80,10 @@ Slaytlarda ve videolarda bulunmayan, bu kısım için hazırlanan başlıca katk
 - DA filtresinin doğrudan-form filtreyle aynı çıktıyı vermesinin neden beklendiğinin açıklanması ve denenen girişlerle karşılaştırılması (Bölüm 55.4)
 - Dört bitlik taşma için 256 giriş çiftinin tam taranması ve
   elde/taşma çapraz tablosu (Bölüm 44.3)
-- Slayttaki sözde-buyrukların RV32I'daki beklenen açılımlarının tek tek verilmesi (Bölüm 60.3)
+- Slayttaki sözde-buyrukların RV32I'daki açılımlarının tek tek verilmesi ve makine koduyla denetlenmesi (Bölüm 60.3)
+- `cla32` ve `ripple_carry_adder` modüllerinin `+` işlemiyle denkliğinin bütün girişler için kanıtlanması (Bölüm 53.2)
+- DA ve doğrudan-form filtrenin tasarım hedeflerini tutturup tutturmadığının hesaplanması (Bölüm 55.4)
+- Üç işlemcinin (tek çevrimli, çok çevrimli, boru hatlı) Verilog'a çevrilip rastgele programlarla sınanması (Bölüm 63–67)
 - 3. hafta ödevinin çözülmesi ve `rv32i`/`rv32imc` disassembly
   karşılaştırması (Yöntem ve Kaynaklar 0.6)
 - Tek çevrimli, çok çevrimli ve boru hatlı mimarilerin, her birinde kullanılan gecikme değerleri belirtilerek karşılaştırılması (Bölüm 65.5, 66.2, 66.6, 67.6)
@@ -94,7 +101,7 @@ Belleğin kısıtı da mikromimariye yansıdı: bellek yavaş olduğu için önb
 
 Yazılımın düzeni de donanımın davranışını değiştirdi.
 Programlar çoğunlukla yerellik (locality) gösterdiği için önbellek işe yaradı (Bölüm 69.1).
-Programcının döngüleri hangi sırayla yazdığı, aynı hesabın süresini kat kat değiştirebiliyor: Bölüm 69.2'de MIT 6.172 dersinden aktarılan ölçümde fark 6,5 kattır.
+Programcının döngüleri hangi sırayla yazdığı, aynı hesabın süresini kat kat değiştirebiliyor: Bölüm 69.2'de MIT 6.172 dersinden aktarılan ölçümde fark 6,5, kitap için yapılan ölçümde 2,4 kattır.
 Bölüm 67.3'teki örnekte buyruk sırasını değiştirmek boru hattı bekleme sayısını sıfıra indirdi.
 
 Kitabın başlığı da bu kısmın vardığı sonuç da Bölüm 42.2'deki katman yığınına dayanır.

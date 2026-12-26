@@ -1,0 +1,27 @@
+Yosys 0.33 (git sha1 2584903a060)
+--- cla32 içindeki örnekler
+=== design hierarchy ===
+   cla32                             1
+     cla16                           2
+       cla8                          2
+         cla4                        2
+           cla2                      2
+             cla1                    2
+             prop_gen                1
+           prop_gen                  1
+         prop_gen                    1
+       prop_gen                      1
+     prop_gen                        1
+   Number of cells:                285
+     $and                           95
+     $or                            63
+     $reduce_and                    31
+     $xor                           96
+--- mantık derinliği (iki girişli kapılar)
+Longest topological path in cla32 (length=19):
+Longest topological path in ripple_carry_adder (length=65):
+--- 7 serisi hücreleri (Yosys; Vivado değildir)
+ripple_carry_adder: LUT3=26 LUT5=17 LUT6=20 MUXF7=10
+cla32: LUT2=10 LUT3=24 LUT4=4 LUT5=8 LUT6=33 MUXF7=17 MUXF8=8
+arti: CARRY4=9 LUT2=32
+add_sub (ADD_SUB_OPERATOR): CARRY4=18 LUT2=1 LUT4=32

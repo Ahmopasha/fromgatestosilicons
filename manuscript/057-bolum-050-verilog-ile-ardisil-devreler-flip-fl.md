@@ -131,7 +131,7 @@ reset saat kenarları *arasında* verildiğinde açıkça görülür. Örnekte a
 (`rst`) kullanılır ve `d` girişi sürekli 1'dir. `rst` t=25 ns'de
 etkinleştirilir ve t=50 ns'deki yükselen kenardan önce kaldırılır; iki
 flip-flop da 50 ns kenarında yeniden 1 yükler. İki flip-flop aynı
-girişlerle yan yana çalıştırıldığında koda göre beklenen değerler
+girişlerle yan yana çalıştırıldığında simülasyonun verdiği değerler
 şöyledir (50 MHz saat, yükselen kenarlar 10, 30, 50 ns'de):
 
 ```
@@ -194,8 +194,8 @@ end
 endmodule
 ```
 
-Bu kod **derlenmez.** Icarus Verilog'un bu durumda vermesi beklenen
-ileti şu biçimdedir:
+Bu kod **derlenmez.** Icarus Verilog 12.0'ın verdiği ileti (satır
+numaraları çıkarılmıştır):
 
 ```
 error: q_o is not a valid l-value in register.
@@ -229,8 +229,8 @@ input rstn,          // port adı: rstn
     if (!rst) begin  // kullanılan ad: rst
 ```
 
-`rst` diye bir sinyal tanımlı değil. Icarus Verilog'un bu durumda
-vermesi beklenen ileti şu biçimdedir:
+`rst` diye bir sinyal tanımlı değil. Icarus Verilog 12.0'ın verdiği
+ileti:
 
 ```
 register.v:11: error: Unable to bind wire/reg/memory `rst' in `register'
@@ -241,7 +241,7 @@ Elaboration failed
 Bu ikinci hata dosyanın ilk hâlinden beri orada; düzeltme commit'inde
 gözden kaçmış.
 
-**Üç durumun karşılaştırması** (koda göre beklenen derleme sonucu):
+**Üç durumun karşılaştırması** (üçü de derlenerek denendi):
 
 | Sürüm | `q_o` bildirimi | Koşul | Sonuç |
 |-------|-----------|-------|-------|

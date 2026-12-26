@@ -1,0 +1,6 @@
+15 ns clk=1 rst=0 | senkron=1 asenkron=1
+26 ns clk=0 rst=1 | senkron=1 asenkron=0
+29 ns clk=0 rst=1 | senkron=1 asenkron=0
+35 ns clk=1 rst=1 | senkron=0 asenkron=0
+65 ns clk=0 rst=0 | senkron=1 asenkron=1
+tb_bolum50.v:10: $finish called at 65000 (1ps)

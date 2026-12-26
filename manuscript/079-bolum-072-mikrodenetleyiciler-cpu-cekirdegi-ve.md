@@ -198,16 +198,16 @@ Bu argüman, kitabın başından beri süren bir temanın son hâli:
 zorunlu kılıyordu, burada ağ gecikmesi hesaplamanın nerede
 yapılacağını etkiliyor. Ölçek değişiyor, mantık aynı kalıyor.
 
-## 72.5 Derste sözlü olarak eklenenler: "hikmetini sorgulayın"
+## 72.5 Derste sözlü olarak eklenenler: nasıl çalıştığını sormak
 
 Hocanın seriyi kapatırken yaptığı konuşma slaytlarda yok ama dersin
 tonunu özetliyor.
 
-"Bulut denen bir şey var, içine her şeyi atıyorsun, hikmetinden sual
-olunmaz" türünden bir yaklaşımı eleştiriyor ve mühendisin işinin tam
-tersi olduğunu söylüyor: her şeyin nasıl çalıştığını sonuna kadar
-sorgulamak ve o teknolojiyi üretmek. Aksi hâlde ülkenin "ara eleman
-ülkesi" olarak kalmaya mahkûm olacağını belirtiyor.
+Bulut gibi teknolojileri, nasıl çalıştığını sormadan kabul eden
+yaklaşımı eleştiriyor ve mühendisin işinin tam tersi olduğunu söylüyor:
+her şeyin nasıl çalıştığını sonuna kadar sorgulamak ve o teknolojiyi
+üretmek. Aksi hâlde ülkenin teknolojiyi üreten değil, yalnızca ara
+eleman yetiştiren bir ülke olarak kalacağını belirtiyor.
 
 Bu, Bölüm 42.7'deki açılışla simetrik bir kapanış. Hoca, dönemin
 ilk dersinde 6 Şubat 2023 Kahramanmaraş depremlerinden söz ederek

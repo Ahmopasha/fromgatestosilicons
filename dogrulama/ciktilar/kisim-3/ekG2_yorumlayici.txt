@@ -1,0 +1,1 @@
+Ek G.2 yorumlayıcısı ile qemu-riscv32: 4702 buyruk, farklı yazmaç: 0 / 32

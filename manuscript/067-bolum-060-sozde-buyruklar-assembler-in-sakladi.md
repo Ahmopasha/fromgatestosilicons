@@ -51,8 +51,9 @@ dayanır.
 ## 60.3 Slayttaki liste
 
 Slaytlar sözde-buyrukları iki tabloda veriyor. Aşağıdaki tablolarda
-"Gerçek buyruk" sütunu, sözde-buyruğun RISC-V belirtimine göre beklenen
-açılımını gösterir. Liste eksiksiz değildir: `la` (adres yükleme), sembol
+"Gerçek buyruk" sütunu, sözde-buyruğun RISC-V belirtimindeki açılımını
+gösterir. Kitap için her satırın iki sütunu GNU assembler'a ayrı ayrı
+verildi; ikisi de aynı makine kodunu üretti. Liste eksiksiz değildir: `la` (adres yükleme), sembol
 adresli `lw`/`sw` ve CSR sözde-buyrukları slaytta yer almaz. Slaytta
 bulunan `negw` ve `sext.w` ise RV64'e özgü olduğu için buraya
 alınmamıştır.
@@ -76,8 +77,8 @@ kurar, gerekiyorsa `addi` alt kısmı ekler; alt 12 bit sıfırsa `lui` tek
 başına yeter (ör. 4.096 için `lui rd, 1`). `addi` immediate'i işaret
 genişlettiği için alt 12 bitin en üst biti 1 ise `lui` değeri bir
 artırılır ve `addi` negatif bir değer ekler (ör. 4.095 için `lui rd, 1` +
-`addi rd, rd, -1`). Beklenen açılım: `li x5, 42` tek buyruğa,
-`li x6, 100000` iki buyruğa açılır.
+`addi rd, rd, -1`). GNU assembler `li x5, 42` için tek buyruk,
+`li x6, 100000` için iki buyruk üretir.
 
 Bu, Bölüm 58.3'teki 12 bitlik immediate sınırının pratikteki
 karşılığı. 100.000 sayısı `0x186A0`; `lui` üst kısmı (`0x18`)
@@ -119,7 +120,7 @@ yerleştiriyor, `addi` kalan alt 12 biti (`0x6A0` = 1.696) ekliyor.
 
 Bu grup, RV32I'nın neden yalnızca altı dallanma buyruğuna ihtiyaç
 duyduğunu açıklıyor. `blt` varsa `bgt`'ye gerek yok — **operandları
-ters çevirmek yeterli.** `bgt x5, x6, L` yazıldığında beklenen açılım
+ters çevirmek yeterli.** `bgt x5, x6, L` yazıldığında üretilen buyruk
 `blt t1, t0, L`'dir (`t0` = `x5`, `t1` = `x6`); yani iki operand yer
 değiştirmiştir.
 
@@ -164,7 +165,7 @@ sözde-buyruklar ise yeniden birleştirilmez. Gerçek buyruğu görmek için
 `-M no-aliases` gerekir.
 
 Yöntem ve Kaynaklar bölümünde bu bayrağın önemine değinilmişti; sebebi
-şimdi görülebiliyor. Aynı nesne dosyasının beklenen iki okunuşu:
+şimdi görülebiliyor. Aynı nesne dosyasının iki okunuşu:
 
 | `objdump -d` | `objdump -d -M no-aliases` |
 |--------------|---------------------------|
@@ -173,8 +174,8 @@ Yöntem ve Kaynaklar bölümünde bu bayrağın önemine değinilmişti; sebebi
 | `not s0, t0` | `xori s0, t0, -1` |
 | `li t0, 42` | `addi t0, zero, 42` |
 
-Tablodaki çıktı, RV32I hedefiyle (`-march=rv32i -mabi=ilp32`) derlenen
-kod için beklenen biçimdir; sıkıştırılmış buyruk uzantısı açıksa `c.jr`
+Tablodaki çıktı, RV32I hedefiyle (`-march=rv32i -mabi=ilp32`) çevrilen
+koda aittir; sıkıştırılmış buyruk uzantısı açıksa `c.jr`
 gibi farklı karşılıklar görülebilir.
 
 `j 60` satırındaki 60 bir ofset değildir: `objdump` atlama hedefini `0x`

@@ -84,7 +84,7 @@ end:
     nop
 ```
 
-Koda göre beklenen yazmaç değerleri:
+Program yürütüldüğünde yazmaçlar:
 
 ```
 t0(x5)=3   t1(x6)=3   a4(x14)=6
@@ -304,7 +304,7 @@ olarak açılır (Bölüm 60.3). `{4, 7, 10}` için `4 > 0` sağlandığından
 Burada `t0` önce 7, `7 > 10` sağlanmadığı için sonra 10 olur ve `sw`
 bu değeri `x11`'deki adrese yazar.
 
-Koda göre beklenen sonuç:
+Program yürütüldüğünde sonuç:
 
 ```
 t0(x5)=10   t1(x6)=4   t2(x7)=7
@@ -320,7 +320,9 @@ mem[0x110] = 10
 > karşılaştırma yapmadan `t3`'ü en büyük kabul eder. Soru sayıların
 > işaretini belirtmez. En az bir sayı pozitifse program doğru çalışır;
 > hiçbiri pozitif değilse sonuç yalnızca `t3` en büyükse doğrudur.
-> Örneğin `{−1, −5, −9}` için program −9 yazar, doğrusu −1'dir.
+> Örneğin `{−1, −5, −9}` için program −9 yazar, doğrusu −1'dir. Program
+> 512 üçlüyle denendi; yanlış sonuçların hepsi bu koşulun dışında kalan
+> üçlülerdeydi. Aşağıdaki düzeltme 512 üçlünün hepsinde doğru sonuç verdi.
 
 Bu kitabın önerdiği düzeltme (depoda yer almaz), ilk elemanı en büyük
 kabul edip diğer ikisiyle karşılaştırmaktır:

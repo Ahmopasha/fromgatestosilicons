@@ -237,8 +237,21 @@ bitlik fixed-point kullanılınca frekans tepkisinde küçük farklılıklar
 oluşuyor; hocaya göre bu filtrede fark kabul edilebilir düzeyde ve
 küçük bir hata için çok daha büyük bir donanım kurmaya değmez.
 Kuantalanmış filtrenin tasarım hedeflerini (burada 1 dB ve 60 dB) hâlâ
-sağlayıp sağlamadığı ise ayrıca denetlenmelidir; bu bölümde o denetim
-gösterilmez.
+sağlayıp sağlamadığı ise ayrıca denetlenmelidir. Slayt bu denetimi
+yapmaz.
+
+> **Hedefler tutuyor mu?** Kitap için, depodaki 17 katsayıdan filtrenin
+> frekans tepkisi hesaplandı. Geçirme bandında (0–2.400 Hz) kazanç
+> −0,91 dB ile +0,82 dB arasında dalgalanıyor; yani dalgalanma hedeflenen
+> 1 dB değil, 1,73 dB. Durdurma bandında (4.800 Hz ve üstü) en zayıf
+> bastırma 60 dB değil, yaklaşık 55 dB. Bunun nedeni 16 bitlik
+> kuantalama değildir: slaytta double katsayılı filtrenin 5.136,719 Hz'teki
+> değeri −55,81 dB, kuantalanmış olanınki −55,97 dB'dir (katsayılardan
+> yapılan hesap da −55,97 dB verir). Slaytta filtrenin derecesi elle
+> verilmemiş, "Minimum order" seçeneğiyle araca bırakılmıştır; aracın
+> seçtiği 16. derece iki hedefi birlikte sağlamaya yetmiyor. Ders bu
+> farktan söz etmez; hedefler gerçekten gerekiyorsa derece elle
+> artırılıp tepki yeniden denetlenmelidir.
 
 Bu bir mühendislik takasıdır: ek hassasiyetin donanım maliyeti,
 uygulamanın gerçekten ihtiyaç duyduğu doğrulukla karşılaştırılır.
@@ -272,14 +285,19 @@ gelen değer, bu bitin ağırlığı negatif olduğu için (55.2) eklenmez,
 | IO | 51 | 51 | 0 |
 | BUFG | 1 | 1 | 0 |
 
-Değerler MATLAB'ın HDL üretim penceresindeki kaynak tahminidir, sentez
-sonucu değildir; pencerede hedef parça adı yazmaz, ancak pencerenin
-yukarıdaki tabloya alınmayan "Available" (kullanılabilir kaynak)
-sütunundaki kapasiteler, Bölüm 53–54'te kullanılan Artix-7
-xc7a100tcsg324-1 ile örtüşür. `filter_fixed.v`'de
+Değerler slaytta, MATLAB penceresinin üzerine yapıştırılmış ayrı ekran
+görüntülerindeki kaynak tablolarından alınmıştır. Slayt bu tabloların
+hangi araca ait olduğunu yazmaz; sütun adları (Resource, Estimation,
+Available, Utilization) ve biçim, Vivado'nun sentez sonrası kaynak
+tahmini tablosuyla aynıdır. Tabloda hedef parça adı da yoktur, ancak
+yukarıya alınmayan "Available" (kullanılabilir kaynak) sütunundaki
+kapasiteler, Bölüm 53–54'te kullanılan Artix-7 xc7a100tcsg324-1 ile
+örtüşür. `filter_fixed.v`'de
 simetriden yararlanılmadan 17 ayrı çarpım vardır; 19 DSP bloğu
 (FPGA'daki, çarpıcı ve toplayıcı içeren hazır aritmetik blok)
-tahmininin neden 17'den fazla olduğu pencerede açıklanmaz.
+tahmininin neden 17'den fazla olduğu slaytta açıklanmaz. Yosys 0.33 ile
+yapılan denemede `filter_fixed` 17 DSP bloğu kullandı, `filter_da` ise
+hiç DSP kullanmadı.
 
 DA mimarisi **19 DSP bloğunun tamamını ortadan kaldırıyor**, üstelik
 %40 daha az flip-flop kullanıyor. Bedeli 150 ek LUT (toplam 166) ve
@@ -295,7 +313,7 @@ Her iki saat hızı da bir FPGA için çok düşüktür; bu örnekleme hızında
 DA'nın 16 çevrimlik bedeli sorun yaratmaz. Örnekleme hızı yükseldikçe
 bu bedel belirleyici olur.
 
-DSP bütçesi açısından ise durum farklıdır. Penceredeki "Available"
+DSP bütçesi açısından ise durum farklıdır. Slayttaki "Available"
 sütununda 240 DSP görünür; bu, anılan Artix-7 parçasının 240 DSP48E1
 bloğuyla örtüşür. 19 DSP tahmini esas alınırsa bu kapasiteye tam paralel
 sürümden 12 tane sığar (240 / 19 ≈ 12,6); yalnızca 17 çarpım sayılır ve
@@ -317,21 +335,22 @@ zamanla değişen sinüs) ve gürültü uyarımları içeren ve beklenen
 **************TEST COMPLETED (PASSED)**************
 ```
 
-**İkincisi, iki mimarinin karşılaştırması.** Aynı giriş
-örnekleri dizisi ikisine birden verildi; sonuç denenen bu girişlerle
-sınırlıdır. `filter_da` her örnek için 16 çevrim
-harcadığından çıkışlar çevrim çevrim değil, örnek örnek
-karşılaştırıldı; bu dizide `filter_da` çıkışı, `filter_fixed` çıkışını 1 örnek gecikmeyle birebir
-izledi.
+**İkincisi, iki mimarinin karşılaştırması.** Dürtü, basamak, en büyük
+ve en küçük değerler ile rastgele sayılardan oluşan yaklaşık 5.000
+örneklik bir dizi ikisine birden verildi; sonuç denenen bu girişlerle
+sınırlıdır. `filter_da` her örnek için 16 çevrim harcadığından çıkışlar
+çevrim çevrim değil, örnek örnek karşılaştırıldı; karşılaştırılan
+4.979 örneğin tamamında `filter_da` çıkışı, `filter_fixed` çıkışını
+1 örnek gecikmeyle birebir izledi.
 
 **DA mimarisi, tam paralel mimariyle aynı kuantalanmış katsayıları
 kullanır ve aynı toplamı farklı bir sırayla hesaplar; ara basamaklarda
 kesme, yuvarlama ya da taşma olmadığı sürece çıkışların sabit bir
-gecikmeyle bit düzeyinde eşleşmesi beklenir.** Bu, koda dayalı bir beklentidir; bütün girişler için kanıt değildir.
+gecikmeyle bit düzeyinde eşleşmesi beklenir.** Simülasyon bunu denenen girişlerde gösterdi; bütün girişler için kanıt değildir.
 
 Bu, Bölüm 53.3 ve 54.3'teki alan/hız takaslarının bir başka örneği:
-aynı matematiksel fonksiyon için, aynı sayısal sonucu vermesi beklenen
-iki tamamen farklı donanım.
+aynı matematiksel fonksiyon için, aynı sayısal sonucu veren iki
+tamamen farklı donanım.
 
 ## 55.5 Derste sözlü olarak eklenenler
 

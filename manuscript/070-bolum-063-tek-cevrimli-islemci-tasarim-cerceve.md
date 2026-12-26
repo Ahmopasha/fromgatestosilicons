@@ -8,11 +8,12 @@ Bölüm 57.2'de bir tablo vardı: `add x9, x20, x21` buyruğunun karşılık
 geldiği kontrol sinyali demeti. O tablonun donanımı bu bölümlerde tasarlanacak.
 
 > **Kod uyarısı.** Yöntem ve Kaynaklar bölümündeki 0.4 ve 0.7'de belirtildiği gibi, deponun
-> `verilog/` klasörü `week6`'da bitiyor. Bölüm 63–71'de
-> **çalıştırılabilir kod yok**; anlatım slaytlar ve
-> video üzerine kuruludur. Bu, kitabın doğrulama düzeyinin
-> değiştiği anlamına geliyor: buradaki iddialar derlenip
-> çalıştırılamıyor, yalnızca kaynaklarla karşılaştırılabiliyor.
+> `verilog/` klasörü `week6`'da bitiyor. Bölüm 63–71'in konuları için
+> **dersin deposunda kod yok**; anlatım slaytlar ve video üzerine
+> kuruludur. Bu boşluğu kapatmak için Bölüm 63–67'de anlatılan üç
+> işlemci (tek çevrimli, çok çevrimli, boru hatlı) kitap için Verilog'a
+> çevrilip çalıştırıldı. Kod dersin değil bu kitabındır; kitabın GitHub
+> deposunda `dogrulama/kisim-3/islemci.v` dosyasındadır.
 
 ## 63.1 Hedef ve kapsam
 
@@ -360,8 +361,7 @@ Bunların dışında ALU işlemi (ALU operation) ile `RegWrite`, `MemRead` ve `M
 
 Denetim birimini gösteren slaytta dikkat çeken bir ayrıntı daha var: `Zero` sinyali ile denetimden
 gelen `Branch` sinyali bir **AND kapısında** birleşip `PCSrc`'yi
-üretiyor. Hocanın sözlü olarak "mimari bir numara" diye anlattığı
-kısım bu:
+üretiyor. Hocanın sözlü olarak üzerinde durduğu mimari ayrıntı bu:
 
 ```
 PCSrc = Branch AND Zero
@@ -375,6 +375,14 @@ Bu tasarımda `beq` için dallanma kararını tek bir AND kapısı üretiyor; `b
 `Zero` sinyali Bölüm 53.1'e geri bağlanıyor: ALU'daki çıkarmanın sonucunun sıfır olup olmadığını söylüyor.
 `beq` için ayrı bir karşılaştırıcı yok;
 zaten var olan çıkarma donanımı kullanılıyor.
+
+> **Bu veriyolu gerçekten çalışıyor mu?** Yukarıdaki bağlantı listesi ile
+> 64.2 ve 64.4'teki denetim tabloları kitap için olduğu gibi Verilog'a
+> çevrildi (`tek_cevrim`). Yedi buyruktan rastgele üretilen 300 program
+> (toplam 15.880 yürütülen buyruk) hem bu işlemcide hem Ek G.2'deki
+> yorumlayıcıda yürütüldü; program sonunda bütün yazmaçlar ve veri
+> belleği aynıydı. Denetim tablosundaki `X` değerleri de simülasyonda
+> `x` (bilinmeyen) olarak bırakıldı ve sonucu etkilemedi.
 
 ## 63.7 Derste sözlü olarak eklenenler
 

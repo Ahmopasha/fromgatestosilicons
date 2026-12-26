@@ -1,0 +1,4 @@
+tek basamak: en gec S = 1.3 ns, en gec Cout = 1.5 ns
+32 bit RCA, 20000 rastgele gecis: en gec degisim = 13.5 ns
+32 bit RCA, tam zincir gecisi: 26.3 ns
+tb_bolum49.v:77: $finish called at 4006700000 (1ps)

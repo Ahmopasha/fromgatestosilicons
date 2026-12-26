@@ -1,0 +1,26 @@
+--- multu gövdesi: *
+10 x 4 = 40
+6 x 7 = 42
+1556 x 20489 = 31880884
+verilog/week5/tb_multu.v:31: $finish called at 30000 (1ps)
+max x max = 18446744065119617025 (isaretli: 1);  14 x 10 = 140 = 10001100
+20000 rastgele: isaretsiz hata=0 isaretli hata=0 alt 32 bit farki=0; 4x4 bit 256 giris hata=0
+7 serisi hücreleri: CARRY4=12 DSP48E1=4 LUT2=47
+--- multu gövdesi: kaydır-topla
+10 x 4 = 40
+6 x 7 = 42
+1556 x 20489 = 31880884
+verilog/week5/tb_multu.v:31: $finish called at 30000 (1ps)
+max x max = 18446744065119617025 (isaretli: 1);  14 x 10 = 140 = 10001100
+20000 rastgele: isaretsiz hata=0 isaretli hata=0 alt 32 bit farki=0; 4x4 bit 256 giris hata=0
+7 serisi hücreleri: CARRY4=16 LUT2=155 LUT3=168 LUT4=120 LUT5=148 LUT6=1857 MUXF7=514 MUXF8=176
+--- mults
+10 x 4 = 40  0000000000000028
+-10 x 4 = -40  ffffffffffffffd8
+10 x -4 = -40  ffffffffffffffd8
+-10 x -4 = 40  0000000000000028
+6 x 7 = 42  000000000000002a
+-6 x 7 = -42  ffffffffffffffd6
+1556 x 20489 = 31880884  0000000001e676b4
+-1556 x 20489 = -31880884  fffffffffe19894c
+verilog/week5/tb_mults.v:51: $finish called at 80000 (1ps)
