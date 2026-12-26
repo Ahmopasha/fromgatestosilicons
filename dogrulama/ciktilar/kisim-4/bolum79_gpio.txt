@@ -35,14 +35,6 @@ anahtar 0xAA -> LED 0xAA
   YAZ  0x41200008 (ofset 0x08) <- 0xF0
 anahtar 0xF0 -> LED 0xF0
 --- XGpio_Initialize, HEAD (klasik akış)
-HEAD/xgpio_sinit.c: In function 'XGpio_Initialize':
-HEAD/xgpio_sinit.c:164:25: error: 'XST_DEVICE_NOT_FOUND' undeclared (first use in this function)
-  164 |                 return (XST_DEVICE_NOT_FOUND);
-      |                         ^~~~~~~~~~~~~~~~~~~~
-HEAD/xgpio_sinit.c:164:25: note: each undeclared identifier is reported only once for each function it appears in
+XGpio_Initialize(&g, 0x0) = 0, taban 0x41200000, cift kanal 1
 --- XGpio_Initialize, HEAD -DSDT
-HEAD/xgpio_sinit.c: In function 'XGpio_Initialize':
-HEAD/xgpio_sinit.c:164:25: error: 'XST_DEVICE_NOT_FOUND' undeclared (first use in this function)
-  164 |                 return (XST_DEVICE_NOT_FOUND);
-      |                         ^~~~~~~~~~~~~~~~~~~~
-HEAD/xgpio_sinit.c:164:25: note: each undeclared identifier is reported only once for each function it appears in
+XGpio_Initialize(&g, 0x41200000) = 0, taban 0x41200000, cift kanal 1

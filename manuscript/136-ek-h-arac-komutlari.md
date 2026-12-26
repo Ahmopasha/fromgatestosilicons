@@ -1,9 +1,10 @@
 # Ek H — Araç Komutları
 
 Bu ek, Kısım IV'teki örnekleri kart ve Vivado olmadan incelemek isteyen
-okur için komutları toplar. Komutlar araçların belgelerinden ve
-kaynaklarından derlenmiştir; araç sürümü değiştikçe uyarlanmaları
-gerekebilir. Kabuk komutları bash içindir; zsh, `$OPTS` gibi tırnaksız
+okur için komutları toplar. Komutlar bu kitap için çalıştırılarak
+denenmiştir (GHDL 4.1.0, UVVM Aralık 2026, GCC 13); araç sürümü
+değiştikçe uyarlanmaları gerekebilir. Bütün sınamaları tek komutla
+yineleyen betik kitabın deposundadır: `dogrulama/kisim-4/calistir.sh`. Kabuk komutları bash içindir; zsh, `$OPTS` gibi tırnaksız
 bir değişkeni sözcüklere ayırmaz.
 
 ## H.1 GHDL
@@ -120,3 +121,33 @@ dosyalar gerekir: `xil_types.h`, `xil_assert.h`, `xstatus.h` ve
 diziye yönlendirir; öbür üçü yalnızca sürücünün kullandığı türleri (`u32`, `UINTPTR`), sabitleri (`TRUE`,
 `XIL_COMPONENT_IS_READY`, durum kodları) ve `Xil_Assert…` makrolarını
 tanımlar.
+
+## H.5 Zynq programını kartsız çalıştırma: QEMU
+
+`ders14`'ün C kodu ile Xilinx'in Memory Tests şablonu, Vitis ve kart
+olmadan çalıştırılabilir. Gereken her şey açık kaynaktır: ARM GCC
+(`gcc-arm-none-eabi`), QEMU'nun Zynq modeli (`qemu-system-arm -M
+xilinx-zynq-a9`) ve BSP'nin kaynağı olan Xilinx `embeddedsw` deposu. Adımlar:
+
+1. `embeddedsw` deposunun `xilinx_v2021.1` etiketinden `standalone` BSP'si
+   ile gereken sürücüler (`dmaps`, `scugic`, `uartps`) derlenir. Vitis'in
+   `.xsa`'dan ürettiği `xparameters.h` yerine, FSBL kaynağında ZedBoard
+   için hazır duran dosya kullanılır
+   (`lib/sw_apps/zynq_fsbl/misc/zed/`).
+2. Vitis'in ürettiği `platform.c` ve DMA yapılandırma tablosu yerine kısa
+   bir karşılığı yazılır. UART1'i açan yazmaç yazması da buradadır; kartta
+   bunu `ps7_init` yapar.
+3. Program, deponun kendi linker script'iyle bağlanır. QEMU'da PL yoktur;
+   bu yüzden yalnızca BRAM bölgesinin adresi sıradan belleğe alınır.
+
+```bash
+qemu-system-arm -M xilinx-zynq-a9 -m 512 -nographic \
+    -serial null -serial mon:stdio -semihosting -kernel ders14.elf
+```
+
+Bu yöntemle C kodunun **işlevi** sınanır: DMA programı, kesme kurulumu,
+bellek yerleşimi. **Hızı** sınanamaz: QEMU gerçek çipin bellek ve veri
+yolu gecikmelerini taklit etmez. PL'deki IP'leri kullanan `ders15` (AXI
+CDMA) ve `ders16` (AXI-Stream FIFO) kodları da böyle çalıştırılamaz;
+yalnızca derlenebilir. Derleme betiği ve yardımcı dosyalar
+`dogrulama/kisim-4/zynq` klasöründedir.

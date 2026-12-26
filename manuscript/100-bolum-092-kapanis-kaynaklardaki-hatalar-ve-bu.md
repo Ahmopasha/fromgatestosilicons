@@ -39,7 +39,7 @@ Gerçek süreler, bu bölenle hesaplanıp bildirilen sürelerden yaklaşık %2,6
 
 ## 92.3 Depodaki kodda bulunan sorunlar
 
-Kod okumasından çıkan dört bulgu öne çıkıyor. Bunlar kod çalıştırılmadan saptandı; kodu yeniden kullanacak ya da değiştirecek birini doğrudan ilgilendiriyor.
+Beş bulgu öne çıkıyor. Hepsi kod okunarak saptandı, sonra çalıştırılarak ya da derleyici çıktısına bakılarak doğrulandı; kodu yeniden kullanacak ya da değiştirecek birini doğrudan ilgilendiriyor.
 
 **1. `ders9`'da iki sinyalin başlangıç değeri yok (Bölüm 83.6).**
 
@@ -49,9 +49,8 @@ signal ar_wrap_size : integer;      -- baslangic degeri yok
 ```
 
 Başlangıç değeri verilmemiş bir `integer` sinyal `integer'left` ile başlar.
-Bu negatif değer `to_unsigned`'ın `natural` parametresine uymadığı için koda göre GHDL'de sıfırıncı anda sınır hatası beklenir.
-Bu beklenti bir simülatörde çalıştırılarak sınanmadı.
-İki bildirime `:= 0` eklemek beklenen hatayı giderir. Bildirimler Vivado'nun kendi şablonundan gelir.
+Bu negatif değer `to_unsigned`'ın `natural` parametresine uymadığı için simülasyon GHDL'de sıfırıncı anda sınır hatasıyla durur.
+İki bildirime `:= 0` eklemek hatayı giderir; hocanın testbench'i bundan sonra hatasız tamamlanır. Bildirimler Vivado'nun kendi şablonundan gelir.
 
 **2. `ders14`'te `Done` bayrağı `volatile` değil (Bölüm 88.4).**
 
@@ -61,24 +60,30 @@ while (Done == 0);                       /* main() burada bekliyor */
 void DmaDoneHandler(...) { Done = 1; }   /* kesme isleyicisi set ediyor */
 ```
 
-Vitis'in varsayılan `-O0` hata ayıklama derlemesinde çalışması beklenir; `-O2` ile derleyici `Done` değerini döngüde yeniden okumayıp sonsuz döngü üretebilir.
+Vitis'in varsayılan `-O0` hata ayıklama derlemesinde çalışması beklenir; `-O2` ile ARM GCC 13.2, `Done` değerini döngüde yeniden okumayan bir sonsuz döngü üretiyor.
 Düzeltme tek sözcüktür: `volatile int Done = 0;`
 Bölüm 81.2'de anlatılan tehlikenin örneği budur.
 Aynı eksik Bölüm 89.2'deki kodda da vardır; orada döngü `Error` bayrağını da okuduğu için iki bildirimin de `volatile` olması gerekir.
 
 **3. `ders17` aritmetiği işaretsizdir (Bölüm 91.6).**
 
-Koda göre `(-2) × 3` için beklenen değer −6 değil, `0x00000002FFFFFFFA`'dır.
+`(-2) × 3` için simülasyonda çıkan değer −6 değil, `0x00000002FFFFFFFA`'dır.
 Toplama ve çıkarmada, sonuç işaretli 32 bit aralığına sığdığı sürece alt 32 bit işaretli okunabilir (Bölüm 91.6).
 2'ye tümleyen gösterimde üç işlemin de alt 32 biti işaretli ve işaretsiz yorumda aynıdır; örnekteki alt 32 bit `0xFFFFFFFA`, yani −6'dır.
-Fark, 64 bitlik çarpımın üst 32 bitindedir: işaretli çarpımda `0xFFFFFFFF` olması gerekirken koda göre `0x00000002` beklenir; bu yüzden operandlardan en az biri negatifken 64 bitlik çarpım sonucu genel olarak işaretli sayı gibi okunamaz; iki operand da negatif değilse sonuç iki yorumda aynıdır.
+Fark, 64 bitlik çarpımın üst 32 bitindedir: işaretli çarpımda `0xFFFFFFFF` olması gerekirken `0x00000002` çıkar; bu yüzden operandlardan en az biri negatifken 64 bitlik çarpım sonucu genel olarak işaretli sayı gibi okunamaz; iki operand da negatif değilse sonuç iki yorumda aynıdır.
 Çarpmanın işaretsiz kalması `std_logic_unsigned` kullanımından gelir. Videoda operandların işaretli olduğu iddia edilmediği için
 spesifikasyon ihlali değil, ama IP'yi kullanacak birinin bilmesi
 gereken bir davranış.
 
 **4. `ders17` akış denetimi (Bölüm 91.3).**
 
-Alıcı durakladığında veri kaybı ya da yinelenmesi koda göre beklenebilir.
+Alıcı durakladığında veri kaybolur ve yinelenir: çevrimlerin %30'unda duraklayan bir alıcıyla 1.000 verinin 480'i kayboldu, 153'ü iki kez geldi.
+
+**5. AXI4-Lite iskeleti bir okuma yanıtını yitirebiliyor (Bölüm 82.8).**
+
+İlk okumanın yanıtı alınmadan ikinci bir okuma adresi verilirse iskelet iki adresi de kabul eder, ama tek yanıt döndürür. Kusur hocanın kodunda değil, Vivado'nun ürettiği şablondadır; `ders6` IP'si bu şablonu kullanır.
+
+Daha küçük bir bulgu: `ders15` linker script'i `Dst_BRAM`'i tanımsız bir bellek bölgesine yolluyor (Bölüm 86.4).
 
 Ayrıca `ders18/tb_coprocessor_axistream_v1_0.vhd` **tamamlanmamış** (Bölüm 91.9): varlık adı uyuşmuyor, dört sabit bildirilmemiş, iki değişkene `<=` ile atama yapılmış ve DUT'un AXI4-Lite portları bağlanmamış.
 Dosya bu kısımda da tamamlanmadı.
@@ -91,33 +96,34 @@ Bu kısımdaki şu bilgiler **yalnızca videoya dayanır**; kart ve araçlar olm
 - Bölüm 88.3 ve 89.3'teki bütün süre ölçümleri (PS DMA: DDR → DDR ve DDR → OCM 73 µs, DDR → BRAM 125 µs; AXI CDMA: DDR → DDR 85 µs; CPU `for` döngüsü: DDR → DDR 19.000 µs). Bunlardan hesaplanan MB/s değerleri de aynı ölçüde
   kaynağına bağlı.
 - Bölüm 90.5'teki ILA dalga formu gözlemleri.
-- Bölüm 81.4'teki 49 LUT rakamı (aynı yerdeki 146 flip-flop bu listeye girmez; RTL'den sayılmıştır).
+- Bölüm 81.4'teki 49 LUT rakamı (aynı yerdeki 146 flip-flop bu listeye girmez; RTL'den ve Yosys'ten sayılmıştır).
 - Bölüm 87.7'deki, belleğin yarı iletken cirosundaki payının büyük olduğu değerlendirmesi; sayı verilmemiştir.
 - Bütün Vivado sentez/implementation raporları ve kart üzerinde
   çalıştırma gösterimleri.
 
-Vivado, Vitis ve kart kullanılmadı.
+Vivado, Vitis ve kart kullanılmadı: Vivado ve Vitis, AMD hesabı isteyen, onlarca gigabaytlık kurulumlardır; kart ise fiziksel olarak gerekir. C kodları bunun yerine açık kaynak derleyici ve QEMU ile, donanım kodları GHDL ile çalıştırıldı (Ek H.5).
 Hocanın sözlü uyarıları, sektör gözlemleri ve canlı çözdüğü sorunlar da yalnızca videoya dayanır (Bölüm 92.5).
-Bunların dışındaki bilgiler için her bölümün doğrulama düzeyi kendi sonundaki notta belirtilir; kod davranışı koda göre beklenen olarak verilir.
+Bunların dışındaki bilgiler için her bölümün doğrulama düzeyi kendi sonundaki notta belirtilir.
 
 ## 92.5 Neyin neye dayanarak incelendiği
 
 | Ne | Dayanak | Nerede |
 |---|---|---|
-| Bölüm 77'nin tasarımı | Depoda kodu yok; videodaki anlatıma göre yazılan koddan beklenen davranış çıkarıldı | Bölüm 77.2 |
-| Xilinx'in `xgpio.c` sürücüsü | Kaynak koddan okundu | Bölüm 79.3 |
-| `ders6` AXI4-Lite IP'si | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 80 |
-| Aynı IP'de el sıkışma ve bayt yazma (WSTRB) | Koda göre beklenen davranış çıkarıldı | Bölüm 81.3, 82.3 |
-| `ders9` AXI4-Full IP'si | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 83 |
-| Hocanın UVVM testbench'leri | Kaynak koddan okundu | Bölüm 82.9, 83.7 |
-| `ders14`–`ders16` C kodları | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 88–90 |
-| `ders17` AXI-Stream yardımcı işlemcisi | Kaynak koddan okundu, beklenen davranış çıkarıldı | Bölüm 91 |
+| Bölüm 77'nin tasarımı | Depoda kodu yok; videodaki anlatıma göre yazılan kod GHDL ile çalıştırıldı, Yosys ile sentezlendi | Bölüm 77.2 |
+| Xilinx'in `xgpio.c` sürücüsü | Masaüstünde sahte yazmaçlarla çalıştırıldı | Bölüm 79.3 |
+| `ders6` AXI4-Lite IP'si | GHDL ile çalıştırıldı (kitabın testbench'i), Yosys ile sentezlendi | Bölüm 80, 81.4 |
+| Aynı IP'de el sıkışma ve bayt yazma (WSTRB) | GHDL ile çalıştırıldı | Bölüm 81.3, 82.3, 82.8 |
+| `ders9` AXI4-Full IP'si | GHDL ile çalıştırıldı; ayrıca 1.200 rastgele burst | Bölüm 83 |
+| Hocanın UVVM testbench'leri | GHDL ve UVVM ile çalıştırıldı | Bölüm 82.9, 83.7 |
+| `ders14` C kodu | ARM GCC ile derlendi, QEMU'da çalıştırıldı (süreler hariç) | Bölüm 88 |
+| `ders15` ve `ders16` C kodları | ARM GCC ile derlendi; PL'deki IP'leri gerektirdiği için çalıştırılamadı | Bölüm 89, 90 |
+| `ders17` AXI-Stream yardımcı işlemcisi | GHDL ile çalıştırıldı | Bölüm 91 |
 | `.xsa` arşivi | Açılıp `ps7_init.c` içindeki yazmalar sayıldı | Bölüm 85.2–85.3 |
-| `.tcl` betikleri | Okundu: adres, port, saat, genişlik | Bölüm 76.3–76.4, 78.2–78.4, 89.3 |
+| `.tcl` betikleri | Bir programla tarandı: adres, port, saat, genişlik | Bölüm 76.3–76.4, 78.2–78.4, 89.3 |
 | Üretici belgeleri ve belirtimler (başlıca DS190, UG585 ve ZedBoard Hardware User's Guide) | İlgili bilgiler belgeden doğrulandı | Bölüm 75–79, 81–87 ve 89 (ayrıntı bölüm sonu notlarında) |
-| Testbench çekirdekleri | Okurun kendi sınaması için verildi | Ek I |
+| Testbench çekirdekleri | Tamamı ve çıktıları kitabın deposunda | Ek I, `dogrulama/kisim-4` |
 
-Bölüm sonu notlarındaki doğrulama düzeyleri: ✔ kodla (kaynak kod okunarak; çalıştırılarak değil), ◐ betikten ya da belgeden doğrulandı; ○ videoya özgü.
+Bölüm sonu notlarındaki doğrulama düzeyleri: ✔ kodla (çalıştırıldıysa "çalıştırılarak" diye yazılır), ◐ betikten ya da belgeden doğrulandı; ○ videoya özgü.
 
 Hocanın videoda sözlü olarak verdiği uyarılar, sektör gözlemleri ve canlı çözdüğü sorunlar yalnızca videoya dayanır (○).
 Önemli olan, okurun hangi düzeydeki bilgiyi okuduğunu bilmesidir.
@@ -132,7 +138,7 @@ Bölümler ders sırasını izlese de bir bölümde görülen nokta çoğu zaman
 - **650 MHz → %2,6'lık ölçüm sapması.** Bölüm 78.4'te not düşüldü,
   Bölüm 88.4'te karşılığı bulundu.
 - **`volatile` → `Done` bayrağı.** Bölüm 81.2'de kural yazıldı, Bölüm 88.4'te ihlali bulundu.
-- **32 bit × 100 MHz = 400 MB/s.** Bu tavan Bölüm 88.3'te M_AXI_GP0, Bölüm 89.3'te CDMA'nın master portu için geçerlidir. Bölüm 82.3'teki yaklaşık 133 MB/s, aynı değerin işlem başına 3 çevrime bölünmesidir (koda göre beklenen).
+- **32 bit × 100 MHz = 400 MB/s.** Bu tavan Bölüm 88.3'te M_AXI_GP0, Bölüm 89.3'te CDMA'nın master portu için geçerlidir. Bölüm 82.3'teki yaklaşık 133 MB/s, aynı değerin işlem başına 3 çevrime bölünmesidir.
 - **AD7960'ın 90 Mbit/s'i → AXI-Stream.** Bölüm 75.6'da, kesintisiz gelen örnekleri bir `for` döngüsüyle toplamanın işlemciyi sürekli meşgul edeceği ve örnek kaçırma riski doğuracağı anlatıldı; Bölüm 90.2'deki AXI-Stream bu tür sürekli veri akışı için tasarlanmış protokoldür.
 
 ## 92.7 Serinin öğrettiği şey
@@ -162,4 +168,4 @@ Ders 17 videosunun sonunda duyurulan Ders 18 (Bölüm 91'deki AXI-Stream yardım
 
 Yani bu kısım, serinin oynatma listesindeki on yedi videonun tamamını kapsıyor.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisini ele alan Kısım IV'ün önceki bölümlerinden (74–91) derlenmiştir; bölümlerin dayandığı dersler ve doğrulama düzeyleri kendi sonlarındaki notlarda belirtilir. Vivado, Vitis ve kart kullanılmadı; ölçümler videodan aktarılmıştır (○).*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisini ele alan Kısım IV'ün önceki bölümlerinden (74–91) derlenmiştir; bölümlerin dayandığı dersler ve doğrulama düzeyleri kendi sonlarındaki notlarda belirtilir. Vivado, Vitis ve kart kullanılmadı; kart ölçümleri videodan aktarılmıştır (○).*

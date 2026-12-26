@@ -119,6 +119,13 @@ kendi kodunu bozmadan DDR'ye yazabiliyor. Hazır şablon öntanımlı ayarıyla
 her bölgenin yalnızca ilk 4 KB'lık kısmını sınar; `PASSED` sonucu 512
 MB'ın tamamının doğrulandığı anlamına gelmez.
 
+Bu şablon, kart olmadan da çalıştırılabildi: Xilinx'in açık kaynak
+`embeddedsw` deposundaki (2021.1) kaynak kod ARM GCC ile derlenip OCM'ye
+yerleştirildi ve ZedBoard'daki gibi 512 MB bellek tanımlanan QEMU'nun Zynq
+modelinde çalıştırıldı. DDR ve yüksek OCM için altı sınamanın altısı da
+`PASSED` verdi (Ek H.5). Bu, gerçek bir DDR yongasının sınandığı anlamına
+gelmez; yalnızca programın anlatıldığı gibi davrandığını gösterir.
+
 Bu, Bölüm 84.3'teki yumurta–tavuk sorununun bir başka görünümü. Orada
 BootROM'un FSBL'yi OCM'ye koyması, DDR'nin henüz kurulmamış
 olmasındandı. Burada test kodunun OCM'de olması, DDR'nin **kasıtlı olarak
@@ -181,6 +188,14 @@ hedef alanı üç ayrı fiziksel belleğe yerleştirebilmek. Bölüm 88'de bunu
 linker script'teki özel bölümler sağlar. Bölüm 89'un kodunda da aynı
 tamponlar tanımlıdır, ama OCM ve BRAM aktarımları bu tamponlara değil
 sabit adreslere yapılır.
+
+İki klasörün linker script'i arasında bir fark daha var. `ders15/lscript.ld`
+`.mba_bram_section`'ı yine `axi_bram_ctrl_0_Mem0` bölgesine yolluyor, ama
+`MEMORY` bloğunda bu adda bir bölge yok. Derlemede GNU linker'ı hata
+vermiyor, yalnızca `memory region ... not declared` uyarısıyla `Dst_BRAM`'i
+`0x0000_0000` adresine koyuyor (`ders14`'te tampon beklendiği gibi
+`0x4000_0000`'dadır). `ders15` kodu bu tamponu kullanmadığı için sonuç
+görünmez kalıyor; yine de linker uyarıları okunmadan geçilmemelidir.
 
 `KEEP(...)` yönergesi de önemli: linker'da kullanılmayan bölümleri atma
 seçeneği (`--gc-sections`) açıksa başvurulmayan bölümler atılır. `KEEP`
@@ -255,7 +270,8 @@ değişebilir.
 *Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 12. dersine dayanır; kod:
 github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14 ve ders15
 klasörleri. ✔ Kodla doğrulandı: `MEMORY` bloğu, bölüm–bölge eşlemesi ve
-tampon bildirimleri. ◐ Betikten ya da belgeden doğrulandı: UART1'in MIO
+tampon bildirimleri. ✔ Çalıştırılarak doğrulandı: tamponların linker
+çıktısındaki adresleri (ARM GCC 13.2) ve Memory Tests şablonu (QEMU). ◐ Betikten ya da belgeden doğrulandı: UART1'in MIO
 48–49 eşlemesi, CPU1 bekleme kodunun adres aralığı (UG585) ve bellek
 testinin kapsamı (Xilinx embeddedsw kaynağı). ○ Videoya özgü: Memory Tests
 ve Peripheral Tests'in davranışı, bellek testinin OCM'den çalışması,

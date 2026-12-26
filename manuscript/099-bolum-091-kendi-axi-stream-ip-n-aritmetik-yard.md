@@ -7,8 +7,8 @@ taşıyan değil, **veriyi işleyen** bir IP.
 Depoda tasarımın tamamı var: `ders17/axis_coprocessor_v1_0.vhd`
 (236 satır) ve `ders17/axis_coprocessor_v1_0_S00_AXI.vhd` (395 satır).
 Bu bölümdeki davranış açıklamaları bu iki kaynak dosyaya dayanır;
-sonuçlar koda göre beklenen değerlerdir ve Ek I.5'teki testbench ile
-sınanabilir.
+sonuçlar, dosyalar değiştirilmeden GHDL ile çalıştırılarak alınmıştır
+(testbench'in çekirdeği Ek I.5'te).
 
 ## 91.1 Fikir: yardımcı işlemci
 
@@ -128,9 +128,19 @@ geriden izler; paket sonu işareti girişten çıkışa kopyalanır.
 > beklemesine ve el sıkışmadan önce `tvalid`'i geri çekmesine izin
 > vermez. `tlast` ise `tvalid`'den bağımsız kopyalanır. Alıcı hep hazırsa
 > (Bölüm 90.5'teki gibi) sorun görünmez. Genel çözüm, el sıkışmaya bağlı
-> bir yazmaç dilimi ya da küçük bir FIFO'dur (skid buffer). Bu
-> değerlendirme koddan çıkarılmıştır; simülasyonda ya da kartta
-> sınanmamıştır.
+> bir yazmaç dilimi ya da küçük bir FIFO'dur (skid buffer).
+
+Bu eksik simülasyonda ölçüldü. IP'ye 1'den 1.000'e kadar numaralanmış
+veriler gönderildi; gönderen taraf AXI4-Stream kurallarına uyuyordu:
+
+| Alıcı | Kabul edilen giriş | Çıkışta aktarılan | Kaybolan | İki kez gelen | El sıkışmadan geri çekilen `tvalid` |
+|---|---|---|---|---|---|
+| Hep hazır | 1.000 | 1.000 | 0 | 0 | 0 |
+| Çevrimlerin %30'unda hazır değil | 1.000 | 673 | **480** | **153** | 326 |
+
+Yani IP, yalnızca alıcının hiç duraklamadığı bir akış hattında güvenle
+kullanılabilir. Kayıp sayısı alıcının ne sıklıkta durakladığına bağlıdır;
+buradaki sayılar tek bir rastgele düzene aittir.
 
 ## 91.4 "Registered output" kuralı
 
@@ -166,12 +176,12 @@ yönlendirmek için koymuştu. Burada gerekçe gerçek: **IP sınırındaki
 yazmaç zamanlamayı kapatmayı kolaylaştırır;** birleştirilebilirlik için
 el sıkışmanın da doğru olması gerekir (Bölüm 91.3).
 
-## 91.5 Koda göre beklenen sonuçlar: üç işlem
+## 91.5 Sonuçlar: üç işlem
 
 Sınama düzeni şöyledir: AXI-Lite üzerinden `slv_reg0`'a işlem kodu
 yazılır, stream'den işlenenler sürülür, çıkış okunur.
 
-| `operation` | İşlem (üst, alt) | Koda göre beklenen `m00_axis_tdata` |
+| `operation` | İşlem (üst, alt) | Simülasyonda `m00_axis_tdata` |
 |---|---|---|
 | `00` | 7 + 5 | `0x000000000000000C` |
 | `00` | 100 + (−30) | `0x0000000000000046` |
@@ -181,15 +191,16 @@ yazılır, stream'den işlenenler sürülür, çıkış okunur.
 | `10` | 65.536 × 65.536 | `0x0000000100000000` |
 | `11` | 7, 5 (varsayılan dal: toplama) | `0x000000000000000C` |
 
-Bu değerleri sınayacak testbench çekirdeği Ek I.5'tedir.
+Bu değerleri veren testbench'in çekirdeği Ek I.5'tedir. Aynı testbench'te
+her işlem için 2.000 rastgele operand çifti de denendi; hiçbirinde fark
+çıkmadı.
 
-İşlem kodları: 0 toplama, 1 çıkarma, 2 çarpma; 3 (`"11"`) koda göre
-varsayılan dala düşer ve toplama yapar.
+İşlem kodları: 0 toplama, 1 çıkarma, 2 çarpma; 3 (`"11"`) varsayılan dala
+düşer ve toplama yapar.
 
 ## 91.6 Bulunan bir tutarsızlık: işaretli mi, işaretsiz mi?
 
-Bir sınır durumu: koda göre (−2) × 3 için beklenen çıkış
-`0x00000002FFFFFFFA`'dır. İşaretli çarpma olsaydı −6, yani
+Bir sınır durumu: (−2) × 3 için çıkış `0x00000002FFFFFFFA`'dır. İşaretli çarpma olsaydı −6, yani
 `0xFFFFFFFFFFFFFFFA` beklenirdi. `0xFFFFFFFE × 3 = 0x2FFFFFFFA`
 olduğundan çarpma işlenenleri **işaretsiz** yorumluyor.
 
@@ -212,8 +223,8 @@ yok — zaten 64 bit doğal olarak çıkıyor — ve işaretsiz kalıyor.
 2'ye tümleyen gösterimde 32 bitlik toplam ve fark, işaretli ve işaretsiz
 yorumda aynı bit dizisidir; işaretli görünüm yalnızca üst 32 bitin
 işaret bitiyle doldurulmasından gelir. Sonuç 32 bitlik işaretli aralığa
-sığmazsa taşma kaybolur ve üst yarı da yanlış olur: koda göre
-`0x7FFFFFFF + 1` için beklenen çıkış `0xFFFFFFFF80000000`'dır.
+sığmazsa taşma kaybolur ve üst yarı da yanlış olur: `0x7FFFFFFF + 1`
+için çıkış `0xFFFFFFFF80000000`'dır.
 
 Yani IP **karma davranıyor**: sonuç 32 bitlik işaretli aralığa sığdığı
 sürece toplama ve çıkarma işaretli okunabilir, çarpma ise işaretsizdir.
@@ -236,13 +247,18 @@ yalnızca daha eski standartlarda hata verir. Ayrıca `std_logic_arith` ile `num
 `unsigned` türlerini ayrı ayrı tanımlar; ikisi birlikte açıldığında bu
 adlar belirsizleşir.
 
-GHDL belgelerine göre Synopsys paketleri için `-fsynopsys`, VHDL-2008
-öncesi standartlarda örtük ve açık operatör tanımlarının çakışması için
-ayrıca `-fexplicit` bayrağı gerekir; varsayılan ayarlarla derlemenin bu iki
-noktada reddedilmesi beklenir.
+GHDL'de Synopsys paketleri için `-fsynopsys`, VHDL-2008 öncesi
+standartlarda örtük ve açık operatör tanımlarının çakışması için ayrıca
+`-fexplicit` bayrağı gerekir. GHDL 4.1.0 ile denendiğinde:
 
-GHDL 4.1.0'ın belgesine ve kaynak koduna göre beklenen derleme komutu
-(çalıştırılarak sınanmamıştır):
+| Seçenekler | Sonuç |
+|---|---|
+| `--std=08` ya da `--std=93` | `use of synopsys package "std_logic_arith" needs the -fsynopsys option` |
+| `--std=93 -fsynopsys` | `operator "=" is overloaded` |
+| `--std=93 -fsynopsys -fexplicit` | derlenir |
+| `--std=08 -fsynopsys` | derlenir |
+
+Bu kitapta sonuncusu kullanıldı:
 
 ```bash
 ghdl -a --std=08 -fsynopsys <dosyalar>
@@ -305,11 +321,12 @@ Kaynak okunduğunda bu testbench'in tamamlanmamış olduğu görülür:
 
 BFM çağrıları da iki farklı imzayla karışık yazılmıştır.
 
-Dosya tamamlanmadan bırakılmış bir taslaktır; burada yalnızca koddan
-görülen başlıca eksikleri verilmiştir.
+Dosya, UVVM'nin güncel sürümüyle GHDL'de derlenmek istendiğinde de bu
+sorunların hepsinde hata alınır; ayrıca BFM çağrılarının üçünde aşırı
+yükleme çözülemez. (GHDL varlığı baştan bulamadığı için eksik port
+bağlantısını bildirmeye sıra gelmez; o satır kaynaktan okunmuştur.)
 
-Bölüm 91.5'teki tablo yalnızca aritmetik sonuçların koda göre ne olması
-gerektiğini verir. Akış denetiminin, özellikle alıcının durakladığı
-durumun, ayrıca sınanması gerekir (Bölüm 91.3).
+Dosya tamamlanmadan bırakılmış bir taslaktır; burada yalnızca başlıca
+eksikleri verilmiştir.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 17. dersine dayanır; kod: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders17 ve ders18 klasörleri. ✔ Kodla doğrulandı: arayüzler ve generic'ler, kullanıcı mantığı, çıkış yazmacı, kütüphane satırları ve ders18 testbench'inin eksikleri; 91.5 ve 91.6'daki sonuçlar ile 91.3'teki akış denetimi değerlendirmesi koda göre beklenendir, çalıştırılarak sınanmamıştır. ◐ Belgeden doğrulandı: DSP sayısı, AXI4-Stream el sıkışma kuralları ve GHDL bayrakları. ○ Videoya özgü: yardımcı işlemci gerekçesi, sihirbazdaki 64 bit kısıtı, yazmaçlı çıkış vurgusu ve güç tüketimi yorumu.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 17. dersine dayanır; kod: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders17 ve ders18 klasörleri. ✔ Kodla doğrulandı: arayüzler ve generic'ler, kullanıcı mantığı, çıkış yazmacı, kütüphane satırları. ✔ Çalıştırılarak doğrulandı (GHDL): 91.5 ve 91.6'daki sonuçlar, 91.3'teki kayıp ve yineleme, derleme bayrakları, ders18 testbench'inin derleme hataları. ◐ Belgeden doğrulandı: DSP sayısı ve AXI4-Stream el sıkışma kuralları. ○ Videoya özgü: yardımcı işlemci gerekçesi, sihirbazdaki 64 bit kısıtı, yazmaçlı çıkış vurgusu ve güç tüketimi yorumu.*

@@ -195,7 +195,7 @@ sistemde `tready` düşebilir; Bölüm 82.6'da anlatılan geri basınç o zaman
 görünür hale gelir.
 
 Dalga formunda gözlenen `tvalid`/`tready` el sıkışması, Bölüm 82.3'te
-AXI4-Lite için RTL'ye göre beklenen çevrim dizisi olarak verilen kuralın
+AXI4-Lite için simülasyondaki çevrim dizisiyle gösterilen kuralın
 donanımda, akış hattındaki karşılığıdır. Orada `valid`/`ready`
 çiftinin aynı kenarda buluşması çevrim çevrim gösterilmişti; burada aynı
 kural gerçek donanımda gözleniyor.

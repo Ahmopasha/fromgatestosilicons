@@ -69,7 +69,7 @@ CONFIG.PCW_UIPARAM_DDR_PARTNO  {MT41K128M16 JT-125}
 525 MHz × 2 × 4 bayt = 4.200 MB/s
 ```
 
-**Alt basamak — AXI4-Lite.** Bölüm 82.3'teki IP'de bir AXI4-Lite işleminin, RTL koduna göre **3 saat çevrimi** sürmesi beklenir. 100 MHz'de:
+**Alt basamak — AXI4-Lite.** Bölüm 82.3'teki IP'de bir AXI4-Lite işleminin, simülasyonda **3 saat çevrimi** sürer. 100 MHz'de:
 
 ```
 4 bayt / 30 ns = 133 MB/s
@@ -85,7 +85,7 @@ Basamaklar aşağıdaki tabloda toplanmıştır. İlk iki satır ayrı yöntemle
 | Basamak | MB/s | Kaynak |
 |---|---|---|
 | CPU programmed I/O | ~25 | video (kaba tahmin) |
-| AXI4-Lite (Bölüm 82.3'teki IP, işlem başına 3 çevrim, 100 MHz) | 133 | RTL koduna göre beklenen |
+| AXI4-Lite (Bölüm 82.3'teki IP, işlem başına 3 çevrim, 100 MHz) | 133 | RTL simülasyonundan hesaplandı |
 | HP portu (biri, istenen ve sürdürülen video trafiği) | ~376 | Xilinx ZC702 eğitim belgesi |
 | HP portu (biri, kuramsal, yön başına, 100 MHz'de) | 800 | 64 bit × 100 MHz |
 | DDR (kuramsal tepe) | ~4.200 | ZedBoard betiğinden hesaplandı |

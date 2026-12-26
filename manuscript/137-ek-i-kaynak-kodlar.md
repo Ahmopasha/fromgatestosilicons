@@ -3,7 +3,9 @@
 Bu ek, Kısım IV'teki sonuçları sınamak isteyen okur için testbench ve
 yardımcı kodları verir. Bazıları tam dosyadır, bazıları yalnızca dosyanın
 çekirdeğidir; çekirdek olarak verilenler yerinde belirtilir. Bölümlerde
-verilen çıktılar bu kodlara göre beklenen sonuçlardır.
+verilen çıktılar bu kodlar çalıştırılarak alınmıştır. Testbench'lerin
+tamamı, çalıştırma betiği ve çıktılar kitabın deposunda,
+`dogrulama/kisim-4` ve `dogrulama/ciktilar/kisim-4` klasörlerindedir.
 
 ## I.1 Bölüm 77 — anahtar/LED (yeniden kurulmuş)
 
@@ -220,7 +222,7 @@ gcc -std=c11 -Wall -I. -o ders5 main.c xgpio.c
 `XGpio_Initialize` burada çağrılmaz: o işlev aygıtı, BSP'nin ürettiği
 yapılandırma tablosunda arar ve masaüstünde böyle bir tablo yoktur. Bu
 yüzden yapının alanları (`BaseAddress`, `IsReady`, `IsDual`) elle
-doldurulur. Sınanan şey başlatma değil, yazmaç erişimidir. Beklenen erişim
+doldurulur. Sınanan şey başlatma değil, yazmaç erişimidir. Çıkan erişim
 sırası Bölüm 79.3'tedir.
 
 ## I.3 Bölüm 80 — özel AXI4-Lite IP'nin sınanması
@@ -284,9 +286,9 @@ verilmediğinde dört baytın tamamı yazılır.
 Çalıştırma:
 
 ```bash
-ghdl -a --std=08 mba_ledsw_v1_0_S00_AXI.vhd mba_ledsw_v1_0.vhd tb_mba_ledsw.vhd
-ghdl -e --std=08 tb_mba_ledsw
-ghdl -r --std=08 tb_mba_ledsw --stop-time=5us
+ghdl -a --std=08 mba_ledsw_v1_0_S00_AXI.vhd mba_ledsw_v1_0.vhd tb_bolum80.vhd
+ghdl -e --std=08 tb_bolum80
+ghdl -r --std=08 tb_bolum80 --stop-time=5us
 ```
 
 > **Not.** VHDL-2008'de bir ifadenin içinde koşula göre iki değerden
@@ -311,7 +313,7 @@ ghdl -r --std=08 tb_mba_ledsw --stop-time=5us
 satırlar:
 
 ```vhdl
--- Depodaki hali (GHDL'de sifirinci anda sinir ihlali beklenir):
+-- Depodaki hali (GHDL'de sifirinci anda sinir ihlali):
 signal aw_wrap_size : integer;
 signal ar_wrap_size : integer;
 
@@ -356,8 +358,8 @@ ghdl -r $OPTS --workdir=libs/w9 -Plibs/uvvm_util tb_axifull --stop-time=30ms
 ```
 
 Süre sınırı yeterince büyük seçilmelidir: testbench'in beklediği 264
-baytın her biri yaklaşık 95,5 µs sürer (Bölüm 83.7), yani simülasyon
-yaklaşık 25 ms'yi bulur.
+baytın her biri yaklaşık 95,5 µs sürer (Bölüm 83.7); simülasyon 25,3
+ms'de biter.
 
 ## I.5 Bölüm 91 — AXI-Stream yardımcı işlemcinin sınanması
 
@@ -370,14 +372,14 @@ yaklaşık 25 ms'yi bulur.
 
 ```bash
 OPTS="--std=08 -fsynopsys"
-ghdl -a $OPTS axis_coprocessor_v1_0_S00_AXI.vhd axis_coprocessor_v1_0.vhd tb_coproc.vhd
-ghdl -e $OPTS tb_coproc
-ghdl -r $OPTS tb_coproc --stop-time=3us
+ghdl -a $OPTS axis_coprocessor_v1_0_S00_AXI.vhd axis_coprocessor_v1_0.vhd tb_bolum91.vhd
+ghdl -e $OPTS tb_bolum91
+ghdl -r $OPTS tb_bolum91 --stop-time=5ms
 ```
 
 `-fsynopsys` verilmezse `use of synopsys package ... needs the -fsynopsys
-option` hatası beklenir. Daha eski standartlarda ayrıca `-fexplicit`
-gerekir; yoksa `operator "=" is overloaded` hatası beklenir. `--std=08`
+option` hatası alınır. Daha eski standartlarda ayrıca `-fexplicit`
+gerekir; yoksa `operator "=" is overloaded` hatası alınır. `--std=08`
 ile bu seçeneğe gerek yoktur (Ek F.2).
 
 **Testbench'in çekirdeği** — AXI-Lite'tan işlem seçip stream'den operand
@@ -418,6 +420,9 @@ surumle(7, 5);              -- m_tdata = 12 olmali
 lite_yaz(0, x"00000002");   -- operation = 10 -> carpma
 surumle(-2, 3);             -- isaretsiz: 0x00000002FFFFFFFA (Bölüm 91.6)
 ```
+
+Depodaki `tb_bolum91.vhd` bunlara ek olarak rastgele operandları ve
+Bölüm 91.3'teki duraklayan alıcı denemesini de içerir.
 
 > **Port listesi.** Depodaki varlıkta `s00_axis_tstrb` ve
 > `m00_axis_tstrb` portları yoktur; Vivado sihirbazının ürettiği

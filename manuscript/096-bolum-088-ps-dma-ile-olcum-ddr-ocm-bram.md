@@ -5,7 +5,11 @@ yolla taşınıyor ve her birinin süresi ölçülüyor.
 
 Süreler videodan aktarılmıştır, kartta sınanmamıştır. Ölçüm yöntemi ise
 depodaki koddan incelenebilir; 88.4 bu incelemede görülen üç ayrıntıyı
-ele alır.
+ele alır. Programın kendisi, hiç değiştirilmeden, QEMU'nun Zynq modelinde
+çalıştırıldı (Ek H.5): dört aktarım da bayt bayt doğrulamayı geçti. Orada
+PL bulunmadığından "BRAM" hedefi sıradan belleğe yönlendirildi; QEMU'nun
+zamanlaması gerçek çipinkine benzemediği için de süreler buraya
+alınmadı.
 
 ## 88.1 Donanım: BRAM'ın eklenmesi
 
@@ -117,7 +121,7 @@ Bölüm 87.4'teki merdivenle karşılaştırma:
 |---|---|---|
 | CPU `for` döngüsü (ölçülen) | 1,7 | bu bölüm |
 | CPU programmed I/O (videonun aktardığı kaba tahmin) | ~25 | Bölüm 87.4 |
-| AXI4-Lite çevre birimi (Bölüm 82'deki RTL'ye göre beklenen) | 133 | Bölüm 82.3 |
+| AXI4-Lite çevre birimi (Bölüm 82'deki RTL simülasyonundan) | 133 | Bölüm 82.3 |
 | PS DMA → BRAM (ölçülen) | 262 | bu bölüm |
 | `M_AXI_GP0` teorik tavanı (32 bit, 100 MHz) | 400 | hesap |
 | PS DMA → DDR/OCM (ölçülen) | 449 | bu bölüm |
@@ -221,7 +225,21 @@ değişmediğini "görür".
 
 Vitis'in varsayılan hata ayıklama derlemesi `-O0` (eniyileme kapalı)
 kullanır; bu ayarla kodun çalışması beklenir. Aynı kod `-O2` (eniyileme
-açık) ile derlenirse kilitlenme riski var. Tek kelimelik bir düzeltme:
+açık) ile derlenirse kilitlenme riski var. Bu, derleyici çıktısında
+görülebilir: ARM GCC 13.2, `-O2` ile döngüyü şuna çeviriyor (dosyada üç
+yerde):
+
+```
+ldr   r3, [r6]          @ Done bir kez okunur
+cmp   r3, #0
+bne   ...               @ 1 ise devam
+b     .                 @ 0 ise: kendine dallanan buyruk, çıkış yok
+```
+
+`-O0` çıktısında böyle bir buyruk yoktur. QEMU denemesinde `-O2` sürümü de
+takılmadı, çünkü orada aktarım bitip kesme işlendikten sonra `Done`'a ilk
+kez bakılıyor; gerçek donanımda ise 32 KB'lık aktarım o ana kadar bitmemiş
+olur. Tek kelimelik bir düzeltme yeter:
 
 ```c
 volatile int Done = 0;
@@ -256,9 +274,12 @@ Xil_DCacheDisable();
 
 Veri önbelleği kapalı; bayt okumaları ve yazmaları önbellekten
 karşılanamıyor, DDR'ye gidiyor. Derleme eniyilemesizse (`-O0`) döngü
-değişkeni `i` de bellekte tutulur ve ona da önbelleksiz erişilir; her
-bayt için birkaç bellek erişimi yapılır. Yüksek çevrim sayısı bu iki
-etkenin birleşimiyle uyumludur.
+değişkeni `i` de bellekte tutulur ve ona da önbelleksiz erişilir. ARM GCC
+13.2'nin `-O0` çıktısında döngünün her turu 17 buyruktur ve 7 bellek
+erişimi yapar: ikisi veri için, beşi `i` için. 387 çevrim, erişim başına
+yaklaşık 55 çevrim eder; önbelleksiz bir DDR erişimi için olağan bir
+büyüklüktür. (`-O2` ile derleyici bu döngüyü bütünüyle bir `memcpy`
+çağrısına çeviriyor.)
 
 Bunun iki sonucu var:
 
@@ -326,7 +347,9 @@ Karşılaştırma noktası da belli: bu bölümdeki yaklaşık 438 MB/s
 *Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 14. dersine dayanır; kod:
 github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14 klasörü.
 ✔ Kodla doğrulandı: tampon tanımları, burst ayarı, zamanlayıcı böleni,
-ölçüm sırası, `Done` bayrağı, kullanılmayan adres makroları. ◐ Betikten
+ölçüm sırası, kullanılmayan adres makroları. ✔ Çalıştırılarak doğrulandı
+(ARM GCC 13.2, QEMU 8.2): dört aktarımın işlevi, `Done` döngüsünün ve CPU
+döngüsünün makine kodu. ◐ Betikten
 doğrulandı: BRAM adresi ve boyutu, SmartConnect bağlantısı, `M_AXI_GP0`
 saati (100 MHz), APU frekansı. ○ Videoya özgü: aktarım süreleri
 (kartta sınanmadı); hızlar bu sürelerden hesaplanmıştır.*

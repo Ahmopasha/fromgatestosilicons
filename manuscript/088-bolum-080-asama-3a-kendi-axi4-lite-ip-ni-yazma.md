@@ -204,9 +204,12 @@ if S_AXI_ARESETN = '0' then
 Üçünden biri unutulsa dosya yine derlenir, çünkü `std_logic_vector`
 çözümlenmiş (resolved) bir tiptir. Saatli process içinde `slv_reg0`'a tek
 bir atama kalması bile bütün yazmaç için ikinci bir sürücü oluşturur:
-simülasyonda çakışan bitler `X` ya da `U` görünür, sentezde Vivado çoklu
+simülasyonda çakışan bitler `X` görünür, sentezde Vivado çoklu
 sürücü (multi-driven net) uyarısı ya da hatası verir; tasarım
-gerçeklemede takılabilir. Akış takılmasa bile bu ileti bir tasarım
+gerçeklemede takılabilir. Üç satırın yorumu tek tek açılarak denendi:
+dosya her seferinde derlendi, ama ofset `0x00` okununca birinci durumda
+`0x000000XX`, öbür ikisinde `0xXXXXXXXX` döndü; GHDL'in sentezi de
+tasarımı `multiple assignments for "slv_reg0"` hatasıyla geri çevirdi. Akış takılmasa bile bu ileti bir tasarım
 hatasını gösterir ve yok sayılmamalıdır. Bu, custom AXI IP yazarken
 kolay düşülen bir hatadır; sentezde çoklu sürücü (multi-driven net)
 iletisi görülürse ilk bakılacak yerlerden biri yazma process'idir.
@@ -222,33 +225,36 @@ Donanımda ise sentezleyici bu bitleri çoğunlukla sabit 0'a bağlar ve
 uyarır, ama sürülmeyen bir bitin değerine güvenilemez; bu yüzden açıkça
 sıfırlanırlar.
 
-## 80.7 Doğrulama: AXI işlemleriyle beklenen davranış
+## 80.7 Doğrulama: AXI işlemleriyle sınama
 
 Yukarıdaki iddiaları sınamak için Ek I'de bir AXI4-Lite master
 testbench'inin çekirdeği verilir: `Xil_Out32` ve `Xil_In32`'nin veriyolu üzerindeki
 karşılığını üreten iki yordam. Depodaki IP değiştirilmeden kullanılır.
 
-Ek I'deki testbench'in koda göre beklenen çıktısı:
+Testbench GHDL 4.1.0 ile çalıştırıldığında çıktı şöyledir (GHDL dize
+sabitlerinde Türkçe'ye özgü harflerin çoğunu kabul etmediği için iletiler
+ASCII'dir):
 
 ```
-=== TEST 1: ofset 0x04'e yazmak LED'leri sürüyor mu? ===
+=== TEST 1: ofset 0x04'e yazmak LED'leri suruyor mu? ===
   Xil_Out32(BASE+0x04, 0x000000AB)   BRESP=00
   led_o = 0xAB   beklenen 0xAB   [OK]
   Xil_Out32(BASE+0x04, 0x0000003C)   BRESP=00
   led_o = 0x3C   beklenen 0x3C   [OK]
 
-=== TEST 2: ofset 0x00'dan okumak anahtarları veriyor mu? ===
-  Xil_In32 (BASE+0x00)            -> 0x0000005A   RRESP=00
+=== TEST 2: ofset 0x00'dan okumak anahtarlari veriyor mu? ===
+  Xil_In32 (BASE+0x00)  -> 0x0000005A   RRESP=00
   beklenen 0x0000005A   [OK]
-  Xil_In32 (BASE+0x00)            -> 0x000000F1   RRESP=00
+  Xil_In32 (BASE+0x00)  -> 0x000000F1   RRESP=00
   beklenen 0x000000F1   [OK]
 
-=== TEST 3: ofset 0x00'a yazmak işe yarıyor mu? (yaramamalı) ===
+=== TEST 3: ofset 0x00'a yazmak ise yariyor mu? (yaramamali) ===
   Xil_Out32(BASE+0x00, 0xFFFFFFFF)   BRESP=00
-  Xil_In32 (BASE+0x00)            -> 0x000000F1   [OK]
+  Xil_In32 (BASE+0x00)  -> 0x000000F1   RRESP=00
+  beklenen 0x000000F1   [OK]
 ```
 
-Koda göre üç sonuç beklenir:
+Üç sonuç çıkıyor:
 
 1. **Ofset `0x04` LED'leri sürüyor.** Yazılan değer, adres ve
    veri `valid` olduktan sonraki ikinci saat kenarında `led_o`'da
@@ -273,13 +279,13 @@ ayıklarken bilinmesi gereken bir davranıştır.
 İkisi karıştırılırsa Bölüm 81'deki C kodu yanlış adrese yazar ve yanlış
 adresten okur. Kod derlenir, veriyolu da hata döndürmez; ama LED'ler
 tepki vermez, okunan değer de anahtarların konumunu göstermez. Bu yüzden
-ilk bakılacak yer C kodundaki ofsettir. Ek I'deki testbench'in koda göre
-beklenen çıktısı:
+ilk bakılacak yer C kodundaki ofsettir. Aynı testbench'in dördüncü testi
+bunu gösterir:
 
 ```
-=== TEST 4: ofset 0x00'a yazmak LED'leri değiştirmez ===
+=== TEST 4: ofset 0x00'a yazmak LED'leri degistirmez ===
   Xil_Out32(BASE+0x00, 0x00000099)   BRESP=00
-  ofset 0x00'a 0x99 yazıldı; led_o = 0x3C  -> LED değişmedi
+  ofset 0x00'a 0x99 yazildi; led_o = 0x3C   [OK]
 ```
 
 LED'ler bir önceki değerde (`0x3C`) kalır.
@@ -353,13 +359,14 @@ fonksiyonları) vardı. Burada böyle hazır, üst düzey bir sürücü yoktur;
 sihirbazın ürettiği sürücü iskeleti (80.1) yalnızca temel yazmaç
 erişimini sağlar, gerisi IP'yi yazana kalır.
 
-Bölüm 80.7'deki beklenen çıktıda `Xil_Out32` ve `Xil_In32` etiketleri
+Bölüm 80.7'deki çıktıda `Xil_Out32` ve `Xil_In32` etiketleri
 tam olarak bu yüzden kullanıldı: o iki C fonksiyonunun veriyolu üzerindeki
 karşılığı, testbench'in ürettiği AXI işlemleridir.
 
 *Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 6. dersine dayanır; kod:
 github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders6 klasörü.
-✔ Kodla doğrulandı: iskeletin yapısı, kanal sinyalleri, adres çözme,
-kullanıcı mantığı ve yoruma alınan sürücüler. ◐ Belgeden doğrulandı:
+✔ Kodla doğrulandı: iskeletin yapısı, kanal sinyalleri, adres çözme ve
+kullanıcı mantığı. ✔ Çalıştırılarak doğrulandı (GHDL): dört test ve yoruma
+alınan sürücülerin etkisi. ◐ Belgeden doğrulandı:
 AXI4-Lite tanımı ve adresin GP0 penceresinde olduğu. ○ Videoya özgü:
 Lite tercihinin gerekçesi, IP'ye atanan adres, unutulan kısıt dosyası.*

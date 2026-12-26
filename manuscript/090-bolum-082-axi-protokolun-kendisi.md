@@ -73,8 +73,8 @@ R'de slave; hedef karşı taraftır.
 çevrimde gerçekleşir.** Başka hiçbir koşul yok.
 
 Bunu soyut bırakmamak için, depodaki `mba_ledsw_v1_0` IP'sine (Bölüm 80)
-tek bir 32 bitlik yazma yapıldığında koda göre beklenen çevrim dizisi
-aşağıdadır. Sütunlarda `v` `valid`'i, `r` `ready`'yi gösterir; örneğin
+tek bir 32 bitlik yazma yapıldığında simülasyonda (GHDL) görülen çevrim
+dizisi aşağıdadır. Sütunlarda `v` `valid`'i, `r` `ready`'yi gösterir; örneğin
 `AWv`, `awvalid` demektir.
 
 ```
@@ -91,7 +91,7 @@ değil, aktarım olmuyor. Üçüncü çevrimde slave iki kanalda da `ready`
 veriyor — aktarım burada gerçekleşiyor. Dördüncü çevrimde slave yanıt
 kanalından "tamam" diyor.
 
-Okuma tarafında koda göre beklenen dizi de aynı kalıptadır:
+Okuma tarafındaki dizi de aynı kalıptadır:
 
 ```
 çev | ARv ARr | Rv Rr
@@ -100,14 +100,14 @@ Okuma tarafında koda göre beklenen dizi de aynı kalıptadır:
  3  |  0   0  |  1  1     ← R aktarımı: veri geldi
 ```
 
-**Koda göre bu IP'de, master adresi ve veriyi birlikte sunar ve
+**Bu IP'de, master adresi ve veriyi birlikte sunar ve
 `bready`/`rready`'yi baştan '1' tutarsa her iki işlem de üç saat çevrimi
 sürer.** 100 MHz'de bu 30 nanosaniye eder.
 Bölüm 79.4'teki yoklama döngüsü tahminini bu rakam netleştiriyor: IP'nin
 kendi tarafındaki maliyet bir okuma artı bir yazma için 60 ns. Gerçek
 sistemdeki toplam süre bundan daha uzun olur — arada AXI Interconnect,
 PS'nin iç ara bağlantısı ve işlemcinin kendi buyruk yürütmesi var. Yani
-60 ns bir **alt sınır**, ölçüm değil.
+60 ns bir **alt sınır**; simülasyondan gelir, kartta ölçülmüş değildir.
 
 El sıkışmanın iki kuralı daha var. Birincisi: **`valid` bir kez '1'
 yapıldıktan sonra, aktarım gerçekleşene kadar '1' kalmak zorundadır**;
@@ -117,7 +117,8 @@ yapmak için `ready`'yi bekleyemez; hedef ise `ready` vermek için
 `valid`'i bekleyebilir. Kilitlenmeyi (deadlock) önleyen bu ikinci
 kuraldır: iki taraf da birbirini beklerse aktarım hiç başlamaz. Bölüm
 80.1'deki "bu satırın ötesini değiştirme" uyarısına uymak, bu tür
-kuralları gerçekleyen hazır mantığın bozulmasını da önler.
+kuralları gerçekleyen hazır mantığın bozulmasını da önler (hazır mantığın
+kendi eksiği için bkz. 82.8).
 
 ## 82.4 Üç AXI türü
 
@@ -249,6 +250,19 @@ port eşlemesi satırlarıdır. Bölüm 81.4'te görüldüğü gibi, asıl becer
 gerektiren kısım yazmak değil, doğru satırları bulup **devre dışı
 bırakmaktı**.
 
+**Hazır iskelet de kusursuz değil.** Bu kitap için yapılan bir sınamada
+IP'ye, ilk okumanın yanıtı daha alınmamışken (`rready` 10 çevrim 0'da
+tutularak) ikinci bir okuma adresi verildi. İskelet iki adresi de kabul
+etti, ama yalnızca bir yanıt döndürdü: birinci okumanın verisi, master onu
+almadan ikincininkiyle değişti ve ikinci yanıt hiç gelmedi. Oysa 82.3'teki
+kurala göre `rvalid` 1 iken sunulan veri değişemez ve kabul edilen her
+adres bir yanıt gerektirir. Yazma kanalında aynı sınama sorunsuz geçti (iki
+adres, iki yanıt). Vivado şablonundaki bu kusur bağımsız olarak da
+yayımlanmıştır (ZipCPU blogu, "Fixing Xilinx's Broken AXI-lite Design in
+VHDL", 22 Mayıs 2021). Bir okuma bitmeden yenisini başlatmayan bir
+master'da bu durum doğmaz; genel çözüm, `axi_arready`'yi bekleyen yanıt
+alınana kadar 1 yapmamaktır.
+
 ## 82.9 BFM ve UVVM: doğrulama katmanı
 
 Videonun sonunda hoca, daha önce yazdığı bir **UVVM** (Universal VHDL
@@ -283,10 +297,14 @@ check_value(led_o, x"3C", ERROR, "");
 
 Sabitler dosyanın başında: `c_reg0_addr = x"0"`, `c_reg1_addr = x"4"`.
 
-Koda göre beklenen davranış şudur; testbench iki şeyi sınar:
+Testbench iki şeyi sınar:
 
 1. Adres `0x0` okunduğunda anahtar değeri (`0x3C`) döner.
 2. Adres `0x4`'e `0x3C` yazıldığında `led_o` aynı değeri alır.
+
+Hocanın testbench'i, UVVM'nin güncel sürümü (`uvvm_util` 2.22.1) ve GHDL
+4.1.0 ile değiştirilmeden derlenip çalıştırıldı (Ek H.2): iki sınama da
+geçti, `ERROR` ve `FAILURE` sayısı 0, son ileti `Simulation SUCCESS`.
 
 Kaynak kod, testbench ve hocanın yorum satırları (*"which is the reg0"*,
 *"which is reg1"*) aynı yazmaç haritasını verir: `0x0` (reg0) anahtarlar,
@@ -304,7 +322,8 @@ github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders6, ders9 ve
 ders17 klasörleri; 82.9'daki testbench için
 github.com/mbaykenar/apis_anatolia deposunun axilite_uvvm klasörü.
 ✔ Kodla doğrulandı: sinyal sayıları, Lite–Full farkı, çoklu arayüz
-yapısı, yazmaç haritası ve satır sayıları; çevrim dizisi ve testbench
-davranışı koda göre beklenendir, ölçüm değildir. ◐ Belgeden
+yapısı, yazmaç haritası ve satır sayıları. ✔ Çalıştırılarak doğrulandı
+(GHDL): çevrim dizileri, 82.8'deki okuma yanıtı kaybı, hocanın UVVM
+testbench'i. ◐ Belgeden
 doğrulandı: AMBA lisansı, el sıkışma ve kanal sıra kuralları (ARM AMBA
 AXI). ○ Videoya özgü: hocanın hazır iskelet öğüdü ve BFM/UVVM tanıtımı.*

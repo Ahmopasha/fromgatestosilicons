@@ -108,7 +108,8 @@ Bu çağrıların hangi yazmaçlara eriştiği, Xilinx'in sürücü kaynağında
 (`xgpio.c`, `xgpio_l.h`) ofset aritmetiğinden izlenebilir.
 `XGpio_Initialize` yazmaçlara erişmez, yalnızca sürücü yapısını
 doldurur; ilk erişim yön ayarıyla gelir. Aşağıdaki döküm, Ek I'deki
-sahte yazmaç bloğuyla, koda göre beklenen erişim sırasıdır:
+sahte yazmaç bloğuyla, Xilinx'in sürücü kaynağı masaüstünde derlenip
+çalıştırılarak alınmıştır (açıklama satırları sonradan eklendi):
 
 ```
 [1] Yön ayarı: Kanal 1 = 0xFF (giriş), Kanal 2 = 0x00 (çıkış)
@@ -286,4 +287,4 @@ AXI4-Lite slave arayüzü mantığının boyutu hakkında bir fikir verir.
 Arayüz dosyasının büyük bölümü Vivado'nun AXI4-Lite şablonundan gelir;
 kullanıcı mantığı bunun içine eklenir.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 5. dersine dayanır. ◐ Belgeden doğrulandı: AXI GPIO yazmaç ofsetleri ve sürücüdeki kanal aritmetiği (PG144, Xilinx sürücü kaynağı); erişim dökümü, Ek I'deki sahte yazmaç bloğuyla koda göre beklenen sıradır. ○ Videoya özgü: Vitis platform ayarları, SDK–Vitis geçişi, yoklama uyarısı ve sonraki ders duyurusu. Gecikme ve süre değerleri kaba tahmindir, ölçüm değildir.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 5. dersine dayanır. ◐ Belgeden doğrulandı: AXI GPIO yazmaç ofsetleri ve sürücüdeki kanal aritmetiği (PG144, Xilinx sürücü kaynağı); ✔ Çalıştırılarak doğrulandı: erişim dökümü (sürücünün 2020.1, 2021.1 ve Kasım 2026 sürümleri, Ek I'deki sahte yazmaç bloğuyla) ve `XGpio_Initialize`'ın iki akıştaki kimliği. ○ Videoya özgü: Vitis platform ayarları, SDK–Vitis geçişi, yoklama uyarısı ve sonraki ders duyurusu. Gecikme ve süre değerleri kaba tahmindir, ölçüm değildir.*

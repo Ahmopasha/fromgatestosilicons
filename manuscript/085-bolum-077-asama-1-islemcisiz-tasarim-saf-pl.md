@@ -46,10 +46,11 @@ görünürde aynı şey olur.
 
 Hoca saati bilinçli olarak koyuyor ve gerekçesini de söylüyor:
 sentezleyiciyi flip-flop kullanmaya zorlamak. Bu gerekçe iki sürümün
-sentez sonucu karşılaştırılarak görülebilir. Koda göre beklenen netlist
-aşağıdadır (kod ve testbench Ek I'de, Bölüm 77 başlığı altında).
+sentez sonucu karşılaştırılarak görülebilir. Aşağıdaki netlist parçaları
+GHDL 4.1.0'ın sentez çıktısındandır (`ghdl --synth`; kod ve testbench
+Ek I'de, Bölüm 77 başlığı altında).
 
-**Senkron sürüm** — sentezleyicinin bir yazmaç çıkarsaması beklenir:
+**Senkron sürüm** — sentezleyici bir yazmaç çıkarsıyor:
 
 ```
 signal n6_q : std_logic_vector (7 downto 0);
@@ -79,7 +80,7 @@ wrap_led_o <= wrap_switch_i;
 Doğrudan tel. Ara sinyal bile üretilmiyor.
 
 Fark simülasyonda da görünür. İki sürüm aynı testbench'e konup 100 MHz
-saatle sürüldüğünde koda göre beklenen çıktı:
+saatle sürüldüğünde GHDL'in verdiği çıktı:
 
 ```
 zaman     switch     led(senk)   led(komb)
@@ -122,16 +123,18 @@ Sentez raporunda hocanın gösterdiği rakamlar: 8 flip-flop, 17 I/O pini.
 | Flip-flop | 8 bitlik `led_o` yazmacı | 8 |
 | I/O pini | 8 anahtar + 8 LED + 1 saat | 17 |
 
-Koda göre beklenen netlist de tek bir 8 bitlik yazmaç içerir, yani 8
-flip-flop.
+Aynı kod, bu kitap için Vivado yerine açık kaynak araçlarla (GHDL ve
+Yosys 0.33, 7 serisi hücreleriyle) sentezlendiğinde de 8 flip-flop ve
+17 I/O tamponu (9 giriş, 8 çıkış) çıkıyor.
 
 Ölçek için: Bölüm 75.2'deki tabloya göre XC7Z020'de **106.400**
 flip-flop var. Bu tasarım bunun **%0,0075**'ini kullanıyor — yüz binde
 7,5'i. Hocanın "çok küçük bir kısmı" vurgusu fazlasıyla yerinde.
 
-Bir not: kombinasyonel sürümde flip-flop sayısının 0, bağlı I/O
-sayısının 17 değil 16 olması beklenir; `clk` portu bağlantısız kalır ve
-Vivado bunun için uyarı verir.
+Bir not: kombinasyonel sürümde flip-flop sayısı 0'dır ve `clk` portu
+hiçbir yere bağlanmaz. Yosys bu port için yine de bir giriş tamponu
+koyar; Vivado'da bağlı I/O sayısının 16'ya inmesi ve kullanılmayan port
+için uyarı verilmesi beklenir (bu, Vivado'da denenmedi).
 
 ## 77.4 Kısıt dosyası: pinler ve banklar
 
@@ -221,7 +224,7 @@ Satın alma kararı verirken bakılacak somut bir ayrıntı.
 
 ## 77.6 Videoda değinilmeyen iki sorun: senkronizasyon ve sıçrama
 
-Tasarım, koda göre amaçlanan işi yapar ve ders için yeterlidir. Ama gerçek bir projede iki
+Tasarım amaçlanan işi yapar ve ders için yeterlidir. Ama gerçek bir projede iki
 sorun var, ikisi de bu ölçekte zararsız oldukları için görünmüyorlar.
 
 **Metastabilite.** `switch_i` saate göre tamamen asenkron bir sinyal —
@@ -270,7 +273,8 @@ alınmıyor.
 
 Dersin sonunda hoca bir sonraki dersin fragmanını çekiyor: Vivado'da
 "Create Block Design" deyip ekrana ZYNQ7 Processing System ve AXI GPIO
-IP'lerini sürüklüyor, "aynı işi bu sefer C kodu ile yapacağız" diyor.
+IP'lerini sürüklüyor ve aynı işin bu kez C koduyla yapılacağını
+söylüyor.
 
 İki aşama arasındaki fark, Kısım IV'ün sonraki bölümlerini izlemek için
 önemlidir:
@@ -294,8 +298,8 @@ sonra üzerine karmaşıklık eklenir ve her eklemenin bedeli bilerek ödenir.
 
 *Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 3. dersine dayanır; bu ders
 için depoda kod yoktur, 77.1'deki kod videodaki tariften yeniden
-kurulmuştur (Ek I); netlist ve simülasyon çıktıları koda göre beklenen
-sonuçlardır. ◐ Belgeden doğrulandı: pin ve bank bilgileri
+kurulmuştur (Ek I). ✔ Çalıştırılarak doğrulandı (GHDL, Yosys): simülasyon
+tablosu, netlist, flip-flop ve I/O sayısı. ◐ Belgeden doğrulandı: pin ve bank bilgileri
 (ZedBoard master XDC; SW7'nin bankı için Xilinx xc7z020clg484 paket pin
 dosyası), osilatör frekansları ve VADJ seçenekleri
 (ZedBoard Hardware User's Guide), flip-flop sayısı ve hız sınırı

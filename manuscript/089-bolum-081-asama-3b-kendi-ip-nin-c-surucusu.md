@@ -41,7 +41,7 @@ while (1) {
 Bölüm 80.9'daki adres tablosuyla birebir örtüşüyor: `0x43C0_0000`
 `slv_reg0` (anahtarlar, salt okunur), `0x43C0_0004` `slv_reg1` (LED'ler).
 
-Hocanın "aslında bu bir işaretçi işlemi" çerçevesi mecazi değil,
+Hocanın bu erişimi bir işaretçi işlemi olarak anlatması mecazi değil,
 harfiyen doğru. Xilinx'in `xil_io.h` dosyasındaki tanım şu:
 
 ```c
@@ -64,6 +64,7 @@ Bu durumda LED'ler ilk okunan değerde donar. `volatile`,
 derleyiciye "bu adres senin arkandan değişebilir, her seferinde
 gerçekten oku" der. Donanım yazmaçlarına erişen her C kodunun
 vazgeçilmezidir.
+ARM için GCC 13.2 ile denendiğinde sonuç daha da serttir: aynı döngü `volatile` olmadan `-O2` ile derlenince okuma da yazma da tümüyle siliniyor, geriye kendine dallanan tek bir buyruk (`b .`) kalıyor. `Xil_In8` ve `Xil_Out8` ile yazılan döngüde ise `LDRB` ve `STRB` her turda duruyor.
 `Xil_In8` bu sözcüğü kendi tanımında taşıdığı için videodaki kod bu sorundan etkilenmez; uyarı, işaretçiyi elle yazan kod içindir.
 
 **Kolay karıştırılan nokta.** Videodaki kodda adres ham sayı olarak (`0x43C00000`) yazılmıştır.
@@ -96,21 +97,19 @@ Kodda 32 bitlik `Xil_In32` / `Xil_Out32` yerine 8 bitlik `Xil_In8` / `Xil_Out8` 
 Maskenin hangi bitinin 1 olacağını adresin son iki biti belirler: `0x43C00004` için `0001`, `0x43C00005` için `0010`.
 `Xil_Out8`'in yalnızca hedef baytı değiştirmesi, IP'nin bu maskeyi uygulamasına bağlıdır: AXI4-Lite belirtimi doğru maskeyi üretmeyi master'a yükler; bellek erişimi sağlamayan bir slave'in ise maskeyi yok sayıp her yazmayı tam genişlikte saymasına izin verir. Buradaki IP'nin iskeleti maskeyi uygular (Bölüm 80.3).
 
-Bu durumu sınayan bir test Bölüm 80.7'deki testbench'e eklenebilir; depodaki IP değiştirilmeden, koda göre beklenen çıktı şöyledir:
+Bu durumu Bölüm 80.7'deki testbench'in beşinci testi sınar; depodaki IP değiştirilmeden çalıştırıldığında çıktı şöyledir:
 
 ```
 === TEST 5: Xil_Out8 (bayt yazma, WSTRB=0001) ===
-  Xil_Out32(BASE+0x04, 0xFFFFFFFF)   WSTRB=1111   BRESP=00
-  hazırlık: slv_reg1 = 0xFFFFFFFF, led_o = 0xFF
-  AXI yazma: adres=BASE+0x04, WDATA=0xDEADBE5A, WSTRB=0001 (Xil_Out8 eşdeğeri)
-  led_o = 0x5A   beklenen 0x5A   [OK]
-  Xil_In32 (BASE+0x04)  -> 0xFFFFFF5A
-  üst baytlar korundu mu? [OK]
+  Xil_Out32(BASE+0x04, 0xFFFFFFFF)   BRESP=00
+  AXI yazma: WDATA=0xDEADBE5A, WSTRB=0001; led_o = 0x5A   [OK]
+  Xil_In32 (BASE+0x04)  -> 0xFFFFFF5A   RRESP=00
+  ust baytlar korundu mu? [OK]
 ```
 
 Üst baytlardaki `DEADBE`, maskeyi sınamak için testbench'in bilerek sürdüğü veridir.
 
-Koda göre beklenen davranış: veri yolunda `0xDEADBE5A` sunulsa da yalnızca alt bayt (`0x5A`) yazmaca girer, üst üç bayt `0xFFFFFF` olarak kalır.
+Sonuç: veri yolunda `0xDEADBE5A` sunulsa da yalnızca alt bayt (`0x5A`) yazmaca girer, üst üç bayt `0xFFFFFF` olarak kalır.
 Bölüm 80.3'te verilen bayt bayt yazma döngüsünün gereği budur.
 
 Okuma tarafında böyle bir maske **yoktur**: AXI4-Lite'ta okuma strobe'u da okuma boyutu sinyali de bulunmaz.
@@ -138,6 +137,7 @@ Depodaki kaynakta saatli process'lerde sürülen sinyaller sayıldığında şu 
 **Birebir eşleşiyor.**
 RTL sayımı bir üst sınırdır; sentezleyici örneğin sabit kalan (`axi_bresp`, `axi_rresp`) ya da kullanılmayan (`axi_awaddr(1:0)`, `axi_araddr(1:0)`) yazmaç bitlerini kaldırabilir; burada sayılan bu bitler 8 eder.
 Bu tasarımda videodaki rapor üst sınırla aynı sayıyı veriyor; her tasarımda birebir eşleşme beklenmemelidir.
+Aynı kaynak açık kaynak Yosys 0.33 ile sentezlendiğinde bu fark görülüyor: eniyilemeden önce 146, sonra 138 flip-flop. Yosys tam da bu 8 biti kaldırıyor.
 
 Tablodaki en anlamlı satır ise **görünmeyen** olan: `slv_reg0` listede
 yok. Çünkü Bölüm 80.6'da anlatıldığı gibi, o yazmacın saatli
@@ -154,7 +154,7 @@ Buradaki koşulsuz sürekli atama flip-flop üretmez, yalnızca bağlantı (tel)
 `slv_reg0` yoruma alınmasaydı 32 flip-flop daha eklenir, RTL sayımı 178 olurdu.
 Bölüm 80.6'daki o küçük müdahale yazmaçların yaklaşık **%18'ini** (32/178) ortadan kaldırıyor.
 
-49 LUT değeri videodan aktarılmıştır; ayrıca doğrulanamadı.
+49 LUT değeri videodan aktarılmıştır; Vivado raporu yeniden üretilemedi. Karşılaştırma için: aynı kaynak Yosys'te 51 LUT ve 12 `MUXF7` tutuyor.
 Büyüklük mertebesi yine de makul: 4'e 1 çoklayıcının dört veri ve iki seçme girişi 6 girişli tek bir LUT'a sığar; dört 32 bitlik yazmaç arasından seçim yapan okuma çoklayıcısı bu yüzden bit başına bir LUT, toplam yaklaşık 32 LUT ister.
 Kalanın adres çözme, bayt bazlı yazma izinleri ve el sıkışma mantığından gelmesi beklenir; bu döküm ölçülmemiştir.
 
@@ -233,4 +233,4 @@ Sıralamanın mantığı artık görünür:
 AXI, teorik bir giriş dersi olarak değil, önce hazır IP'nin arkasında (Aşama 2), sonra kendi IP'nin iskeletinde (Aşama 3) karşılaşılmış bir yapı olarak geliyor.
 Bölüm 80.3'te beş kanal ve `valid`/`ready` el sıkışması zaten pratikte görülmüştü; Bölüm 82 bunu sistematikleştirecek.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 7. dersine dayanır; IP kodu: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders6 klasörü. ✔ Kodla doğrulandı: yazmaç haritası ve RTL flip-flop sayımı. ◐ Belgeden doğrulandı: `Xil_In8` tanımı (`xil_io.h`), AXI4-Lite'ta write strobe kuralları (ARM AMBA AXI belirtimi), JTAG/CoreSight altyapısı (DS190). ○ Videoya özgü: `main.c`, 49 LUT / 146 FF raporu, hata ayıklama oturumu. WSTRB test çıktısı koda göre beklenendir.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 7. dersine dayanır; IP kodu: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders6 klasörü. ✔ Kodla doğrulandı: yazmaç haritası ve RTL flip-flop sayımı. ◐ Belgeden doğrulandı: `Xil_In8` tanımı (`xil_io.h`), AXI4-Lite'ta write strobe kuralları (ARM AMBA AXI belirtimi), JTAG/CoreSight altyapısı (DS190). ✔ Çalıştırılarak doğrulandı: WSTRB testi (GHDL), Yosys sayıları, `volatile`'ın derleyici çıktısına etkisi (ARM GCC 13.2). ○ Videoya özgü: `main.c`, 49 LUT / 146 FF raporu, hata ayıklama oturumu.*

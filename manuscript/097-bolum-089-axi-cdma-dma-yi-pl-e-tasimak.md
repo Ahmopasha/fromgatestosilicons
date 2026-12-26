@@ -86,7 +86,8 @@ CDMA, HP0 üzerinden DDR'yi ve yalnızca alçak adresli OCM'yi görür
 adresine bu adres atamasıyla erişemez. BRAM da CDMA'ya işlemcinin
 gördüğü adreste değil, `0xC000_0000`'da görünür.
 
-**Bölüm 88.4'teki üç ayrıntı burada da geçerli.** Zamanlayıcı yine
+**Bölüm 88.4'teki üç ayrıntı burada da geçerli** (`-O2` derlemesinde
+bekleme döngüsü burada da üç yerde sonsuz döngüye dönüşüyor). Zamanlayıcı yine
 aktarım başlatıldıktan sonra okunuyor, `Done` yine `volatile` değil, ve
 bölen yine `333333333.3` — dört yerde. Oysa bu tasarımın kendi Tcl'i de
 `CONFIG.PCW_APU_PERIPHERAL_FREQMHZ {650}` diyor; `XTime_GetTime`'ın

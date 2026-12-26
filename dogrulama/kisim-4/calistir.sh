@@ -32,7 +32,7 @@ s_bolum79_gpio() {
     mkdir -p $r; for f in xgpio.c xgpio.h xgpio_l.h xgpio_i.h xgpio_sinit.c; do git -C "$X" show $r:XilinxProcessorIPLib/drivers/gpio/src/$f > $r/$f; done
     echo "--- xgpio.c, embeddedsw $r ($(git -C "$X" log -1 --format='%h, %cs' $r))"; gcc -I. -I$r -w main.c $r/xgpio.c -o m && ./m
   done
-  for F in "" -DSDT; do echo "--- XGpio_Initialize, HEAD ${F:-(klasik akış)}"; echo "#define XPAR_XGPIO_NUM_INSTANCES 1" > xparameters.h; gcc $F -w -I. -IHEAD "$K/gpio_baslat.c" HEAD/xgpio.c HEAD/xgpio_sinit.c -o m && ./m; done
+  for F in "" -DSDT; do echo "--- XGpio_Initialize, HEAD ${F:-(klasik akış)}"; echo "#define XPAR_XGPIO_NUM_INSTANCES 1" > xparameters.h; gcc $F -w -DXST_DEVICE_NOT_FOUND=2L -I. -IHEAD "$K/gpio_baslat.c" HEAD/xgpio.c HEAD/xgpio_sinit.c -o m && ./m; done
 }
 s_bolum80_axilite() {
   yordamli 'procedure axi_yaz' "$K/tb_bolum80.vhd"; local f=("$Z"/ders6/mba_ledsw_v1_0{_S00_AXI,}.vhd)

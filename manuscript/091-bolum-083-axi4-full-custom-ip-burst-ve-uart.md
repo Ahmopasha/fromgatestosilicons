@@ -7,7 +7,7 @@ yazabiliyor, IP de o veriyi bayt bayt seri hatta yolluyor.
 Tasarımın tamamı ders deposunun `ders9` klasöründe, hocanın UVVM
 testbench'i ise ayrı bir depodadır
 (`apis_anatolia/website/axifull_uvvm/tb_axifull.vhd`). Testbench'in
-adımları ve GHDL ile çalıştırıldığında beklenen bir başlangıç değeri
+adımları ve GHDL ile çalıştırıldığında ortaya çıkan bir başlangıç değeri
 sorunu 83.6 ve 83.7'de ele alınır.
 
 > **Ad notu.** IP'nin depodaki adı `uart_axifull`'dur; dosya adları da bu
@@ -77,7 +77,7 @@ belleğine yazılmış olmalıdır):
 
 | Adım | Yazmaç | Değer | Etki |
 |---|---|---|---|
-| 1 | `slv_reg0` (`+0x00`) | uzunluk | Kaç bayt gönderilecek (10 bit, en çok 1.023) |
+| 1 | `slv_reg0` (`+0x00`) | uzunluk | Kaç bayt gönderilecek (10 bit, 1–1.023; 0 yazılırsa 1.024 bayt gider) |
 | 2 | `slv_reg1` (`+0x04`) | `0x00000000` | Tetiği kur (yalnızca `slv_reg1` 0 değilse gerekir; reset sonrası 0'dır) |
 | 3 | `slv_reg1` (`+0x04`) | `0x000000BA` | **Gönder** |
 
@@ -137,14 +137,14 @@ ister. Hocanın öğüdü daha genel ve daha değerli: **tasarıma başlamadan
 önce kartın şeması okunmalı.** Bu tür kısıtlar sentezde görünmez;
 belgeler baştan okunmazsa geç bir aşamada fark edilir.
 
-## 83.6 Testbench'i çalıştırma: beklenen başlangıç değeri sorunu
+## 83.6 Testbench'i çalıştırma: başlangıç değeri sorunu
 
 Videodaki UVVM testbench'i ders deposunda değil, ayrı bir depodadır:
 `apis_anatolia/website/axifull_uvvm/tb_axifull.vhd`, 485 satır. Üç BFM
 kullanıyor: `axilite_bfm_pkg`, `axi_bfm_pkg` ve `uart_bfm_pkg`.
 
-Tasarım GHDL ile çalıştırıldığında, koda göre simülasyonun sıfırıncı
-anında şu sınır denetimi hatası beklenir:
+Tasarım GHDL 4.1.0 ile çalıştırıldığında simülasyon daha sıfırıncı anda
+şu sınır denetimi hatasıyla duruyor:
 
 ```
 ghdl:error: bound check failure at
@@ -185,8 +185,8 @@ signal aw_wrap_size : integer := 0;
 signal ar_wrap_size : integer := 0;
 ```
 
-Bu düzeltmeyle sınır ihlali ortadan kalkar; simülasyonun sonuna kadar
-çalışması beklenir.
+Bu düzeltmeyle sınır ihlali ortadan kalkıyor ve simülasyon sonuna kadar
+çalışıyor.
 
 > Bu, şablon kodundaki bir başlangıç değeri eksikliğidir. `to_unsigned`'ın
 > ilk parametresi `natural` türündedir; negatif değer VHDL'de aralık
@@ -196,10 +196,10 @@ Bu düzeltmeyle sınır ihlali ortadan kalkar; simülasyonun sonuna kadar
 
 ## 83.7 Testbench ne yapıyor ve sonuç
 
-Bu alt bölümdeki çıktılar, 83.6'daki düzeltme uygulandığında testbench
-kaynağına göre beklenen çıktılardır; ayrıntılı iletilerin görünmesi için
-testbench'teki `disable_log_msg` çağrılarının devre dışı bırakılması
-gerekir.
+Bu alt bölümdeki çıktılar, 83.6'daki düzeltme uygulanıp testbench GHDL ile
+çalıştırılarak alınmıştır (Ek H.2); ayrıntılı iletilerin görünmesi için
+testbench'teki `disable_log_msg` çağrısı devre dışı bırakılmıştır. İleti
+satırlarının başındaki zaman ve kimlik alanları burada gösterilmez.
 
 Hocanın testbench'indeki işlem dizisi şöyledir:
 
@@ -207,9 +207,9 @@ Hocanın testbench'indeki işlem dizisi şöyledir:
 dizi (`0x00, 0x01, 0x02, …`) IP'nin belleğine yazılıyor:
 
 ```
-axi_write(A:x"000", (x"03020100")) completed.
-axi_write(A:x"004", (x"07060504")) completed.
-axi_write(A:x"008", (x"0B0A0908")) completed.
+axi_write(A:x"000", (x"03020100"))=> completed.
+axi_write(A:x"004", (x"07060504"))=> completed.
+axi_write(A:x"008", (x"0B0A0908"))=> completed.
 ...
 ```
 
@@ -222,8 +222,8 @@ yapmaz.
 **2. Kontrol (AXI4-Lite portundan).** Bölüm 83.3'teki protokol:
 
 ```
-axilite_write(A:x"0", x"00000100") completed.    -- uzunluk = 256
-axilite_write(A:x"4", x"000000BA") completed.    -- gonder
+axilite_write(A:x"0", x"00000100")=> completed.    -- uzunluk = 256
+axilite_write(A:x"4", x"000000BA")=> completed.    -- gonder
 ```
 
 `0x100` = 256, yani yazılan bayt sayısı. Reset sonrası `slv_reg1` 0
@@ -235,10 +235,9 @@ baytı sırayla bekliyor:
 
 ```
 uart_expect(x"00")=> OK, received data = x"00"
-uart_expect(x"01")=> OK, received data = x"01"
-uart_expect(x"02")=> OK, received data = x"02"
+uart_expect(x"01")=> OK, received data = x"1"
+uart_expect(x"02")=> OK, received data = x"2"
 ...
-uart_expect(x"0F")=> OK, received data = x"0F"
 ```
 
 Testbench ardından 8 baytlık ikinci bir paket gönderir
@@ -248,7 +247,7 @@ yazması vardır (uzunluk, `0xBA`, ardından `0x0`); iki turda 6 eder.
 
 Toplam sonuç:
 
-| İşlem | Beklenen sayı |
+| İşlem | Sayı |
 |---|---|
 | AXI4-Full yazma (tek vuruşluk) | 66 |
 | AXI4-Lite kontrol yazma | 6 |
@@ -256,17 +255,25 @@ Toplam sonuç:
 | Başarısız `uart_expect` | **0** |
 | UVVM `ERROR` / `FAILURE` | **0 / 0** |
 
-Beklenen son satır:
+Son satır (devamında, zaman damgasının yuvarlanmasıyla ilgili bir
+`TB_WARNING` anılır):
 
 ```
->> Simulation SUCCESS
+>> Simulation SUCCESS: No mismatch between counted and expected serious alerts, ...
 ```
 
-Koda göre 264 baytın tamamının doğru sırada ve doğru değerle alınması
-beklenir.
+264 baytın tamamı doğru sırada ve doğru değerle alındı; benzetim zamanı
+25,3 ms.
 
-**Baud hızı hesabı.** Koda göre ardışık iki baytın başlangıçları arasında
-beklenen süre (bayt periyodu) 95,50 µs'dir. Tasarımın generic'leri `c_clkfreq = 100_000_000`,
+**Testbench'in bakmadığı yer: burst.** Hocanın testbench'i burst ve AXI
+okuması yapmadığı için, bu kitap için ayrı bir testbench yazıldı. FIXED,
+INCR ve WRAP türlerinde, 1–16 vuruşluk, rastgele bayt maskeli ve rastgele
+beklemeli 1.200 burst'te (9.695 vuruş) okunan her veri beklenenle
+aynı çıktı. 16 vuruşluk bir yazma 20, okuma 33 çevrim sürüyor: bu
+tasarımda okuma, vuruş başına iki çevrim ister.
+
+**Baud hızı hesabı.** Simülasyonda ardışık iki baytın başlangıçları
+arasındaki süre (bayt periyodu) 95,50 µs'dir. Tasarımın generic'leri `c_clkfreq = 100_000_000`,
 `c_baudrate = 115_200`, `c_stopbit = 2`:
 
 ```
@@ -307,7 +314,8 @@ Bölüm 84 bunu ayrıntılandırır.
 *Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 9. dersine dayanır; kod:
 github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders9 klasörü,
 testbench: github.com/mbaykenar/apis_anatolia deposu. ✔ Kodla doğrulandı: kontrol mantığı,
-ikinci okuma yolu, satır sayıları, testbench'teki işlem sayıları;
-simülasyon çıktıları koda göre beklenen değerlerdir. ◐ Belgeden
+ikinci okuma yolu, satır sayıları. ✔ Çalıştırılarak doğrulandı (GHDL,
+UVVM): sınır hatası ve düzeltmesi, testbench sonuçları, bayt periyodu,
+burst sınaması. ◐ Belgeden
 doğrulandı: UART1'in MIO 48–49 bağlantısı, GP0 adres aralığı. ○ Videoya
 özgü: IP adresleri, kart testinin yapılamaması, kaynak azlığı gözlemi.*
