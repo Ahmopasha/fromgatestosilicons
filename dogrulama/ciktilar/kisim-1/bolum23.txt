@@ -1,0 +1,15 @@
+soru1: 1024 durum, hata = 0
+10110 x 00110 = 100100100
+00110 x 00110 = 000100100
+(+0) x (-5) = 100000000 (negatif sifir)
+soru2 t=0 pos_o=20
+t=1 pos_o=25 reached(o an)=0 | bir cevrim sonra reached=0 saniye=0
+t=2 pos_o=45 reached(o an)=0 | bir cevrim sonra reached=0 saniye=0
+t=3 pos_o=75 reached(o an)=0 | bir cevrim sonra reached=0 saniye=0
+t=4 pos_o=97 reached(o an)=0 | bir cevrim sonra reached=1 saniye=4
+t=5 pos_o=104 reached(o an)=1 | bir cevrim sonra reached=1 saniye=4
+t=6 pos_o=117 reached(o an)=1 | bir cevrim sonra reached=1 saniye=4
+soru3: sicrama sirasinda cikis 0 kez 1
+soru3: giris 1'de kalinca cikis 23 saat kenari sonra 1 (1 ms = 20 cevrim)
+soru3: giris 0'da kalinca cikis 23 saat kenari sonra 0
+tb_bolum23.v:23: $finish called at 2366000 (1ps)

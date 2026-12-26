@@ -1,0 +1,12 @@
+baslangic: dout_o=0
+adres 0 okundu: dout_o=11
+adres 1 verildi, kenar gelmedi: dout_o=11
+bir kenar sonra: dout_o=22
+ayni kenarda ayni adrese 99 yazildi: dout_o=22 (read-first)
+sonraki kenar: dout_o=99
+0x100: yaz_hata=1 oku_hata=1
+0x500: yaz_hata=1 oku_hata=0
+0x900: yaz_hata=0 oku_hata=1
+4096 adresin tamami: hata = 0
+ayni cevrimde yaz+oku istegi: yaz_hata=1 oku_hata=0; bir cevrim sonra (komutlar hala 1): yaz_hata=0 oku_hata=0
+tb_bolum19.v:24: $finish called at 205046000 (1ps)

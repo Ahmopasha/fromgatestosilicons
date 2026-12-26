@@ -1,0 +1,6 @@
+$ ghdl -a --std=08 -fsynopsys mux2x1.vhd tb_bolum28_mux.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum28_mux
+$ ghdl -r --std=08 -fsynopsys tb_bolum28_mux
+tb_bolum28_mux.vhd:30:9:@8ns:(report note): uc yazim: 8 giris, hata = 0
+tb_bolum28_mux.vhd:33:9:@10ns:(report note): s=0 iken b 0->1: process(all) '1', listede b yok '0'
+simulation finished @10ns

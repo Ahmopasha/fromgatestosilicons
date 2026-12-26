@@ -59,10 +59,13 @@ Dikkat: okuma da `always @(posedge clk)` bloğunun içinde yapıldığı
 için **kayıtlıdır (registered)**; değer, adres uygulandığı anda değil,
 bir sonraki yükselen saat kenarında çıkışa yansır. Aynı kenarda aynı
 adrese yazılıyorsa çıkışa o kenarda yazılan değer değil, önceki içerik
-gelir (read-first davranışı). Kayıtlı okuma gecikmesinin koda göre beklenen özeti şöyledir:
+gelir (read-first davranışı). Simülasyonda 0 ve 1 adreslerine 11 ve 22 yazılıp okunduğunda:
 ```
-Adres değişti, saat kenarı henüz gelmedi -> dout_o = önceki okumanın değeri (ilk okumadan önce 0)
-Bir kenar sonra                          -> dout_o = yeni adresteki değer
+0 adresi okundu                              -> dout_o = 11
+Adres 1 oldu, saat kenarı henüz gelmedi      -> dout_o = 11   (önceki okumanın değeri)
+Bir kenar sonra                              -> dout_o = 22
+Aynı kenarda 1 adresine 99 yazılırken        -> dout_o = 22   (önceki içerik)
+Sonraki kenar                                -> dout_o = 99
 ```
 Bu gecikme bir kusur değil — BRAM donanımının kendisi de fiziksel
 olarak böyle çalışır (senkron okuma), kod bunu doğru yansıtıyor.
@@ -78,7 +81,7 @@ dersteki bellek haritasına göre üç bölgeye ayıran bir örnek:
 | 0x400–0x7FF | Read-only | ✗ | ✓ |
 | 0x800–0xFFF | Write-only | ✓ | ✗ |
 
-Üç bölgeden seçilen örnek adreslere ayrı ayrı yapılan yazma ve okuma isteklerinde, koddaki karşılaştırmalara göre beklenen sonuç haritayla örtüşüyor:
+4.096 adresin tamamına ayrı ayrı yazma ve okuma isteği gönderilen simülasyonda hata çıkışları haritayla örtüştü. Üç bölgeden birer örnek:
 ```
 0x100 (private):    yaz_hata=1  oku_hata=1
 0x500 (read-only):  yaz_hata=1  oku_hata=0

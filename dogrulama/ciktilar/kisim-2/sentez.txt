@@ -1,0 +1,50 @@
+Yosys 0.33 (git sha1 2584903a060)
+mux_kapi:
+     LUT3                            1
+mux_kosullu:
+     LUT3                            1
+mux_process:
+     LUT3                            1
+ders10_timer:
+     CARRY4                         15
+     FDRE                           36
+     INV                             3
+     LUT2                            9
+     LUT3                            1
+     LUT4                            3
+     LUT5                            7
+     LUT6                            6
+ram_block:
+     RAMB18E1                        1
+ram_distributed:
+     FDRE                           16
+     RAM128X1S                      16
+lfsr_her_cevrim:
+     FDRE                           22
+     LUT2                           10
+     LUT6                            5
+     MUXF7                           2
+     MUXF8                           1
+adder_comb:
+     CARRY4                          3
+     LUT2                            1
+     LUT3                           28
+     LUT4                            3
+     LUT5                           14
+     LUT6                           36
+     MUXF7                           2
+     MUXF8                           1
+adder_seq:
+     CARRY4                          3
+     FDRE                           11
+     LUT2                            1
+     LUT3                           28
+     LUT4                            3
+     LUT5                           14
+     LUT6                           36
+     MUXF7                           2
+     MUXF8                           1
+adder_pip:
+     CARRY4                         21
+     FDRE                           67
+     LUT2                           60

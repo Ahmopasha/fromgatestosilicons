@@ -110,7 +110,7 @@ temsil ve flip-flop sayısıdır; kombinasyonel gecikme ve kritik yol da
 değişebilir. Kodlama davranışı değil yalnızca iç temsili değiştirdiği için
 sentezleyici durum kodlamasını sizin yerinize değiştirebilir. İki kodlama
 aynı durum diyagramını gerçeklediği için çıkışların aynı olması beklenir;
-simülasyon bunu denenen girdiler için gösterdi: uygulanan 10 değerlik
+simülasyon bunu denenen girdiler için gösterdi: 2.000 çevrimlik
 rastgele girdi dizisinde iki tasarım her saat vuruşunda aynı çıkışı verdi.
 
 ## 13.5 K-Map Ödev Hataları ve Bir Canlı Hata Yakalama

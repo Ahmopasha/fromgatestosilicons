@@ -1,0 +1,7 @@
+VCD info: dumpfile dump.vcd opened for output.
+t=0 a=00 b=00 cin=0 -> cout=0 s=00
+t=10000 a=01 b=10 cin=1 -> cout=1 s=00
+t=20000 a=11 b=11 cin=1 -> cout=1 s=11
+t=30000 a=11 b=11 cin=0 -> cout=1 s=10
+t=40000 a=01 b=01 cin=1 -> cout=0 s=11
+b7tb.v:17: $finish called at 50000 (1ps)

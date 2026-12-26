@@ -1,0 +1,30 @@
+$ ghdl -a --std=08 -fsynopsys uart_tx.vhd debounce.vhd top.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_uart_tx
+$ ghdl -r --std=08 -fsynopsys tb_uart_tx
+tb_g.vhd:100:5:@105ns:(report note): start biti t=105000000 fs
+tb_g.vhd:109:34:@1205ns:(report note): tx_done_tick_o t=1205000000 fs
+tb_g.vhd:106:5:@1255ns:(report note): hat (start, d0..d7, stop, stop) = 01000101011
+tb_g.vhd:100:5:@1315ns:(report note): start biti t=1315000000 fs
+tb_g.vhd:109:34:@2415ns:(report note): tx_done_tick_o t=2415000000 fs
+tb_g.vhd:106:5:@2465ns:(report note): hat (start, d0..d7, stop, stop) = 01100010111
+tb_g.vhd:86:1:@3415ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- alıştırma: sola döndüren, yorumdaki satırlar
+$ ghdl -a --std=08 -fsynopsys uart_tx_sola.vhd
+uart_tx_sola.vhd:1:1:warning: entity "uart_tx" was also defined in file "uart_tx.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_uart_tx
+$ ghdl -r --std=08 -fsynopsys tb_uart_tx
+tb_g.vhd:100:5:@105ns:(report note): start biti t=105000000 fs
+tb_g.vhd:109:34:@1205ns:(report note): tx_done_tick_o t=1205000000 fs
+tb_g.vhd:106:5:@1255ns:(report note): hat (start, d0..d7, stop, stop) = 01010100011
+tb_g.vhd:100:5:@1315ns:(report note): start biti t=1315000000 fs
+tb_g.vhd:109:34:@2415ns:(report note): tx_done_tick_o t=2415000000 fs
+tb_g.vhd:106:5:@2465ns:(report note): hat (start, d0..d7, stop, stop) = 01101000111
+tb_g.vhd:86:1:@3415ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

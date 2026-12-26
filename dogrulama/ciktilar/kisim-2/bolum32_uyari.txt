@@ -1,0 +1,30 @@
+$ ghdl -a --std=08 -fsynopsys latch.vhd eksik.vhd
+$ ghdl --synth --std=08 latch
+latch.vhd:4:1:error: latch infered for net "q" (use --latches)
+process (en, d) begin if en = '1' then q <= d; end if; end process;
+^
+(çıkış kodu 1)
+$ ghdl --synth --std=08 eksik
+library IEEE;
+use IEEE.std_logic_1164.all;
+entity eksik is
+  port (
+    clk, data: in std_logic;
+    led_o: out std_logic
+  );
+end;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+architecture rtl of eksik is
+  signal wrap_clk: std_logic;
+  signal wrap_data: std_logic;
+  signal wrap_led_o: std_logic;
+begin
+  wrap_clk <= clk;
+  wrap_data <= data;
+  led_o <= wrap_led_o;
+  wrap_led_o <= wrap_data;
+end rtl;

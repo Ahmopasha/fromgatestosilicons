@@ -129,9 +129,9 @@ ghdl -r --std=08 -fsynopsys tb_debounce --wave=w.ghw
 gtkwave w.ghw
 ```
 
-Koda göre beklenen: simülasyon yaklaşık 9.750 µs'de "SIM DONE" iletisiyle sonlanır. Testbench simülasyonu `severity failure` düzeyinde bir `assert` ile bilerek durdurur; GHDL'nin bunu bir assertion hatası olarak bildirmesi ve sıfırdan farklı çıkış koduyla dönmesi beklenir. Bu, testin başarısız olduğu anlamına gelmez: ileti yalnızca uyaran dizisinin sonuna gelindiğini bildirir, işlevsel kontrol dalga biçimi üzerinden yapılır. Dalga dosyası büyük olabilir; testbench saati 10 ns periyotla çalıştığı için 9.750 µs boyunca yaklaşık bir milyon (975.000) saat çevrimi kaydedilir. GTKWave'de `signal_i`, `signal_o` ve `state` sinyalleri yan yana incelenir. Görülmesi gereken şey: `signal_i` sıçrarken `signal_o`'nun kıpırdamaması.
+Simülasyon 9.750 µs'de "SIM DONE" iletisiyle sonlanır. Testbench simülasyonu `severity failure` düzeyinde bir `assert` ile bilerek durdurur; GHDL bunu bir assertion hatası olarak bildirir ve sıfırdan farklı çıkış koduyla döner. Bu, testin başarısız olduğu anlamına gelmez: ileti yalnızca uyaran dizisinin sonuna gelindiğini bildirir, işlevsel kontrol dalga biçimi üzerinden yapılır. Testbench saati 10 ns periyotla çalıştığı için 9.750 µs boyunca yaklaşık bir milyon (975.000) saat çevrimi kaydedilir; dalga dosyası yaklaşık 15 MB tutar. GTKWave'de `signal_i`, `signal_o` ve `state` sinyalleri yan yana incelenir. Görülmesi gereken şey: `signal_i` sıçrarken `signal_o`'nun kıpırdamaması. Kitap için yapılan çalıştırmada `signal_i` 13 kez değişti, `signal_o` yalnızca iki kez: girişin 1'de kaldığı 3.350 µs'den 1 ms 35 ns sonra 1'e, 0'da kaldığı 7.750 µs'den 1 ms 35 ns sonra 0'a geçti.
 
-**Alıştırma:** `tb_debounce.vhd`'deki generic'ler (`c_clkfreq`, `c_debtime`, `c_initval`) generic map ile DUT'a geçer. `c_clkfreq` 100_000 yapılırken testbench'teki saat periyodu da 10 ns'den 10 µs'ye çıkarılır; `c_timerlim` 100 tike iner, ama 100 tik 10 µs periyotla yine 1 ms ettiği için 1 ms'lik pencere korunur ve aynı 9.750 µs yaklaşık 975 çevrime iner. Yalnızca `c_clkfreq` değiştirilip saat periyodu bırakılırsa bekleme 1 µs'ye iner, 50–200 µs'lik gürültü darbeleri de kabul edilir ve test anlamını yitirir. Ölçeklemeden sonra testbench'teki uyaran süreleri ayrıca kontrol edilmelidir: gürültü darbeleri yeni saat periyodundan (10 µs) uzun olmalı, kabul edilmesi beklenen kararlı seviyeler de 1 ms'lik sayaç süresi ile FSM'nin birkaç çevrimlik tepki gecikmesinin toplamından uzun sürmelidir; bu gecikme 10 µs'lik periyotla onlarca mikrosaniyeye çıkar. Koda göre beklenen kazanım, kaydedilen çevrim sayısının yaklaşık 975.000'den 975'e inmesidir.
+**Alıştırma:** `tb_debounce.vhd`'deki generic'ler (`c_clkfreq`, `c_debtime`, `c_initval`) generic map ile DUT'a geçer. `c_clkfreq` 100_000 yapılırken testbench'teki saat periyodu da 10 ns'den 10 µs'ye çıkarılır; `c_timerlim` 100 tike iner, ama 100 tik 10 µs periyotla yine 1 ms ettiği için 1 ms'lik pencere korunur ve aynı 9.750 µs yaklaşık 975 çevrime iner. Yalnızca `c_clkfreq` değiştirilip saat periyodu bırakılırsa bekleme 1 µs'ye iner, 50–200 µs'lik gürültü darbeleri de kabul edilir ve test anlamını yitirir. Ölçeklemeden sonra testbench'teki uyaran süreleri ayrıca kontrol edilmelidir: gürültü darbeleri yeni saat periyodundan (10 µs) uzun olmalı, kabul edilmesi beklenen kararlı seviyeler de 1 ms'lik sayaç süresi ile FSM'nin birkaç çevrimlik tepki gecikmesinin toplamından uzun sürmelidir; bu gecikme 10 µs'lik periyotla onlarca mikrosaniyeye çıkar. Bu ölçekli hâl çalıştırıldığında da `signal_o` aynı iki geçişi kabul etti (gecikme 1 ms 35 µs), kaydedilen çevrim sayısı ise yaklaşık 975.000'den 975'e indi.
 
 ---
 
@@ -190,7 +190,7 @@ Bu sonuç yalnızca donanım üzerinde gözlenebilir: simülasyon, filtrenin tes
 
 ### Çalıştırma
 
-Komutlar Bölüm 29.1'deki Uygulama alt bölümündekilerle aynıdır ve yalnızca `debounce.vhd` ile testbench'ini simüle eder; `top.vhd` kart üzerinde gözlenir. Koda göre beklenen: GTKWave'de testbench'in uyguladığı kısa darbeler `signal_o`'yu değiştirmez; yaklaşık 1 ms'lik bekleme süresi (100.000 tiklik sayaç süresi ve FSM'nin birkaç çevrimlik tepki gecikmesi) boyunca kararlı kalan seviye kabul edilir.
+Komutlar Bölüm 29.1'deki Uygulama alt bölümündekilerle aynıdır ve yalnızca `debounce.vhd` ile testbench'ini simüle eder; `top.vhd` derste kart üzerinde gözlenir. GTKWave'de testbench'in uyguladığı kısa darbeler `signal_o`'yu değiştirmez; yaklaşık 1 ms'lik bekleme süresi (100.000 tiklik sayaç süresi ve FSM'nin birkaç çevrimlik tepki gecikmesi) boyunca kararlı kalan seviye kabul edilir. `top.vhd` için depoda testbench yoktur; kitap için yazılan bir testbench iki girişe aynı sıçramalı sinyali (her basışta üç yükselen kenar) beş kez uyguladığında debounce'lu sayaç 5, debounce'suz sayaç 15 gösterdi.
 
 ---
 
@@ -241,7 +241,7 @@ Derste bu iş iki ayrı process'e bölünür: biri anotları döndürür, öteki
 
 ### Simülasyonla doğrulama
 
-Kronometrenin ekrandaki görünümü yalnızca kart üzerinde gözlenebilir. Modüllerin mantığı ise simülasyonla ayrı ayrı sınanabilir: `bcd_incrementor` için sayma, birlerden onlara geçiş ve sınırdan sıfırlanma (Bölüm 29.4'teki alıştırma), `bcd_to_sevenseg` için her BCD girişine karşılık gelen katot kalıbı. Bu birim testleri sayaç zincirini, anot–katot eşleşmesini, pin atamalarını ve taramanın göze nasıl göründüğünü kapsamaz.
+Kronometrenin ekrandaki görünümü yalnızca kart üzerinde gözlenebilir. Modüllerin mantığı ise simülasyonla ayrı ayrı sınanabilir: `bcd_incrementor` için sayma, birlerden onlara geçiş ve sınırdan sıfırlanma (Bölüm 29.4'teki alıştırma), `bcd_to_sevenseg` için her BCD girişine karşılık gelen katot kalıbı. Kitap için üst modül de simüle edildi: saat 100 kHz'e ölçeklenip anot ve katot çıkışlarını okuyan bir gözlemci eklendiğinde 62,36 saniyelik sayımın sonunda haneler 01.02.36 gösterdi, durdurulunca bu değerde kaldı ve reset ile 00.00.00'a döndü. Pin atamaları ve taramanın göze nasıl göründüğü simülasyonla sınanamaz.
 
 ---
 
@@ -386,7 +386,7 @@ Bu atamalar process dışındaki eşzamanlı atamalardır; mimarideki yerleri da
 
 ### Alıştırma
 
-`bcd_incrementor` için bir testbench yazılır. Saat Bölüm 28.2'deki (Ders 10) kalıpla üretilir; başta bir çevrimlik reset verilir, sonra `reset_i` 0'da tutulur. `increment_i` sürekli 1 yapılıp en az 60 saat çevrimi çalıştırılır ve dalga biçiminde `onlar_o` ile `birler_o`'nun 59'dan 00'a döndüğü doğrulanır. Ardından `c_onlarlim` 9 yapılarak en az 100 çevrimde 99'dan dönüş gözlenir. Bu, generic'in etkisini uygulamada görmenin pratik bir yoludur.
+`bcd_incrementor` için bir testbench yazılır. Saat Bölüm 28.2'deki (Ders 10) kalıpla üretilir; başta bir çevrimlik reset verilir, sonra `reset_i` 0'da tutulur. `increment_i` sürekli 1 yapılıp en az 60 saat çevrimi çalıştırılır ve dalga biçiminde `onlar_o` ile `birler_o`'nun 59'dan 00'a döndüğü doğrulanır. Ardından `c_onlarlim` 9 yapılarak en az 100 çevrimde 99'dan dönüş gözlenir. Bu, generic'in etkisini uygulamada görmenin pratik bir yoludur. (Kitap için çalıştırılan çözümde 60. ve 100. darbelerde 00'a dönüldü; `increment_i` ile `reset_i` aynı anda 1 iken reset kazandı.)
 
 ---
 
@@ -429,7 +429,7 @@ end if;
 end process;
 ```
 
-`timer` 0'dan `c_timerlim-1`'e kadar sayıp başa döner. `timer < hightime` iken çıkışa 1, değilken 0 yazılır; çıkış saat kenarında güncellendiği için bir çevrim gecikmeyle görünür. Son tikte `pwm_o` atanmadığı için önceki değerini korur; `hightime` en az `c_timerlim-1` ise çıkış hiç 0'a inmez. `duty_cycle_i` yüzde cinsinden geliyor, `(c_timerlim/100)*duty` ile tik sayısına çevriliyor. Bölme tamsayı bölmesidir ve önce yapılır; sonuç `c_timerlim` 100'ün katı olduğunda tamdır, aksi hâlde kesirli kısım atılır (ör. 150 tikte %50 için 75 yerine 50); `c_timerlim` 100'den küçükse sonuç her yüzde için 0 olur; bu yüzden generic'ler `c_clkfreq/c_pwmfreq` en az 100 olacak biçimde seçilmelidir. `duty_cycle_i` 0–100 aralığında tutulmalıdır: 7 bitlik giriş 127'ye kadar değer alabilir ve `c_timerlim` 100'ün katıyken 100'ün üzerindeki bir giriş `hightime`'ı tanımlı aralığının dışına çıkarır; simülasyonda aralık hatası beklenir. Depodaki `top.vhd` (en fazla 50) ve `tb_pwm.vhd` (en fazla 90) bu aralığın içinde kalır.
+`timer` 0'dan `c_timerlim-1`'e kadar sayıp başa döner. `timer < hightime` iken çıkışa 1, değilken 0 yazılır; çıkış saat kenarında güncellendiği için bir çevrim gecikmeyle görünür. Son tikte `pwm_o` atanmadığı için önceki değerini korur; `hightime` en az `c_timerlim-1` ise çıkış hiç 0'a inmez. `duty_cycle_i` yüzde cinsinden geliyor, `(c_timerlim/100)*duty` ile tik sayısına çevriliyor. Bölme tamsayı bölmesidir ve önce yapılır; sonuç `c_timerlim` 100'ün katı olduğunda tamdır, aksi hâlde kesirli kısım atılır (ör. 150 tikte %50 için 75 yerine 50); `c_timerlim` 100'den küçükse sonuç her yüzde için 0 olur; bu yüzden generic'ler `c_clkfreq/c_pwmfreq` en az 100 olacak biçimde seçilmelidir. `duty_cycle_i` 0–100 aralığında tutulmalıdır: 7 bitlik giriş 127'ye kadar değer alabilir ve `c_timerlim` 100'ün katıyken 100'ün üzerindeki bir giriş `hightime`'ı tanımlı aralığının dışına çıkarır; 120 verildiğinde GHDL simülasyonu `bound check failure at pwm.vhd:32` hatasıyla durdurdu. Depodaki `top.vhd` (en fazla 50) ve `tb_pwm.vhd` (en fazla 90) bu aralığın içinde kalır.
 
 ### Kodun içindeki yorum satırı
 
@@ -467,8 +467,8 @@ ghdl -r --std=08 -fsynopsys tb_pwm --wave=p.ghw
 gtkwave p.ghw
 ```
 
-Koda göre beklenen: testbench duty cycle'ı sırasıyla 0, 10, 20, 30, 40, 50 ve 90 yapar, her birinde 5 ms bekler ve 35 ms'de `assert false report "SIM DONE" severity failure` ile kendini sonlandırır. Testbench kendini sonlandırdığı için `--stop-time` bayrağı gerekmez; örneğin 5 ms verilirse simülasyon duty=0 bölümünde kesilir ve PWM hiç görünmez. Bölüm 29.1'de açıklandığı gibi GHDL'nin bu sonlanmayı assertion hatası olarak bildirmesi beklenir.
+Testbench duty cycle'ı sırasıyla 0, 10, 20, 30, 40, 50 ve 90 yapar, her birinde 5 ms bekler ve 35 ms'de `assert false report "SIM DONE" severity failure` ile kendini sonlandırır. Testbench kendini sonlandırdığı için `--stop-time` bayrağı gerekmez; örneğin 5 ms verilirse simülasyon duty=0 bölümünde kesilir ve PWM hiç görünmez. Bölüm 29.1'de açıklandığı gibi GHDL bu sonlanmayı assertion hatası olarak bildirir.
 
-GTKWave'de `pwm_o` ve `duty_cycle_i` yan yana incelenir. Koda göre beklenen: duty cycle arttıkça `pwm_o`'nun 1'de geçirdiği sürenin oranla uzaması. Oran, `duty_cycle_i`'nin bir tam sayaç periyodu boyunca sabit kaldığı periyotlarda ölçülür; değerin değiştiği periyot geçiş periyodudur; bu periyotta dalga biçimi iki ayarın karışımı olabilir. Sayaç periyodu sabit kalıyor, sadece doluluk değişiyor — PWM'nin tanımı bu.
+GTKWave'de `pwm_o` ve `duty_cycle_i` yan yana incelenir: duty cycle arttıkça `pwm_o`'nun 1'de geçirdiği süre aynı oranla uzar. Çalıştırmada 100.000 çevrimlik bir periyotta `pwm_o` sırasıyla 0, 10.000, 20.000, 30.000, 40.000, 50.000 ve 90.000 çevrim boyunca 1'de kaldı. Oran, `duty_cycle_i`'nin bir tam sayaç periyodu boyunca sabit kaldığı periyotlarda ölçülür; değerin değiştiği periyot geçiş periyodudur; bu periyotta dalga biçimi iki ayarın karışımı olabilir. Sayaç periyodu sabit kalıyor, sadece doluluk değişiyor — PWM'nin tanımı bu.
 
 *Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 11–15'ine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders12, ders14 ve ders15 klasörlerindedir.*

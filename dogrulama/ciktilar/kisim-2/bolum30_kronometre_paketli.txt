@@ -1,0 +1,10 @@
+$ ghdl -a --std=08 -fsynopsys --work=asil pck_bcd_2_7segment.vhd debounce.vhd bcd_incrementor.vhd top.vhd
+--- paketteki c_clkfreq 100_000 yapıldı
+$ ghdl -a --std=08 -fsynopsys pck.vhd debounce.vhd bcd_incrementor.vhd top.vhd tb.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum29_kronometre
+$ ghdl -r --std=08 -fsynopsys tb_bolum29_kronometre
+tb.vhd:38:13:@20ms:(report note): baslangic (dakika.saniye.salise): 00.00.00
+tb.vhd:38:13:@62420ms:(report note): 62,36 s calisip durduruldu: 01.02.36
+tb.vhd:38:13:@63420ms:(report note): 1 s beklendi: 01.02.36
+tb.vhd:38:13:@63460ms:(report note): reset: 00.00.00
+simulation finished @63460ms

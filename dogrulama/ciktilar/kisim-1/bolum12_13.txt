@@ -1,0 +1,9 @@
+counter_2bit: 00 01 10 11 00 01 10 11 00
+Bolum 12.2 denklemleri, uc bloklu FSM, one-hot FSM: 2000 cevrim, hata = 0
+asenkron reset: counter_2bit=00 (kenar beklenmeden)
+zincir: 00->01(y=1)->11(y=1)->00(y=0)->01(y=1)->11(y=1)->10(y=1)->10(y=1)->00(y=0)
+fsm_ornek4 (la,lb): 00,10 00,10 00,10 01,10 10,00 10,00 10,00 10,01 00,10 00,10 00,10 
+12.7: bir kenar sonra <= : q1=1 q2=0   = : q1=1 q2=1
+12.7: iki kenar sonra <= : q1=1 q2=1
+counter_param N=4: 40 cevrim, 16'da sarma, hata = 0
+tb_bolum12_13.v:54: $finish called at 20736000 (1ps)

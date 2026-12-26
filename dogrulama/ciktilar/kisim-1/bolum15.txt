@@ -1,0 +1,13 @@
+durum=01 (01: TRANSITION)
+durum=11 (11: OTONOM)
+[Senaryo 1] yol acik                      -> gaz=1 fren=0
+[Senaryo 2] ayni girisler + KIRMIZI ISIK  -> gaz=0 fren=1
+[Senaryo 3] kirmizi yok, YAYA, hiz=60     -> gaz=0 fren=1
+[ek] YAYA, hiz=20                         -> gaz=0 fren=0
+[ek] takip mesafesi ihlali + YAYA, hiz=20 -> gaz=0 fren=0 (yaya blogu freni kapatti)
+[ek] takip mesafesi ihlali, yaya yok      -> gaz=0 fren=1
+lidar=kamera=255 sabit: olcum_ortalama en cok 252
+sensor fuzyonu: 65536 (lidar,kamera) birlesimi, hata = 0
+adim yaniti (tick=0 iken): 131 139 148 154 160 165 169 173 176 179 182 184 186 188 
+mod_i=0: durum=00 (00: ASSISTANCE, 11->00)
+tb_bolum15.v:29: $finish called at 68660000 (1ps)

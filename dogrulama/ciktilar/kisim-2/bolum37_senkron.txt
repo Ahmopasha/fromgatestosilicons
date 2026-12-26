@@ -1,0 +1,6 @@
+$ ghdl -a --std=08 -fsynopsys synchonizer.vhd uart_rx.vhd top.vhd tb_bolum37_senkron.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum37_senkron
+$ ghdl -r --std=08 -fsynopsys tb_bolum37_senkron
+tb_bolum37_senkron.vhd:22:9:@40ns:(report note): c_ff_number=3: giris 3 saat kenari sonra cikista
+tb_bolum37_senkron.vhd:28:9:@32540ns:(report note): 5 bayt sonra leds_o = 0
+simulation finished @32540ns

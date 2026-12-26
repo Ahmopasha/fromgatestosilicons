@@ -1,0 +1,11 @@
+kenar1 pipeline e=0 f=0 | solved e=0 f=0 | shared e=0 f=0
+kenar2 pipeline e=22 f=1002 | solved e=0 f=0 | shared e=0 f=0
+kenar3 pipeline e=22 f=1002 | solved e=22 f=1002 | shared e=22 f=1002
+kenar4 pipeline e=22 f=1002 | solved e=22 f=1002 | shared e=22 f=1002
+solved f_pipe3=505 f_pipe4=497
+a=3 b=10 c=20 d=5: ozgun e=8, solved e=520 (e_pipe3=505)
+a=3 b=10 c=5 d=5 : ozgun f=7, solved f=7, shared f=519
+a=10 b=3 c=5 d=5 : ozgun f=1017, solved f=505
+65536 (ctrl1,ctrl2): gr ya da 355 dali 0 kez, en buyuk ctrl_result=255
+200000 giris: solved e 97036, solved f 97047, shared f 97036 giriste ozgunden 512 farkli; solved/shared f farki 57943; metindeki kosullara uymayan = 0
+tb_bolum20_21.v:35: $finish called at 6655526000 (1ps)

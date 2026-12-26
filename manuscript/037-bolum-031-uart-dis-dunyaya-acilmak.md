@@ -24,7 +24,7 @@ Yani çerçeve aynı, elektriksel seviyeler farklı. Kod ikisinde de aynıdır; 
 
 Bunun bedeli şu: iki taraf da veriyi **aynı hızda** okumak ve yazmak üzere önceden ayarlanmış olmalı. Bu hıza **baud rate** denir; sık kullanılan değerlerden biri 115.200 baud'dur (UART'ta her sembol bir bit taşıdığı için bu, 115.200 bit/s demektir).
 
-Baud hızları belirgin biçimde farklıysa alıcı bitleri yanlış anlarda örnekler ve anlamsız karakterler okunur; birkaç yüzdelik küçük farklar ise tolere edilir. Alıcı, stop bitini beklediği anda hattı '0' örneklerse buna framing error denir; baud uyuşmazlığı bunun yaygın nedenlerinden biridir. Terminalde anlamsız karakterler görülüyorsa ilk bakılacak yer baud ayarıdır.
+Baud hızları belirgin biçimde farklıysa alıcı bitleri yanlış anlarda örnekler ve anlamsız karakterler okunur; birkaç yüzdelik küçük farklar ise tolere edilir. 31.3'teki alıcı bu gözle simüle edildi (100 çevrimlik bit süresi, her fark için 256 bayt): gönderenin bit süresi %5'e kadar sapınca bütün baytlar doğru alındı, %6 sapmada baytların yaklaşık yarısı bozuldu. Alıcı, stop bitini beklediği anda hattı '0' örneklerse buna framing error denir; baud uyuşmazlığı bunun yaygın nedenlerinden biridir. Terminalde anlamsız karakterler görülüyorsa ilk bakılacak yer baud ayarıdır.
 
 ### Frame yapısı
 
@@ -70,9 +70,7 @@ Hoca bu derste canlı yayında hata yapıp buluyor ve kart seçimiyle ilgili bir
 
 ### Hocanın tavsiyesi
 
-Öğrencilerin "hangi kartı almalıyım" sorusuna verdiği cevap:
-
-> İlk aşamada kart almanıza hiç gerek yok. Simülasyon araçlarıyla, bu videodaki gibi dalga formu üzerinden tüm kodunuzu ücretsiz test edebilir ve kendinizi geliştirebilirsiniz.
+Hoca, öğrencilerin "hangi kartı almalıyım" sorusuna ilk aşamada kart almanın gerekmediği cevabını veriyor: kod, ücretsiz simülasyon araçlarıyla ve derste yapıldığı gibi dalga formuna bakılarak sınanabilir.
 
 Bu tavsiye, Bölüm 32'deki (Ders 21) testbench yazmama hikâyesiyle birlikte okunabilir.
 
@@ -133,7 +131,7 @@ Hoca testbench'i çalıştırınca dalga formunda beklenmeyen bir çıktı gör�
 
 Bu, çalışmayan sola döndürme versiyonu. Hoca silmemiş. Yanlış ve doğru versiyonu yan yana görmek öğretici — ikisi de "mantıklı" görünüyor, biri çalışıyor.
 
-**Alıştırma:** Doğru satırlar yorum satırına alınıp yanlış olanlar açılır, simülasyon çalıştırılır ve dalga formunda `tx_o` incelenir. Hatanın nasıl göründüğünü dalga formunda doğrudan görmek, hocanın anlattığını dinlemekten daha kalıcıdır.
+**Alıştırma:** Doğru satırlar yorum satırına alınıp yanlış olanlar açılır, simülasyon çalıştırılır ve dalga formunda `tx_o` incelenir. Hatanın nasıl göründüğünü dalga formunda doğrudan görmek, hocanın anlattığını dinlemekten daha kalıcıdır. (Kitap için yapılan denemede `x"51"` yerine hatta `x"15"`, `x"A3"` yerine `x"8B"` çıktı: ilk bit doğru, geri kalanı ters sıradaydı.)
 
 ### `rising_edge` unutulmuş
 
@@ -177,9 +175,9 @@ ghdl -r --std=08 -fsynopsys tb_uart_tx --wave=t.ghw
 gtkwave t.ghw
 ```
 
-Koda göre beklenen: simülasyon "SIM DONE" mesajıyla sona erer. Koda göre beklenen bitiş zamanı 3.415 ns'dir: ilk çerçeve 105 ns'deki saat kenarında başlar ve 110 çevrim (1,1 µs) sonra, 1.205 ns'de biter; ikinci çerçeve 1.315 ns'deki kenarda başlar ve 2.415 ns'de biter; testbench `tx_done_tick_o`'nun bu yükselişinden sonra 1 µs daha bekler. Testbench "SIM DONE" mesajını `assert false … severity failure` ile verdiği için GHDL çıktısında bir assertion failure satırı görülür; bu, simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
+Simülasyon 3.415 ns'de "SIM DONE" mesajıyla sona erer: ilk çerçeve 105 ns'deki saat kenarında başlar ve 110 çevrim (1,1 µs) sonra, 1.205 ns'de biter; ikinci çerçeve 1.315 ns'deki kenarda başlar ve 2.415 ns'de biter; testbench `tx_done_tick_o`'nun bu yükselişinden sonra 1 µs daha bekler. Testbench "SIM DONE" mesajını `assert false … severity failure` ile verdiği için GHDL çıktısında bir assertion failure satırı görülür; bu, simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
 
-GTKWave'de `tx_o`, `state` ve `shreg` yan yana izlenir. Testbench önce `x"51"`, ardından `x"A3"` gönderir. `x"A3"` yani `10100011` için hatta çıkması gereken sıra: start('0'), sonra `1,1,0,0,0,1,0,1`, sonra stop('1'). Bit sırasını denetlemenin en doğrudan yolu, dalga formunda `tx_o`'yu start bitinden başlayarak 100 ns'lik bit aralıklarıyla izlemektir. Art arda aynı değerli bitlerde geçiş olmadığı için kenarlar değil aralıklar sayılır; stop alanı iki bit (200 ns) sürer.
+GTKWave'de `tx_o`, `state` ve `shreg` yan yana izlenir. Testbench önce `x"51"`, ardından `x"A3"` gönderir. `x"A3"` yani `10100011` için hatta çıkması gereken sıra: start('0'), sonra `1,1,0,0,0,1,0,1`, sonra stop('1'). Bit sırasını denetlemenin en doğrudan yolu, dalga formunda `tx_o`'yu start bitinden başlayarak 100 ns'lik bit aralıklarıyla izlemektir. Art arda aynı değerli bitlerde geçiş olmadığı için kenarlar değil aralıklar sayılır; stop alanı iki bit (200 ns) sürer. Kitap için eklenen bir gözlemci hattı bu yolla okudu ve iki çerçevede beklenen sıraları gördü: `x"51"` için `0 10001010 11`, `x"A3"` için `0 11000101 11`.
 
 ---
 
@@ -269,10 +267,10 @@ ghdl -r --std=08 -fsynopsys tb_uart_rx --wave=r.ghw
 gtkwave r.ghw
 ```
 
-Koda göre beklenen: testbench'in seri olarak gönderdiği baytlar (önce `x"43"`, sonra `x"A5"`) `dout_o` çıkışında görülür. `tb_uart_rx.vhd` dosyasında baud hızı simülasyon için 1 Mbaud'a çekilmiştir (100 çevrim/bit, 1 µs); `c_baud115200` adlı sabit, adına rağmen 1 µs değerindedir. Koda göre simülasyon yaklaşık 50,1 µs'de "SIM DONE" mesajıyla sona erer. Bu testbench de mesajı `assert false … severity failure` ile verir; GHDL çıktısındaki assertion failure satırı, 31.2'de açıklandığı gibi simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
+Testbench'in seri olarak gönderdiği baytlar (önce `x"43"`, sonra `x"A5"`) `dout_o` çıkışında görülür; `rx_done_tick_o` bunları yaklaşık 9,6 µs ve 29,6 µs'de bildirir. `tb_uart_rx.vhd` dosyasında baud hızı simülasyon için 1 Mbaud'a çekilmiştir (100 çevrim/bit, 1 µs); `c_baud115200` adlı sabit, adına rağmen 1 µs değerindedir. Simülasyon 50,1 µs'de "SIM DONE" mesajıyla sona erer. Bu testbench de mesajı `assert false … severity failure` ile verir; GHDL çıktısındaki assertion failure satırı, 31.2'de açıklandığı gibi simülasyonu durdurma yöntemidir, tasarımda hata olduğunu göstermez.
 
 **Alıştırma — iki modülün birleştirilmesi.** 31.2'deki `uart_tx` ile 31.3'teki `uart_rx` aynı testbench'te yan yana örneklenir ve `tx_o` doğrudan `rx_i`'ye bağlanır. İki modül aynı `c_clkfreq` ve `c_baudrate` değerleriyle örneklenir. Alıcı `S_STOP`'ta tek bit süresi beklediği için vericinin `c_stopbit` değeri 1 ya da 2 olabilir; ikinci stop biti alıcı açısından boşta geçen süredir. Gönderilen baytın karşı tarafta aynen çıkması gerekir. Karşılaştırma, alıcının alımın tamamlandığını bildiren `rx_done_tick_o` çıkışı beklendikten sonra yapılır; sonuç `assert dout_o = gonderilen` ile doğrulanır.
 
-Kart gerektirmeyen bu deneyde iki modülün gerçekten konuştuğu, kurulan döngüde doğrudan görülür. Bölüm 30.1'de (Ders 45) anlatılan dosyadan okuma tekniğiyle bu test çok sayıda bayta genişletilebilir.
+Kart gerektirmeyen bu deneyde iki modülün gerçekten konuştuğu, kurulan döngüde doğrudan görülür. Kitap için yazılan çözümde 256 bayt değerinin hepsi, `c_stopbit` 1 ve 2 iken karşı tarafta aynen çıktı. Bölüm 30.1'de (Ders 45) anlatılan dosyadan okuma tekniğiyle bu test çok sayıda bayta genişletilebilir.
 
 *Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 16, 17 ve 18'ine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders16, ders17 ve ders18 klasörlerindedir.*

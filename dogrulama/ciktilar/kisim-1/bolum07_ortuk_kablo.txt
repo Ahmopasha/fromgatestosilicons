@@ -1,0 +1,22 @@
+--- duz
+derlendi
+--- -Wimplicit
+week3/binary_adder_2bit.v:40: warning: implicit definition of wire 'cout_fa'.
+derlendi
+--- default_nettype none
+n.v:41: error: Net cout_fa is not defined in this context.
+n.v:41: error: Output port expression must support continuous assignment.
+n.v:41:      : Port 5 (cout_o) of full_adder_hier is connected to cout_fa
+n.v:48: error: Unable to bind wire/reg/memory `cout_fa' in `binary_adder_2bit'
+n.v:48: error: Failed to elaborate port expression.
+4 error(s) during elaboration.
+derlenmedi
+--- FA2 .cin_i(cout_fa2) yazilirsa
+1
+VCD info: dumpfile dump.vcd opened for output.
+t=0 a=00 b=00 cin=0 -> cout=0 s=x0
+t=10000 a=01 b=10 cin=1 -> cout=x s=x0
+t=20000 a=11 b=11 cin=1 -> cout=1 s=x1
+t=30000 a=11 b=11 cin=0 -> cout=1 s=x0
+t=40000 a=01 b=01 cin=1 -> cout=0 s=x1
+b7tb.v:17: $finish called at 50000 (1ps)

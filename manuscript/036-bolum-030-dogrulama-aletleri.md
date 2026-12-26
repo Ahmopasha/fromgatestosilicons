@@ -1,6 +1,6 @@
 # Bölüm 30 — Doğrulama Aletleri
 
-> **Sıra notu:** Bu iki ders serinin sonunda, 45 ve 46 numarada duruyor; bu kitapta burada ele alınıyor. Ders 45, oynatma listesinde 45 numarayı taşısa da serinin akışından bağımsızdır; derste hoca bu dersin *"seri numaralamasına girmediğini"* söylüyor: abonelere açılan filtre yarışmasının kodlarının nasıl test edildiğini göstermek için çekilmiş bir derstir. Öğrettiği teknik — dosyadan veri okuyup sonucu dosyaya yazarak doğrulama — sonraki derslerdeki testbench'leri izlemeyi kolaylaştırır; bu yüzden kitapta UART konusundan önce verilmiştir. Ders 46 da örneğini Bölüm 29.4'teki (Ders 14) koddan aldığı için buraya oturuyor.
+> **Sıra notu:** Bu iki ders serinin sonunda, 45 ve 46 numarada duruyor; bu kitapta burada ele alınıyor. Ders 45, oynatma listesinde 45 numarayı taşısa da serinin akışından bağımsızdır; derste hoca bu dersi serinin numaralı akışına saymadığını söylüyor: abonelere açılan filtre yarışmasının kodlarının nasıl test edildiğini göstermek için çekilmiş bir derstir. Öğrettiği teknik — dosyadan veri okuyup sonucu dosyaya yazarak doğrulama — sonraki derslerdeki testbench'leri izlemeyi kolaylaştırır; bu yüzden kitapta UART konusundan önce verilmiştir. Ders 46 da örneğini Bölüm 29.4'teki (Ders 14) koddan aldığı için buraya oturuyor.
 
 ## 30.1 Dosyadan doğrulama
 
@@ -37,7 +37,7 @@ constant C_FILE_NAME_RD : string := "C:\Users\ayken\OneDrive\Documents\...\sin_n
 
 Bu, hocanın kendi bilgisayarındaki bir Windows yoludur; yazma dosyasının sabiti (`C_FILE_NAME_WR`) de aynı biçimde tam yol içerir. İki yolun da değiştirilmesi gerekir; daha iyisi göreli yol kullanmaktır (`C_FILE_NAME_RD` için `"sin_noisy.txt"`, `C_FILE_NAME_WR` için `"filter_out_noisy.txt"`). Göreli yol simülatörün çalışma dizinine göre çözülür: GHDL'de bu, `ghdl -r` komutunun verildiği dizindir; Vivado'da ise simülasyonun çalıştırıldığı proje alt dizinidir (genellikle `<proje>.sim/sim_1/behav/xsim/`).
 
-**`FIR_LP_50_TAP.vhd` depoda yok.** Klasörde iki testbench, veri ve MATLAB dosyaları, bir PDF belgesi ve iki grafik görüntüsü bulunur; filtre tasarımının kendisi yoktur. Bu nedenle ders orijinal haliyle çalıştırılamaz. Aşağıda, depoda bulunmayan tasarımın yerine kullanılabilecek küçük bir örnek tasarım ve testbench verilmiştir.
+**`FIR_LP_50_TAP.vhd` depoda yok.** Klasörde iki testbench, veri ve MATLAB dosyaları, bir PDF belgesi ve iki grafik görüntüsü bulunur; filtre tasarımının kendisi yoktur. Bu nedenle ders orijinal haliyle çalıştırılamaz: iki testbench de GHDL'de analiz edilir, ama kurulumda filtre için `is not bound` uyarısı ve Windows yolundaki dosya için `cannot open file` hatası gelir. Aşağıda, depoda bulunmayan tasarımın yerine kullanılabilecek küçük bir örnek tasarım ve testbench verilmiştir.
 
 ### Örnek şablon
 
@@ -152,7 +152,7 @@ ghdl -r --std=08 tb_dbl
 cat cikti.txt
 ```
 
-Koda göre beklenen `cikti.txt`:
+GHDL 4.1.0 ile çalıştırıldığında `cikti.txt` şu olur:
 
 ```
 00000002
@@ -189,7 +189,7 @@ writeline (F_WR, L_WR);        -- satırı dosyaya bas
 
 Şablonda kenarlar şöyle sıralanır: veri ve `datavalid_i` düşen kenarda sürülür; `dbl` sonraki yükselen kenarda sonucu ve `dataready_o` sinyalini üretir; testbench bir sonraki düşen kenarda `dataout_o` değerini yazar.
 
-Bu şablonda ikinci düşen kenardan sonra `wait until rising_edge(dataready_o);` kullanılsaydı `dataready_o` sinyalinin yükselişi bekleme başlamadan gerçekleşmiş olurdu; testbench bir daha gelmeyecek bir kenarı bekleyerek asılı kalırdı.
+Bu şablonda ikinci düşen kenardan sonra `wait until rising_edge(dataready_o);` kullanılsaydı `dataready_o` sinyalinin yükselişi bekleme başlamadan gerçekleşmiş olurdu; testbench bir daha gelmeyecek bir kenarı bekleyerek asılı kalırdı. (Bu satır eklenerek denendi: `--stop-time=1ms` ile durdurulan simülasyonun sonunda `cikti.txt` boştu.)
 
 Depodaki orijinal testbench'te (`tb_FIR_LP_50_TAP.vhd`) sıra `datavalid_i <= '1'; wait for c_clkperiod; datavalid_i <= '0'; wait until rising_edge(dataready_o);` biçimindedir. Orada bu satırın işe yaraması, tasarımın `dataready_o` sinyalini bekleme başladıktan sonra yükseltmesine bağlıdır: tasarımın gecikmesi bir çevrimden uzunsa bu sıra çalışır. FIR tasarımı depoda olmadığından bu doğrulanamaz.
 
@@ -301,7 +301,7 @@ saniye_birler_7seg <= bcd_2_7segment(saniye_birler);
 -- ... (kalan üç basamak için aynı biçimde)
 ```
 
-Depodaki `ders46/top.vhd` dosyasında eski `component` ve `port map` blokları yorum satırı olarak duruyor; iki yazım biçimi bu dosyada yan yana karşılaştırılabilir.
+Depodaki `ders46/top.vhd` dosyasında eski `component` ve `port map` blokları yorum satırı olarak duruyor; iki yazım biçimi bu dosyada yan yana karşılaştırılabilir. Kitap için iki sürüm de simüle edildi: `bcd_to_sevenseg` ile paketteki fonksiyon 16 girişin hepsinde aynı kalıbı verdi, paketli kronometre de Bölüm 29.3'teki sınamada `ders14` sürümüyle aynı haneleri gösterdi.
 
 ### Function kuralları
 

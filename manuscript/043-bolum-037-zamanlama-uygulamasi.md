@@ -22,9 +22,7 @@ Bu değer bir süre sonra rastgele bir tarafa düşer, ama o süre boyunca ona b
 
 ### ⚠ En büyük tuzak: RTL simülasyonunda görünmez
 
-Derste vurgulanan önemli bir uyarı şudur:
-
-> Metastability RTL simülasyonunda görünmez. RTL simülasyonu devreyi yalnızca dijital düzeyde modeller.
+Derste önemli bir uyarı vurgulanır: metastability RTL simülasyonunda görünmez, çünkü bu simülasyon devreyi yalnızca dijital düzeyde modeller.
 
 RTL simülasyonu analog voltaj düzeylerini ve gerçek gecikme pencerelerini modellemez, bu yüzden metastability burada görünmez. `std_logic` değerlerinin hiçbiri ara voltajı modellemez; "1,5 volt" diye bir kavram yoktur. Zamanlamalı kapı düzeyi simülasyonu ise bir setup süresi / hold süresi ihlalini çıkışta `'X'` olarak gösterebilir. Metastability, RTL simülasyonunun göremediği en önemli konulardan biridir.
 
@@ -71,7 +69,7 @@ Tek satırlık bir kaydırmalı yazmaç. `c_ff_number` = 3 için asenkron sinyal
 
 ### Nerede kullanılır
 
-Asenkron gelen tek bitlik sinyaller: butonlar, switch'ler, `uart_rx`'in `rx_i` girişi, harici sensör hatları. Çok bitli bir değer bu yapıdan bit bit geçirilirse bitler farklı çevrimlerde yakalanabilir ve tutarsız bir değer oluşabilir; böyle veriler için başka yöntemler gerekir. Bölüm 31'de (Ders 18) UART alıcısının senkronizatörü olmadığı belirtilmişti; `ders32/top.vhd` bu eksiği ele alıyor: `uart_rx` orada iki kez örneklenir; biri `rx_i`'yi doğrudan, öteki üç katlı bir senkronizatörün çıkışını alır, böylece iki yol karşılaştırılabilir (depodaki dosya ve entity adı yazım hatasıyla `synchonizer`'dır).
+Asenkron gelen tek bitlik sinyaller: butonlar, switch'ler, `uart_rx`'in `rx_i` girişi, harici sensör hatları. Çok bitli bir değer bu yapıdan bit bit geçirilirse bitler farklı çevrimlerde yakalanabilir ve tutarsız bir değer oluşabilir; böyle veriler için başka yöntemler gerekir. Bölüm 31'de (Ders 18) UART alıcısının senkronizatörü olmadığı belirtilmişti; `ders32/top.vhd` bu eksiği ele alıyor: `uart_rx` orada iki kez örneklenir; biri `rx_i`'yi doğrudan, öteki üç katlı bir senkronizatörün çıkışını alır, böylece iki yol karşılaştırılabilir (depodaki dosya ve entity adı yazım hatasıyla `synchonizer`'dır). Yalnız LED sayacına güvenilmemelidir: `leds` yalnızca iki alıcının `rx_done_tick_o` darbeleri *aynı* çevrimde geldiğinde değişir, oysa senkronizatörlü yolun darbesi üç çevrim sonra gelir. Simülasyonda beş bayt gönderildikten sonra `leds_o` hâlâ 0'dı.
 
 ---
 
@@ -190,11 +188,11 @@ for m in comb seq pip; do
 done
 ```
 
-Koda göre beklenen: testbench'ler SIM DONE iletisiyle biter (comb yaklaşık 20 ns'de, seq yaklaşık 23 ns'de, pip yaklaşık 63 ns'de). Bitiş `report … severity failure` ile yapıldığı için GHDL simülasyonu hata bildirerek ve sıfırdan farklı çıkış koduyla sonlandırır; bu beklenen durumdur, SIM DONE iletisi testbench'in sonuna gelindiğini gösterir. `std_logic_unsigned` kullanıldığı için `-fsynopsys` seçeneği gerekir.
+Testbench'ler SIM DONE iletisiyle biter (comb 20 ns'de, seq 23 ns'de, pip 63 ns'de). Bitiş `report … severity failure` ile yapıldığı için GHDL simülasyonu hata bildirerek ve sıfırdan farklı çıkış koduyla sonlandırır; bu beklenen durumdur, SIM DONE iletisi testbench'in sonuna gelindiğini gösterir. `std_logic_unsigned` kullanıldığı için `-fsynopsys` seçeneği gerekir.
 
-Yine koda göre beklenen değerler: comb'da girişler 10 ns'de `x"11"` olduğunda `sum` doğrudan 8 × 0x11 = 0x088 olur. seq'te girişler 3 ns'de gelir ve 5 ns'deki ilk saat kenarında `sum` = 0x088 olur. pip'te saat periyodu 10 ns'dir (kenarlar 5, 15, 25… ns); girişler 3 ns'de `x"11"`, 13 ns'de `x"10"`, 23 ns'de A–D için `x"11"` ve E–H için `x"10"` olur; `sum` 25 ns'de 0x088, 35 ns'de 0x080, 45 ns'de 0x084 olur, yani her giriş üç kenar sonra çıkışa yansır.
+Çalıştırmada görülen değerler: comb'da girişler 10 ns'de `x"11"` olduğunda `sum` doğrudan 8 × 0x11 = 0x088 olur. seq'te girişler 3 ns'de gelir ve 5 ns'deki ilk saat kenarında `sum` = 0x088 olur. pip'te saat periyodu 10 ns'dir (kenarlar 5, 15, 25… ns); girişler 3 ns'de `x"11"`, 13 ns'de `x"10"`, 23 ns'de A–D için `x"11"` ve E–H için `x"10"` olur; `sum` 25 ns'de 0x088, 35 ns'de 0x080, 45 ns'de 0x084 olur, yani her giriş üç kenar sonra çıkışa yansır.
 
-Bitiş süresini testbench belirler; latency dalga formunda giriş değişimi ile `sum` güncellenmesi arasındaki çevrimler sayılarak ölçülür.
+Bitiş süresini testbench belirler; latency dalga formunda giriş değişimi ile `sum` güncellenmesi arasındaki çevrimler sayılarak ölçülür. Boru hattının yazmaç bedeli de sayılabilir: GHDL ve Yosys 0.33 ile 7 serisi sentezinde `adder_seq` 11, `adder_pip` 67 flip-flop tuttu (4×9 + 2×10 + 11).
 
 **Alıştırma:** `comb.ghw`'de saat yoktur; `sum` girişlerle aynı simülasyon anında değişir (RTL simülasyonu kapı gecikmelerini modellemez). `seq.ghw` ve `pip.ghw` açılır; girişler değiştikten kaç saat kenarı sonra `sum`'ın güncellendiği sayılır. `adder_seq`'te 1, boru hattında 3 olmalıdır. Vivado'nun zamanlama raporu olmadan da boru hattının latency bedeli dalga formunda görülebilir.
 
@@ -253,7 +251,7 @@ Hoca abonelerin gönderdiği ödev kodlarını (UART + BRAM + checksum) tek tek 
 
 Bir öğrenci checksum hesabında `mod 256` yazmış ve derste Vivado hata vermiş. Olası bir neden, `mod`'un yaygın kullanılan paketlerde (`std_logic_unsigned`, `numeric_std`) `std_logic_vector` için tanımlı olmaması ve `integer`, `natural` ya da `unsigned` gibi bir tür gerektirmesidir.
 
-Hocanın öğrettiği: donanımda 2'nin kuvvetleri (2ⁿ) için matematiksel mod almak yerine **sinyalin alt bitlerini kesmek** (slicing) kullanılır.
+Derste öğretilen: donanımda 2'nin kuvvetleri (2ⁿ) için matematiksel mod almak yerine **sinyalin alt bitlerini kesmek** (slicing) kullanılır.
 
 ```vhdl
 -- yerine:  sonuc <= toplam mod 256;
@@ -362,7 +360,7 @@ gtkwave c.ghw
 
 `tb_cdc_flag` SIM DONE iletisiyle kendini sonlandırır (37.3'teki gibi GHDL bunu hata olarak bildirir); `--stop-time` gerekmez.
 
-`tb_clks.vhd` ayrı bir testbench: 100 MHz (10 ns) ve 133,33 MHz (7,5 ns) saatleri yan yana koyup kenarlarının nasıl kaydığını gösteriyor. Kısa ama öğretici; o da aynı biçimde çalıştırılabilir ve SIM DONE iletisiyle kendini sonlandırır (koda göre yaklaşık 300 ns'de); `--stop-time` gerekmez.
+`tb_clks.vhd` ayrı bir testbench: 100 MHz (10 ns) ve 133,33 MHz (7,5 ns) saatleri yan yana koyup kenarlarının nasıl kaydığını gösteriyor. Kısa ama öğretici; o da aynı biçimde çalıştırılabilir ve SIM DONE iletisiyle kendini sonlandırır (298,75 ns'de); `--stop-time` gerekmez.
 
 GTKWave'de `flaga_i`, `flaga_toggle`, `shreg` ve `flagb_o` alt alta konduğunda darbenin toggle'a, toggle'ın tekrar darbeye dönüşmesi izlenebilir.
 
@@ -386,7 +384,11 @@ N, bayraklar arasında gereken en küçük aralığı değiştirmez; gecikmeyi v
 
 **Sonuç: CDC tasarımında bayrak gönderme sıklığının hesaplanması şart.** Sadece devreyi doğru kurmak yetmiyor.
 
-**Bu simülasyonla izlenebilir.** 37.6'daki (Ders 37) `ders37/tb_cdc_flag.vhd` varsayılan hâliyle yavaştan hızlıya gönderir (`clka` 10 ns, `clkb` 7,5 ns; ters yönün satırları yorum olarak durur) ve `flaga_i` darbelerini 3, 5, 8 ve 7 `clka` çevrimi arayla verir. Ters yönü denemek için önce yorumdaki satırlar açılır (`clka` 7,5 ns, `clkb` 10 ns). Bu hâliyle darbe aralıkları en az 22,5 ns olduğu için kayıp beklenmez; kayıp görmek için `flaga_i` ardışık iki `clka` çevriminde '1' yapılır, yani aralık 7,5 ns'ye, alıcı periyodunun altına çekilir. Ardından gönderilen bayrak sayısı ile `flagb_o`'nun '1' olduğu `clkb` çevrimleri karşılaştırılır. Koda göre beklenen: iki toggle ardışık iki `clkb` kenarı arasına düşerse bu bayraklar `flagb_o`'da görünmeyebilir; kaybın olup olmadığı iki saatin fazına bağlıdır. Hızlıdan yavaşa yönde bayrak gönderen hazır testbench ise `ders38/tb_cdc_flag.vhd`'dir (`clka` 4 ns, `clkb` 10 ns); orada gönderen periyodu ve bayraklar arasındaki bekleme çarpanı değiştirilerek `flagb_o`'nun '1' olduğu `clkb` çevrimlerinin sayısı gönderilen bayrak sayısıyla karşılaştırılabilir; bitişik çıkan darbeler ayrı bayraklardır. Bu testbench 37.6'daki komutlarla, klasör adı `ders38` yapılarak çalıştırılır; o da SIM DONE iletisiyle kendini sonlandırır. RTL simülasyonu metastability'yi modellemediği için kayıp yalnızca aralık bir alıcı periyodundan kısa tutulduğunda görülür. Bu deney Vivado gerektirmez.
+**Bu simülasyonla izlenebilir.** 37.6'daki (Ders 37) `ders37/tb_cdc_flag.vhd` varsayılan hâliyle yavaştan hızlıya gönderir (`clka` 10 ns, `clkb` 7,5 ns; ters yönün satırları yorum olarak durur) ve beş `flaga_i` darbesinin arasında 3, 5, 8 ve 7 boş `clka` çevrimi bırakır. Ters yönü denemek için önce yorumdaki satırlar açılır (`clka` 7,5 ns, `clkb` 10 ns). Bu hâliyle ardışık iki bayrak arasında en az 30 ns (4 `clka` çevrimi) vardır ve kayıp olmaz: iki yönde de gönderilen beş bayrağın beşi alındı. Kayıp görmek için aralık alıcı periyodunun altına çekilmelidir. Kitap için yazılan bir testbench 133,33 MHz'den 100 MHz'e, her aralık için 1.000 bayrak gönderdi: her `clka` çevriminde bir bayrakta (7,5 ns) 500'ü kayboldu; iki, üç, dört ve beş çevrimde bir bayrakta (15 ns ve üzeri) hepsi alındı. Kaybın kaç bayrak olduğu iki saatin fazına bağlıdır. Hızlıdan yavaşa yönde bayrak gönderen hazır testbench ise `ders38/tb_cdc_flag.vhd`'dir (`clka` 4 ns, `clkb` 10 ns); orada gönderen periyodu ve bayraklar arasındaki bekleme çarpanı değiştirilerek `flagb_o`'nun '1' olduğu `clkb` çevrimlerinin sayısı gönderilen bayrak sayısıyla karşılaştırılabilir; bitişik çıkan darbeler ayrı bayraklardır. Bu testbench 37.6'daki komutlarla, klasör adı `ders38` yapılarak çalıştırılır; o da SIM DONE iletisiyle kendini sonlandırır; varsayılan hâliyle (20 ns'de bir bayrak) beş bayrağın beşi alınır.
+
+> **`ders38/top.vhd` simülasyonda takılır.** Üst modül olduğu gibi simüle edildiğinde yanıt hiç gelmez: `sys1` ve `sys2`'nin bayrak çıkışlarının ilk değeri yoktur, ilk saat kenarında `cdc_flag` bu `'U'` değerini `flaga_toggle`'a alır ve `'U' xor x` hep `'U'` olduğu için devre bir daha çıkamaz. Kartta yazmaçlar 0 ile başladığından bu sorun görülmez. `flaga_o` ve `flagb_o` portlarına `:= '0'` ilk değeri verildiğinde 200 toplamanın hepsi doğru döndü (N = 2 ve N = 3 ile).
+
+RTL simülasyonu metastability'yi modellemediği için kayıp yalnızca aralık bir alıcı periyodundan kısa tutulduğunda görülür. Bu deney Vivado gerektirmez.
 
 ### Vivado'nun "yalancı" hatası
 

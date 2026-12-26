@@ -134,9 +134,9 @@ F = xy + x'z + yz
 
 Bu son örnek **Konsensüs Teoremi**nin (Consensus Theorem) cebirsel ispatıdır: `xy+x'z+yz = xy+x'z` — üçüncü terim (`yz`, ilk ikisinin "konsensüsü") her zaman elenebilir.
 `x+x'=1` çarpanını sonradan eklemek
-doğrudan görülmüyor — hocanın kendi ifadesiyle: *"Bunu hangi akıllı
-öngörebilir ki? İnsanoğlu deneme yanılma ile ya da cebirsel taklalar
-atarak sadeleştirme yapmak istemez."* İkilisi ise dualite sayesinde
+doğrudan görülmüyor; derste de böyle bir adımın önceden kestirilmesinin
+güç olduğu, sadeleştirmeyi deneme yanılmaya bırakmanın istenmediği
+söyleniyor (video özetinden). İkilisi ise dualite sayesinde
 bedavaya çıkıyor, hiç yeniden çalışmadan: `(x+y)(x'+z)(y+z) = (x+y)(x'+z)`.
 
 Bu öngörülemezlik tam olarak bir sonraki bölümün (Karnaugh Haritası) var

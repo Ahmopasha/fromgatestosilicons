@@ -3,7 +3,7 @@
 Bu bölümdeki ADAS (Advanced Driver Assistance Systems, ileri sürücü destek sistemleri) örneği, depodaki `verilog/week8/fsm_adas.v` dosyasına
 dayanır. Bölümde dört konu işlenir: öncelik mantığı, kayan ortalama
 filtre, örnekleme zamanlaması ve Gray kodlama.
-OTONOM durumundaki gaz/fren kararları bu kitap için yazılan bir testbench ile üç senaryoda sınandı.
+OTONOM durumundaki gaz/fren kararları bu kitap için yazılan bir testbench ile altı senaryoda sınandı.
 
 ## 15.1 Otomotiv Sektörü Bağlamı
 
@@ -36,21 +36,22 @@ end
 Kırmızı ışık kontrolü **en altta** — yani en yüksek önceliğe sahip.
 Ezme yalnızca freni devreye almaz, kapatabilir de: yaya geçidinde hız 20 veya altındayken ikinci blok, takip mesafesi nedeniyle birinci blokta verilen fren kararını kapatır; öncelik sırası kurulurken her bloğun neyi ezdiği denetlenmelidir.
 
-Testbench ile bu davranış gösterildi: OTONOM durumunda yol açıkken
-sistem gaza basıyor; ikinci senaryoda kırmızı ışık
-etkinleştirildiğinde karar frene dönüyor. Aşağıdaki üç senaryonun çıktıları, belirli sayısal girişler yerine koddaki koşullar üzerinden yorumlanır:
+Testbench ile bu davranış gösterildi. Bütün senaryolarda hız hedefi 90, takip mesafesi 30'dur; ilk üçünde ve dördüncüde iki sensör de 100 ölçer:
 
 ```
-[Senaryo 1] yol açık                     -> gaz=1 fren=0
-[Senaryo 2] AYNI koşullar + KIRMIZI IŞIK -> gaz=0 fren=1  <- EZDİ
-[Senaryo 3] kırmızı yok, YAYA GEÇİDİ     -> gaz=0 fren=1
+[1] hız 60, yol açık                             -> gaz=1 fren=0
+[2] aynı girişler + KIRMIZI IŞIK                 -> gaz=0 fren=1  <- EZDİ
+[3] hız 60, kırmızı yok, YAYA GEÇİDİ             -> gaz=0 fren=1
+[4] hız 20, YAYA GEÇİDİ                          -> gaz=0 fren=0
+[5] hız 20, YAYA GEÇİDİ, sensörler 10 (çok yakın) -> gaz=0 fren=0  <- FRENİ KAPATTI
+[6] hız 20, yaya geçidi yok, sensörler 10        -> gaz=0 fren=1
 ```
 
-Senaryo 1'de `olcum_ortalama` takip mesafesinden küçük değildir, yaya geçidi ve kırmızı ışık yoktur; gaz=1 kararı ilk `if`'in kısaltılan hız bazlı `else` dalından gelir.
-`kirmizi_isik_var` 1 olduğunda son `if` bloğu, önceki iki bloğun sonucundan bağımsız olarak fren=1, gaz=0 atar (Senaryo 2). Çıktıdaki "AYNI koşullar" ifadesi testbench'in kendi etiketidir; öbür girişlerin Senaryo 1 ile eşit olduğu burada ayrıca gösterilmez ve bu sonuç böyle bir eşitliğe bağlı değildir.
+İlk senaryoda `olcum_ortalama` takip mesafesinden küçük değildir, yaya geçidi ve kırmızı ışık yoktur; gaz=1 kararı ilk `if`'in kısaltılan hız bazlı `else` dalından gelir.
+`kirmizi_isik_var` 1 olduğunda son `if` bloğu, önceki iki bloğun sonucundan bağımsız olarak fren=1, gaz=0 atar.
 Yaya geçidi algılandığında ise
 karar hıza bağlıdır: `hiz_olcum_i > 20` ise fren=1, gaz=0; değilse
-fren=0, gaz=0. Senaryo 3'ün fren=1 çıktısı için hızın 20'nin üzerinde olması gerekir; hız 20 veya altında olsaydı sonuç gaz=0, fren=0 olurdu.
+fren=0, gaz=0. Beşinci ve altıncı senaryolar yukarıdaki uyarının somut hâlidir: öndeki araca çok yaklaşılmışken yaya geçidi algılanırsa ikinci blok, birinci bloğun fren kararını kapatır.
 
 Kesitteki atamalar non-blocking (`<=`) olduğu hâlde kural geçerlidir: sağ taraf komut yürütülürken değerlendirilir; aynı always bloğunda aynı sinyale planlanan gecikmesiz atamalar, o zaman adımının non-blocking güncelleme (NBA) aşamasında yürütülme sırasıyla uygulanır; bu yüzden en son yürütülen atama geçerli olur. Kural bu biçimiyle, aynı sinyale yapılan atamaların kesitteki gibi hepsinin aynı türden ve gecikmesiz olduğu bloklar içindir; aynı sinyale `=` ve `<=` atamalarının karıştırıldığı bloklar bu kuralın dışında kalır.
 
@@ -67,7 +68,7 @@ reg [9:0] olcum_ortalama;     // saga kaydirma nedeniyle 2 bit fazla
 olcum_ortalama = (olcum_buffer[2]+olcum_buffer[1]+olcum_buffer[0]+yeni_mesafe_olcum) >> 2;
 ```
 
-Tampona ham ölçümler değil önceki ortalamalar yazıldığından yapı, son dört ölçümün düz ortalaması değil geri beslemeli bir ortalamadır; eski ölçümlerin etkisi sonraki çıkışlara da taşınır.
+Tampona ham ölçümler değil önceki ortalamalar yazıldığından yapı, son dört ölçümün düz ortalaması değil geri beslemeli bir ortalamadır; eski ölçümlerin etkisi sonraki çıkışlara da taşınır. Her adımda kesir kısmı atıldığı için de sabit girişte bile ortalama girişin biraz altında kalır: simülasyonda iki sensör sürekli 255 ölçerken `olcum_ortalama` 252'de durdu.
 
 `yeni_mesafe_olcum` iki sensörün (lidar/kamera) füzyonuyla elde edilir: iki ölçümün mutlak farkı (`mesafe_fark`; lidar ≥ kamera ise lidar − kamera, değilse kamera − lidar) 20'den küçükse ölçümler ortalanır, yani toplamları 1 bit sağa kaydırılır ((lidar + kamera) >> 1); 20 ya da daha büyükse lidara güvenilir ve lidar ölçümü kullanılır — Bölüm 14.7'deki otopilot örneğinde görülen "uyuşmazlıkta tek sensöre güven" stratejisinin bir başka örneği.
 
@@ -102,7 +103,7 @@ end
 
 Yani tampon, sıfırlama etkin değilken (`rst_n` = 1) her yükselen saat kenarında (`posedge clk`), `timer_tick_i` değerinden bağımsız olarak kayar ve tampona yeni ölçüm değil, hesaplanan ortalama yazılır. Durum kararları ise yalnızca `timer_tick_i` = 1 okunan saat kenarlarında verilir; `timer_tick_i` her 1 ms'de tek bir saat kenarında 1 okunuyorsa bu, 1 ms'de bir karar demektir.
 
-`olcum_ortalama` kombinasyonel `always @(*)` bloğunda hesaplanır; girişler ve tampon değiştikçe güncellenir, `timer_tick_i`'ye bağlı değildir. İki `timer_tick_i` darbesi arasında birden çok saat çevrimi varsa (bu sayı depoda belirtilmez) tampon her saat kenarında yeniden güncellenir. Sensör girişi bu sürede değişmiyorsa tampon, bir sonraki karar kenarından önce aynı girişten türetilen ortalamalarla art arda güncellenir; bu kenardan önce aynı girişle en az üç kaydırma yapılmışsa üç elemanın üçü de bu ortalamalarla yenilenmiş olur. Ortalama böylece ardışık karar anlarındaki ölçümler yerine saat çevrimleri üzerinden alınır. Yumuşatmanın ne ölçüde kaybolacağı çevrim sayısına ve sensör girişinin bu sürede ne kadar değiştiğine bağlıdır.
+`olcum_ortalama` kombinasyonel `always @(*)` bloğunda hesaplanır; girişler ve tampon değiştikçe güncellenir, `timer_tick_i`'ye bağlı değildir. İki `timer_tick_i` darbesi arasında birden çok saat çevrimi varsa (bu sayı depoda belirtilmez) tampon her saat kenarında yeniden güncellenir. Sensör girişi bu sürede değişmiyorsa tampon, bir sonraki karar kenarından önce aynı girişten türetilen ortalamalarla art arda güncellenir; bu kenardan önce aynı girişle en az üç kaydırma yapılmışsa üç elemanın üçü de bu ortalamalarla yenilenmiş olur. Ortalama böylece ardışık karar anlarındaki ölçümler yerine saat çevrimleri üzerinden alınır. Simülasyonda `timer_tick_i` hep 0 iken sensörler 100'den 200'e çıkarıldığında `olcum_ortalama` her saat kenarında değişti (131, 139, 148, 154, …) ve on kenar içinde 180'e yaklaştı. Yumuşatmanın ne ölçüde kaybolacağı çevrim sayısına ve sensör girişinin bu sürede ne kadar değiştiğine bağlıdır.
 
 Filtrenin ardışık karar anlarında okunan ölçümleri yumuşatabilmesi için kaydırmanın da `if (timer_tick_i)` koşuluna alınması gerekir; böylece tampon yalnızca `timer_tick_i` = 1 okunan saat kenarlarında kayar ve iki darbe arasındaki ara giriş değerleri tampona girmez. Bu çözüm, `timer_tick_i` filtreye alınacak her örnek için tek bir saat kenarında 1 okunuyorsa geçerlidir: darbe tek saat çevrimi sürüyorsa bu, 1 ms'de bir kaydırmadır; darbe birden fazla saat çevrimi sürerse kararlar ve kaydırma darbe boyunca her saat kenarında yinelenir.
 

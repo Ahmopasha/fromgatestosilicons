@@ -18,7 +18,7 @@ Vivado'nun IP Integrator arayüzünde, **tek satır VHDL yazmadan**, sürükle-b
 
 MicroBlaze ve DDR2 denetleyicisi (MIG) eklenince tasarım belirgin biçimde büyür ve sentez/implementation süresi, kullanılan bilgisayara bağlı olarak ciddi ölçüde uzar. Derste hoca, tasarımın 10.000 LUT düzeyine çıktığını ve sentezin **saatler** sürebildiğini söylüyor. Hocanın tavsiyesi: işlemci her basit iş için değil, yalnızca gerçekten karmaşık bir haberleşme protokolü ya da yazılım algoritması gerektiğinde kullanılmalıdır.
 
-Derste tasarım Vivado 2016.1 ile yapılmıştır; sonraki sürümlerde IP sürümleri ve ayarları farklı olabilir. Depodaki blok tasarım betiği (script, `ublaze.tcl`) çalıştırıldığı Vivado sürümünü denetler ve 2016.1 dışındaki bir sürümde uyarı ya da hata verir (bkz. 40.2).
+Derste tasarım Vivado 2016.1 ile yapılmıştır; sonraki sürümlerde IP sürümleri ve ayarları farklı olabilir. Depodaki blok tasarım betiği (script, `ublaze.tcl`) çalıştırıldığı Vivado sürümünü denetler; 2016.1 dışındaki bir sürümde hata iletisi verip tasarımı kurmadan durur (bkz. 40.2).
 
 AXI arayüzlerinin reset sinyali (ARESETn), AMBA AXI belirtimi gereği **etkin düşüktür**; ancak bir IP'nin her reset girişi böyle değildir: Clocking Wizard'ın reset girişi varsayılan olarak etkin yüksektir (MicroBlaze'in Reset girişi de etkin yüksektir; bu giriş Processor System Reset IP'si üzerinden sürülür). Bu yüzden reset kaynağının kutupluluğu, bağlandığı her reset girişiyle eşleştirilmelidir. Karttaki etkin düşük reset düğmesi (Nexys 4 DDR'de CPU_RESETN) Clocking Wizard'a bağlanıp reset türü "Active Low" yapılmazsa, düğmeye basılmadığı sürece giriş '1' olduğundan saat üreteci reset'te kalır; saat üretilmez ve sistem başlamaz.
 
@@ -80,7 +80,7 @@ Sık karıştırılan iki kavram:
 
 ### 64 bayt kuralı
 
-IEEE 802.3'e göre bir Ethernet çerçevesi, hedef adresten FCS'ye kadar en az **64 bayt** olmak zorundadır (önsöz ve SFD bu hesaba dahil değildir). 14 bayt başlık ve 4 bayt FCS düşülünce veri alanı en az 46 bayttır (IEEE 802.1Q VLAN etiketi taşımayan temel çerçevede). Çerçevenin veri alanına konan veri 2 bayt ise gönderen, kalan 44 baytı dolguyla (**padding**), genellikle sıfırlarla doldurur; dolgunun MAC çekirdeğinde mi yazılımda mı yapıldığı kullanılan çekirdeğe bağlıdır (TCP/IP ile gönderilen veride IP ve TCP başlıkları da bu veri alanının içindedir). 64 baytın altında kalan çerçeveler alıcıda "runt frame" sayılıp atılır.
+IEEE 802.3'e göre bir Ethernet çerçevesi, hedef adresten FCS'ye kadar en az **64 bayt** olmak zorundadır (önsöz ve SFD bu hesaba dahil değildir). 14 bayt başlık ve 4 bayt FCS düşülünce veri alanı en az 46 bayttır (IEEE 802.1Q VLAN etiketi taşımayan temel çerçevede). Çerçevenin veri alanına konan veri 2 bayt ise gönderen, kalan 44 baytı dolguyla (**padding**), genellikle sıfırlarla doldurur; dolgunun MAC çekirdeğinde mi yazılımda mı yapıldığı kullanılan çekirdeğe bağlıdır (PG135'e göre AXI Ethernet Lite gönderimde dolguyu kendisi ekler). TCP/IP ile gönderilen veride IP ve TCP başlıkları da bu veri alanının içindedir. 64 baytın altında kalan çerçeveler alıcıda "runt frame" sayılıp atılır.
 
 ### Ethernet için neden işlemci kullanılıyor
 

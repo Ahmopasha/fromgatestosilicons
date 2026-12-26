@@ -1,0 +1,48 @@
+$ ghdl -a --std=08 -fsynopsys vhdl_file_example.vhd
+vhdl_file_example.vhd:81:26:error: missing ";" at end of object declaration
+signal state    : t_state                                               : S_START;
+                         ^
+vhdl_file_example.vhd:82:42:error: missing ";" at end of object declaration
+signal bcd              : t_decimal_digit                               : 0;
+                                         ^
+vhdl_file_example.vhd:83:25:error: missing ";" at end of object declaration
+signal opcode   : t_byte                                                : x"BA";
+                        ^
+vhdl_file_example.vhd:118:40:error: only one type of logical operators may be used to combine relation
+s4      <= input1_i(1) and input1_i(2) xor input2_i;
+                                       ^
+vhdl_file_example.vhd:119:12:error: '..' is invalid in vhdl, replaced by 'to'
+s4      <= ...  -- multiple driven net eror
+           ^
+vhdl_file_example.vhd:119:12:error: unexpected token 'to' in a primary
+s4      <= ...  -- multiple driven net eror
+           ^
+vhdl_file_example.vhd:119:11:error: ';' expected at end of signal assignment
+s4      <= ...  -- multiple driven net eror
+          ^
+vhdl_file_example.vhd:119:11:error: (found: 'to')
+vhdl_file_example.vhd:119:12:error: unexpected token 'to' in a concurrent statement list
+s4      <= ...  -- multiple driven net eror
+           ^
+vhdl_file_example.vhd:157:48:error: only one type of logical operators may be used to combine relation
+        s4      <= input1_i(1) and input1_i(2) xor input2_i;
+                                               ^
+vhdl_file_example.vhd:158:47:error: only one type of logical operators may be used to combine relation
+        s4      <= input1_i(1) or input1_i(2) xnor input2_i;    -- NOT multiple driven net
+                                              ^
+(çıkış kodu 1)
+--- çoklu sürücü
+$ ghdl -a --std=08 -fsynopsys tb_bolum26_surucu.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum26_surucu
+$ ghdl -r --std=08 -fsynopsys tb_bolum26_surucu
+tb_bolum26_surucu.vhd:22:13:@1ns:(report note): a='0' b='0' -> iki surucu '0', ayni surecte iki atama '0'
+tb_bolum26_surucu.vhd:22:13:@2ns:(report note): a='0' b='1' -> iki surucu 'X', ayni surecte iki atama '1'
+tb_bolum26_surucu.vhd:22:13:@3ns:(report note): a='1' b='0' -> iki surucu 'X', ayni surecte iki atama '0'
+tb_bolum26_surucu.vhd:22:13:@4ns:(report note): a='1' b='1' -> iki surucu '1', ayni surecte iki atama '1'
+simulation finished @4ns
+$ ghdl -a --std=08 -fsynopsys ulogic_surucu.vhd
+$ ghdl -e --std=08 -fsynopsys ulogic_surucu
+ulogic_surucu.vhd:5:18:error: too many drivers for signal "cift"
+    signal a, b, cift : std_ulogic := '0';
+                 ^
+(çıkış kodu 1)

@@ -32,7 +32,7 @@ Bu örnekte sentez aracı duyarlılık listesini dikkate almaz ve bu process'ten
 
 Aracın verdiği mesaj Error değil Warning'dir. Yani akış durmaz: sentez tamamlanır, bitstream üretilir, kart programlanır; ama devre tasarlanandan farklı davranabilir.
 
-**Sentez uyarıları okunmalıdır.** Özellikle latch çıkarımı, eksik duyarlılık listesi ve kullanılmayan sinyal uyarıları dikkat ister; bu uyarıların mesaj metni araca ve sürüme göre değişir. GHDL'de `ghdl -a` ile yapılan analiz adımının uyarıları da okunmalıdır, ancak latch çıkarımı ve eksik duyarlılık listesi gibi sorunlar sentez adımında (bir sentez aracında ya da GHDL'nin sentez akışında) ortaya çıkar; bunların bildirilip bildirilmediği ve uyarı mı hata mı sayıldığı araca ve sürüme göre değişir. Eksik duyarlılık listesi hatasını simülasyon gizleyebilir.
+**Sentez uyarıları okunmalıdır.** Özellikle latch çıkarımı, eksik duyarlılık listesi ve kullanılmayan sinyal uyarıları dikkat ister; bu uyarıların mesaj metni araca ve sürüme göre değişir. GHDL'de `ghdl -a` ile yapılan analiz adımının uyarıları da okunmalıdır, ancak latch çıkarımı ve eksik duyarlılık listesi gibi sorunlar sentez adımında (bir sentez aracında ya da GHDL'nin sentez akışında) ortaya çıkar; bunların bildirilip bildirilmediği ve uyarı mı hata mı sayıldığı araca ve sürüme göre değişir. GHDL 4.1.0'da denendi: `ghdl --synth`, `else` dalı olmayan `if`'te `latch infered for net "q" (use --latches)` hatası verdi; yukarıdaki yanlış process'i ise hiçbir uyarı vermeden düz bir bağlantıya çevirdi. Eksik duyarlılık listesi hatasını simülasyon gizleyebilir.
 
 ## 32.2 Testbench yazmamanın bedeli
 

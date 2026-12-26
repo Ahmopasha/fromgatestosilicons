@@ -1,0 +1,9 @@
+$ ghdl -a --std=08 -fsynopsys uart_rx.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_uart_rx
+$ ghdl -r --std=08 -fsynopsys tb_uart_rx
+tb_g.vhd:87:9:@9615ns:(report note): alinan bayt = 43  t=9615000000 fs
+tb_g.vhd:87:9:@29615ns:(report note): alinan bayt = A5  t=29615000000 fs
+tb_g.vhd:78:1:@50100ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

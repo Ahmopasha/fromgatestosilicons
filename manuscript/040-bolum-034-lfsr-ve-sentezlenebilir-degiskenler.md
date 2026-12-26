@@ -8,14 +8,14 @@
 
 ### ⚠ GHDL uyumluluğu: aggregate başlangıç değeri
 
-Bu bölümdeki iki dosyanın (`lfsr.vhd`, `tb_lfsr.vhd`) olduğu hâliyle GHDL'de analiz edilememesi beklenir. Hatanın nedeni aşağıda açıklanmıştır; düzeltmesi basittir, ancak önceden bilinmezse hata ayıklamak zaman alabilir. Burada adı geçen `polynomial`, `datareg` ve yükleme darbesi sonraki alt başlıklarda anlatılır.
+Bu bölümdeki iki dosya (`lfsr.vhd`, `tb_lfsr.vhd`) olduğu hâliyle GHDL'de analiz edilemez. Hatanın nedeni aşağıda açıklanmıştır; düzeltmesi basittir, ancak önceden bilinmezse hata ayıklamak zaman alabilir. Burada adı geçen `polynomial`, `datareg` ve yükleme darbesi sonraki alt başlıklarda anlatılır.
 
 ```vhdl
 signal polynomial : std_logic_vector (c_datawidth-1 downto 0)
                   := (c_datawidth-1 => '1', others => '0');
 ```
 
-GHDL'nin, seçimin yerel olarak statik olmadığını ve `others` ile birlikte kullanılamayacağını belirten bir hata vermesi beklenir (iletinin tam metni sürüme göre değişebilir).
+GHDL 4.1.0'ın bu satır için verdiği iletiler: `not static choice exclude others choice` ve `non-locally static choice for an aggregate is allowed only if only choice`.
 
 IEEE Std 1076-2008'e göre (madde 9.3.3.3, dizi aggregate'leri): bir aggregate içinde **yerel olarak statik olmayan**, yani değeri birim tek başına derlenirken hesaplanamayan bir seçim (burada `c_datawidth-1`; generic'in değeri ancak tasarım kurulurken, elaborasyon aşamasında belli olur) ancak tek başınaysa kullanılabilir; `others` ile birlikte kullanılamaz. Vivado bu kuralı esneterek yapıyı kabul eder, bu yüzden uyumsuzluk Vivado'da hata olarak ortaya çıkmaz; GHDL ise kuralı standarttaki biçimiyle uygular.
 
@@ -30,7 +30,7 @@ begin
 end function;
 ```
 
-Özgün kodda `datareg` de aynı kalıpla başlatılır ve bu bildirimin de aynı hatayı vermesi beklenir; bu yüzden iki sinyal de bu fonksiyonla başlatılır:
+Özgün kodda `datareg` de aynı kalıpla başlatılır ve bu bildirim de aynı hatayı verir; bu yüzden iki sinyal de bu fonksiyonla başlatılır:
 
 ```vhdl
 signal polynomial : std_logic_vector (c_datawidth-1 downto 0) := f_seed(c_datawidth);
@@ -39,9 +39,9 @@ signal datareg    : std_logic_vector (c_datawidth-1 downto 0) := f_seed(c_datawi
 
 `f_seed`, `datareg`'e sıfır olmayan bir başlangıç durumu verir (sıfır kilitlenmesini önler; bu durum aşağıda "LFSR nedir" başlığında açıklanır), `polynomial` için de özgün koddaki başlangıç desenini korur.
 
-`tb_lfsr.vhd`'de de `c_datawidth` bir generic olduğundan `poly_i` sinyalinin başlangıç değerindeki aynı kalıbın aynı hatayı vermesi, dolayısıyla GHDL'nin iki dosyayı da reddetmesi beklenir. Testbench, yükleme darbesinden önce `poly_i`'ye değer atadığı için başlangıç değeri önemsizdir; `(others => '0')` yeterlidir.
+`tb_lfsr.vhd`'de de `c_datawidth` bir generic olduğundan `poly_i` sinyalinin başlangıç değerindeki aynı kalıp aynı hatayı verir; GHDL iki dosyayı da reddeder. Testbench, yükleme darbesinden önce `poly_i`'ye değer atadığı için başlangıç değeri önemsizdir; `(others => '0')` yeterlidir.
 
-Bu düzeltmeler uygulandığında, koda göre simülasyonun yaklaşık 11.210 ns'de (testbench'te saat periyodu 10 ns; 20 çevrim bekleme + 1 çevrim yükleme darbesi + 1100 çevrim bekleme = 1.121 çevrim) testbench'teki "SIM DONE" iletisiyle bitmesi beklenir. İleti `severity failure` ile verildiği için GHDL bunu hata olarak bildirir; bu beklenen bir durumdur.
+Bu düzeltmeler uygulandığında simülasyon 11.210 ns'de (testbench'te saat periyodu 10 ns; 20 çevrim bekleme + 1 çevrim yükleme darbesi + 1100 çevrim bekleme = 1.121 çevrim) testbench'teki "SIM DONE" iletisiyle biter. İleti `severity failure` ile verildiği için GHDL bunu hata olarak bildirir; bu beklenen bir durumdur.
 
 ### LFSR nedir
 
@@ -138,6 +138,6 @@ ghdl -r --std=08 -fsynopsys tb_lfsr --wave=l.ghw --stop-time=3ms
 gtkwave l.ghw
 ```
 
-**Alıştırma:** `tb_lfsr.vhd`'deki `poly_i <= "1001000000";` satırı, dosyada yorum satırı olarak duran `"1001100001"` değeriyle (bitler 9, 6, 5 ve 0; x¹⁰ + x⁷ + x⁶ + x + 1) değiştirilir ve `number_o`'nun kaç adımda tekrar ettiği dalga formundan sayılır; koda göre beklenen değer 31'dir. Sayım `load_i` darbesinden sonraki kaydırmalardan başlatılır; darbeden önceki 20 çevrimde LFSR kendi başlangıç polinomu `"1000000000"` ile çalışır (yalnızca bit 9 geri beslenir) ve yazmaç içeriği yalnızca döner. 1.023 yerine 31 adım görülmesi, bu polinomun ilkel olmamasından kaynaklanır; derste kullanılan ilkel polinom `"1001000000"` ile koda göre 1.023 adım beklenir. Tekrar uzunluğu polinoma bağlıdır: başka ilkel polinomlar da 1.023 adım verir, ilkel olmayanlarda periyot daha kısadır ve başlangıç durumuna göre değişebilir; en üst biti 0 olan polinomlarda dizi başlangıç durumuna dönmeyebilir.
+**Alıştırma:** `tb_lfsr.vhd`'deki `poly_i <= "1001000000";` satırı, dosyada yorum satırı olarak duran `"1001100001"` değeriyle (bitler 9, 6, 5 ve 0; x¹⁰ + x⁷ + x⁶ + x + 1) değiştirilir ve `number_o`'nun kaç adımda tekrar ettiği dalga formundan sayılır; değer 31'dir. Sayım `load_i` darbesinden sonraki kaydırmalardan başlatılır; darbeden önceki 20 çevrimde LFSR kendi başlangıç polinomu `"1000000000"` ile çalışır (yalnızca bit 9 geri beslenir) ve yazmaç içeriği yalnızca döner. 1.023 yerine 31 adım görülmesi, bu polinomun ilkel olmamasından kaynaklanır; derste kullanılan ilkel polinom `"1001000000"` ile 1.023 adım görülür. İki sayı da GHDL simülasyonunda bir sayaçla ölçüldü. Tekrar uzunluğu polinoma bağlıdır: başka ilkel polinomlar da 1.023 adım verir, ilkel olmayanlarda periyot daha kısadır ve başlangıç durumuna göre değişebilir; en üst biti 0 olan polinomlarda dizi başlangıç durumuna dönmeyebilir.
 
 *Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 23'üne dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders24 klasöründedir.*

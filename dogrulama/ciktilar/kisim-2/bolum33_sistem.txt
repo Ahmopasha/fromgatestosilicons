@@ -1,0 +1,46 @@
+--- ram_pkg hem block_ram.vhd'de hem top.vhd'de tanımlı; ikincisi analiz edilince block_ram geçersizleşir
+$ ghdl -a --std=08 -fsynopsys br.vhd uart_rx.vhd uart_tx.vhd top_iki.vhd
+top_iki.vhd:1:1:warning: package "ram_pkg" was also defined in file "br.vhd" [-Wlibrary]
+library ieee;
+^
+$ ghdl -e --std=08 -fsynopsys top
+top_iki.vhd:139:1:warning: instance "ram128x16" of component "block_ram" is not bound [-Wbinding]
+ram128x16 : block_ram
+^
+top_iki.vhd:44:14:warning: (in default configuration of top(Behavioral))
+--- depodaki tasarım (clogb2 düzeltmesi, top.vhd'deki paket kopyası silinmiş)
+$ ghdl -a --std=08 -fsynopsys br.vhd uart_rx.vhd uart_tx.vhd top_d.vhd tb_bolum33_sistem.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum33_sistem
+$ ghdl -r --std=08 -fsynopsys tb_bolum33_sistem --ieee-asserts=disable
+tb_bolum33_sistem.vhd:38:13:@15820ns:(report note): komut 0B000000 -> yanit 0B001122  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@30640ns:(report note): komut 0B010000 -> yanit 0B013344  (beklenen 0B013344)
+tb_bolum33_sistem.vhd:38:13:@41060ns:(report note): komut 0B000000 -> yanit 0B003344  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@51480ns:(report note): komut 0B000000 -> yanit 0B001122  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@61900ns:(report note): komut 0B010000 -> yanit 0B011122  (beklenen 0B013344)
+simulation finished @61900ns
+--- S_OKU'da bir çevrim daha beklenirse (cntr = 2)
+$ ghdl -a --std=08 -fsynopsys top_2.vhd tb_bolum33_sistem.vhd
+top_2.vhd:2:1:warning: entity "top" was also defined in file "top_d.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_bolum33_sistem
+$ ghdl -r --std=08 -fsynopsys tb_bolum33_sistem --ieee-asserts=disable
+tb_bolum33_sistem.vhd:38:13:@15820ns:(report note): komut 0B000000 -> yanit 0B001122  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@30640ns:(report note): komut 0B010000 -> yanit 0B013344  (beklenen 0B013344)
+tb_bolum33_sistem.vhd:38:13:@41060ns:(report note): komut 0B000000 -> yanit 0B001122  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@51480ns:(report note): komut 0B000000 -> yanit 0B001122  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@61900ns:(report note): komut 0B010000 -> yanit 0B013344  (beklenen 0B013344)
+simulation finished @61900ns
+--- tampon temizlenmezse (Ders 21'deki hata)
+$ ghdl -a --std=08 -fsynopsys top_3.vhd tb_bolum33_sistem.vhd
+top_3.vhd:2:1:warning: entity "top" was also defined in file "top_2.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_bolum33_sistem
+$ ghdl -r --std=08 -fsynopsys tb_bolum33_sistem --ieee-asserts=disable
+tb_bolum33_sistem.vhd:38:13:@15820ns:(report note): komut 0B000000 -> yanit --------  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@30640ns:(report note): komut 0B010000 -> yanit --------  (beklenen 0B013344)
+tb_bolum33_sistem.vhd:38:13:@41060ns:(report note): komut 0B000000 -> yanit --------  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@51480ns:(report note): komut 0B000000 -> yanit --------  (beklenen 0B001122)
+tb_bolum33_sistem.vhd:38:13:@61900ns:(report note): komut 0B010000 -> yanit --------  (beklenen 0B013344)
+simulation finished @61900ns

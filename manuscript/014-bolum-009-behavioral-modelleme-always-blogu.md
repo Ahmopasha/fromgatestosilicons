@@ -128,7 +128,7 @@ end
 assign result_o = result;
 endmodule
 ```
-Modül, dersin örnek dosyalarındaki testbench ile çalıştırıldı, ardından ek değerlerle de sınandı:
+Modül, 131.072 giriş birleşiminin tamamında (iki 8 bitlik giriş ve `op_i`) beklenen sonucu verdi. Üç örnek:
 
 | `in0_i` | `in1_i` | `op_i` | `result_o` | Not |
 |---|---|---|---|---|
@@ -138,6 +138,6 @@ Modül, dersin örnek dosyalarındaki testbench ile çalıştırıldı, ardında
 
 8 bitlik işaretsiz sonuç 0–255 aralığında yorumlandığı için −10, 256 − 10 = 246 olarak görünür; aynı bit örüntüsü (`11110110`) 2'ye tümleyen yorumunda −10'dur.
 
-**Not — ölçeklenme sınırı:** Tam toplayıcıları art arda bağlayarak kurulan yapı bir **Ripple-Carry Adder**'dır — Bölüm 7.4'teki 2-bit örneğin büyümüş hâli. Bu yapıda elde (carry) her basamaktan sırayla geçtiği için gecikme bit genişliğiyle artar. `a+b` yazıldığında ise mimariyi sentez aracı hedef teknolojiye ve zamanlama kısıtlarına göre seçer; FPGA'larda bu çoğunlukla adanmış hızlı elde zinciridir. **Carry Look-Ahead** ise seri elde bağımlılığını azaltan bir yaklaşımdır ve bu kitabın kapsamı dışındadır. Ripple-carry yapısı, eldenin basamaklar arasında nasıl ilerlediğini açıkça gösterdiği için Bölüm 7'deki toplayıcı öğretici bir başlangıçtır.
+**Not — ölçeklenme sınırı:** Tam toplayıcıları art arda bağlayarak kurulan yapı bir **Ripple-Carry Adder**'dır — Bölüm 7.4'teki 2-bit örneğin büyümüş hâli. Bu yapıda elde (carry) her basamaktan sırayla geçtiği için gecikme bit genişliğiyle artar. `a+b` yazıldığında ise mimariyi sentez aracı hedef teknolojiye ve zamanlama kısıtlarına göre seçer; FPGA'larda bu çoğunlukla adanmış hızlı elde zinciridir. **Carry Look-Ahead** ise seri elde bağımlılığını azaltan bir yaklaşımdır; Kısım III'te, Bölüm 53.2'de ele alınır. Ripple-carry yapısı, eldenin basamaklar arasında nasıl ilerlediğini açıkça gösterdiği için Bölüm 7'deki toplayıcı öğretici bir başlangıçtır.
 
 *Bu bölüm, Mantıksal Devre Tasarımı serisinin Ders 10'una ve github.com/mbaykenar/digital-logic-design deposunun `verilog/week4/` klasöründeki örnek dosyalara dayanır; hassasiyet listesi ve priority encoder örnekleri bu kitap için hazırlanmıştır.*

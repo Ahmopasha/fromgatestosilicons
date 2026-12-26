@@ -1,0 +1,44 @@
+--- olduğu gibi
+$ ghdl -a --std=08 block_ram.vhd tb_block_ram.vhd
+block_ram.vhd:10:10:error: body of function "clogb2" does not conform with specification at line 5:14
+function clogb2( depth : natural) return integer is
+         ^
+block_ram.vhd:10:10:note: (you can use -frelaxed to turn this error into a warning)
+function clogb2( depth : natural) return integer is
+         ^
+block_ram.vhd:46:28:error: entity "block_ram" was not analysed
+architecture Behavioral of block_ram is
+                           ^
+(çıkış kodu 1)
+--- -frelaxed ile
+$ ghdl -a --std=08 -frelaxed block_ram.vhd tb_block_ram.vhd
+block_ram.vhd:10:10:warning: body of function "clogb2" does not conform with specification at line 5:14 [-Wconformance]
+function clogb2( depth : natural) return integer is
+         ^
+--- gövdeye in eklenmiş
+$ ghdl -a --std=08 br.vhd tb_g.vhd
+$ ghdl -e --std=08 tb_block_ram
+$ ghdl -r --std=08 tb_block_ram
+tb_g.vhd:122:9:@135ns:(report note): t=135000000 fs addra=04 douta=9876
+tb_g.vhd:122:9:@140ns:(report note): t=140000000 fs addra=02 douta=9876
+tb_g.vhd:122:9:@145ns:(report note): t=145000000 fs addra=02 douta=ABCD
+tb_g.vhd:122:9:@170ns:(report note): t=170000000 fs addra=03 douta=ABCD
+tb_g.vhd:122:9:@175ns:(report note): t=175000000 fs addra=03 douta=1234
+tb_g.vhd:122:9:@200ns:(report note): t=200000000 fs addra=04 douta=1234
+tb_g.vhd:122:9:@205ns:(report note): t=205000000 fs addra=04 douta=9876
+tb_g.vhd:114:1:@330ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -r --std=08 tb_block_ram -gRAM_PERFORMANCE=HIGH_PERFORMANCE
+tb_g.vhd:122:9:@140ns:(report note): t=140000000 fs addra=02 douta=0000
+tb_g.vhd:122:9:@145ns:(report note): t=145000000 fs addra=02 douta=9876
+tb_g.vhd:122:9:@155ns:(report note): t=155000000 fs addra=02 douta=ABCD
+tb_g.vhd:122:9:@170ns:(report note): t=170000000 fs addra=03 douta=ABCD
+tb_g.vhd:122:9:@185ns:(report note): t=185000000 fs addra=03 douta=1234
+tb_g.vhd:122:9:@200ns:(report note): t=200000000 fs addra=04 douta=1234
+tb_g.vhd:122:9:@215ns:(report note): t=215000000 fs addra=04 douta=9876
+tb_g.vhd:114:1:@330ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

@@ -1,0 +1,53 @@
+$ ghdl -a --std=08 -fsynopsys packages.vhd
+$ ghdl -e --std=08 -fsynopsys packages
+$ ghdl -a --std=08 -fsynopsys tb_bolum26_packages.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum26_packages
+$ ghdl -r --std=08 -fsynopsys tb_bolum26_packages
+tb_bolum26_packages.vhd:29:43:@65282ns:(report note): 255 + 1 -> s_o = '0'
+tb_bolum26_packages.vhd:32:9:@65536ns:(report note): packages.vhd ve numeric_std yazimi: 65536 giris cifti, hata = 0
+simulation finished @65536ns
+--- aritmetik paketi olmadan
+$ ghdl -a --std=08 paketsiz.vhd
+paketsiz.vhd:1:1:warning: entity "packages" was also defined in file "packages.vhd" [-Wlibrary]
+library IEEE;
+^
+paketsiz.vhd:25:17:error: no function declarations for operator "+"
+s0      <= s0_i + s1_i;
+                ^
+paketsiz.vhd:29:16:error: no function declarations for operator ">"
+        if (s0 > 20) then
+               ^
+(çıkış kodu 1)
+--- -fsynopsys olmadan
+$ ghdl -a --std=08 packages.vhd
+packages.vhd:8:18:error: use of synopsys package "std_logic_arith" needs the -fsynopsys option
+        use IEEE.STD_LOGIC_ARITH.ALL;
+                 ^
+packages.vhd:9:18:error: use of synopsys package "std_logic_unsigned" needs the -fsynopsys option
+        use IEEE.STD_LOGIC_UNSIGNED.ALL;
+                 ^
+packages.vhd:21:14:error: circular reference of entity "packages"
+architecture Behavioral of packages is
+             ^
+packages.vhd:23:19:error: no declaration for "std_logic_vector"
+signal s0       : std_logic_vector (7 downto 0) := x"00";
+                  ^
+packages.vhd:27:12:error: no declaration for "s0_i"
+s0      <= s0_i + s1_i;
+           ^
+packages.vhd:31:16:error: no function declarations for operator ">"
+        if (s0 > 20) then
+               ^
+packages.vhd:32:17:error: no declaration for "s_o"
+                s_o     <= '1';
+                ^
+packages.vhd:34:17:error: no declaration for "s_o"
+                s_o     <= '0';
+                ^
+(çıkış kodu 1)
+--- numeric_std ile std_logic_arith birlikte
+$ ghdl -a --std=08 -fsynopsys belirsiz_ad.vhd
+belirsiz_ad.vhd:7:16:error: no declaration for "unsigned" (due to conflicts)
+    signal a : unsigned (7 downto 0);
+               ^
+(çıkış kodu 1)

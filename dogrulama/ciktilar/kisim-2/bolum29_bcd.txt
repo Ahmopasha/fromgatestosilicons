@@ -1,0 +1,11 @@
+$ ghdl -a --std=08 -fsynopsys pck_bcd_2_7segment.vhd bcd_incrementor.vhd bcd_to_sevenseg.vhd tb_bolum29_bcd.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum29_bcd
+$ ghdl -r --std=08 -fsynopsys tb_bolum29_bcd
+tb_bolum29_bcd.vhd:29:38:@600ns:(report note): c_onlarlim=5, 59. darbe: 59
+tb_bolum29_bcd.vhd:29:38:@610ns:(report note): c_onlarlim=5, 60. darbe: 00
+tb_bolum29_bcd.vhd:30:39:@1us:(report note): c_onlarlim=9, 99. darbe: 99
+tb_bolum29_bcd.vhd:30:39:@1010ns:(report note): c_onlarlim=9, 100. darbe: 00
+tb_bolum29_bcd.vhd:32:9:@2510ns:(report note): 250 artis, hata = 0
+tb_bolum29_bcd.vhd:34:9:@2520ns:(report note): increment ve reset ayni anda: 00
+tb_bolum29_bcd.vhd:40:9:@2536ns:(report note): bcd_to_sevenseg = paketteki fonksiyon: 16 giris, fark = 0
+simulation finished @2536ns

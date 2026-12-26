@@ -2,13 +2,13 @@
 
 Bu bölüm iki parçadan oluşur: önceki bölümlerin konularını kapsayan
 ara sınavın değerlendirilmesi (ara sınav sorularının kitaptaki
-karşılıkları ve tasarım sorusunun çözümü) ve yepyeni bir konunun
-(bellek hiyerarşisi) başlangıcı.
+karşılıkları ve aynı becerileri kullanan bir tasarım örneği) ve yepyeni
+bir konunun (bellek hiyerarşisi) başlangıcı.
 
 ## 18.1 Değerlendirme Felsefesi: Kod Çalışması Yetmez
 
-Dersin hocasının ara sınava ilişkin değerlendirmesi, bu kitabın baştan beri sürdürdüğü yaklaşımı doğruluyor.
-Hoca, önemli olanın kodun çalışması değil donanımın doğru hayal edilmesi olduğunu; K-Map'te X'lerin sadeleştirmede uygun kullanılmamasının donanım maliyetini gereksiz yere artırdığını (onun vurgusuyla iki katına çıkardığını) ve bundan puan kırdığını belirtiyor.
+Dersin hocasının ara sınava ilişkin değerlendirmesi, bu kitabın baştan beri sürdürdüğü yaklaşımla örtüşüyor.
+Video özetine göre hoca, önemli olanın kodun çalışması değil donanımın doğru hayal edilmesi olduğunu; K-Map'te X'lerin sadeleştirmede uygun kullanılmamasının donanım maliyetini gereksiz yere artırdığını (onun vurgusuyla iki katına çıkardığını) ve bundan puan kırdığını belirtiyor.
 Buradaki "iki kat" hocanın vurgusudur; gerçek artış fonksiyona göre değişir, ancak X'lerin uygun seçilmemesi sadeleştirme fırsatını kaçırabilir ve gereksiz terim/kapı getirebilir.
 Bölüm 4.4'ün
 don't-care kuralı burada bir not verme kriterine dönüşüyor — soyut bir
@@ -16,20 +16,48 @@ don't-care kuralı burada bir not verme kriterine dönüşüyor — soyut bir
 
 ## 18.2 Sınav Soruları: Kitapla Buluşma Noktaları
 
-Dört sorunun üçü, bu kitabın zaten işlediği becerileri doğrudan test ediyor — bu soruların sayısal ayrıntıları burada verilmez, ama karşılıkları net:
+Sınavın metni ve hocanın çözümü ders deposundadır (15 Kasım 2022;
+`exams/midterm/bil265_264_arasinav.pdf` ve
+`bil265_264_arasinav_soln.pdf`). Altı sorunun hepsi bu kitabın işlediği
+becerileri sınar:
 
-- **Soru 1** (taban dönüşümleri, kesirli sayılarda hassasiyet kaybı) →
-  Bölüm 1.2–1.3.
-- **Soru 2** (don't-care'li 4 girişli K-Map) → Bölüm 4.3–4.4.
-- **Soru 3** (3 flip-flop'lu devreden state table çıkarma, Mealy VE
-  Moore çıkış analizi) → Bölüm 12.1–12.2'nin metodu, farklı bir devre
-  üzerinde.
+| Soru | Puan | Konu | Bölüm |
+|---|---|---|---|
+| 1 | 12 | Taban dönüşümleri (3'lük, 16'lık, 10'luk, 2'lik) | 1.1–1.2 |
+| 2 | 8 | 0,623'ü 8 kesir bitiyle yazmak ve geri dönüşteki kayıp | 1.3 |
+| 3 | 20 | Don't-care'li dört K-Map | 4.3–4.4 |
+| 4 | 20 | Verilen Verilog kodunun kapı şeması ve doğruluk tablosu | 6.2, 7.2 |
+| 5 | 40 | Dama tahtasında düz ve çapraz hareket: durum geçiş diyagramı, giriş ve çıkış bit genişlikleri | 11.4, 12.2, 13.1 |
+| 6 | 15 | En küçük periyot ve en yüksek frekans | 16.3 |
 
-## 18.3 Somut Çözüm: 3-5-7 Şifreli Kasa Kontrolcüsü
+Sayısal iki soru, ilgili bölümlerin formülleriyle birkaç satırda çözülür.
+İkinci soruda sonlanmayan açılım 8 basamakta kesilir:
 
-**Soru 4** yeterince somut (3 haneli şifre: 3-5-7, yanlışta hataya
-düşüp başa dönme) — bu yüzden Bölüm 14'ün yöntemiyle yazılıp test
-edildi:
+```
+0,623 (10) ≈ 0,10011111 (2) = 0,62109375 (10)      kayıp: 0,00190625
+```
+
+Altıncı soruda kritik yol 4 AND kapısı (1 ns) ve 5 bağlantıdan (0,5 ns)
+geçer; `Tcq` 0,3 ns, `Tsetup` 0,2 ns'dir:
+
+```
+Tcomb,max   = 4 × 1 + 5 × 0,5 = 6,5 ns
+Tperiod,min = 0,3 + 6,5 + 0,2 = 7 ns   →   fmax = 1 / 7 ns ≈ 142,86 MHz
+```
+
+Dördüncü sorudaki kod, Bölüm 7.2'deki tam toplayıcının ta kendisidir;
+soru bunu port adlarını değiştirerek gizler.
+
+> **Düzeltme.** Kitabın 1.1 ve önceki sürümlerinde sınav dört soruluk
+> gösteriliyor, sorulardan birinin de aşağıdaki şifreli kasa olduğu
+> yazıyordu. Bu bilgi yalnızca video özetine dayanıyordu ve depodaki sınav
+> metniyle uyuşmadığı için düzeltildi.
+
+## 18.3 Tasarım Örneği: 3-5-7 Şifreli Kasa Kontrolcüsü
+
+Bu örnek sınavdan değildir; Bölüm 13 ve 14'ün yöntemini küçük bir
+tasarımda bir araya getirmek için yazıldı. Kasa 3-5-7 hanelerini bu
+sırayla bekler, yanlış hanede hata verip başa döner:
 
 ```verilog
 module kasa_kontrolcusu
@@ -69,7 +97,7 @@ endmodule
 `S_OPEN` durumundan yalnızca `rst_n` ile çıkılır.
 `rst_n` etkin düşük ve eşzamansızdır: 0'a çekildiğinde devre saat kenarını beklemeden `S0` durumuna döner, `acik_o` ve `hata_o` 0 olur; haneler `rst_n` yeniden 1 olduktan sonra girilir.
 
-Doğrulama (her senaryo `rst_n` ile sıfırlamadan sonra başlar):
+Simülasyon çıktısı (her senaryo `rst_n` ile sıfırlamadan sonra başlar):
 
 ```
 Senaryo 1 — DOĞRU şifre 3-5-7:
@@ -82,6 +110,9 @@ Senaryo 2 — YANLIŞ şifre 3-9-...:
 9 girildi -> acik=0 hata=1   (S0'a döndü)
 5 girildi -> acik=0 hata=1   (S0'dan bakıldığında 5≠3, yine hata)
 ```
+
+000'dan 999'a bütün üç haneli girişler de denendi; kasa yalnızca 357'de
+açıldı.
 
 ## 18.4 Bellek Hiyerarşisi: Volatile vs Non-Volatile
 
@@ -127,6 +158,6 @@ Yaygın SRAM tabanlı FPGA'larda Distributed RAM ve Block RAM, SRAM hücrelerine
 Teorinin donanıma
 nasıl döküldüğü bir sonraki bölümde incelenecek.
 
-*Bu bölüm Mantıksal Devre Tasarımı, Ders 19'a dayanır. 18.3'teki kasa
-kontrolcüsü, ara sınavdaki tasarım sorusundan yola çıkılarak bu kitap
-için yazılmıştır.*
+*Bu bölüm Mantıksal Devre Tasarımı, Ders 19'a ve ders deposundaki ara sınav
+metni ile çözümüne dayanır. 18.3'teki kasa kontrolcüsü bu kitap için
+yazılmıştır.*

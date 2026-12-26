@@ -1,0 +1,27 @@
+$ ghdl -a --std=08 -fsynopsys pwm.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_pwm
+$ ghdl -r --std=08 -fsynopsys tb_pwm
+tb_g.vhd:94:9:@3999995ns:(report note): duty=0 -> 1'de 0/100000 cevrim
+tb_g.vhd:94:9:@8999985ns:(report note): duty=10 -> 1'de 10000/100000 cevrim
+tb_g.vhd:94:9:@13999975ns:(report note): duty=20 -> 1'de 20000/100000 cevrim
+tb_g.vhd:94:9:@18999965ns:(report note): duty=30 -> 1'de 30000/100000 cevrim
+tb_g.vhd:94:9:@23999955ns:(report note): duty=40 -> 1'de 40000/100000 cevrim
+tb_g.vhd:94:9:@28999945ns:(report note): duty=50 -> 1'de 50000/100000 cevrim
+tb_g.vhd:94:9:@33999935ns:(report note): duty=90 -> 1'de 90000/100000 cevrim
+tb_g.vhd:77:1:@35ms:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- duty = 120 (100'ün üstü)
+$ ghdl -a --std=08 -fsynopsys tb_120.vhd
+tb_120.vhd:1:1:warning: entity "tb_pwm" was also defined in file "tb_g.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_pwm
+$ ghdl -r --std=08 -fsynopsys tb_pwm
+ghdl:error: bound check failure at pwm.vhd:32
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- ders15/top.vhd analiz ve kurulum
+$ ghdl -a --std=08 -fsynopsys top.vhd
+$ ghdl -e --std=08 -fsynopsys top

@@ -107,7 +107,7 @@ ghdl -r --std=08 tb_and
 
 Burada `-fsynopsys` yok, çünkü bu iki dosya Synopsys paketlerini kullanmıyor. `--std=08` ise gereklidir: process içindeki `when/else` ataması ve `std.env` paketi VHDL-2008 özellikleridir. `entity work.and_gate` yazımı da önemlidir: Ders 6'daki (Bölüm 27) `component` bloğuna gerek kalmadan doğrudan bağlama. Testbench dört girdi kombinasyonunun hepsini uygulayıp sonucu `assert` ile doğruluyor — Ders 7'de (Bölüm 27) işlenen self-checking testbench'in en küçük hali.
 
-Koda göre beklenen: doğruluk tablosu tutarsa `SIM DONE` notu basılır ve simülasyon `std.env.finish` ile biter; tutmazsa `HATA` iletisiyle `failure` düzeyinde durur.
+GHDL 4.1.0 ile çalıştırıldığında 40 ns'de `SIM DONE` notu basılır ve simülasyon `std.env.finish` ile biter. Kapı kasten `or` yapıldığında ise testbench ikinci girişte, 20 ns'de `HATA: dogruluk tablosu tutmadi` iletisiyle durur; yani denetim gerçekten çalışır.
 
 ---
 
@@ -191,7 +191,7 @@ ghdl -a --std=08 -fsynopsys packages.vhd
 ghdl -e --std=08 -fsynopsys packages
 ```
 
-Bu dosyanın testbench'i olmadığından çalıştırma adımı gösterilmemiştir; bir testbench eklendiğinde aynı seçenek `-r` adımında da verilir.
+Bu dosyanın depoda testbench'i yoktur; bir testbench eklendiğinde aynı seçenek `-r` adımında da verilir. Kitap için yazılan bir testbench 65.536 giriş çiftini denedi: dosyanın özgün hâli ile yukarıdaki `numeric_std` yazımı her girişte aynı sonucu verdi. `-fsynopsys` verilmeden yapılan analiz ise `use of synopsys package "std_logic_arith" needs the -fsynopsys option` hatasıyla durur.
 
 **`use IEEE.STD_LOGIC_TEXTIO.ALL;`** — Kodda yorum satırı olarak duruyor. Synopsys kökenli bir pakettir; `std.textio` ile yapılan dosya okuma/yazmada `std_logic` ve `std_logic_vector` değerlerini okuyup yazan yordamları ekler ve çoğunlukla testbench'te kullanılır. VHDL-2008'de bu yordamlar `std_logic_1164` paketine katıldığından `--std=08` ile ayrıca eklenmesi gerekmez. Asıl kullanımı Ders 45'te (Bölüm 30) görülür.
 
@@ -201,7 +201,7 @@ Bu dosyanın testbench'i olmadığından çalıştırma adımı gösterilmemişt
 
 ### Tuzaklar
 
-- `numeric_std` ile `std_logic_arith` aynı tasarım biriminde birlikte kullanılmaz. İkisi de `unsigned`/`signed` tanımladığından araç bu adları çözemez; hata iletisi araca göre `ambiguous` ya da `not declared` / `not visible` olabilir. Bu hata iletisi ilk görüldüğünde çok kafa karıştırıcıdır.
+- `numeric_std` ile `std_logic_arith` aynı tasarım biriminde birlikte kullanılmaz. İkisi de `unsigned`/`signed` tanımladığından araç bu adları çözemez; hata iletisi araca göre değişir (GHDL 4.1.0: `no declaration for "unsigned" (due to conflicts)`). Bu hata iletisi ilk görüldüğünde çok kafa karıştırıcıdır.
 - `numeric_std.vhd` ve `std_logic_1164.vhd` IEEE standart paketlerinin; `std_logic_arith.vhd`, `std_logic_unsigned.vhd` ve `std_logic_textio.vhd` ise Synopsys paketlerinin kaynak kodudur. Vivado gibi araçlar bu paketlerin hepsini IEEE kütüphanesi altında hazır sunar; GHDL'de Synopsys paketleri yalnızca `-fsynopsys` seçeneğiyle görünür olur. Bu dosyalar projeye eklenmez, yalnızca incelenir. Özellikle `numeric_std.vhd` içindeki `+` operatörünün nasıl tanımlandığına bakmak öğreticidir.
 
 ---
@@ -215,7 +215,7 @@ Bu dosyanın testbench'i olmadığından çalıştırma adımı gösterilmemişt
 
 Bir VHDL dosyasında bulunabilecek her yapının nerede durduğu. Bu dosya bir program değil, **kopya kâğıdı**.
 
-> ⚠ **Bu dosya derlenmez ve derlenmemeli.** İçinde kasıtlı hatalar, eksik tanımlar ve yarım bırakılmış satırlar var. Dosya derste "şu yapı şuraya yazılır" demek için yazılmış. Vivado'da derlenirken alınan hatalar kullanıcı hatası sanılmamalıdır. Aşağıdaki tabloda bilinen bozuk satırlar listelenmiştir.
+> ⚠ **Bu dosya derlenmez ve derlenmemeli.** İçinde kasıtlı hatalar, eksik tanımlar ve yarım bırakılmış satırlar var. Dosya derste "şu yapı şuraya yazılır" demek için yazılmış. Derlenirken alınan hatalar kullanıcı hatası sanılmamalıdır. GHDL 4.1.0 ilk denemede 81–83, 118, 119, 157 ve 158. satırlarda hata verir; bunlar düzeltilince eksik paket ve iki kez tanımlanan port hatası çıkar. Aşağıdaki tabloda bilinen bozuk satırlar listelenmiştir.
 
 ### Dosyanın anatomisi
 
@@ -330,7 +330,7 @@ subtype t_decimal_digit is integer range 0 to 9;
 | `input2_io <= ...` | Böyle bir port yok, `inout1_io` var |
 | `clk`, `sda_ena_n` | Hiç tanımlanmamış, sadece örnek olsun diye yazılmış |
 
-**Buradaki asıl ders (`s4` satırı):** `s4` dosyada dört yerde atanır: eş zamanlı bölgede iki atama (satır 118 ve 119) ve `P_COMBINATIONAL` process'i içinde ardışık iki atama (satır 157–158). Bir sinyal iki farklı concurrent atamayla, iki farklı process içinden ya da bir concurrent atama ile bir process içinden sürüldüğünde Vivado bu durumu çoklu sürücülü ağ (multi-driven net) olarak bildirir; bildirim sürüme ve duruma göre sentezde kritik uyarı ya da hata, implementation'daki DRC denetiminde hata olarak gelebilir. Sentez kritik uyarıyla tamamlansa bile bu uyarı göz ardı edilmemelidir. Sebebi fiziksel: iki kapı çıkışı birbirine bağlanmış olur. `std_logic` çözümlenmiş bir tip olduğundan simülatör (GHDL) hata vermez; sürücüler çakıştığında sinyal dalga formunda `'X'` olur. `std_ulogic`, `bit`, `integer` gibi çözümlenmemiş tiplerde çoklu sürücü elaborasyonda hata olarak yakalanır. Bu dosyada satır 118 ve 119 iki ayrı eş zamanlı atama olarak kendi aralarında çoklu sürücü oluşturur; `P_COMBINATIONAL` içindeki atamalar `s4`'e bir sürücü daha ekler. Satır 119'daki `-- multiple driven net eror` yorumu bu çoklu sürücüye işaret eder. Bu yorum derste yazılmış bir açıklamadır, Vivado'nun birebir iletisi değildir. **Aynı process içinde** iki kez atamak ise serbesttir ve tek sürücü sayılır — orada son atama kazanır; ancak sinyal ataması process askıya alındığında uygulanır, bu yüzden aradaki okumalar eski değeri görür. Satır 158'deki `-- NOT multiple driven net` yorumu bu duruma aittir. Dosyadaki process içi iki satır bunu göstermek için yazılmıştır, ancak özgün halleri farklı mantıksal işleçleri parantezsiz karıştırdığı için derlenmez. Düzeltilmiş hali:
+**Buradaki asıl ders (`s4` satırı):** `s4` dosyada dört yerde atanır: eş zamanlı bölgede iki atama (satır 118 ve 119) ve `P_COMBINATIONAL` process'i içinde ardışık iki atama (satır 157–158). Bir sinyal iki farklı concurrent atamayla, iki farklı process içinden ya da bir concurrent atama ile bir process içinden sürüldüğünde Vivado bu durumu çoklu sürücülü ağ (multi-driven net) olarak bildirir; bildirim sürüme ve duruma göre sentezde kritik uyarı ya da hata, implementation'daki DRC denetiminde hata olarak gelebilir. Sentez kritik uyarıyla tamamlansa bile bu uyarı göz ardı edilmemelidir. Sebebi fiziksel: iki kapı çıkışı birbirine bağlanmış olur. `std_logic` çözümlenmiş bir tip olduğundan simülatör (GHDL) hata vermez; sürücüler çakıştığında sinyal dalga formunda `'X'` olur. `std_ulogic`, `bit`, `integer` gibi çözümlenmemiş tiplerde çoklu sürücü elaborasyonda hata olarak yakalanır (GHDL 4.1.0: `too many drivers for signal`). İki davranış da küçük birer örnekle çalıştırılarak görüldü. Bu dosyada satır 118 ve 119 iki ayrı eş zamanlı atama olarak kendi aralarında çoklu sürücü oluşturur; `P_COMBINATIONAL` içindeki atamalar `s4`'e bir sürücü daha ekler. Satır 119'daki `-- multiple driven net eror` yorumu bu çoklu sürücüye işaret eder. Bu yorum derste yazılmış bir açıklamadır, Vivado'nun birebir iletisi değildir. **Aynı process içinde** iki kez atamak ise serbesttir ve tek sürücü sayılır — orada son atama kazanır; ancak sinyal ataması process askıya alındığında uygulanır, bu yüzden aradaki okumalar eski değeri görür. Satır 158'deki `-- NOT multiple driven net` yorumu bu duruma aittir. Dosyadaki process içi iki satır bunu göstermek için yazılmıştır, ancak özgün halleri farklı mantıksal işleçleri parantezsiz karıştırdığı için derlenmez. Düzeltilmiş hali:
 
 ```vhdl
 P_COMBINATIONAL : process (s0, state, input1_i, input2_i) begin

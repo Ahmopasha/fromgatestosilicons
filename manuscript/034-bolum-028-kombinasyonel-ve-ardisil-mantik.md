@@ -7,7 +7,7 @@
 
 ### Bu derste
 
-Bu alt bölümde aynı işlevin üç farklı yazım biçimi ele alınır. Kaynak dosyada üç mux bir arada verilmiştir. Üçü de aynı mantık işlevini tanımlar; sentez araçları tipik olarak her birini aynı yapıya (FPGA'da birer LUT'a) indirger.
+Bu alt bölümde aynı işlevin üç farklı yazım biçimi ele alınır. Kaynak dosyada üç mux bir arada verilmiştir. Üçü de aynı mantık işlevini tanımlar; simülasyonda sekiz girişin hepsinde aynı sonucu verdiler. Sentez araçları tipik olarak her birini aynı yapıya indirger: GHDL ve Yosys 0.33 ile yapılan 7 serisi sentezinde üçü de tek bir LUT3 oldu.
 
 ### Yazım 1 — Kapı seviyesi
 
@@ -50,7 +50,7 @@ Bu kısımdaki önemli bir tuzak buradadır. `process (s3_i, e_i, f_i)` — para
 
 **Kombinasyonel bir process'te, içeride okunan her sinyal listede olmak zorundadır.** Biri eksik kalırsa:
 
-- **Simülasyonda** blok o sinyal değişince tetiklenmez; çıkış eski değerinde kalır ve yanlış sonuç görülür.
+- **Simülasyonda** blok o sinyal değişince tetiklenmez; çıkış eski değerinde kalır ve yanlış sonuç görülür. (GHDL'de `s = '0'` iken `b` 0'dan 1'e çıkarıldığında, listesinde `b` olmayan process'in çıkışı 0'da kaldı; `process (all)` 1 verdi.)
 - **Sentezde** araçlar genellikle listeyi dikkate almaz (çoğu yalnızca uyarı verir) ve process'te okunan tüm sinyallere tepki veren kombinasyonel devreyi kurar; eksik sinyal değiştiğinde kart, simülasyonun gösterdiğinden farklı davranabilir.
 
 Bu duruma *simulation-synthesis mismatch* denir. Simülasyon ile kart farklı davrandığı için fark edilmesi güç olabilir; sentez araçlarının eksik duyarlılık listesi uyarıları bu yüzden dikkate alınmalıdır.
@@ -122,7 +122,7 @@ end Behavioral;
 
 **Zaman sabitleri.** FPGA'da "1 saniye bekle" diye bir komut yoktur. Süre, saat tikleri sayılarak ölçülür: 100 MHz'te 1 saniye = 100.000.000 tik. Sabitler generic'ten türetildiği için frekans değişirse tek bir yerin güncellenmesi yeterlidir.
 
-**`signal timer : integer range 0 to c_timer2seclim`** — Burada integer sinyallere `range` verilerek bit genişliğinin sınırlanması kuralı uygulanır (bkz. Bölüm 26.3). Limit 200.000.000; bu değeri işaretsiz göstermek için 28 bit gerekir. `range` verildiğinde sentez aracı genişliği bu aralığa göre seçer; verilmeseydi `integer` tipik olarak 32 bit olarak sentezlenirdi.
+**`signal timer : integer range 0 to c_timer2seclim`** — Burada integer sinyallere `range` verilerek bit genişliğinin sınırlanması kuralı uygulanır (bkz. Bölüm 26.3). Limit 200.000.000; bu değeri işaretsiz göstermek için 28 bit gerekir. `range` verildiğinde sentez aracı genişliği bu aralığa göre seçer; verilmeseydi `integer` tipik olarak 32 bit olarak sentezlenirdi. GHDL ve Yosys 0.33 ile yapılan sentezde bu modül 36 flip-flop tuttu: 28'i `timer`, 8'i `counter_int`.
 
 **`timerlim` — kombinasyonel seçici.** `begin`'den sonra ama process dışında, yani sürekli aktif bir mux. İki switch'in konumuna göre dört süreden birini seçiyor: 2 s, 1 s, 500 ms, 250 ms.
 
@@ -227,9 +227,16 @@ ghdl -r --std=08 -fsynopsys tb_top10 --wave=w.ghw
 
 Kesitte gösterilmeyen bildirimlerde `top.vhd`, `IEEE.STD_LOGIC_UNSIGNED` ve `IEEE.STD_LOGIC_ARITH` paketlerini kullanır; `std_logic_vector` türündeki `counter_int + 1` toplaması `STD_LOGIC_UNSIGNED` sayesinde derlenir. `-fsynopsys`, bu standart dışı Synopsys paketlerinin GHDL'de kullanılabilmesi için hem `top.vhd` hem `tb_top10.vhd` için gereklidir.
 
-Koda göre beklenen ileti: `counter simdi = 8`. GHDL bu iletiyi dosya adı, satır numarası, simülasyon zamanı ve önem düzeyini içeren bir önekle yazdırır.
+GHDL 4.1.0'ın çıktısı:
 
-**Bu sayı elle de doğrulanabilir.** `sw = "11"` olduğu için `timerlim = c_simfreq/4 = 250`. Saat periyodu 10 ns, yani 250 tik = 2.500 ns = 2,5 µs. 20 µs içinde 20 / 2,5 = 8 artış. Saat `'0'` ile başladığından ilk yükselen kenar 5 ns'dedir; 8. artış 19.995 ns'de, denetim anından 5 ns önce gerçekleşir. Denetim anı bir saat kenarına bu kadar yakın olduğunda sonuç, saatin başlangıç değeri gibi küçük değişikliklere duyarlıdır. Simülatörün vereceği sayı bu elle hesapla tutuyorsa hesap, bu saat ayarları ve `sw = "11"` için kodun 20 µs'deki davranışıyla tutarlıdır; testbench yalnızca bu andaki sayaç değerini denetler, tasarımın bütün davranışını doğrulamaz.
+```
+tb_top10.vhd:36:5:@20us:(report note): counter simdi = 8
+simulation finished @20us
+```
+
+Öteki anahtar konumları da denendi: sayaç `sw = "00"`, `"01"`, `"10"` ve `"11"` iken sırasıyla 2.000, 1.000, 500 ve 250 çevrimde bir arttı ve 255'ten sonra 0'a döndü.
+
+**Bu sayı elle de doğrulanabilir.** `sw = "11"` olduğu için `timerlim = c_simfreq/4 = 250`. Saat periyodu 10 ns, yani 250 tik = 2.500 ns = 2,5 µs. 20 µs içinde 20 / 2,5 = 8 artış. Saat `'0'` ile başladığından ilk yükselen kenar 5 ns'dedir; 8. artış 19.995 ns'de, denetim anından 5 ns önce gerçekleşir. Denetim anı bir saat kenarına bu kadar yakın olduğunda sonuç, saatin başlangıç değeri gibi küçük değişikliklere duyarlıdır. Simülatörün verdiği sayı bu hesapla aynıdır. Testbench yalnızca bu andaki sayaç değerini denetler, tasarımın bütün davranışını doğrulamaz.
 
 `clk <= not clk after c_clkperiod/2;` tek satırı sonsuz saat üretir. `after` yalnızca simülasyonda anlamlıdır, sentezlenmez. Process dışındaki bu eş zamanlı (concurrent) atama, `STIMULI` process'i `wait for 20 us` ile beklerken de saati üretmeyi sürdürür. Saat sonsuza dek olay ürettiğinden simülasyon kendiliğinden bitmez; açıkça sonlandırılması gerekir. Bu testbench'te sonlandırma, VHDL-2008 ile gelen `std.env.finish` ile yapılır; çalıştırma komutlarındaki `--std=08` seçeneği bu yüzden gereklidir.
 

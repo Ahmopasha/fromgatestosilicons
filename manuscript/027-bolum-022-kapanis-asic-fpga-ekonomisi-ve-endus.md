@@ -89,7 +89,7 @@ bağımsız geliştiriciler için ticari ASIC tasarım araçlarının lisans
 bedeli çoğu zaman karşılanamayacak düzeydedir. Bu yüzden Google'ın
 desteğiyle açılan **SKY130** PDK'si ve açık kaynak **OpenLane** tasarım
 akışı (bkz. 22.2; bu kitapta ayrıca Yöntem ve Kaynaklar bölümünde, 3.1,
-5.3 ve 9.1'de adı geçer) öğrenciler için büyük bir kolaylıktır.
+4.1, 5.4 ve 6.1'de adı geçer) öğrenciler için büyük bir kolaylıktır.
 
 ## 22.4 Serinin Müfredatı
 

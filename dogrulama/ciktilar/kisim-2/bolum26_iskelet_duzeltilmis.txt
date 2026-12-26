@@ -1,0 +1,28 @@
+signal state	: t_state						:= S_START;
+signal bcd		: t_decimal_digit				:= 0;
+signal opcode	: t_byte						:= x"BA";
+s4	<= (input1_i(1) and input1_i(2)) xor input2_i;
+	s4	<= (input1_i(1) and input1_i(2)) xor input2_i;
+	s4	<= (input1_i(1) or input1_i(2)) xnor input2_i;	-- NOT multiple driven net
+$ ghdl -a --std=08 -fsynopsys d.vhd
+d.vhd:10:10:error: unit "pck_mypackage" not found in library "work"
+use work.PCK_MYPACKAGE.ALL;
+         ^
+d.vhd:30:1:error: identifier "inout1_io" already used for a declaration
+inout1_io       : inout std_logic
+^
+d.vhd:29:1:error: previous declaration: port "inout1_io"
+d.vhd:37:28:error: entity "my_entity_name" was not analysed
+architecture Behavioral of my_entity_name is
+                           ^
+(çıkış kodu 1)
+--- olmayan paket satırı da silinince
+$ ghdl -a --std=08 -fsynopsys d.vhd
+d.vhd:29:1:error: identifier "inout1_io" already used for a declaration
+inout1_io       : inout std_logic
+^
+d.vhd:28:1:error: previous declaration: port "inout1_io"
+d.vhd:36:28:error: entity "my_entity_name" was not analysed
+architecture Behavioral of my_entity_name is
+                           ^
+(çıkış kodu 1)

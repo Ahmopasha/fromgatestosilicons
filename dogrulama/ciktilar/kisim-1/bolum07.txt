@@ -1,0 +1,1 @@
+half_adder, full_adder, full_adder_hier, binary_adder_2bit: 32 birlesim, hata = 0

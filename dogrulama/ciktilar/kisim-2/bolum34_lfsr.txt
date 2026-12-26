@@ -1,0 +1,44 @@
+--- olduğu gibi
+$ ghdl -a --std=08 -fsynopsys lfsr.vhd
+lfsr.vhd:24:72:error: not static choice exclude others choice
+signal polynomial       : std_logic_vector (c_datawidth-1 downto 0) := (c_datawidth-1 => '1', others => '0'); -- "100...0000"
+                                                                       ^
+lfsr.vhd:24:72:error: non-locally static choice for an aggregate is allowed only if only choice
+signal polynomial       : std_logic_vector (c_datawidth-1 downto 0) := (c_datawidth-1 => '1', others => '0'); -- "100...0000"
+                                                                       ^
+lfsr.vhd:25:72:error: not static choice exclude others choice
+signal datareg          : std_logic_vector (c_datawidth-1 downto 0) := (c_datawidth-1 => '1', others => '0'); -- "100...0000"
+                                                                       ^
+lfsr.vhd:25:72:error: non-locally static choice for an aggregate is allowed only if only choice
+signal datareg          : std_logic_vector (c_datawidth-1 downto 0) := (c_datawidth-1 => '1', others => '0'); -- "100...0000"
+                                                                       ^
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys tb_lfsr.vhd
+tb_lfsr.vhd:34:72:error: not static choice exclude others choice
+signal poly_i           : std_logic_vector (c_datawidth-1 downto 0) := (c_datawidth-1 => '1', others => '0');
+                                                                       ^
+tb_lfsr.vhd:34:72:error: non-locally static choice for an aggregate is allowed only if only choice
+signal poly_i           : std_logic_vector (c_datawidth-1 downto 0) := (c_datawidth-1 => '1', others => '0');
+                                                                       ^
+(çıkış kodu 1)
+--- f_seed düzeltmesiyle
+$ ghdl -a --std=08 -fsynopsys l.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_lfsr
+$ ghdl -r --std=08 -fsynopsys tb_lfsr --stop-time=3ms
+tb_g.vhd:101:13:@10450ns:(report note): polinom=1001000000 ilk deger=0000000010 -> 1023 kaydirmada tekrar
+tb_g.vhd:82:9:@11210ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- alıştırma: 1001100001
+$ ghdl -a --std=08 -fsynopsys tb_31.vhd
+tb_31.vhd:1:1:warning: entity "tb_lfsr" was also defined in file "tb_g.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_lfsr
+$ ghdl -r --std=08 -fsynopsys tb_lfsr --stop-time=3ms
+tb_31.vhd:101:13:@530ns:(report note): polinom=1001100001 ilk deger=0000000011 -> 31 kaydirmada tekrar
+tb_31.vhd:82:9:@11210ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

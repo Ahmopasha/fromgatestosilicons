@@ -1,0 +1,8 @@
+$ ghdl -a --std=08 -fsynopsys debounce.vhd bcd_incrementor.vhd bcd_to_sevenseg.vhd top.vhd tb_bolum29_kronometre.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum29_kronometre
+$ ghdl -r --std=08 -fsynopsys tb_bolum29_kronometre
+tb_bolum29_kronometre.vhd:38:13:@20ms:(report note): baslangic (dakika.saniye.salise): 00.00.00
+tb_bolum29_kronometre.vhd:38:13:@62420ms:(report note): 62,36 s calisip durduruldu: 01.02.36
+tb_bolum29_kronometre.vhd:38:13:@63420ms:(report note): 1 s beklendi: 01.02.36
+tb_bolum29_kronometre.vhd:38:13:@63460ms:(report note): reset: 00.00.00
+simulation finished @63460ms

@@ -1,0 +1,13 @@
+$ ghdl -a --std=08 -fsynopsys i.vhd ADT7420.vhd UART_TX.vhd top.vhd tb_bolum35_sicaklik.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum35_sicaklik
+$ ghdl -r --std=08 -fsynopsys tb_bolum35_sicaklik
+tb_bolum35_sicaklik.vhd:42:17:@250151875ns:(report note): master 9. bit = '0'
+tb_bolum35_sicaklik.vhd:42:17:@250172125ns:(report note): master 9. bit = '1'
+tb_bolum35_sicaklik.vhd:57:9:@250343375ns:(report note): UART: FF F0 -> -16/16 derece
+tb_bolum35_sicaklik.vhd:42:17:@500153625ns:(report note): master 9. bit = '0'
+tb_bolum35_sicaklik.vhd:42:17:@500173875ns:(report note): master 9. bit = '1'
+tb_bolum35_sicaklik.vhd:57:9:@500345125ns:(report note): UART: 03 47 -> 839/16 derece
+tb_bolum35_sicaklik.vhd:42:17:@750153375ns:(report note): master 9. bit = '0'
+tb_bolum35_sicaklik.vhd:42:17:@750173625ns:(report note): master 9. bit = '1'
+tb_bolum35_sicaklik.vhd:57:9:@750344875ns:(report note): UART: FC C8 -> -824/16 derece
+simulation finished @800ms

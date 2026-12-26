@@ -1,0 +1,15 @@
+$ ghdl -a --std=08 and_gate.vhd tb_and.vhd
+$ ghdl -e --std=08 tb_and
+$ ghdl -r --std=08 tb_and
+tb_and.vhd:30:9:@40ns:(report note): SIM DONE
+simulation finished @40ns
+--- kasten bozulmuş kapı (or)
+$ ghdl -a --std=08 bozuk.vhd tb_and.vhd
+bozuk.vhd:1:1:warning: entity "and_gate" was also defined in file "and_gate.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -r --std=08 tb_and
+tb_and.vhd:26:13:@20ns:(assertion failure): HATA: dogruluk tablosu tutmadi
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

@@ -1,0 +1,23 @@
+$ ghdl -a --std=08 -fsynopsys uart_tx.vhd uart_rx.vhd tb_bolum31_cevrim.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum31_cevrim
+$ ghdl -r --std=08 -fsynopsys tb_bolum31_cevrim
+tb_bolum31_cevrim.vhd:33:9:@2562665ns:(report note): c_stopbit=1: 256 bayt gonderildi, hata = 0
+tb_bolum31_cevrim.vhd:44:13:@5473385ns:(report note): bit suresi farki %-7: yanlis alinan bayt 192/256
+tb_bolum31_cevrim.vhd:44:13:@8407145ns:(report note): bit suresi farki %-6: yanlis alinan bayt 128/256
+tb_bolum31_cevrim.vhd:44:13:@11363945ns:(report note): bit suresi farki %-5: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@14343785ns:(report note): bit suresi farki %-4: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@17346665ns:(report note): bit suresi farki %-3: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@20372585ns:(report note): bit suresi farki %-2: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@23421545ns:(report note): bit suresi farki %-1: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@26493545ns:(report note): bit suresi farki %0: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@29588585ns:(report note): bit suresi farki %1: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@32706665ns:(report note): bit suresi farki %2: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@35847785ns:(report note): bit suresi farki %3: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@39011945ns:(report note): bit suresi farki %4: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@42199145ns:(report note): bit suresi farki %5: yanlis alinan bayt 0/256
+tb_bolum31_cevrim.vhd:44:13:@45409385ns:(report note): bit suresi farki %6: yanlis alinan bayt 121/256
+tb_bolum31_cevrim.vhd:44:13:@48642665ns:(report note): bit suresi farki %7: yanlis alinan bayt 179/256
+simulation finished @48642665ns
+$ ghdl -e --std=08 -fsynopsys tb_bolum31_cevrim
+$ ghdl -r --std=08 -fsynopsys tb_bolum31_cevrim -gstopbit=2
+tb_bolum31_cevrim.vhd:33:9:@2818665ns:(report note): c_stopbit=2: 256 bayt gonderildi, hata = 0

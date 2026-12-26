@@ -1,0 +1,25 @@
+$ ghdl -a --std=08 -fsynopsys debounce.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_debounce
+$ ghdl -r --std=08 -fsynopsys tb_debounce --wave=w.ghw
+tb_g.vhd:97:9:@15ns:(report note): signal_o -> '0'  t=15000000 fs  (o ana kadar signal_i 0 kez degisti)
+tb_g.vhd:97:9:@4350035ns:(report note): signal_o -> '1'  t=4350035000000 fs  (o ana kadar signal_i 7 kez degisti)
+tb_g.vhd:97:9:@8750035ns:(report note): signal_o -> '0'  t=8750035000000 fs  (o ana kadar signal_i 12 kez degisti)
+tb_g.vhd:85:1:@9750us:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+dalga dosyası: 15212820 bayt
+--- 100 kHz'e ölçeklenmiş (alıştırma)
+$ ghdl -a --std=08 -fsynopsys tb_o.vhd
+tb_o.vhd:1:1:warning: entity "tb_debounce" was also defined in file "tb_g.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_debounce
+$ ghdl -r --std=08 -fsynopsys tb_debounce
+tb_o.vhd:97:9:@15us:(report note): signal_o -> '0'  t=15000000000 fs  (o ana kadar signal_i 0 kez degisti)
+tb_o.vhd:97:9:@4385us:(report note): signal_o -> '1'  t=4385000000000 fs  (o ana kadar signal_i 7 kez degisti)
+tb_o.vhd:97:9:@8785us:(report note): signal_o -> '0'  t=8785000000000 fs  (o ana kadar signal_i 12 kez degisti)
+tb_o.vhd:85:1:@9750us:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

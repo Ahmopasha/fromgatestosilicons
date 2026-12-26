@@ -1,0 +1,6 @@
+$ ghdl -a --std=08 -fsynopsys debounce.vhd top.vhd tb_bolum29_kenar.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum29_kenar
+$ ghdl -r --std=08 -fsynopsys tb_bolum29_kenar
+tb_bolum29_kenar.vhd:26:9:@55ms:(report note): 5 basis: debounce'lu sayac = 5, debounce'suz = 15
+tb_bolum29_kenar.vhd:28:9:@55050us:(report note): button_i=1 sonrasi led_o = 0000
+simulation finished @55050us

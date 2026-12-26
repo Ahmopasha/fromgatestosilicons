@@ -1,0 +1,44 @@
+Yosys 0.33 (git sha1 2584903a060)
+ornek2:
+        LUT3                            1
+ornek3:
+        LUT3                            1
+mux_4_1_assign:
+        LUT6                            1
+mux_2_1_behav:
+        LUT3                            1
+half_adder_behav:
+        LUT2                            2
+fsm_adas:
+        CARRY4                         13
+        FDCE                           41
+        FDPE                            6
+        LUT2                           13
+        LUT3                           10
+        LUT4                           10
+        LUT5                           19
+        LUT6                           39
+pipeline:
+        CARRY4                         28
+        FDCE                           68
+        LUT2                           58
+        LUT3                            8
+        LUT4                           11
+        LUT5                           10
+        LUT6                           28
+pipeline_solved:
+        CARRY4                         34
+        FDCE                          163
+        LUT1                           16
+        LUT2                           87
+        LUT3                            4
+        LUT4                            9
+        LUT6                           22
+pipeline_shared:
+        CARRY4                         28
+        FDCE                          145
+        LUT1                           16
+        LUT2                           79
+        LUT3                           12
+        LUT4                            9
+        LUT6                           22

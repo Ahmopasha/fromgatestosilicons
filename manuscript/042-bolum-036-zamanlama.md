@@ -73,7 +73,7 @@ Pozitif skew birinci eşitsizlikte setup için pay yaratırken ikinci eşitsizli
 
 Sebebi eşitsizliklere bakınca ortada: setup eşitsizliğinde `T` var, yani periyodu büyütmek işe yarar. Hold eşitsizliğinde `T` yok — koşul tamamen veri yolu gecikmeleri, saat kayması ve flip-flop özellikleriyle belirlenir. Frekansı düşürmek hiçbir şey değiştirmez. Hold ihlalini gidermek için veri yoluna gecikme eklenmesi ya da saat kaymasının azaltılması gerekir. FPGA'da yönlendirme aracı bu gecikmeyi çoğu durumda kendiliğinden ekler; buna rağmen kalan bir hold ihlali, tasarım ya da kısıtlar düzeltilip yerleştirme ve yönlendirme yeniden yapılarak giderilir. Üretilmiş bir yongada ise ihlalli devre o haliyle güvenilir biçimde çalışmaz.
 
-Derste hold ihlalinin "çok kötü bir şey" olarak nitelenmesinin nedeni budur.
+Derste hold ihlalinin özellikle kötü bir durum olarak anlatılmasının nedeni budur.
 
 ### Clock distribution network
 

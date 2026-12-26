@@ -159,7 +159,8 @@ sorgulanmalıdır.
 görünür — sanki gecikme adım adım birikiyormuş izlenimi verir. Ama bu
 sadece kodun *mantıksal* dökümü. Bu bölümdeki örnekte, dört veri ve iki
 seçim girişi olan 1 bitlik 4:1 mux'ın çıkışı, altı girişli LUT içeren
-bir hedefte **sentez** aşamasında tek bir LUT6'ya eşlenebilir; çok bitli
+bir hedefte **sentez** aşamasında tek bir LUT6'ya eşlenebilir (Yosys 0.33,
+7 serisi hedefiyle `mux_4_1_assign.v` için tam da bunu verdi); çok bitli
 bir veri yolunda bu eşleme her çıkış biti için ayrıdır. Dolayısıyla
 mantık derinliği RTL şemasındaki mux sayısı kadar olmayabilir; gerçek
 yol gecikmesi ise LUT ve ara bağlantı (yönlendirme) gecikmesinden

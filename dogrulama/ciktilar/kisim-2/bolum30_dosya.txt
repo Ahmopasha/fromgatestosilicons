@@ -1,0 +1,42 @@
+$ ghdl -a --std=08 dbl.vhd tb_dbl.vhd
+$ ghdl -e --std=08 tb_dbl
+$ ghdl -r --std=08 tb_dbl
+tb_dbl.vhd:50:5:@180ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ cat cikti.txt
+00000002
+00000014
+000001FE
+2468ACF0
+--- ikinci düşen kenardan sonra wait until rising_edge(dataready_o) eklenirse
+$ ghdl -a --std=08 tb_asili.vhd
+tb_asili.vhd:1:1:warning: entity "tb_dbl" was also defined in file "tb_dbl.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -r --std=08 tb_dbl --stop-time=1ms
+ghdl:info: simulation stopped by --stop-time @1ms
+yazılan satır: 0
+--- depodaki testbench'ler (tasarım depoda yok)
+$ ghdl -a --std=08 -fsynopsys tb_FIR_LP_50_TAP.vhd
+$ ghdl -e --std=08 -fsynopsys tb_FIR_LP_50_TAP
+tb_FIR_LP_50_TAP.vhd:42:3:warning: instance "DUT" of component "FIR_LP_50_TAP" is not bound [-Wbinding]
+  DUT : FIR_LP_50_TAP
+  ^
+tb_FIR_LP_50_TAP.vhd:12:14:warning: (in default configuration of tb_FIR_LP_50_TAP(Behavioral))
+tb_FIR_LP_50_TAP.vhd:67:14:error: cannot open file: C:\Users\ayken\OneDrive\Documents\FPGA_youtube\VivadoProjects\ders45_2016\ders45_2016.srcs\sim_1\sin_noisy.txt
+        file VEC_FILE_RD                        : text open read_mode is C_FILE_NAME_RD;
+             ^
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys tb_FIR_LP_50_TAP_2.vhd
+$ ghdl -e --std=08 -fsynopsys tb_FIR_LP_50_TAP_2
+tb_FIR_LP_50_TAP_2.vhd:42:3:warning: instance "DUT" of component "FIR_LP_50_TAP" is not bound [-Wbinding]
+  DUT : FIR_LP_50_TAP
+  ^
+tb_FIR_LP_50_TAP_2.vhd:12:14:warning: (in default configuration of tb_FIR_LP_50_TAP_2(Behavioral))
+tb_FIR_LP_50_TAP_2.vhd:67:14:error: cannot open file: C:\Users\ayken\OneDrive\Documents\FPGA_youtube\VivadoProjects\ders45_2016\ders45_2016.srcs\sim_1\sin_noisy_2.txt
+        file VEC_FILE_RD                        : text open read_mode is C_FILE_NAME_RD;
+             ^
+(çıkış kodu 1)
+sin_noisy.txt: 400 satır, ilk satır 3f000000

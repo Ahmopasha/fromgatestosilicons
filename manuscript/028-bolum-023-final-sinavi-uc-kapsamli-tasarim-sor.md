@@ -53,7 +53,7 @@ Baştaki varsayılan sıfır atamaları iki iş görür: `number2_i`'nin ilgili 
 
 Bu, `number1_i` büyüklüğünün 0, 1, 2 ve 3 bit sola kaydırılmış (1, 2, 4 ve 8 ile çarpılmış) dört kopyasından, `number2_i`'nin ilgili biti 1 olanları toplayan, elle yazılmış bir çarpıcıdır (Bölüm 1.4: üst bitler taşmadığı sürece k bit sola kaydırma = 2^k ile çarpma; buradaki 8 bitlik kısmi çarpımlar bu koşulu sağlar); okulda öğretilen alt alta çarpmanın (long multiplication) donanım karşılığıdır.
 
-**Doğrulama:** İki 4-bit büyüklüğün 16×16 kombinasyonunun tamamı, dört işaret kombinasyonuyla birlikte (toplam 1.024 durum), kodun mantığını birebir izleyen bir modelle tek tek test edildi; her durumda 9 bitin tamamı (işaret biti dahil) beklenenle karşılaştırıldı, hata bulunmadı.
+**Doğrulama:** İki 4-bit büyüklüğün 16×16 kombinasyonunun tamamı, dört işaret kombinasyonuyla birlikte (toplam 1.024 durum) `soru1.v` üzerinde simüle edildi; her durumda 9 bitin tamamı (işaret biti dahil) beklenenle karşılaştırıldı, hata bulunmadı.
 Sınavın kendi iki örneği de (10110×00110→100100100, yani −6×6=−36;
 00110×00110→000100100, yani 6×6=36) birebir tutuyor.
 
@@ -101,7 +101,7 @@ end
 Non-blocking atama nedeniyle karşılaştırma `pos_o`'nun kenardan önceki
 değerini görür; bu yüzden bayrak, konumun hedefe ulaştığı ya da hedefi aştığı kenarı izleyen saat kenarında yüklenir; bir saniye en az iki saat çevrimi sürdüğünde (`c_clkfreq` ≥ 2) saniye sayacı bu arada artmadığından kaydedilen saniye değeri bundan etkilenmez.
 
-Bu çözümde reset dalı zamanlayıcı yazmaçlarını, `vel`'i, `reached_o`'yu ve `dest_reach_second_o`'yu sıfırlar; `start_pos`, `dest_pos`, `start_vel` ve `pos_o` yazmaçlarına ise sabit değerler değil, o andaki giriş değerlerini (`start_pos_i`, `dest_pos_i`, `start_vel_i`) yükler; bu, RTL benzetiminde kodun tarif ettiği gibi davranır. FPGA flip-floplarının asenkron set/clear girişleri ise yalnızca sabit 0 ya da 1 yükleyebildiğinden, gerçek bir tasarımda asenkron reset sabit değerler yükler, girişler de saat kenarında örneklenir.
+Bu çözümde reset dalı zamanlayıcı yazmaçlarını, `vel`'i, `reached_o`'yu ve `dest_reach_second_o`'yu sıfırlar; `start_pos`, `dest_pos`, `start_vel` ve `pos_o` yazmaçlarına ise sabit değerler değil, o andaki giriş değerlerini (`start_pos_i`, `dest_pos_i`, `start_vel_i`) yükler; bu, RTL benzetiminde kodun tarif ettiği gibi davranır. (Sınav metni reset geldiğinde bütün çıkışların sıfırlanacağını söyler; çözüm ise konum çıkışını sıfırlamak yerine başlangıç konumuna çeker.) FPGA flip-floplarının asenkron set/clear girişleri ise yalnızca sabit 0 ya da 1 yükleyebildiğinden, gerçek bir tasarımda asenkron reset sabit değerler yükler, girişler de saat kenarında örneklenir.
 
 `reached_o==1'b0` şartı, Bölüm 10'un flip-flop hafızasını tam anlamıyla
 kullanıyor: bayrak bir kere 1 olunca şart yanlış kalır; bayrak ve
@@ -109,7 +109,7 @@ kaydedilen saniye, reset uygulanana kadar flip-floplarda tutulur —
 kilitlenen bayrak (sticky flag) deseni.
 
 **Doğrulama:** sınavın kendi verdiği örnek (start_pos=20, dest_pos=90,
-start_vel=5, vel dizisi 20,30,22,7,13...) kod elle izlenerek adım adım işlendi. Koda göre beklenen `pos_o` dizisi (t=1..5 için 25, 45, 75, 97, 104) sınavdaki tabloyla aynıdır: ilk saniyede konum 20+5=25 olur, 4. saniyede 97'ye çıkarak hedefi aşar, `reached_o` bayrağı bir saat çevrimi sonra yüklenir ve kaydedilen `dest_reach_second_o` değeri 4'tür.
+start_vel=5, vel dizisi 20,30,22,7,13...) `soru2.v` üzerinde, saniye 10 saat çevrimine kısaltılarak (`c_clkfreq = 10`) simüle edildi. `pos_o` dizisi (t=1..6 için 25, 45, 75, 97, 104, 117) sınavdaki tabloyla aynı çıktı: ilk saniyede konum 20+5=25 olur, 4. saniyede 97'ye çıkarak hedefi aşar, `reached_o` bayrağı bir saat çevrimi sonra yüklenir ve kaydedilen `dest_reach_second_o` değeri 4'tür.
 
 ## 23.4 Soru 3: Buton Titreşim Giderici (Debouncer)
 
@@ -145,7 +145,7 @@ senkronlayıcıdan geçmeden doğrudan FSM'de kullanılır, oysa gerçek bir
 butonda girişi önce iki flip-flopluk bir senkronlayıcıdan geçirmek iyi
 uygulamadır (metastabilite, Bölüm 16.5).
 
-**Doğrulama:** koda göre, FSM `S_ZERO`'dayken girişe, 1 seviyeleri 1 ms'den kısa süren basit bir sıçrama deseni (1-0-1-0-1 hızlı geçişler) geldiğinde, saat kenarında 0 olarak örneklenen her değer zamanlayıcıyı iptal edip FSM'yi `S_ZERO`'ya döndürdüğünden çıkış bu sırada 0'da kalır. Giriş 1'de sabitlenip 1 ms boyunca her saat kenarında 1 olarak örneklendiğinde çıkış 1'e döner; 0 yönünde de davranış simetriktir.
+**Doğrulama:** `soru3.v`, 1 ms 20 saat çevrimine kısaltılarak (`c_clkfreq = 20000`) simüle edildi. FSM `S_ZERO`'dayken girişe, 1 seviyeleri 1 ms'den kısa süren basit bir sıçrama deseni (1-0-1-0-1 hızlı geçişler) geldiğinde, saat kenarında 0 olarak örneklenen her değer zamanlayıcıyı iptal edip FSM'yi `S_ZERO`'ya döndürdüğünden çıkış bu sırada 0'da kalır. Giriş 1'de sabitlenip 1 ms boyunca her saat kenarında 1 olarak örneklendiğinde çıkış 1'e döner; 0 yönünde de davranış simetriktir. Simülasyonda çıkış, girişin sabitlenmesinden 23 saat kenarı sonra değişti: 20 çevrimlik süreye, geçiş durumuna girmek, sayacın dolduğunu görmek ve çıkış yazmacını güncellemek için üç kenar eklenir.
 
 *Bu bölüm, Mantıksal Devre Tasarımı serisinin Ders 24'üne ve dersin
 final sınavına dayanır. Sınav metni ve çözüm kodları

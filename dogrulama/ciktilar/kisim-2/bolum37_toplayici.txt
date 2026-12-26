@@ -1,0 +1,38 @@
+$ ghdl -a --std=08 -fsynopsys adder_comb.vhd g_comb.vhd
+$ ghdl -e --std=08 -fsynopsys tb_adder_comb
+$ ghdl -r --std=08 -fsynopsys tb_adder_comb
+g_comb.vhd:73:5:@0ms:(report note): t=0 fs A=00 E=00 sum=XXX
+g_comb.vhd:73:5:@0ms:(report note): t=0 fs A=00 E=00 sum=000
+g_comb.vhd:73:5:@10ns:(report note): t=10000000 fs A=11 E=11 sum=000
+g_comb.vhd:73:5:@10ns:(report note): t=10000000 fs A=11 E=11 sum=088
+g_comb.vhd:65:1:@20ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys adder_seq.vhd g_seq.vhd
+$ ghdl -e --std=08 -fsynopsys tb_adder_seq
+$ ghdl -r --std=08 -fsynopsys tb_adder_seq
+g_seq.vhd:82:5:@0ms:(report note): t=0 fs A=00 E=00 sum=XXX
+g_seq.vhd:82:5:@3ns:(report note): t=3000000 fs A=11 E=11 sum=XXX
+g_seq.vhd:82:5:@5ns:(report note): t=5000000 fs A=11 E=11 sum=088
+g_seq.vhd:74:1:@23ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys adder_pip.vhd g_pip.vhd
+$ ghdl -e --std=08 -fsynopsys tb_adder_pip
+$ ghdl -r --std=08 -fsynopsys tb_adder_pip
+g_pip.vhd:103:5:@0ms:(report note): t=0 fs A=00 E=00 sum=XXX
+g_pip.vhd:103:5:@3ns:(report note): t=3000000 fs A=11 E=11 sum=XXX
+g_pip.vhd:103:5:@5ns:(report note): t=5000000 fs A=11 E=11 sum=000
+g_pip.vhd:103:5:@13ns:(report note): t=13000000 fs A=10 E=10 sum=000
+g_pip.vhd:103:5:@23ns:(report note): t=23000000 fs A=11 E=10 sum=000
+g_pip.vhd:103:5:@25ns:(report note): t=25000000 fs A=11 E=10 sum=088
+g_pip.vhd:103:5:@35ns:(report note): t=35000000 fs A=11 E=10 sum=080
+g_pip.vhd:103:5:@45ns:(report note): t=45000000 fs A=11 E=10 sum=084
+g_pip.vhd:95:1:@63ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys adder_seq.vhd adder_pip.vhd top.vhd
+$ ghdl -e --std=08 -fsynopsys top

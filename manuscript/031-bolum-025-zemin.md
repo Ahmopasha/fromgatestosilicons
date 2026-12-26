@@ -26,7 +26,7 @@ Xilinx 7 serisinde bir slice'ta **6 girişli 4 LUT ve 8 flip-flop** bulunur.
 
 LUT, adının söylediği gibi bir arama tablosudur: girişler bir adres gibi kullanılır, çıkış o adreste saklanan bittir; yani LUT'un içinde bir doğruluk tablosu saklanır. `q <= a and b;` yazıldığında FPGA'da ayrı bir AND kapısı kullanılmaz; fonksiyon, girişlere karşılık çıkışları tutan küçük bir tabloyla gerçeklenir (sentez aracı onu komşu mantıkla aynı LUT'ta birleştirebilir). Bölüm 28.1'de görülecek mux'ın üç ayrı yazımı aynı mantık fonksiyonunu, yani aynı doğruluk tablosunu tarif eder; bu yüzden sentezde aynı LUT içeriğine inmeleri beklenir.
 
-Bölüm 28.2'deki `timer` sinyalinde durum şöyledir: `signal timer : integer range 0 to c_timer2seclim` bildiriminde `c_timer2seclim` sabiti 200_000_000'dir (`c_clkfreq*2`); bu aralık 28 bit gerektirir ve koda göre beklenen 28 flip-flop'tur. `range` yazılmazsa sentez araçları integer'ı genellikle 32 bit olarak ele alır; kullanılmayan bitler budanmazsa 4 flip-flop'a kadar kaynak boşa gidebilir. Aralık yazmanın nedeni budur.
+Bölüm 28.2'deki `timer` sinyalinde durum şöyledir: `signal timer : integer range 0 to c_timer2seclim` bildiriminde `c_timer2seclim` sabiti 200_000_000'dir (`c_clkfreq*2`); bu aralık 28 bit gerektirir ve 28 flip-flop tutar (Yosys 0.33 ile doğrulandı, Bölüm 28.2). `range` yazılmazsa sentez araçları integer'ı genellikle 32 bit olarak ele alır; kullanılmayan bitler budanmazsa 4 flip-flop'a kadar kaynak boşa gidebilir. Aralık yazmanın nedeni budur.
 
 ### FPGA'nın üç avantajı
 

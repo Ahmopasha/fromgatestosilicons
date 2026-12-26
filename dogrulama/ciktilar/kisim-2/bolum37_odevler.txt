@@ -1,0 +1,28 @@
+$ ghdl -a --std=08 -fsynopsys br.vhd uart_rx.vhd uart_tx.vhd
+$ ghdl -a --std=08 -fsynopsys top_1531.vhd
+$ ghdl -a --std=08 -fsynopsys tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_1531
+$ ghdl -r --std=08 -fsynopsys tb_1531
+tb_g.vhd:124:5:@608975ns:(report note): tx bayti = AB
+tb_g.vhd:124:5:@704465ns:(report note): tx bayti = CD
+tb_g.vhd:124:5:@799955ns:(report note): tx bayti = 33
+tb_g.vhd:124:5:@895445ns:(report note): tx bayti = 03
+tb_g.vhd:124:5:@990935ns:(report note): tx bayti = 67
+tb_g.vhd:124:5:@1086425ns:(report note): tx bayti = 15
+tb_g.vhd:124:5:@2129785ns:(report note): tx bayti = AB
+tb_g.vhd:124:5:@2225275ns:(report note): tx bayti = CD
+tb_g.vhd:124:5:@2320765ns:(report note): tx bayti = 44
+tb_g.vhd:124:5:@2416255ns:(report note): tx bayti = 03
+tb_g.vhd:124:5:@2511745ns:(report note): tx bayti = 67
+tb_g.vhd:124:5:@2607235ns:(report note): tx bayti = 26
+tb_g.vhd:124:5:@3650555ns:(report note): tx bayti = AB
+tb_g.vhd:124:5:@3746045ns:(report note): tx bayti = CD
+tb_g.vhd:124:5:@3841535ns:(report note): tx bayti = EE
+tb_g.vhd:124:5:@3937025ns:(report note): tx bayti = 00
+tb_g.vhd:124:5:@4032515ns:(report note): tx bayti = 00
+tb_g.vhd:124:5:@4128005ns:(report note): tx bayti = 66
+tb_g.vhd:110:1:@4572400ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys top_1818.vhd

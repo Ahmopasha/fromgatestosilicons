@@ -111,15 +111,15 @@ Biri `ctrl1`/`ctrl2` yazmaçlarından başlar: 8 bitlik karşılaştırma → ç
 İki yol dal seçicide birleşip `e` ve `f` yazmaçlarında biter.
 Hangisinin kritik yol olduğunu ancak zamanlama raporu gösterir; 20.6'da anlatılan budama gerçekleşirse kontrol yolu sentezlenen devrede kalmayabilir.
 
-Depoda bu modül için testbench yoktur; aşağıdaki değerler simülasyon çıktısı değil, kodun elle izlenmesiyle elde edilen beklenen değerlerdir.
+Depoda bu modül için testbench yoktur; aşağıdaki değerler kitap için yazılan bir testbench ile alındı.
 Modülün girişlerine `a_i=10, b_i=3, c_i=20, d_i=5, ctrl1_i=100, ctrl2_i=50` test vektörü
-uygulandığında (`ctrl_result` = 50 < 355, sm yolu seçilir), koda göre `e=22` ve `f=1002` beklenir: e = (10−3)+(20−5) = 22, f = (−10+3)+(−20+5) = −22. −22'nin 10 bitlik 2'ye tümleyen örüntüsü (1.024 − 22 = 1.002, yani 0x3EA) işaretsiz okunduğunda 1.002'dir; `f` işaretsiz bildirildiğinden yazmaçtaki değer 1.002 olarak görünür.
+uygulandığında (`ctrl_result` = 50 < 355, sm yolu seçilir) `e=22` ve `f=1002` çıkar: e = (10−3)+(20−5) = 22, f = (−10+3)+(−20+5) = −22. −22'nin 10 bitlik 2'ye tümleyen örüntüsü (1.024 − 22 = 1.002, yani 0x3EA) işaretsiz okunduğunda 1.002'dir; `f` işaretsiz bildirildiğinden yazmaçtaki değer 1.002 olarak görünür.
 Depo kodu genişletmeyi örtük bırakır; atama hedefi 10 bit olduğundan Verilog işlenenleri önce 10 bite genişletir ve tekli eksi dahil tüm işlemleri 10 bitte yapar; `f`'nin 1.002 çıkması bundandır.
 Girdi ilk yükselen kenardan önce uygulanır, o kenarda giriş
 yazmaçlarına alınır, sonuç izleyen kenarda `e` ve `f`'ye kaydedilir; yani sonuç, girdinin uygulanmasından sonraki ikinci yükselen kenarda çıkış yazmaçlarında görünür: girişin örneklendiği kenar ile sonucun kaydedildiği kenar arasında bir saat periyodu geçer.
 ```
 1. kenar sonrası  e=0  f=0      (reset değeri)
-2. kenar sonrası  e=22 f=1002   <- beklenen değer (f: −22)
+2. kenar sonrası  e=22 f=1002   (f: −22)
 ```
 İlk satırdaki 0'lar reset değeridir: asenkron reset tüm yazmaçları
 (`e` ve `f` dahil) 0'a çeker; 1. kenarda `e` ve `f`'ye yazılan değer de
@@ -130,10 +130,10 @@ sıfırlanmış giriş yazmaçlarından hesaplandığı için 0 kalır.
 `ctrl1`, `ctrl2` `reg [7:0]` olarak bildirildiği için (20.5'teki
 bildirimler) 9 bitlik `ctrl_result` en fazla 255 olabilir: çıkarma yalnızca `ctrl1 > ctrl2` iken seçildiğinden sonucu 1 ile 255 arasındadır; OR sonucu da 8 bitlik olduğundan en fazla 255'tir.
 Dolayısıyla hiçbir girişte `ctrl_result` 355'e ulaşmaz, `gr=1` olmaz.
-Bu, 65.536 `(ctrl1, ctrl2)` kombinasyonunu tarayan kısa bir testbench ile de denetlenebilir.
+65.536 `(ctrl1, ctrl2)` kombinasyonunun tamamı simülasyonla da tarandı: `gr` bir kez bile 1 olmadı, `ctrl_result` hiç 355'e eşit çıkmadı, en büyük değeri 255'ti.
 Yani 8 bitlik kontrol girişleriyle `gr` dalı ve `ctrl_result == 355` durumundaki son `else` dalı hiçbir zaman seçilmez: kod derlenir ve yazıldığı gibi çalışır, ama bu iki dal ölü koddur ve modül her zaman `sm` formülünü kullanır.
 Üç formülün de seçilebilmesi amaçlandıysa bu bir tasarım kusurudur: 8 bitlik kontrol girişleri 355 eşiğine ulaşmaya yetmez; tam da bir code review'da yakalanacak türden bir gözlem.
-Sentez aracı bu sabit koşulları görüp kullanılmayan mantığı budayabilir.
+Sentez aracı bu sabit koşulları görüp kullanılmayan mantığı budayabilir. (Yosys 0.33 budamadı: 7 serisi hedefiyle `ctrl1` ve `ctrl2` yazmaçları dahil 68 flip-flop'un hepsi kaldı.)
 Bu, modülün işlevini değiştirmez ama alanı ve zamanlama sonucunu etkileyebilir. Budamanın yapılıp yapılmadığı ve kapsamı araç sürümüne, hedef aygıta ve sentez ayarlarına bağlıdır; bu nedenle okurun kendi sentezinde göreceği kritik yol ve slack, derste gösterilen rapordan farklı olabilir.
 
 *Bu bölüm Mantıksal Devre Tasarımı, Ders 21'e ve github.com/mbaykenar/digital-logic-design deposundaki verilog/week11/ klasörüne (pipeline.v ve constr_pipeline.xdc) dayanır.*

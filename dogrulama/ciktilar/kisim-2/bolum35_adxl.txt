@@ -1,0 +1,24 @@
+$ ghdl -a --std=08 -fsynopsys spi_master.vhd ADXL362.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_adxl362
+$ ghdl -r --std=08 -fsynopsys tb_adxl362
+tb_g.vhd:169:32:@1000035ns:(report note): CS 0  t=1000035000000 fs
+tb_g.vhd:173:29:@1007535ns:(report note): MOSI bayti 1 = 0A
+tb_g.vhd:173:29:@1015535ns:(report note): MOSI bayti 2 = 2D
+tb_g.vhd:173:29:@1023535ns:(report note): MOSI bayti 3 = 02
+tb_g.vhd:170:31:@1024535ns:(report note): CS 1  t=1024535000000 fs
+tb_g.vhd:169:32:@2000035ns:(report note): CS 0  t=2000035000000 fs
+tb_g.vhd:173:29:@2007535ns:(report note): MOSI bayti 1 = 0B
+tb_g.vhd:173:29:@2015535ns:(report note): MOSI bayti 2 = 0E
+tb_g.vhd:173:29:@2023535ns:(report note): MOSI bayti 3 = 00
+tb_g.vhd:173:29:@2031535ns:(report note): MOSI bayti 4 = 00
+tb_g.vhd:173:29:@2039535ns:(report note): MOSI bayti 5 = 00
+tb_g.vhd:173:29:@2047535ns:(report note): MOSI bayti 6 = 00
+tb_g.vhd:173:29:@2055535ns:(report note): MOSI bayti 7 = 00
+tb_g.vhd:173:29:@2063535ns:(report note): MOSI bayti 8 = 00
+tb_g.vhd:178:9:@2063555ns:(report note): ready_o: ax=A2A1 ay=A4A3 az=A6A5
+tb_g.vhd:170:31:@2064535ns:(report note): CS 1  t=2064535000000 fs
+tb_g.vhd:160:5:@2084935ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys top.vhd

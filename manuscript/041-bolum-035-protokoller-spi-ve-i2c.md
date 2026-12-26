@@ -12,7 +12,7 @@ Ama hazır kod kullanımına dair derste şiddetli bir uyarı da yapılır ve bu
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders25/` — `spi_master.vhd`, `tb_spi_master.vhd`
 
-Bu dersin tamamı simülasyonla izlenebilir. Koda göre GHDL ile hatasız analiz edilmesi ve simülasyonun `SIM DONE` iletisiyle bitmesi beklenir (aşağıda Çalıştırma).
+Bu dersin tamamı simülasyonla izlenebilir; dosyalar GHDL 4.1.0'da değişiklik gerekmeden çalışır (aşağıda Çalıştırma).
 
 ### İndirilen koda güvenmemek
 
@@ -54,9 +54,9 @@ ghdl -r --std=08 -fsynopsys tb_spi_master --wave=s.ghw
 gtkwave s.ghw
 ```
 
-Koda göre testbench, `assert false report "SIM DONE" severity failure;` satırıyla kendini sonlandırır; `--stop-time` gerekmez. GHDL bu yüzden çalıştırmanın sonunda `SIM DONE` içeren bir assertion failure iletisi basar ve sıfırdan farklı çıkış koduyla döner. Bu beklenen bitiştir; tasarım ya da kurulum hatası değildir.
+Testbench, `assert false report "SIM DONE" severity failure;` satırıyla kendini 19,2 µs'de sonlandırır; `--stop-time` gerekmez. GHDL bu yüzden çalıştırmanın sonunda `SIM DONE` içeren bir assertion failure iletisi basar ve sıfırdan farklı çıkış koduyla döner. Bu beklenen bitiştir; tasarım ya da kurulum hatası değildir.
 
-Testbench dışarıdan bir slave cihaz varmış gibi davranıp veri gönderiyor. Testbench'teki slave modeli Mode 0'da (CPOL=0, CPHA=0) çalışır; master `0xA7` yazarken `0xB2`, ardından `0xB8` yazarken `0xC3` döndürür. Koda göre beklenen: `miso_data_o` sinyalinde önce `B2`, sonra `C3` görülür.
+Testbench dışarıdan bir slave cihaz varmış gibi davranıp veri gönderiyor. Testbench'teki slave modeli Mode 0'da (CPOL=0, CPHA=0) çalışır; master `0xA7` yazarken `0xB2`, ardından `0xB8` yazarken `0xC3` döndürür. Simülasyonda `miso_data_o` önce `B2`, sonra `C3` oldu; MOSI hattında yükselen kenarlarda örneklenen baytlar da `A7` ve `B8` çıktı.
 
 ---
 
@@ -66,7 +66,7 @@ Testbench dışarıdan bir slave cihaz varmış gibi davranıp veri gönderiyor.
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders26/` — `ADXL362.vhd`, `spi_master.vhd`, `top.vhd`, `tb_ADXL362.vhd`, `adxl362.pdf`
 
-Kart üzerindeki ivmeölçerden veri okuma. Donanım gösterimi kart gerektirir; SPI tarafındaki akış simülasyonla izlenebilir. **Depoda bir testbench vardır; GHDL ile çalıştırılabilmesi beklenir** — testbench, okuma çerçevesine sabit baytlarla yanıt veren bir SPI slave modeli içerir.
+Kart üzerindeki ivmeölçerden veri okuma. Donanım gösterimi kart gerektirir; SPI tarafındaki akış simülasyonla izlenebilir. **Depoda bir testbench vardır ve GHDL ile çalışır** — testbench, okuma çerçevesine sabit baytlarla yanıt veren bir SPI slave modeli içerir.
 
 Klasörde sensörün datasheet'i de var (`adxl362.pdf`). Bu dersin asıl konusu o PDF'yi okumak.
 
@@ -113,7 +113,7 @@ ghdl -r --std=08 -fsynopsys tb_adxl362 --wave=a.ghw
 gtkwave a.ghw
 ```
 
-Koda göre testbench, `assert false report "SIM DONE" severity failure;` satırıyla kendini sonlandırır; `--stop-time` gerekmez. Koda göre beklenen: dalga formunda önce `0x0A` komutu, `0x2D` (POWER_CTL) adresi ve `0x02` değeriyle ölçüm moduna alma yazması, ardından `0x0B` komutu ve `0x0E` (XDATA_L) adresiyle başlayan okuma çerçevesi görülür; slave modeli bu çerçeveye sırayla `A1`, `A2`, `A3`, `A4`, `A5`, `A6` baytlarıyla (X_L, X_H, Y_L, Y_H, Z_L, Z_H) yanıt verir.
+Testbench, `assert false report "SIM DONE" severity failure;` satırıyla kendini yaklaşık 2,08 ms'de sonlandırır; `--stop-time` gerekmez. Dalga formunda önce `0x0A` komutu, `0x2D` (POWER_CTL) adresi ve `0x02` değeriyle ölçüm moduna alma yazması, ardından `0x0B` komutu ve `0x0E` (XDATA_L) adresiyle başlayan okuma çerçevesi görülür; slave modeli bu çerçeveye sırayla `A1`, `A2`, `A3`, `A4`, `A5`, `A6` baytlarıyla (X_L, X_H, Y_L, Y_H, Z_L, Z_H) yanıt verir. Çalıştırmada `ready_o` geldiğinde çıkışlar `ax_o = A2A1`, `ay_o = A4A3` ve `az_o = A6A5` oldu.
 
 ---
 
@@ -127,7 +127,7 @@ Klasörde Philips'in 1995 tarihli I2C belgesi, TI'nın uygulama notu ve hocanın
 
 ### ⚠ GHDL uyumluluğu: `case` seçimleri
 
-`i2c_master.vhd` dosyasının (ve `ders28` klasöründeki kopyasının) olduğu hâliyle GHDL'de analiz edilememesi beklenir: GHDL, `WHEN 0 TO divider-1 =>` seçiminin yerel olarak statik olmadığını belirten bir hata verir (iletinin tam metni sürüme göre değişebilir). Benzer uyumluluk notları Bölüm 33.1'de (`clogb2`) ve Bölüm 34'te (aggregate başlangıç değeri) yer alır.
+`i2c_master.vhd` dosyası (ve `ders28` klasöründeki özdeş kopyası) olduğu hâliyle GHDL'de analiz edilemez: GHDL 4.1.0, `WHEN 0 TO divider-1 =>` ve izleyen iki seçim için `choice is not locally static` hatası verir. Benzer uyumluluk notları Bölüm 33.1'de (`clogb2`) ve Bölüm 34'te (aggregate başlangıç değeri) yer alır.
 
 Sebep: `case` ifadesinin seçim değerleri `divider` sabitine bağlı, o da generic'lerden türetiliyor (`(input_clk/bus_clk)/4`). VHDL standardı `case` seçimlerinin **yerel olarak statik** olmasını şart koşuyor — yani değerleri, generic'ler bilinmeden, yalnızca o tasarım biriminin analizinde hesaplanabilmelidir; generic'ten türetilen bir sabit bu koşulu sağlamaz, çünkü değeri ancak elaborasyonda belli olur. Vivado bu kuralı esnek uygular; GHDL standarda sıkı uyar ve hata verir.
 
@@ -156,7 +156,7 @@ Sebep: `case` ifadesinin seçim değerleri `divider` sabitine bağlı, o da gene
 
 Düzeltmede özgün `case` dallarındaki atama değerleri aynen korunur; yalnızca seçim yapısı değişir. `scl_clk` iç bir sinyaldir; pine doğrudan bağlanmaz. Pin, dosyadaki `scl <= '0' WHEN (scl_ena = '1' AND scl_clk = '0') ELSE 'Z';` atamasıyla yalnızca 0'a çekilir ya da serbest bırakılır. Slave, SCL'yi 0'da tutarak master'ı bekletebilir (saat germe; aşağıda "SPI'dan farkı: adresleme"). Koddaki `stretch` sinyali bunun denetimidir: çevrimin üçüncü çeyreğinde SCL pini 0 okunursa `stretch` '1' olur ve master hattın yükselmesini bekler; slave hattı 0'da tuttukça bu bekleme uzar.
 
-Koda göre beklenen: bu düzeltmeyle GHDL analizi hatasız tamamlanır ve simülasyon bir dalga dosyası üretir.
+Bu düzeltmeyle GHDL analizi hatasız tamamlanır; aşağıdaki sonuçlar yukarıdaki blok dosyaya aynen konarak alındı.
 
 **Not:** dosya UTF-8 değil, Windows-1254 (Türkçe) kodlamasındadır. Metin editörü Türkçe karakterleri bozuk gösterirse dosya bu kodlamayla yeniden açılır.
 
@@ -249,9 +249,9 @@ ghdl -r --std=08 -fsynopsys tb_ADT7420 --wave=i.ghw
 gtkwave i.ghw
 ```
 
-Koda göre testbench, stop koşulundan 1,5 ms sonra `assert false report "sim done" severity failure;` satırıyla kendini sonlandırır; `--stop-time` gerekmez.
+Testbench, stop koşulundan 1,5 ms sonra `assert false report "sim done" severity failure;` satırıyla kendini yaklaşık 2,63 ms'de sonlandırır; `--stop-time` gerekmez.
 
-Koda göre beklenen: dalga formunda önce bir yazma işlemi (start koşulu, cihaz adresi ve yazma biti, slave'in ACK yanıtı, master'ın yazdığı veri baytı, yani sıcaklık MSB yazmacını gösteren `0x00`; testbench bu baytın dokuzuncu darbesinde SDA'yı 0'a çekmediği için hat `'H'` kalır ve bit NACK görünür, `i2c_master.vhd` de koda göre bu noktada `ack_error` sinyalini `'1'` yapar; bu testbench'in sınırlılığıdır, tasarım hatası değildir; işlem stop koşuluyla biter), ardından bir okuma işlemi sırayla görülür: start koşulu, cihaz adresi ve okuma biti, slave'in ACK yanıtı, slave'in gönderdiği `0x34` baytı, master'ın ACK biti, `0x1E` baytı, master'ın NACK biti ve stop koşulu. Koda göre okuma sonunda `ADT7420.vhd`'deki `TEMP` sinyalinde `0011010000011` (`0x0683`) beklenir: `0x34` baytının tamamı ile `0x1E` baytının üst beş biti. Start, SCL yüksekken SDA'nın düşmesi; stop, SCL yüksekken SDA'nın yükselmesidir (testbench'teki iki `wait until` koşulu bunları bekler). Start'tan sonra 7 bit adres ve R/W biti gelir; dokuzuncu saat darbesinde alıcı ACK için SDA'yı 0'a çeker, NACK'te serbest bırakır. I2C'yi kavramanın en etkili yollarından biri bu dizilimi dalga formunda adım adım izlemektir.
+Dalga formunda önce bir yazma işlemi (start koşulu, cihaz adresi ve yazma biti, slave'in ACK yanıtı, master'ın yazdığı veri baytı, yani sıcaklık MSB yazmacını gösteren `0x00`; testbench bu baytın dokuzuncu darbesinde SDA'yı 0'a çekmediği için hat `'H'` kalır ve bit NACK görünür, `i2c_master.vhd` bu yüzden `ack_error` sinyalini `'1'` yapar; bu testbench'in sınırlılığıdır, tasarım hatası değildir; işlem stop koşuluyla biter), ardından bir okuma işlemi sırayla görülür: start koşulu, cihaz adresi ve okuma biti, slave'in ACK yanıtı, slave'in gönderdiği `0x34` baytı, master'ın ACK biti, `0x1E` baytı, master'ın NACK biti ve stop koşulu. Okuma sonunda `ADT7420.vhd`'deki `TEMP` sinyali `0x34` baytının tamamını ve `0x1E` baytının üst beş bitini taşır: `0011010000011` (`0x0683`). Simülasyonda 1'ler `'H'` olarak görünür (`00HH0H00000HH`), çünkü master SDA'daki zayıf 1'i dönüştürmeden kaydeder. Testbench bitmeden, 2 ms'de `ADT7420.vhd` ikinci bir ölçüm başlatır; slave modeli artık yanıt vermediği için bu işlemin bütün ACK bitleri 1, okunan baytlar da `FF` görünür. Start, SCL yüksekken SDA'nın düşmesi; stop, SCL yüksekken SDA'nın yükselmesidir (testbench'teki iki `wait until` koşulu bunları bekler). Start'tan sonra 7 bit adres ve R/W biti gelir; dokuzuncu saat darbesinde alıcı ACK için SDA'yı 0'a çeker, NACK'te serbest bırakır. I2C'yi kavramanın en etkili yollarından biri bu dizilimi dalga formunda adım adım izlemektir.
 
 ---
 
@@ -263,7 +263,7 @@ Koda göre beklenen: dalga formunda önce bir yazma işlemi (start koşulu, ciha
 
 I2C ile UART'ın birleştiği ders: sensörden sıcaklık okunur, UART ile PC'ye gönderilir, Excel'de grafiği çizilir. Hoca karta üfleyip grafiğin tepki verdiğini gösteriyor.
 
-Donanım gösterimi kart gerektirir. FPGA tarafındaki akış (I2C okuma ve UART gönderimi) koda göre simüle edilebilir; ancak testbench yoktur, yazılması gerekir (aşağıdaki alıştırma). `ders28/i2c_master.vhd` de aynı `case` yapısını içerir; GHDL ile analizden önce 35.3'teki düzeltme bu kopyaya da uygulanır.
+Donanım gösterimi kart gerektirir. FPGA tarafındaki akış (I2C okuma ve UART gönderimi) simüle edilebilir; ancak depoda testbench yoktur, yazılması gerekir (aşağıdaki alıştırma). `ders28/i2c_master.vhd` de aynı `case` yapısını içerir; GHDL ile analizden önce 35.3'teki düzeltme bu kopyaya da uygulanır.
 
 ### Bit genişliği uyumsuzluğu
 
@@ -289,7 +289,7 @@ Hoca bunu Excel'de yapıyor. Donanımda da yapılabilirdi: işaret genişletilmi
 
 ### Alıştırma
 
-`ders28/top.vhd` için bir testbench yazılır. Bu testbench, `ADT7420.vhd` durum makinesinin I2C master'a doğru komut dizisini gönderdiğini ve UART çıkışının iki baytı doğru değer ve sırayla ürettiğini doğrular. Sensör modeli negatif bir değer döndürürse işaret genişletme de sınanmış olur: bölümdeki −1 °C örneğinde (13 bitlik −16; bölümdeki yerleşime göre, sözcüğün sıcaklık dışındaki alt üç biti 0 alındığında okunan sözcük `FF 80`) UART'ta önce `FF`, sonra `F0` beklenir. Sensörün yerine sabit bir değer döndüren basit bir model konur — `ders27/` klasöründeki `tb_ADT7420.vhd` (35.3) bu modelin nasıl yazıldığını gösteriyor.
+`ders28/top.vhd` için bir testbench yazılır. Bu testbench, `ADT7420.vhd` durum makinesinin I2C master'a doğru komut dizisini gönderdiğini ve UART çıkışının iki baytı doğru değer ve sırayla ürettiğini doğrular. Sensör modeli negatif bir değer döndürürse işaret genişletme de sınanmış olur: bölümdeki −1 °C örneğinde (13 bitlik −16; bölümdeki yerleşime göre, sözcüğün sıcaklık dışındaki alt üç biti 0 alındığında okunan sözcük `FF 80`) UART'ta önce `FF`, sonra `F0` beklenir. Sensörün yerine sabit bir değer döndüren basit bir model konur — `ders27/` klasöründeki `tb_ADT7420.vhd` (35.3) bu modelin nasıl yazıldığını gösteriyor. (Kitap için yazılan çözümde sensör modeli sırayla `FF 80`, `1A 38` ve `E6 40` döndürdü; UART'tan `FF F0`, `03 47` ve `FC C8`, yani −16, 839 ve −824 çıktı: −1 °C, 52,4375 °C ve −51,5 °C.)
 
 ---
 

@@ -1,0 +1,44 @@
+--- olduğu gibi
+$ ghdl -a --std=08 -fsynopsys i2c_master.vhd
+i2c_master.vhd:113:9:error: choice is not locally static
+        WHEN 0 TO divider-1 =>            --first 1/4 cycle of clocking
+        ^
+i2c_master.vhd:116:9:error: choice is not locally static
+        WHEN divider TO divider*2-1 =>    --second 1/4 cycle of clocking
+        ^
+i2c_master.vhd:119:9:error: choice is not locally static
+        WHEN divider*2 TO divider*3-1 =>  --third 1/4 cycle of clocking
+        ^
+(çıkış kodu 1)
+--- kitaptaki if/elsif düzeltmesiyle
+$ ghdl -a --std=08 -fsynopsys i.vhd ADT7420.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_ADT7420
+$ ghdl -r --std=08 -fsynopsys tb_ADT7420
+tb_g.vhd:190:35:@1001300ns:(report note): START t=1001300000000 fs
+tb_g.vhd:197:13:@1023070ns:(report note): hat: bayt=96 9. bit='0'
+tb_g.vhd:197:13:@1045480ns:(report note): hat: bayt=00 9. bit='1'
+tb_g.vhd:191:14:@1048610ns:(report note): STOP  t=1048610000000 fs
+tb_g.vhd:190:35:@1056050ns:(report note): START t=1056050000000 fs
+tb_g.vhd:197:13:@1077820ns:(report note): hat: bayt=97 9. bit='0'
+tb_g.vhd:197:13:@1100230ns:(report note): hat: bayt=34 9. bit='0'
+tb_g.vhd:197:13:@1122640ns:(report note): hat: bayt=1E 9. bit='1'
+tb_g.vhd:191:14:@1125770ns:(report note): STOP  t=1125770000000 fs
+tb_g.vhd:202:29:@1127020ns:(report note): TEMP = 00HH0H00000HH  t=1127020000000 fs
+tb_g.vhd:190:35:@2003690ns:(report note): START t=2003690000000 fs
+tb_g.vhd:197:13:@2025460ns:(report note): hat: bayt=96 9. bit='1'
+tb_g.vhd:197:13:@2047870ns:(report note): hat: bayt=00 9. bit='1'
+tb_g.vhd:191:14:@2051us:(report note): STOP  t=2051000000000 fs
+tb_g.vhd:190:35:@2058440ns:(report note): START t=2058440000000 fs
+tb_g.vhd:197:13:@2080210ns:(report note): hat: bayt=97 9. bit='1'
+tb_g.vhd:197:13:@2102620ns:(report note): hat: bayt=FF 9. bit='0'
+tb_g.vhd:197:13:@2125030ns:(report note): hat: bayt=FF 9. bit='1'
+tb_g.vhd:191:14:@2128160ns:(report note): STOP  t=2128160000000 fs
+tb_g.vhd:202:29:@2129410ns:(report note): TEMP = HHHHHHHHHHHHH  t=2129410000000 fs
+tb_g.vhd:175:1:@2625770ns:(assertion failure): sim done
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+
+real	0m0.934s
+user	0m0.415s
+sys	0m0.516s

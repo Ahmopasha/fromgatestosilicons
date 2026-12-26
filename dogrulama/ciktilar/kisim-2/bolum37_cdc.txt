@@ -1,0 +1,77 @@
+--- ders37/tb_cdc_flag
+$ ghdl -a --std=08 -fsynopsys cdc_flag.vhd
+$ ghdl -a --std=08 -fsynopsys tb_g.vhd
+tb_g.vhd:1:1:warning: entity "tb_cdc_flag" was also defined in file "tb_cdc_flag.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_cdc_flag
+$ ghdl -r --std=08 -fsynopsys tb_cdc_flag
+tb_g.vhd:120:9:@479ns:(report note): gonderilen bayrak = 5, alinan = 5, en kisa aralik = 40000000 fs
+tb_g.vhd:102:1:@480ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- ters yön (testbench'teki yorum satırları: clka 7,5 ns, clkb 10 ns)
+tb_ters.vhd:1:1:warning: entity "tb_cdc_flag" was also defined in file "tb_g.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -a --std=08 -fsynopsys tb_g.vhd
+tb_g.vhd:1:1:warning: entity "tb_cdc_flag" was also defined in file "tb_ters.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_cdc_flag
+$ ghdl -r --std=08 -fsynopsys tb_cdc_flag
+tb_g.vhd:120:9:@414ns:(report note): gonderilen bayrak = 5, alinan = 5, en kisa aralik = 30000000 fs
+tb_g.vhd:102:1:@415ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys tb_clks.vhd
+$ ghdl -e --std=08 -fsynopsys tb_clks
+$ ghdl -r --std=08 -fsynopsys tb_clks
+tb_clks.vhd:47:1:@298750ps:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 -fsynopsys cdc_flag.vhd tb_bolum37_kayip.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum37_kayip
+$ ghdl -r --std=08 -fsynopsys tb_bolum37_kayip
+tb_bolum37_kayip.vhd:34:13:@7805ns:(report note): her 1 clka cevriminde bir (7500000 fs): 1000 bayraktan 500 alindi
+tb_bolum37_kayip.vhd:34:13:@23007500ps:(report note): her 2 clka cevriminde bir (15000000 fs): 1000 bayraktan 1000 alindi
+tb_bolum37_kayip.vhd:34:13:@45710ns:(report note): her 3 clka cevriminde bir (22500000 fs): 1000 bayraktan 1000 alindi
+tb_bolum37_kayip.vhd:34:13:@75912500ps:(report note): her 4 clka cevriminde bir (30000000 fs): 1000 bayraktan 1000 alindi
+tb_bolum37_kayip.vhd:34:13:@113615ns:(report note): her 5 clka cevriminde bir (37500000 fs): 1000 bayraktan 1000 alindi
+simulation finished @113615ns
+--- ders38/tb_cdc_flag
+$ ghdl -a --std=08 -fsynopsys cdc_flag.vhd
+$ ghdl -a --std=08 -fsynopsys tb_g.vhd
+tb_g.vhd:1:1:warning: entity "tb_cdc_flag" was also defined in file "tb_cdc_flag.vhd" [-Wlibrary]
+library IEEE;
+^
+$ ghdl -e --std=08 -fsynopsys tb_cdc_flag
+$ ghdl -r --std=08 -fsynopsys tb_cdc_flag
+tb_g.vhd:123:9:@283ns:(report note): gonderilen bayrak = 5, alinan = 5, en kisa aralik = 20000000 fs
+tb_g.vhd:105:1:@284ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- ders38/top.vhd olduğu gibi
+$ ghdl -a --std=08 -fsynopsys cdc_flag.vhd sys1.vhd sys2.vhd top.vhd tb_bolum37_sistem.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum37_sistem
+$ ghdl -r --std=08 -fsynopsys tb_bolum37_sistem
+tb_bolum37_sistem.vhd:26:13:@1120ns:(assertion failure): HATA: yanit yok
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- sys1 ve sys2'nin bayrak çıkışlarına ilk değer verilince
+flaga_o 	: out std_logic := '0'
+flagb_o 	: out std_logic := '0'
+$ ghdl -a --std=08 -fsynopsys cdc_flag.vhd sys1.vhd sys2.vhd top.vhd tb_bolum37_sistem.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum37_sistem
+$ ghdl -r --std=08 -fsynopsys tb_bolum37_sistem
+tb_bolum37_sistem.vhd:31:9:@26106ns:(report note): N=3: 200 toplama, hata = 0
+simulation finished @26106ns
+$ ghdl -e --std=08 -fsynopsys tb_bolum37_sistem
+$ ghdl -r --std=08 -fsynopsys tb_bolum37_sistem -gN=2
+tb_bolum37_sistem.vhd:31:9:@22106ns:(report note): N=2: 200 toplama, hata = 0
+simulation finished @22106ns

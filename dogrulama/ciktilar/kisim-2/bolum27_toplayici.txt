@@ -1,0 +1,26 @@
+--- kitaptaki komutlar
+$ ghdl -a -fsynopsys half_adder.vhd full_adder.vhd nbit_adder.vhd top.vhd
+$ ghdl -a -fsynopsys tb_top.vhd
+$ ghdl -e -fsynopsys tb_top
+$ ghdl -r -fsynopsys tb_top --wave=tb_top.ghw
+tb_top.vhd:68:1:@10280ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- tb_top + kitaptaki denetim (gözlemci)
+$ ghdl -a --std=08 -fsynopsys half_adder.vhd full_adder.vhd nbit_adder.vhd top.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_top
+$ ghdl -r --std=08 -fsynopsys tb_top
+tb_g.vhd:87:13:@1310ns:(report note): SW=9274 BTNL=1 -> LED=263
+tb_g.vhd:87:13:@8990ns:(report note): SW=9274 BTNL=1 -> LED=263
+tb_g.vhd:89:28:@10270ns:(report note): 514 girdi denetlendi, hata = 0
+tb_g.vhd:68:1:@10280ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+--- nbit_adder, bütün girişler
+$ ghdl -a --std=08 -fsynopsys tb_bolum27.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum27
+$ ghdl -r --std=08 -fsynopsys tb_bolum27
+tb_bolum27.vhd:29:9:@131072ns:(report note): nbit_adder N=8: 131072 giris, hata = 0
+simulation finished @131072ns

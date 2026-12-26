@@ -245,7 +245,7 @@ Sinyal bildirimindeki ilk değer (`:=`) bir sürücü oluşturmaz; yalnızca sim
 
 **`for i in 0 to 255 loop`** — Buradaki döngü 27.1'deki `generate` yapısından **tamamen farklıdır.** Bu gerçek bir döngüdür: simülasyonda 256 kez, sırayla çalışır ve her tur 20 ns ilerletir. Bu döngünün zaman içinde ilerlemesini sağlayan, içindeki `wait for` ifadesidir; sentezlenecek bir process'teki `for loop` ise `generate` gibi açılarak donanıma dönüşür. `generate` elaborasyonda eşzamanlı örnekler kurar; bu döngü ise süreç içinde sıralı çalışır ve her turda `wait for` ile 20 ns bekler. İkisini karıştırmak yaygın bir kafa karışıklığıdır.
 
-**`assert false report "SIM DONE" severity failure;`** — Simülasyonu durdurma numarası. `assert false` her zaman başarısız olur; `severity failure` düzeyi GHDL'nin varsayılan ayarında simülasyonu durdurur. Koda göre konsolda "SIM DONE" mesajı beklenir. Biraz kaba bir yöntemdir; Ders 7'deki testbench bu yolla sonlandırılır.
+**`assert false report "SIM DONE" severity failure;`** — Simülasyonu durdurma numarası. `assert false` her zaman başarısız olur; `severity failure` düzeyi GHDL'nin varsayılan ayarında simülasyonu durdurur. Konsolda "SIM DONE" mesajı görülür. Biraz kaba bir yöntemdir; Ders 7'deki testbench bu yolla sonlandırılır.
 
 > Modern alternatif (VHDL-2008): `use std.env.all;` ekleyip `finish;` çağırmak. Daha temiz, sahte bir hata mesajı üretmiyor.
 
@@ -258,7 +258,7 @@ report "HATA: toplama yanlis"
 severity error;
 ```
 
-`beklenen_deger` 9 bitlik toplamdır ve 8 bitlik dilimler genişletilmeden toplanırsa elde kaybolur; vektör karşılaştırmasındaki belirsizlik riskinden kaçınmak için karşılaştırma tamsayıyla yapılabilir: süreçte `variable c : integer;` bildirilir, `if BTNL = '1' then c := 1; else c := 0; end if;` ile eldenin değeri alınır ve girişler değiştikten sonra `wait for` ile yerleşmeleri beklenip `assert conv_integer(LED) = conv_integer(SW(7 downto 0)) + conv_integer(SW(15 downto 8)) + c` yazılır (`conv_integer`, `STD_LOGIC_UNSIGNED` paketindendir). Bu yazımın derlenmesi denenmemiştir; koda göre beklenen, toplam yanlış olduğunda "HATA" mesajının basılmasıdır.
+`beklenen_deger` 9 bitlik toplamdır ve 8 bitlik dilimler genişletilmeden toplanırsa elde kaybolur; vektör karşılaştırmasındaki belirsizlik riskinden kaçınmak için karşılaştırma tamsayıyla yapılabilir: süreçte `variable c : integer;` bildirilir, `if BTNL = '1' then c := 1; else c := 0; end if;` ile eldenin değeri alınır ve girişler değiştikten sonra `wait for` ile yerleşmeleri beklenip `assert conv_integer(LED) = conv_integer(SW(7 downto 0)) + conv_integer(SW(15 downto 8)) + c` yazılır (`conv_integer`, `STD_LOGIC_UNSIGNED` paketindendir). Bu denetim testbench'e eklenip çalıştırıldı: 514 girdinin hepsi geçti. `nbit_adder` ayrıca N = 8 için bütün girişlerle (131.072 birleşim) sınandı, hata çıkmadı.
 
 `severity error` GHDL'nin varsayılan ayarında simülasyonu durdurmaz, yalnızca hata mesajı basar; böylece test sürer ve tüm hatalar görülür. Durma düzeyi simülatör ayarıyla değiştirilebilir (GHDL'de `--assert-level`). Bu testbench'e bir self-check eklemek, alıştırma olarak denenebilir.
 
@@ -283,10 +283,17 @@ ghdl -r -fsynopsys tb_top --wave=tb_top.ghw
 gtkwave tb_top.ghw
 ```
 
-Komuttaki sıra (alt modüller önce) güvenli bir analiz sırasıdır. `entity work.x` ile doğrudan örnekleme kullanıldığında alt birimin önce analiz edilmesi zorunludur; component bildiriminde ise birimlerin elaborasyon sırasında kütüphanede bulunması yeterlidir. Koda göre beklenen çıktı: `ghdl -r` sonunda konsolda "SIM DONE" mesajı ve `failure` düzeyinde bir assertion bildirimi beklenir; testbench kendini bu yolla sonlandırır.
+Komuttaki sıra (alt modüller önce) güvenli bir analiz sırasıdır. `entity work.x` ile doğrudan örnekleme kullanıldığında alt birimin önce analiz edilmesi zorunludur; component bildiriminde ise birimlerin elaborasyon sırasında kütüphanede bulunması yeterlidir. GHDL 4.1.0'ın `ghdl -r` çıktısı şudur; testbench kendini bu yolla, 10.280 ns'de sonlandırır:
+
+```
+tb_top.vhd:68:1:@10280ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+```
+
 
 `-fsynopsys` bayrağı, testbench'in içe aktardığı standart dışı Synopsys paketleri (`STD_LOGIC_ARITH`, `STD_LOGIC_UNSIGNED`) nedeniyle gereklidir; `std_logic_vector` üzerindeki `SW(7 downto 0) + 1` toplamı bunlardan `STD_LOGIC_UNSIGNED` sayesinde derlenir. Standart yol `ieee.numeric_std` paketi ve `unsigned` türüdür. `ders6` dosyaları yalnızca `STD_LOGIC_1164` kullandığından bayrak aslında yalnızca testbench için gerekir, ama aynı `work` kütüphanesinde tutarlılık için tüm adımlarda verilmesi zararsızdır. `std.env.finish` alternatifi kullanılırsa tüm `ghdl` komutlarına `--std=08` eklenmelidir.
 
-GTKWave'de `SW`, `BTNL`, `LED` sinyalleri dalga penceresine eklenir. Birkaç noktada 9 bitlik `LED(8 downto 0)` değerinin `SW(7 downto 0) + SW(15 downto 8) + BTNL` toplamına eşit olduğu elle denetlenir. Örneğin döngüde `SW = x"9274"`, `BTNL = '1'` iken toplam 263'tür; koda göre `LED(8) = '1'` ve `LED(7 downto 0) = x"07"` beklenir.
+GTKWave'de `SW`, `BTNL`, `LED` sinyalleri dalga penceresine eklenir. Birkaç noktada 9 bitlik `LED(8 downto 0)` değerinin `SW(7 downto 0) + SW(15 downto 8) + BTNL` toplamına eşit olduğu elle denetlenir. Örneğin döngüde `SW = x"9274"`, `BTNL = '1'` iken toplam 263'tür; `LED(8) = '1'` ve `LED(7 downto 0) = x"07"` görülür.
 
 *Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 6 ve Ders 7'sine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders6/ ve ders7/ klasörlerindedir.*

@@ -1,0 +1,11 @@
+$ ghdl -a --std=08 -fsynopsys spi_master.vhd tb_g.vhd
+$ ghdl -e --std=08 -fsynopsys tb_spi_master
+$ ghdl -r --std=08 -fsynopsys tb_spi_master
+tb_g.vhd:169:29:@7715ns:(report note): MOSI bayti A7
+tb_g.vhd:160:32:@7725ns:(report note): miso_data_o = B2  t=7725000000 fs
+tb_g.vhd:169:29:@15715ns:(report note): MOSI bayti B8
+tb_g.vhd:160:32:@15725ns:(report note): miso_data_o = C3  t=15725000000 fs
+tb_g.vhd:153:9:@19215ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)

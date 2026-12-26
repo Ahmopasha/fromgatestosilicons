@@ -1,0 +1,14 @@
+$ ghdl -a --std=08 -fsynopsys top.vhd tb_top10.vhd
+$ ghdl -e --std=08 -fsynopsys tb_top10
+$ ghdl -r --std=08 -fsynopsys tb_top10
+tb_top10.vhd:36:5:@20us:(report note): counter simdi = 8
+simulation finished @20us
+$ ghdl -a --std=08 -fsynopsys tb_bolum28_timer.vhd
+$ ghdl -e --std=08 -fsynopsys tb_bolum28_timer
+$ ghdl -r --std=08 -fsynopsys tb_bolum28_timer
+tb_bolum28_timer.vhd:24:13:@39995ns:(report note): sw=00 -> sayac 2000 cevrimde bir artti
+tb_bolum28_timer.vhd:24:13:@59995ns:(report note): sw=01 -> sayac 1000 cevrimde bir artti
+tb_bolum28_timer.vhd:24:13:@69995ns:(report note): sw=10 -> sayac 500 cevrimde bir artti
+tb_bolum28_timer.vhd:24:13:@74995ns:(report note): sw=11 -> sayac 250 cevrimde bir artti
+tb_bolum28_timer.vhd:29:37:@694995ns:(report note): 255'ten sonraki deger 0
+simulation finished @694995ns
