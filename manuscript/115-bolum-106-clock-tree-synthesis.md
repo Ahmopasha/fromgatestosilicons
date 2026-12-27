@@ -28,16 +28,16 @@ nasıl dallanacağına ise CTS kendi ayarlarıyla karar verir (106.4);
 videodaki ağaçta 10'dan büyük dallanmalar da görülür (kökte 16 dal, küme
 başına 13'e varan flip-flop; 106.3).
 
-## 106.2 "157 satır" — toplam aynı, ayrışım büyük olasılıkla farklı ◐
+## 106.2 "157 satır" — toplam aynı, ayrışım farklı ✔
 
 Videoda `.nl.v` dosyasında `wb_clk_i` aranıyor ve **157 satırda**
 bulunduğu, bunun "155 flip-flop + 2 wire" olduğu söyleniyor.
 
-Bölüm 102.5'te kitap hazırlanırken Yosys 0.33 ile üretilen netlist'te
-aynı arama şu sonucu verir:
+Kitap için OpenLane ile üretilen netlist'te (Bölüm 97.6; hem `2023.09.21`
+hem `2024.01.12` sürümünde) aynı arama şu sonucu verir:
 
 ```
-$ grep -c "wb_clk_i" i2c_master_top.nl.v
+$ grep -c "wb_clk_i" results/synthesis/i2c_master_top.v
 157
 ```
 
@@ -51,12 +51,13 @@ $ grep -c "wb_clk_i" i2c_master_top.nl.v
 | `module i2c_master_top(wb_clk_i, ...);` — port listesi | 1 |
 | **Toplam** | **157** |
 
-Kitap hazırlanırken üretilen netlist'te flip-flop sayısı **154**'tür;
-157'nin kalan üç satırı input, wire ve modül başlığıdır. Videodaki
-netlist farklı bir çalışmadan geldiği için kesin söylenemez, ama 155
-sayısı büyük olasılıkla modül başlığı satırının da flip-flop
-sayılmasından kaynaklanıyor. Aynı netlist'in `stat` çıktısı da (Bölüm
-102.5) 154 flip-flop gösteriyor; iki sayım birbiriyle tutarlı.
+Netlist'teki flip-flop sayısı **154**'tür;
+157'nin kalan üç satırı input, wire ve modül başlığıdır. Aynı netlist'in
+`stat` çıktısı (Bölüm 102.5) ve CTS'nin kendi günlüğü (`Clock net
+"wb_clk_i" has 154 sinks`) da 154 flip-flop gösterir. Bu sayı denenen bütün
+sentez stratejilerinde aynı kaldığına göre, videodaki 155 sayısı büyük
+olasılıkla modül başlığı satırının da flip-flop sayılmasından
+kaynaklanıyor ◐.
 
 > **Yöntem notu**
 > `grep -c` ile netlist'te sinyal saymak pratik bir alışkanlık, ama
@@ -91,12 +92,34 @@ büyüyor. Kaç yükü sürebileceği bundan etkilenir ama sayıyla eşit
 değildir. Karşılaştırma için: `clkbuf_16` tam 25,02 µm² — bir asenkron
 resetli flip-flop (`dfrtp_1`) ile aynı alan (Bölüm 95.7).
 
-Kökün 16 dala ayrılmasının hücre adındaki 16 ile örtüşmesi büyük
-olasılıkla rastlantıdır; bu sayılar sonekten çıkarılamaz, ağacın
-topolojisine ve kümeleme ayarlarına bağlıdır. 154 flip-flop 16 kümeye
-bölündüğünde küme başına ortalama 9,6 yaprak (ağacın ucundaki flip-flop
-saat girişi; İngilizce sink) düşer; bu, gözlenen 8–13 aralığıyla
-uyumludur.
+Kökün 16 dala ayrılması gerçekten de oluyor, ama nedeni hücrenin adı
+değil ✔. Kitap için çalıştırılan akışta (A çalıştırması, Bölüm 97.6) CTS
+günlüğü ağacın nasıl kurulduğunu satır satır yazar:
+
+```
+Clock net "wb_clk_i" has 154 sinks.
+ Level 1    Sinks per sub-region: 77
+ Level 2    Sinks per sub-region: 39
+ Level 3    Sinks per sub-region: 20
+ Level 4    Sinks per sub-region: 10
+Stop criterion found. Max number of sinks is 15.
+Created 17 clock buffers.
+Fanout distribution for the current clock = 6:1, 7:2, 8:1, 9:4, 10:2, 11:3, 12:2, 13:1..
+```
+
+Günlükteki sink, ağacın ucundaki flip-flop saat girişidir (yaprak).
+CTS alanı dört kez ikiye böler: 2 × 2 × 2 × 2 = **16 bölge**. Bölge başına
+yaprak sayısı 10'a inince, yani 15 sınırının altına düşünce durur. Kökteki
+bir `clkbuf_16`, her bölgede birer tane olmak üzere 16 `clkbuf_8`'i sürer:
+1 + 16 = 17 tampon. Dallara düşen flip-flop sayısı 6 ile 13 arasındadır
+(`9:4`, dokuz yapraklı dört dal demektir).
+
+Videodaki gözlem böylece birebir yeniden üretildi: kökte `clkbuf_16`, 16
+dal, dalların ucunda `clkbuf_8`. Dört çalıştırmada da (iki sürüm, iki çekirdek
+boyutu) sonuç aynıydı; yalnızca yaprak dağılımı biraz değişti. 16 sayısı
+hücre adındaki 16'dan değil, dört kez ikiye bölmekten gelir: iki kat fazla
+flip-flop'u olan bir tasarımda kök yine `clkbuf_16` olur, ama dal sayısı
+değişebilir.
 
 ## 106.4 Ağacın biçimini belirleyen ayarlar ✔
 
@@ -150,10 +173,9 @@ argüman listesine değil `-max_cap` adlı ayrı bir değişkene ekler; bu
 yüzden değer komuta ulaşmaz (kaynak koddan okuma ✔, çalıştırılarak
 sınanmadı).
 
-Videoda gözlenen 8–13 yaprak, 25'lik üst sınırın altındadır; kümelerin
-çapı videodan okunamadığı için 50 µm kısıtının etkisi bilinmiyor ◐. 154
-flip-flop bu ölçüde kümelenirse yaklaşık 12–20 adet ikinci kademe tampon
-çıkar (154/13 ≈ 11,8; 154/8 ≈ 19,3). Videodaki 16 dal bu aralığa düşer.
+Videoda gözlenen 8–13 yaprak ve kitaptaki çalıştırmanın 6–13 yaprağı,
+25'lik üst sınırın altındadır: burada dallanmayı belirleyen küme sınırı
+değil, 106.3'teki ikiye bölme olmuştur.
 
 ## 106.5 CTS'nin `.v` üretmemesi — doğrulandı; netlist'i sonraki adım yazabilir ✔
 
@@ -213,13 +235,17 @@ tellerin çıkarılmış değerleri yönlendirme sonrasında SPEF ile gelir.
 | **CTS sonrası** | **Gerçek tamponlar, tahmini tel** | Tahmini |
 | Yönlendirme sonrası | Gerçek | Gerçek (SPEF) |
 
+Sayılarla ✔ (A çalıştırması): yerleştirme sonrasında OpenSTA iki flip-flop
+arasındaki skew'u 0,00 ns gösterir, çünkü saat idealdir. CTS sonrasında en
+büyük skew 0,02 ns, sign-off'ta üç köşenin en kötüsünde 0,03 ns'dir; saatin
+kökten flip-flop'a gecikmesi (latency) CTS sonrasında yaklaşık 0,3 ns'dir.
+Ağaç dengeli olduğu için gecikme hepsinde neredeyse aynıdır; önemli olan
+gecikmenin kendisi değil, farkıdır.
+
 CTS'nin bir yan etkisi de var: eklenen tamponlar alan ve güç tüketiyor.
-Ağaç iki kademeli ve yaprakları süren ikinci kademe tamponlarının tümü
-`clkbuf_8` varsayılırsa, 154 yaprak için 12–20 adet `clkbuf_8` (13,76
-µm²) ve bir `clkbuf_16` kabaca 190–300 µm² eder; bu, Bölüm 102.5'te
-ölçülen 7.126 µm²'lik toplam hücre alanının (sentez sonrası) yaklaşık
-%3–4'üdür. Bu, videoda gözlenen 8–13'lük küme boyutuna (○) dayanan bir
-kestirimdir ◐.
+Bu tasarımda 16 `clkbuf_8` (13,76 µm²) ve bir `clkbuf_16` (25,02 µm²)
+toplam 245 µm² eder; bu, sentez sonrası 9.298 µm²'lik hücre alanının
+(Bölüm 102.5) yaklaşık %2,6'sıdır.
 
 ## 106.7 NRE maliyeti ○
 
@@ -238,9 +264,8 @@ gerekçesi budur.
 
 ## 106.8 Bu bölümün sınırları ◐
 
-CTS adımı kitap hazırlanırken çalıştırılmadı. Bölümdeki bilgiler ders
-videosuna (○), kitap hazırlanırken Yosys 0.33 ile alınan netlist'e,
-PDK'nin yapılandırma ve LEF dosyalarına, OpenLane kaynak koduna ve
-belgesine dayanır. Saat ağacının DEF'i, eklenen tampon
-sayısı ve `reports/cts/` altındaki skew raporu bu yüzden verilmemiştir;
-16 ve 8–13 sayıları videodan alınmıştır (○).
+Netlist sayımı, saat ağacı ve skew değerleri kitap için çalıştırılan
+OpenLane akışlarından alınmıştır (Bölüm 97.6). Öteki bilgiler ders
+videosuna (○), PDK'nin yapılandırma ve LEF dosyalarına, OpenLane kaynak
+koduna ve belgesine dayanır. Videodaki çalışmanın kendi saat ağacı raporu
+elde olmadığı için 8–13 aralığı videodan aktarılmıştır (○).

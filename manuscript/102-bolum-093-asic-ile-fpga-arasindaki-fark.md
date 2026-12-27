@@ -42,7 +42,9 @@ denetimlerde neden sıfır ihlal beklendiğini anlamanın anahtarıdır.
 Videoda açık bir uyarı var: özellikle routing aşaması saatler alabilir;
 bitmesini bilgisayar başında beklemek gerekmez. Kitap boyunca "bu adım N dakika sürdü" türü bilgiler
 verildiğinde bunun tasarımın büyüklüğüne ve makineye bağlı olduğu
-unutulmamalı.
+unutulmamalı. Bir ölçek: kitap için çalıştırılan akışlarda (Bölüm 97.6) 739
+hücrelik I2C tasarımı 3–9 dakikada bitti ve sürenin yarısı kadarı, sıkışık
+denemelerde daha çoğu, yönlendirmede geçti ✔.
 
 Bunun pratik bir sonucu var ve ilerideki bölümlerde işe yarayacak:
 OpenLane 1'de akış `flow.tcl -interactive` ile adım adım çalıştırılabildiği

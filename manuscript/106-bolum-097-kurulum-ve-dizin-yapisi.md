@@ -60,9 +60,10 @@ Kurulum sırası özet olarak:
 `make get-openlane` + `make pdk`) → `make test`. Ayrıntısı Bölüm 97.3–97.5'te.
 Dizin yapısı ve varsayılanlar sürüme bağlıdır; güncel dalda PDK kurulumu
 ve varsayılan konumlar farklı olabilir. Bu sıra, etiketin Makefile'ından
-ve kurulum belgesinden derlenmiştir; kitap hazırlanırken
-çalıştırılmamıştır. Eski etiketlere ait Docker imajının ve hazır PDK'nin
-erişilebilirliği zamanla değişebilir.
+ve kurulum belgesinden derlenmiştir. Kitap için bu komutların kendisi
+çalıştırılmadı, çünkü kullanılan bulut makinesinde Docker yoktur; komutların
+indirdiği Docker imajı ve PDK elle indirilip aynı araçlar çalıştırıldı
+(Bölüm 97.6). İkisi de Aralık 2026'da hâlâ indirilebiliyordu ✔.
 
 ## 97.2 `configuration/` — varsayılanların yaşadığı yer ✔
 
@@ -218,3 +219,71 @@ test:
 > olarak belirlenememiştir. Makefile'daki hazır doğrulama hedefi olan
 > `make test` varsayılan olarak `spm` tasarımını çalıştırdığı için örnek
 > projenin `spm` olması olasıdır; bu bir çıkarımdır.
+
+## 97.6 Kitap için çalıştırılan akışlar ✔
+
+Bu kısımda "kitap için çalıştırıldı" denen her yerde bu bölümdeki kurulum
+kullanılmıştır. Kitabın ilk sürümlerinde OpenLane'in kendisi değil, yalnızca
+Yosys ve Verilator çalıştırılmıştı; yerleştirme, saat ağacı, yönlendirme ve
+sign-off sayıları videodan aktarılıyordu. Aralık 2026'da akışın tamamı
+çalıştırıldı ve sayılar buna göre düzeltildi.
+
+**Yöntem.** Çalışma, Docker kurulu olmayan bir bulut makinesinde yapıldı
+(4 çekirdek, 15 GB bellek). OpenLane'in Docker imajları Docker Hub'dan
+(`efabless/openlane`) indirilip bir klasöre açıldı ve araçlar bu klasörün
+içinden (`chroot` ile) çalıştırıldı. PDK, `make pdk`'nin de kullandığı hazır
+Volare paketlerinden geldi. Yani araçlar, sürümler ve PDK, `make` ile
+kurulanın aynısıdır; yalnızca onları çalıştıran kabuk Docker değildir.
+
+| OpenLane | Yosys | open_pdks | Neden seçildi |
+|---|---|---|---|
+| `2022.07.14_01.36.48` | 0.12+45 | `41c0908` | Ders 3'ün yayın günü; Bölüm 97 ve 99'daki alıntılar |
+| `2023.09.21` | 0.30+48 | `dd7771c` | Linter'ın bulunduğu sürüm; Bölüm 101–108'deki alıntılar |
+| `2024.01.12` | 0.34 | `cd1748b` | Bölüm 108–109'daki alıntılar |
+
+**Sınama tasarımı.** `make test`'in çalıştırdığı komut (`flow.tcl -design spm
+-tag openlane_test -overwrite` ile aynı tasarım ve ayarlar) ilk iki sürümde
+denendi ✔: `2022.07.14_01.36.48` 62 saniyede, `2023.09.21` 81 saniyede
+`Flow complete.` iletisiyle bitti; ikisinde de `results/signoff/spm.gds`
+oluştu, DRC ihlali 0, LVS temizdi.
+
+**I2C tasarımı.** Hocanın `mbaykenar/openlane-designs` deposundaki
+`i2c_master_top` tasarımı ve `config.tcl` dosyası kullanıldı. Kitapta iki ana
+çalıştırmaya adıyla değinilir:
+
+- **A çalıştırması:** hocanın dosyası olduğu gibi (`FP_SIZING absolute`,
+  300 × 300 µm die).
+- **B çalıştırması:** aynı dosya, yalnızca `FP_SIZING` değeri `relative`
+  (yani `FP_CORE_UTIL` 45'ten hesaplanan die).
+
+İkisinde de `QUIT_ON_LINTER_ERRORS` 0 yapıldı; aksi halde `2023.09.21`
+sürümü hocanın dosyasıyla linter adımında duruyor (Bölüm 101.7).
+
+| `2023.09.21` | A çalıştırması | B çalıştırması |
+|---|---|---|
+| Sentez: hücre / alan | 739 / 9.298 µm² | 739 / 9.298 µm² |
+| Die | 300 × 300 µm | 154,78 × 165,50 µm |
+| Çekirdek | 288,88 × 277,44 µm | 143,52 × 141,44 µm |
+| Strap aralığı (`FP_PDN_VPITCH`) | 153,6 µm | 35,875 µm |
+| CTS: flip-flop / eklenen tampon | 154 / 17 | 154 / 17 |
+| Yönlendirme ihlalleri (tur tur) | 843 → 349 → 307 → 23 → 0 | 755 → 382 → 305 → 102 → 27 → 17 → 4 → 0 |
+| Toplam kablo / via | 27.600 µm / 6.666 | 24.884 µm / 6.723 |
+| En kötü setup payı (yavaş köşe, max) | 4,82 ns | 4,71 ns |
+| En kötü hold payı (hızlı köşe) | 0,28 ns | 0,28 ns |
+| DRC / XOR / LVS | 0 / 0 / temiz | 0 / 0 / temiz |
+| Anten kuralını aşan pin | 2 | 0 |
+| Süre | 3 dk 36 sn | 4 dk 11 sn |
+
+`2024.01.12` ile aynı iki ayar da GDSII'ye kadar gitti. Öteki denemeler (die
+boyutunu küçültmek, doluluğu artırmak, sentez stratejilerini taramak,
+`counter` ve `picorv32`) ilgili bölümlerde anlatılır.
+
+**Yinelenebilirlik.** Betikler kitabın deposunda `dogrulama/kisim-5/`, alınan
+çıktılar `dogrulama/ciktilar/kisim-5/` altındadır. B çalıştırması ikinci kez
+yapıldığında (yalnızca IR düşümü raporu açılarak) tablodaki sayıların hepsi
+aynı çıktı.
+
+**Yapılmayanlar.** `make` hedeflerinin kendisi (Docker gerektirir) ve
+Caravel'in `make setup` akışı çalıştırılmadı; hiçbir tasarım üretime
+gönderilmedi ve hiçbir yonga ölçülmedi. Bu kısımdaki sayılar araçların
+raporlarıdır, silikon ölçümü değildir.

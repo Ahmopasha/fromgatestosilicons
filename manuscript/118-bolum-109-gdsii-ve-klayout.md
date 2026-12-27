@@ -16,8 +16,8 @@ routing → parasitics_sta → irdrop → gds_magic → gds_klayout →
 lvs → drc → antenna_check
 ```
 
-**On üç üst düzey adım.** Videoda "40'a yakın adım" deniyor ○.
-Bölüm 104.1'de `run_floorplan`'ın yedi, Bölüm 107.1'de `run_routing`'in sekiz alt adımı olduğu görülmüştü; videodaki sayı bu tür alt adımları da kapsıyor olabilir ◐.
+**On üç üst düzey adım.** Videoda "40'a yakın adım" deniyor ○; bu da doğru.
+OpenLane ekrana üst düzey adımları değil, alt adımları numaralar: hocanın I2C tasarımı kitap için çalıştırıldığında son satırlar `[STEP 39]` (`2023.09.21`) ve `[STEP 40]` (`2024.01.12`) oldu ✔ (Bölüm 97.6).
 
 Akışın sonunda `run_timing_check_step` çalışır ve yalnızca zamanlama bayraklarına (`QUIT_ON_TIMING_VIOLATIONS`, `QUIT_ON_SETUP_VIOLATIONS`, `QUIT_ON_HOLD_VIOLATIONS`) bakar; Bölüm 108.2'deki öteki `QUIT_ON_*` denetimleri kendi adımlarında akışı durdurur.
 Sonda görülen `Flow complete.` iletisi, o çalıştırmada etkin olan denetimlerde durdurucu bir ihlal çıkmadığını gösterir; kapatılmış denetimler hakkında bilgi vermez.
@@ -102,10 +102,14 @@ Yani **iki değişken zincirli**:
 | 0 | 0 | met4 dikey strap'ler + met1 rayları (met5 yok) |
 | 0 | 1 | **Hata**, akış durur |
 
+Tablo dört bileşimin üçü için sınandı ✔ (hocanın I2C dosyası, 300 × 300 µm, `2024.01.12`). İlk satırda (1, 0) DEF'te 12 met4 ve 4 met5 strap parçası, üçüncü satırda (0, 0) yalnızca 4 met4 strap'i çıktı.
+Son satırda (0, 1) akış güç ağı adımında durdu; ama ekranda yukarıdaki açıklayıcı ileti değil, `invalid command name "throw"` göründü, çünkü OpenROAD'un içindeki Tcl sürümü `throw` komutunu tanımıyor. Bu iletiyi gören birinin nedeni tahmin etmesi zordur; bakılacak yer bu iki değişkendir.
+Değişkenin henüz bulunmadığı `2023.09.21` sürümü ise dosyadaki `FP_PDN_MULTILAYER 0` satırını sessizce yok sayar ve met5 strap'lerini çizer ✔.
+
 met1 rayları, `FP_PDN_ENABLE_RAILS` 1 iken `FP_PDN_MULTILAYER`'ın iki değerinde de çizilir ve dikey katmana bağlanır; tablodaki fark met5 strap'leri ile core ring'dedir.
 
 Videoda `config.tcl`'deki `FP_PDN_MULTILAYER` ayarı değiştirilip akış iki kez çalıştırılıyor ○.
-Kaynak koda göre beklenen sonuç şu: `FP_PDN_MULTILAYER 0` yapmak core ring'i kullanılamaz kılar ve met5'teki yatay strap'leri kaldırır; met4 dikey strap'ler ve met1 rayları kalır.
+Beklenen ve yukarıdaki sınamada görülen sonuç şu ✔: `FP_PDN_MULTILAYER 0` yapmak core ring'i kullanılamaz kılar ve met5'teki yatay strap'leri kaldırır; met4 dikey strap'ler ve met1 rayları kalır.
 `1`'e döndürüldüğünde met5 strap'leri geri gelir.
 Videoda KLayout'ta üst metal katmanlarda görülen altın renkli yapılar güç ızgarasının strap'leridir ○.
 
@@ -154,29 +158,30 @@ Videoda geçen rakamlar:
 
 | Değer | Video | Kitaptaki karşılığı |
 |---|---|---|
-| Hücre sayısı | 600–700 ○ | Ders 6'da (Bölüm 102) 691 ○; kitap hazırlanırken Yosys 0.33 ile alınan çıktıda 769 ✔ (Bölüm 102.5) |
+| Hücre sayısı | 600–700 ○ | Ders 6'da (Bölüm 102) 691 ○; kitap için çalıştırılan akışta 739 (`2023.09.21`) ve 726 (`2024.01.12`) ✔ (Bölüm 102.5) |
 | Die alanı | 300 × 300 µm ○ | Depodaki I2C yapılandırmasıyla aynı ✔ (`mbaykenar/openlane-designs`) |
-| Setup/hold ihlali | 0 ○ | Doğrulanmadı (akış kitap için çalıştırılmadı) |
+| Setup/hold ihlali | 0 ○ | 0 ✔ (iki sürümde, dokuz köşe bileşiminin hepsinde; Bölüm 108.9) |
 | `CLOCK_PERIOD` | 100 ns ○ | I2C yapılandırmasında da 100 ✔; SDC dosyası ise 10 ns tanımlar (Bölüm 103) |
 | Max fanout | "8 veya 16" ○ | Kaynağı doğrulanamadı ○; sınır `MAX_FANOUT_CONSTRAINT`'ten gelir |
 
 600–700 aralığı Ders 6'daki (Bölüm 102) 691 ile örtüşüyor.
-Kitap hazırlanırken Yosys 0.33 ile alınan 769 değeri bu aralığın biraz üzerindedir; fark araç sürümünden ya da sentez ayarlarından kaynaklanabilir (Bölüm 102.6) ◐.
+Kitap için alınan 739 ve 726 değerleri bu aralığın biraz üzerindedir; yalnızca strateji değişikliği bile bu tasarımda hücre sayısını 641 ile 988 arasında oynatır (Bölüm 102.6).
 
 `set_max_fanout` sınırı `MAX_FANOUT_CONSTRAINT` değişkeninden gelir.
 Adında fanout geçen `CLOCK_BUFFER_FANOUT` değişkeni bu değerin kaynağı olarak gösterilemez: `2023.09.21` belgesinde "Removed: Unused" diye işaretlidir. Videodaki "8 veya 16" değerinin kaynağı doğrulanamadı ○.
 
-Üç derste üç farklı boyut geçiyor: Ders 8'de (Bölüm 104) 35,07 µm strap aralığından çıkarılan, kenarı yaklaşık 140 µm olan çekirdek ◐, Ders 11'de (Bölüm 107) türü belirtilmeyen 250 × 250 µm ○, bu derste 300 × 300 µm die ✔.
+Üç derste üç farklı boyut geçiyor: Ders 8'de (Bölüm 104) 35,07 µm strap aralığından çıkarılan, kenarı yaklaşık 140 µm olan çekirdek, Ders 11'de (Bölüm 107) türü belirtilmeyen 250 × 250 µm ○, bu derste 300 × 300 µm die ✔.
 İlk değer çekirdeğe aittir, die boyutu değildir; bu nedenle ötekilerle doğrudan karşılaştırılamaz.
-Bu değerler farklı ayarlarla yapılmış farklı çalışmaların sonuçları olabilir: hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `relative` satırı yoruma alınmış, yerine 300 × 300 µm'lik mutlak boyut yazılmıştır ◐.
+Bu değerler tek bir çalışmaya ait değildir: hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `relative` satırı yoruma alınmış, yerine 300 × 300 µm'lik mutlak boyut yazılmıştır.
+Kitap için iki ayar da çalıştırıldı ✔: `relative` ayarı 143,52 × 141,44 µm çekirdek ve 35,875 µm strap aralığı, mutlak boyut ise 153,6 µm strap aralığı verdi (Bölüm 104.7, 107.6). Yani 35,07 µm'lik ölçüm `relative` ayarıyla yapılmış bir çalışmadan gelir.
 Bu nedenle serideki alan rakamları birbiriyle doğrudan karşılaştırılmamalıdır.
 
 ## 109.6 Donanım gereksinimi ○
 
 Hocanın tecrübesi: 1.000 hücrenin altındaki tasarımlar için 16 GB RAM'lı bir dizüstü yeterli; 50.000–100.000 hücrelik tasarımlarda akış 6–7 saat veya daha uzun sürüyor ve iş istasyonu sınıfı donanım gerekiyor.
 
-Bu süre ve donanım rakamları doğrulanmadı ○.
-Bölüm 107.7'deki iterasyon üst sınırları yönlendirmenin yinelemeli bir iş olduğunu gösterir; ancak sürenin hücre sayısıyla nasıl büyüdüğüne ilişkin bu kitapta bir ölçüm verilmemektedir.
+Küçük tasarım için söylenen kitap için sınandı ✔: 739 hücrelik I2C tasarımı, 4 çekirdekli ve 15 GB bellekli bir bulut makinesinde RTL'den GDSII'ye yaklaşık 3–9 dakikada geldi; bu sırada aynı makinede birkaç akış birden çalışıyordu.
+50.000 hücrenin üzerindeki tasarımlar için verilen süreler ise denenmedi ○.
 
 ## 109.7 Slack ve topluluk ○
 
@@ -187,7 +192,7 @@ Bölüm 100.7'de belirtildiği gibi, bu akışta karşılaşılan bazı sorunlar
 
 ## 109.8 Bu bölümün sınırları ◐
 
-Tam akış Docker, OpenROAD, Magic, Netgen ve KLayout gerektirir; kitap için çalıştırılmadı.
-GDS görüntüsüne ilişkin gözlemler ve 109.5'teki ○ işaretli değerler videoya dayanır ○; akış sonu iletisinin metni (`Flow complete.`) ve denetimlerin davranışı `flow.tcl` kaynak kodundan alınmıştır (sürüm `2024.01.12`).
+Hocanın I2C tasarımı kitap için iki OpenLane sürümünde (`2023.09.21` ve `2024.01.12`) GDSII'ye kadar götürüldü (Bölüm 97.6); bu bölümdeki ✔ işaretli çıktılar oradandır.
+Videodaki GDS görüntüsüne ilişkin gözlemler ve 109.5'teki ○ işaretli değerler videoya dayanır ○; akış sonu iletisinin metni (`Flow complete.`) ve denetimlerin davranışı `flow.tcl` kaynak kodundan alınmıştır (sürüm `2024.01.12`).
 
 Serinin RTL2GDS kısmı burada bitiyor; Bölüm 101–109 bu akışı kapsıyor.

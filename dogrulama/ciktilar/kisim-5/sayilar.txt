@@ -1,0 +1,34 @@
+✔ 95.4 sc_lp hücre tipi: kitapta 186, kaynakta 186
+✔ 95.4 sc_lp site (µm): kitapta (0.48, 3.33), kaynakta (0.48, 3.33)
+✔ 95.4 hd hücre tipi: kitapta 163, kaynakta 163
+✔ 95.4 hd site (µm): kitapta (0.46, 2.72), kaynakta (0.46, 2.72)
+✔ 95.4 sc_ls hücre tipi: kitapta 154, kaynakta 154
+✔ 95.4 sc_ls site (µm): kitapta (0.48, 3.33), kaynakta (0.48, 3.33)
+✔ 95.4 sc_ms hücre tipi: kitapta 151, kaynakta 151
+✔ 95.4 sc_ms site (µm): kitapta (0.48, 3.33), kaynakta (0.48, 3.33)
+✔ 95.4 sc_hs hücre tipi: kitapta 150, kaynakta 150
+✔ 95.4 sc_hs site (µm): kitapta (0.48, 3.33), kaynakta (0.48, 3.33)
+✔ 95.4 sc_hdll hücre tipi: kitapta 112, kaynakta 112
+✔ 95.4 sc_hdll site (µm): kitapta (0.46, 2.72), kaynakta (0.46, 2.72)
+✔ 95.4 sc_hvl hücre tipi: kitapta 56, kaynakta 56
+✔ 95.4 sc_hvl site (µm): kitapta (0.48, 4.07), kaynakta (0.48, 4.07)
+✔ 95.5 hd fiziksel hücre (LEF): kitapta 437, kaynakta 437
+✔ 95.6 hd zamanlama köşesi: kitapta 16, kaynakta 16
+✔ 95.7 6T bit hücresi (µm): kitapta (1.2, 1.58), kaynakta (1.2, 1.58)
+✔ 95.7 dfxtp_1 (µm): kitapta (7.36, 2.72), kaynakta (7.36, 2.72)
+✔ 95.7 alan oranı: kitapta 10.6, kaynakta 10.6
+✔ 95.7 sky130_sram_1kbyte_1rw1r_32x256_8 alanı, bit başına, verimlilik: kitapta (190713, 23.28, 8.1), kaynakta (190713, 23.28, 8.1)
+✔ 95.7 sky130_sram_2kbyte_1rw1r_32x512_8 alanı, bit başına, verimlilik: kitapta (284538, 17.37, 10.9), kaynakta (284538, 17.37, 10.9)
+✔ 97.2 varsayılan atama: kitapta 171, kaynakta 171
+✔ 97.2 ayrı değişken: kitapta 170, kaynakta 170
+✔ 97.2 dosya dosya: kitapta {'general': 46, 'floorplan': 33, 'placement': 26, 'routing': 22, 'synthesis': 19, 'checkers': 9, 'cts': 9, 'extraction': 4, 'lvs': 3}, kaynakta {'general': 46, 'floorplan': 33, 'placement': 26, 'routing': 22, 'synthesis': 19, 'checkers': 9, 'cts': 9, 'extraction': 4, 'lvs': 3}
+✔ 101.6 '<= #1' sayısı: kitapta (132, 62, 40), kaynakta (132, 62, 40)
+✔ 107.3 metal yönleri: kitapta {'li1': 'VERTICAL', 'met1': 'HORIZONTAL', 'met2': 'VERTICAL', 'met3': 'HORIZONTAL', 'met4': 'VERTICAL', 'met5': 'HORIZONTAL'}, kaynakta {'li1': 'VERTICAL', 'met1': 'HORIZONTAL', 'met2': 'VERTICAL', 'met3': 'HORIZONTAL', 'met4': 'VERTICAL', 'met5': 'HORIZONTAL'}
+✔ 106.3 clkbuf genişlikleri (µm): kitapta (1.38, 1.84, 2.76, 5.06, 9.2), kaynakta (1.38, 1.84, 2.76, 5.06, 9.2)
+✔ 112.6 clkbuf_12 var mı: kitapta False, kaynakta False
+✔ 112.6 buf_12 var mı: kitapta True, kaynakta True
+✔ 105.8 tap, decap_3, fill_1 genişliği: kitapta (0.46, 1.38, 0.46), kaynakta (0.46, 1.38, 0.46)
+✔ 103.7 nor3_1 A→Y cell_rise en küçük/en büyük (ns): kitapta (0.1167, 1.5922), kaynakta (0.1167, 1.5922)
+✔ 103.7 nor3_1 A→Y cell_fall en küçük/en büyük (ns): kitapta (0.0224, 0.6226), kaynakta (0.0224, 0.6226)
+  110.2 chip_dimensions.txt: 0 0 3588 5188
+uyuşmayan: 0

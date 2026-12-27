@@ -21,7 +21,7 @@ def bul(kalip, metin, tur=str, sira=0):
 
 
 def yaz(ad, *deger):
-    if any(d not in (None, "") for d in deger):
+    if any(d not in (None, "", "/") for d in deger):
         print(f"  {ad:<34}" + " ".join(str(d) for d in deger if d is not None))
 
 
@@ -38,7 +38,7 @@ for k in map(pathlib.Path, sys.argv[1:]):
             tur[t] = tur.get(t, 0) + 1
         yaz("linter", "; ".join(f"{a} {b}" for a, b in sorted(tur.items())))
 
-    s = oku(k, "reports/synthesis/*.stat.rpt")
+    s = oku(k, "reports/synthesis/1-synthesis*.stat.rpt")
     yaz("sentez: hücre", bul(r"Number of cells:\s+(\d+)", s, sira=-1))
     yaz("sentez: hücre alanı (µm²)", bul(r"Chip area.*?:\s+([\d.]+)", s, sira=-1))
     ff = re.findall(r"sky130_fd_sc_hd__e?dfr?[a-z]*_\d+\s+(\d+)", s)

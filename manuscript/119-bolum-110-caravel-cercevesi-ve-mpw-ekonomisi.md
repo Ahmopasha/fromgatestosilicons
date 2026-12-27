@@ -37,7 +37,7 @@ Kaynak: `caravel_user_project/openlane/user_project_wrapper/config.json`:
 
 **Videodaki "10 mm² kullanıcı alanı" depoyla uyumlu** ✔ — yuvarlanmış bir değer; hesaplanan alan 10,28 mm².
 
-Ölçek duygusu için: Bölüm 102.5'teki I2C tasarımının sentez sonrası hücre alanı 7.126 µm², yani **0,007 mm².** Kullanıcı alanının yaklaşık on binde yedisi (≈ %0,07). Caravel'in sunduğu yer, bu hücre alanının yaklaşık 1.440 katı.
+Ölçek duygusu için: Bölüm 102.5'teki I2C tasarımının sentez sonrası hücre alanı 9.298 µm², yani **0,009 mm².** Kullanıcı alanının yaklaşık on binde dokuzu (≈ %0,09). Caravel'in sunduğu yer, bu hücre alanının yaklaşık 1.105 katı.
 
 Çipin tamamı ile kullanıcı alanı arasındaki fark 18,61 − 10,28 = 8,33 mm²'dir; yönetim SoC'u, I/O halkası, çevresel yapılar ve aradaki boşluklar bu farkın içindedir.
 

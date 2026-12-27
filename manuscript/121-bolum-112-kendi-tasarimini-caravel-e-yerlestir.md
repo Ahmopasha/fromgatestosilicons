@@ -61,13 +61,13 @@ Makro, kullanıcı alanının **yüzde birinden az** yer kaplıyor.
 Kullanıcı alanı, alanca makronun yaklaşık 114 katıdır. Aralıksız dizilimde ise en çok 9 × 11 = 99 makro sığar; yönlendirme ve güç ağı payı bu sayıyı daha da düşürür.
 
 Makronun kendi içindeki doluluk da düşük:
-Bölüm 102.5'te ölçülen sentez sonrası hücre alanı 7.126 µm², yani 300 × 300 µm'lik makro alanının yaklaşık %7,9'u; saat ağacı ve onarım tamponlarıyla yerleşim sonrası doluluk bunun biraz üstünde olur, bu değer ölçülmedi ◐.
+Bölüm 102.5'te ölçülen sentez sonrası hücre alanı 9.298 µm², yani 300 × 300 µm'lik makro alanının yaklaşık %10,3'ü; resizer, saat ağacı ve tap hücreleri de eklenince 10.585 µm² ile yaklaşık %11,8'i olur ✔ (A çalıştırması, Bölüm 97.6; dolgu hücreleri hariç).
 Bu, Bölüm 107.6'daki "alan israfı" itirafının Caravel tarafındaki devamı —
 tasarım, ayrılan alanın çok altında kalıyor.
 
 Hocanın yaklaşık 10 mm²'lik kullanıcı alanı (10.278.400 µm² ≈ 10,3 mm²) hakkındaki değerlendirmesi ○: hocaya göre 32 bit RISC-V çekirdek, çarpanlar ve IoT hızlandırıcıları bu alana rahat sığar; Linux çalıştıracak 64 bit bir uygulama işlemcisi için alan yetersiz kalır. Sonuç seçilen çekirdeğe ve özellikle önbellek boyutuna bağlıdır.
-Karşılaştırma için Bölüm 99.3'te ölçülen `picorv32` 87.285 µm² hücre alanı
-kaplıyordu — %50 doluluk varsayılırsa yaklaşık 0,17 mm², yani kullanıcı alanının %1,7'si.
+Karşılaştırma için Bölüm 99.3'te ölçülen `picorv32` 113.765 µm² hücre alanı
+kaplıyordu — %50 doluluk varsayılırsa yaklaşık 0,23 mm², yani kullanıcı alanının %2,2'si.
 Kullanıcı alanı böylece alanca onlarca picorv32'ye karşılık gelir.
 
 ## 112.4 Makronun yerleşimi ✔ ○

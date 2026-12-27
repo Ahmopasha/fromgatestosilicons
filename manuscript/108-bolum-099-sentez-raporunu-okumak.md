@@ -12,8 +12,10 @@ tasarım için aynı biçimde bir rapor üretilip okunuyor.
 
 İlk dört dosya adı, OpenLane 2022.07.14_01.36.48 sürümündeki
 `scripts/yosys/synth.tcl` dosyasının `tee -o` çağrılarından alındı; son
-iki dosyayı akışın başka adımları üretir. Strateji adı dosya adında
-boşluksuz yazılır (ör. `AREA_0`).
+iki dosyayı akışın başka adımları üretir. Strateji adı bu sürümde dosya
+adına boşluğuyla yazılır (`1-synthesis.AREA 0.stat.rpt`); terminalde açarken
+ad tırnak içine alınmalıdır. `2023.09.21` sürümünde boşluğun yerini alt çizgi
+almıştır (`1-synthesis.AREA_0.stat.rpt`) ✔.
 
 Dosya adlarının ortak öneki `synth_report_prefix` değişkeninden gelir:
 `reports/synthesis/<n>-synthesis`. Buradaki `<n>`, adımın akıştaki sıra
@@ -38,52 +40,47 @@ içerir**; videoda o satır atlanmış görünüyor ama ilerideki bölümlerin e
 ## 99.2 Gerçek bir rapor: hocanın kendi `counter.v`'si ✔
 
 Videodaki tasarım bilinmiyor; bunun yerine hocanın deposundaki
-`counter.v` gerçek sky130 kütüphanesiyle sentezlenip aynı biçimde bir
-rapor üretildi. Aşağıdaki çıktı kitap hazırlanırken Yosys 0.33 ve
-`sky130_fd_sc_hd__tt_025C_1v80.lib` ile alındı. OpenLane'in tam sentez
-zinciri değil, sadeleştirilmiş bir adım dizisi kullanıldı:
-`synth -flatten` → `dfflibmap -liberty` → `abc -liberty` → `stat -liberty`
-(üç adımda da yukarıdaki `.lib` dosyası verilir). Raporun
-biçimi aynıdır; sayılar OpenLane'in kendi çıktısından farklı olabilir.
-Aşağıdaki çıktı kısaltılmıştır; `public wires`, `memories` ve `processes`
-satırları gösterilmemiştir.
+`counter.v`, OpenLane'in kendisiyle sentezlendi. Aşağıdaki rapor
+2022.07.14_01.36.48 imajından alınmıştır (Bölüm 97.6; Yosys 0.12+45,
+strateji `AREA 0`) ve kısaltılmıştır; `public wires`, `memories` ve
+`processes` satırları gösterilmemiştir.
 
 `counter.v`, varsayılan `N = 4`, asenkron reset, load ve enable girişli:
 
 ```
 === counter ===
 
-   Number of wires:                 20
-   Number of wire bits:             26
-   Number of cells:                 18
-     sky130_fd_sc_hd__a21o_1         1
-     sky130_fd_sc_hd__a21oi_1        1
-     sky130_fd_sc_hd__a2bb2oi_1      2
-     sky130_fd_sc_hd__a31o_1         1
-     sky130_fd_sc_hd__a41o_1         1
-     sky130_fd_sc_hd__a41oi_1        1
-     sky130_fd_sc_hd__and2_0         1
-     sky130_fd_sc_hd__dfrtp_1        4
-     sky130_fd_sc_hd__nand2_1        3
-     sky130_fd_sc_hd__nor2_1         1
-     sky130_fd_sc_hd__nor3_1         1
-     sky130_fd_sc_hd__o32a_1         1
+   Number of wires:                 21
+   Number of wire bits:             27
+   Number of cells:                 19
+     sky130_fd_sc_hd__a21o_2         1
+     sky130_fd_sc_hd__a21oi_2        1
+     sky130_fd_sc_hd__a22o_2         3
+     sky130_fd_sc_hd__and3_2         2
+     sky130_fd_sc_hd__buf_1          1
+     sky130_fd_sc_hd__dfrtp_2        4
+     sky130_fd_sc_hd__nand2_2        3
+     sky130_fd_sc_hd__nor2_2         1
+     sky130_fd_sc_hd__o21ba_2        2
+     sky130_fd_sc_hd__o31ai_2        1
 
-   Chip area for module '\counter': 193.936000
+   Chip area for module '\counter': 228.969600
 ```
 
 Raporun nasıl okunacağı:
 
-- **`dfrtp_1` × 4** — dört bit, dört flip-flop. `dfrtp` = D flip-flop,
+- **`dfrtp_2` × 4** — dört bit, dört flip-flop. `dfrtp` = D flip-flop,
   **r**eset, **t**rue output, **p**ositive edge. Kodda `negedge arst_n`
   yazdığı için asenkron resetli varyant seçilmiş. Sayı bit genişliğiyle
   birebir tutuyor; bu, beklenen sayıda yazmaç çıkarıldığını gösterir,
   işlevin doğruluğunu göstermez.
-- **Geri kalan 14 hücre** artırma, yükleme ve enable mantığı.
-- **`_1`, `_0` sonekleri** sürücü gücü (Bölüm 95.5). `_0` ve `_1` en
-  küçük sürücü güçleridir; bu küçük devrede hücrelerin sürdüğü yük
-  düşüktür.
-- **193,936 µm²** yalnızca hücrelerin toplam alanı; yönlendirme ve
+- **Geri kalan 15 hücre** artırma, yükleme ve enable mantığı.
+- **`_2` sonekleri** sürücü gücü (Bölüm 95.5). Kütüphanede bu hücrelerin
+  çoğunun daha küçük `_1` (bazılarının `_0`) hali de vardır; ama PDK'nin
+  `no_synth.cells` listesi bunları sentezden çıkarır (Bölüm 102.6). Bu
+  yüzden OpenLane raporlarında en küçük sürücü olarak genellikle `_2`
+  görülür. `buf_1` gibi birkaç hücre bu listede değildir.
+- **228,970 µm²** yalnızca hücrelerin toplam alanı; yönlendirme ve
   boşluklar dahil değil. Çekirdek ve die alanı bundan büyüktür; ne kadar
   büyük olacağı doluluk hedefine ve kenar boşluklarına bağlıdır (örneğin
   %45 dolulukta çekirdek alanı hücre alanının yaklaşık 2,2 katıdır).
@@ -91,29 +88,37 @@ Raporun nasıl okunacağı:
 
 ## 99.3 Ölçek duygusu: picorv32 ✔
 
-18 hücre ile "1.233 hücre" arasındaki mesafeyi görmek için hocanın
-deposundaki asıl tasarım da sentezlendi:
+19 hücre ile "1.233 hücre" arasındaki mesafeyi görmek için hocanın
+deposundaki asıl tasarım da aynı yolla, hocanın kendi `config.tcl`'iyle
+sentezlendi:
 
-| Tasarım | Hücre | Flip-flop | Hücre alanı |
-|---|---|---|---|
-| `counter` (N=4) | 18 | 4 | 194 µm² |
-| `picorv32` | **9.056** | 1.841 | **87.285 µm²** |
+| Tasarım | OpenLane sürümü | Hücre | Flip-flop | Hücre alanı |
+|---|---|---|---|---|
+| `counter` (N=4) | 2022.07.14_01.36.48 | 19 | 4 | 229 µm² |
+| `counter` (N=4) | 2023.09.21 | 17 | 4 | 220 µm² |
+| `picorv32` | 2022.07.14_01.36.48 | **11.481** | 1.841 | **116.617 µm²** |
+| `picorv32` | 2023.09.21 | **10.519** | 1.841 | **113.765 µm²** |
 
-`picorv32`'de en çok kullanılan beş hücre:
+`picorv32`'de en çok kullanılan beş hücre (`2023.09.21`):
 
 ```
-sky130_fd_sc_hd__dfxtp_1     1841     (flip-flop)
-sky130_fd_sc_hd__o21ai_0     1754     (OR-AND-invert)
-sky130_fd_sc_hd__nand2_1     1684
-sky130_fd_sc_hd__mux4_2       672     (4 girişli çoklayıcı)
-sky130_fd_sc_hd__nor2_1       487
+sky130_fd_sc_hd__buf_1       2226     (tampon)
+sky130_fd_sc_hd__mux2_2      1928     (2 girişli çoklayıcı)
+sky130_fd_sc_hd__dfxtp_2     1841     (flip-flop)
+sky130_fd_sc_hd__mux4_2       409     (4 girişli çoklayıcı)
+sky130_fd_sc_hd__nand2_2      377
 ```
+
+İki sürüm aynı koddan aynı sayıda flip-flop, ama farklı sayıda mantık
+hücresi üretiyor: flip-flop'lar koddan gelir, kalan mantığın hücrelere
+nasıl bölüneceğine sentez aracı karar verir.
 
 Bu tablo videoda okunan sayılar için bir ölçek verir: 1.233 hücrelik
-tasarım, hücre sayısı bakımından `counter` ile `picorv32` arasındadır
-(`counter`'ın yaklaşık 70 katı, `picorv32`'nin yaklaşık yedide biri).
-Hangi tasarım olduğu bilinmediği için türü hakkında bir şey söylenemez ○.
-"20 bin" ise `picorv32`'nin yaklaşık iki katıdır.
+tasarım, hücre sayısı bakımından `counter` ile `picorv32` arasındadır.
+Hangi tasarım olduğu bilinmiyor ○; OpenLane 2022.07.14_01.36.48 ile
+gelen örnek tasarımlardan sentezlenen on ikisi içinde büyüklükçe en
+yakını `zipdiv`'dir (1.256 hücre) ◐. "20 bin" ise `picorv32`'nin yaklaşık
+iki katıdır.
 
 ## 99.4 Hocanın `DIE_AREA` seçimi tutarlı mı? ◐
 
@@ -135,27 +140,26 @@ boşlukları (yanlarda 5,52 µm, altta ve üstte 10,88 µm; OpenLane
 
 | Büyüklük | Değer |
 |---|---|
-| picorv32 hücre alanı (ölçülen) | 87.285 µm² |
-| `%45` doluluk için gereken çekirdek alanı | 193.967 µm² |
+| picorv32 hücre alanı (ölçülen, 2023.09.21) | 113.765 µm² |
+| `%45` doluluk için gereken çekirdek alanı | 252.812 µm² |
 | `DIE_AREA` (600 × 600) | 360.000 µm² |
-| Gereken çekirdek alanı / die alanı | **%53,9** |
-| Yaklaşık çekirdek alanı (kenar boşlukları düşülünce, 588,96 × 578,24) | 340.560 µm² |
-| Hücre doluluğu (hücre alanı / çekirdek alanı) | yaklaşık %25,6 |
+| Gereken çekirdek alanı / die alanı | **%70,2** |
+| Çekirdek alanı (kenar boşlukları düşülünce, yaklaşık 589 × 578) | 340.560 µm² |
+| Hücre doluluğu (hücre alanı / çekirdek alanı) | yaklaşık %33,4 |
 
 Hocanın seçtiği 600 × 600 µm die picorv32 için rahattır: %45 doluluk
-hedeflenseydi aynı çekirdeğe, hücre alanı picorv32'nin yaklaşık 1,75 katı
-olan bir tasarım sığardı. Bu bir alan tahminidir; yerleştirme ve
-yönlendirmeyle doğrulanmamıştır. Bu karşılaştırma, Bölüm 104'te floorplan
+hedeflenseydi aynı çekirdeğe, hücre alanı picorv32'nin yaklaşık 1,35 katı
+olan bir tasarım sığardı.
+Bu karşılaştırma, Bölüm 104'te floorplan
 parametreleri tartışılırken somut bir referans noktası sağlar.
 
 > **Uyarı** ◐
-> Bölüm 99.2–99.4'teki hücre sayıları ve hücre alanları kitap
-> hazırlanırken Yosys 0.33 ile, sadeleştirilmiş bir sentez adım dizisiyle
-> alındı. OpenLane 2022.07.14_01.36.48 kapsayıcısındaki Yosys (Git commit
-> `cfe940a98b08`) ve tam strateji zinciri farklı olduğu için
-> hücre sayısı ve alan OpenLane çıktısından sapabilir; sapmanın büyüklüğü
-> ölçülmedi. Amaç birebir sayı değil, **büyüklük mertebesi ve rapor okuma
-> yöntemi.**
+> Bu sayılar yukarıda adı verilen iki OpenLane sürümüne ve hocanın
+> dosyasındaki ayarlara aittir; başka bir sürüm ya da strateji farklı sayı
+> verir (Bölüm 102.6). Kitabın önceki sürümünde burada, ayrı kurulmuş bir
+> Yosys 0.33 ile alınan 18 hücre (194 µm²) ve 9.056 hücre (87.285 µm²)
+> yazıyordu; o ölçümde kütüphane kırpılmadığı için alan gerçekte olduğundan
+> küçük çıkmıştı.
 
 ## 99.5 Başkalarının `config.tcl`'ini okumak ○
 

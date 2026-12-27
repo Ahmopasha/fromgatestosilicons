@@ -192,6 +192,13 @@ satırı var ve hepsi sıfır:
 (INTERCONNECT wb_clk_i _1166_.CLK (0.000:0.000:0.000))
 ```
 
+Sıfırdan farklı satır yalnızca bir durumda görülür: OpenLane'in
+varsayılan `base.sdc` dosyası giriş portlarına bir sürücü hücre atar
+(`set_driving_cell`); o zaman giriş portlarından çıkan satırlara bu
+hücrenin gecikmesi yazılır (kitap için sentezlenen `counter`'da 62 satırın
+24'ü). Hücreden hücreye giden satırlar orada da sıfırdır ✔. Hocanın I2C
+SDC dosyasında sürücü hücre tanımlı değildir.
+
 İlk iki alan bağlantının kaynağı ve hedefidir. Parantez
 içindeki üç değer sırasıyla en küçük, tipik ve en büyük gecikmedir
 (min:typ:max). Sıfır görülmesinin sebebi akışın henüz sentez aşamasında olması. Hücrelerin

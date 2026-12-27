@@ -42,7 +42,8 @@ sürümünün `flow.tcl` adım listesinde yer almaz; başka bir yerden çağrıl
 çağrılmadığı denetlenmedi. Bayrağın 1 olması, bu denetimin yukarıdaki yedi
 adım içinde çalıştığı anlamına gelmez.
 
-Dikkat: **KLayout DRC varsayılan olarak kapalı.** DRC'yi yapan Magic.
+Dikkat: bu sürümde **KLayout DRC varsayılan olarak kapalı**; DRC'yi yapan Magic.
+(`2024.01.12` sürümünde `RUN_KLAYOUT_DRC` varsayılanı 1'dir; orada iki araç da çalışır ✔.)
 KLayout ikinci bir GDS üretip Magic'inkiyle XOR karşılaştırması yapıyor —
 iki bağımsız aracın aynı layout'u aynı şekilde yorumlayıp yorumlamadığını
 sınayan bir çapraz kontrol.
@@ -133,15 +134,25 @@ Bölüm 103.6, 105.1 ve 106.6'da kurulan tablo burada tamamlanıyor:
 direnç ve kapasitans değerleri hesaplanıp `.spef` dosyalarına yazılıyor,
 STA bunlarla yeniden çalışıyor. Bölüm 103'te sorulan soru — sentez sonrası
 bol görünen slack routing sonrasında da korunur mu — bu adımın
-raporlarından yanıtlanır; akış çalıştırılmadığı için burada sayısal sonuç
-verilmemiştir (Bölüm 108.9).
+raporlarından yanıtlanır. I2C tasarımı için yanıt evettir ✔: tipik köşede
+setup payı sentez sonrasında 7,50 ns, sign-off'ta 7,42 ns'dir (saat periyodu 10 ns;
+aşama aşama tablo Bölüm 103.6'da).
 
 Bir de bu adım **çok köşeli** çalışıyor (Bölüm 103.4). `sta.tcl`
 içindeki `-multi_corner` bayrağı devreye giriyor. Bölüm 95.6'daki 16
 köşenin tamamı kullanılmaz: `multi_corner.tcl` üç kitaplığı okur
 (tt_025C_1v80, ff_n40C_1v95, ss_100C_1v60) ve `run_parasitics_sta`
 çözümlemeyi üç ara bağlantı köşesi (min, nom, max) için yineler; toplam
-3 × 3 = 9 bileşim incelenir (OpenLane 2023.09.21). Zamanlama bayrakları
+3 × 3 = 9 bileşim incelenir (OpenLane 2023.09.21). A çalıştırmasında
+(Bölüm 97.6) bu dokuz bileşimin en kötü setup payları şöyle çıktı ✔:
+
+| Ara bağlantı | Hızlı kitaplık (ff) | Tipik (tt) | Yavaş (ss) |
+|---|---|---|---|
+| min | 8,43 ns | 7,46 ns | 4,94 ns |
+| nom | 8,39 ns | 7,42 ns | 4,88 ns |
+| max | 8,36 ns | 7,37 ns | **4,82 ns** |
+
+Hold payı her üç ara bağlantı köşesinde de hızlı kitaplıkta en küçüktür (0,28 ns). Zamanlama bayrakları
 (`QUIT_ON_TIMING_VIOLATIONS`, `QUIT_ON_SETUP_VIOLATIONS`,
 `QUIT_ON_HOLD_VIOLATIONS`) akışı yalnızca nominal ara bağlantı + tipik
 kitaplık bileşimindeki ihlalde durdurur; öteki sekiz bileşimdeki ihlaller
@@ -204,6 +215,9 @@ Yani karşılaştırma doğrudan GDS ile değil:
    OpenLane 2023.09.21).
 2. **Netgen**, bu SPICE'ı tasarımın kendi netlist'iyle karşılaştırıyor.
 
+A çalıştırmasında Netgen iki tarafta da 797 eleman ve 809 net buldu ve
+raporu şu satırla bitirdi ✔: `Circuits match uniquely.`
+
 İkinci adımda kullanılan netlist **güç bağlantılı (powered) olandır** —
 Bölüm 105.7'de anlatılan `.pnl.v`. Sebebi şu: layout'tan çıkarılan devrede
 güç bağlantıları vardır, bu yüzden karşılaştırılacak netlist'te de
@@ -232,7 +246,11 @@ Routing satırındaki üç mekanizmadan varsayılan ayarlarda (OpenLane
 Yani sign-off'taki anten kontrolü bir onarım değil, bir teftiş.
 `checkers.tcl` dosyasındaki on dört `QUIT_ON_*` bayrağı arasında anten
 ihlaline ait olan yoktur (Bölüm 108.2); sonuç için bu adımın raporuna
-bakılmalıdır. Bu ayrım önemlidir, çünkü anten ihlali sign-off'ta çıkarsa çözüm
+bakılmalıdır. Kitap için çalıştırılan A akışında tam da bu oldu ✔: akış
+`[SUCCESS]: Flow complete.` iletisiyle bitti, ama `reports/signoff/` altındaki anten
+raporunda iki ihlal vardı (`output27` ve `output28` tamponlarının
+girişlerinde, met1'de; oran sınırın 1,32 ve 1,19 katı). Aynı tasarımın küçük
+çekirdekli B çalıştırmasında ihlal çıkmadı. Bu ayrım önemlidir, çünkü anten ihlali sign-off'ta çıkarsa çözüm
 sign-off ayarlarında değil, routing parametrelerinde (`GRT_ANT_ITERS`,
 `DIODE_ON_PORTS`, `RUN_HEURISTIC_DIODE_INSERTION`) aranır.
 
@@ -296,11 +314,35 @@ makrolar için `FP_PDN_MACRO_HOOKS` ve makronun kara kutu Verilog
 dosyasındaki güç pinleri, standart hücreler için `FP_PDN_ENABLE_RAILS`
 denetlenir.
 
-## 108.9 Bu bölümün sınırları ◐
+## 108.9 Gerçek bir sign-off'un sonuçları ✔
 
-Sign-off araçları (OpenRCX, OpenSTA, Magic, Netgen, KLayout, OpenROAD)
-çalıştırılmadı; bilgiler videoya (Çip Tasarımı, Ders 12), hocanın
-depolarındaki yapılandırma dosyalarına, OpenLane 2023.09.21 kaynak koduna,
-SKY130 PDK yapılandırmasına ve kural kitabına dayanır. Bu nedenle
-zamanlama (STA) raporu, DRC/LVS raporu, `.spef` dosyası, IR düşümü raporu
-ve XOR sonucu örneği verilmemiştir.
+Hocanın I2C tasarımı kitap için baştan sona çalıştırıldı (Bölüm 97.6).
+`2023.09.21` sürümünün yedi sign-off adımının verdiği sonuçlar:
+
+| Denetim | A çalıştırması (300 × 300 µm) | B çalıştırması (`relative`, %45) |
+|---|---|---|
+| En kötü setup payı (max, yavaş köşe) | 4,82 ns | 4,71 ns |
+| En kötü hold payı (hızlı köşe) | 0,28 ns | 0,28 ns |
+| IR düşümü | dosyada kapalı | 0,24 mV |
+| Magic ile KLayout GDS'leri arasında XOR farkı | 0 | 0 |
+| LVS | temiz | temiz |
+| Magic DRC ihlali | 0 | 0 |
+| Anten ihlali | **2** | 0 |
+
+Aynı tasarım `2024.01.12` sürümünde de iki ayarla çalıştırıldı; orada
+varsayılan olarak açık olan KLayout DRC dahil bütün denetimler temiz çıktı,
+300 × 300 µm'lik çalışmada anten ihlali yine kaldı (5).
+
+Bu tabloyu okurken iki şey unutulmamalıdır. Birincisi, "temiz" sonuç
+OpenLane'in yaptığı denetimler için geçerlidir; 108.7'deki eksikler
+yerinde durur. İkincisi, bu sonuçlar tasarımın **üretilebilir** olduğunu
+gösterir, **doğru çalıştığını** göstermez: bu denetimlerin hiçbiri I2C
+protokolüne bakmaz.
+
+## 108.10 Bu bölümün sınırları ◐
+
+108.3, 108.5, 108.6 ve 108.9'daki sayılar kitap için çalıştırılan OpenLane
+akışlarından alınmıştır (Bölüm 97.6). Öteki bilgiler videoya (Çip Tasarımı,
+Ders 12), hocanın depolarındaki yapılandırma dosyalarına, OpenLane
+2023.09.21 kaynak koduna, SKY130 PDK yapılandırmasına ve kural kitabına
+dayanır. Hocanın 108.8'deki LVS hatası yeniden üretilmemiştir ○.

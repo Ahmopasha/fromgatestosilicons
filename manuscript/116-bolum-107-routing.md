@@ -153,8 +153,23 @@ Yani `runs/<tag>/logs/routing/<n>-detailed.log` — Bölüm 98.6'daki sayı
 önekiyle.
 
 Videoda okunan ihlal dizisi ○: 25 → 45 → 18 → 0, dört turda temizlenmiş.
-Bu sayılar videoya özgü, doğrulanamadı. Ama **sayının turlar
-arasında geçici olarak artması mümkündür** ve açıklaması vardır:
+Videodaki sayılar o çalıştırmaya özgüdür, ama **sayının turlar arasında geçici
+olarak artması** kitap için çalıştırılan akışlarda da görüldü ✔ (Bölüm 97.6):
+
+| Çalıştırma | Her turun sonundaki ihlal sayısı |
+|---|---|
+| I2C, `2023.09.21`, A çalıştırması | 843 → 349 → 307 → 23 → 0 |
+| I2C, `2023.09.21`, B çalıştırması | 755 → 382 → 305 → 102 → 27 → 17 → 4 → 0 |
+| I2C, `2024.01.12`, A ayarlarıyla | 704 → 252 → **283** → 76 → 0 |
+| I2C, `2024.01.12`, B ayarlarıyla | 709 → 336 → **344** → 46 → 1 → 0 |
+| 4 bitlik `counter`, `2023.09.21` | 6 → **14** → 7 → 0 |
+
+Hepsi sıfıra indi ve hiçbiri hocanın I2C dosyasındaki 10 turluk sınıra
+dayanmadı. I2C tasarımı ilk turda yüzlerce ihlalle başladığı hâlde videodaki
+dizinin 25'le başlaması, ya farklı bir araç sürümünü ya da okunan sayının
+turun sonu yerine ara satırlardan alındığını düşündürür ◐.
+
+Artışın açıklaması şudur:
 OpenLane 2023.09.21'in sabitlediği OpenROAD sürümünde (`0a6d0fd`, `src/drt/src/dr/FlexDR.cpp`) TritonRoute ilk turlarda (0–2) tasarımın genelini yönlendirir; sonraki turlarda ağırlıklı olarak ihlalli bölgeleri söküp yeniden yönlendirir.
 İlk turlarda yolların geneli yeniden çizildiği için yeni ihlaller oluşabilir; sonraki turlarda da bir ihlali çözmek için açılan yol komşu bölgede yeni ihlal doğurabilir.
 Bu yüzden sayı geçici olarak artabilir. Önemli olan tek tek turlar değil, dizinin sıfıra
@@ -164,46 +179,35 @@ yakınsaması.
 dayanıp ihlallerle durur; `QUIT_ON_TR_DRC` açıkken (varsayılan) akış da
 burada kesilir ve sign-off'a (Bölüm 108) geçilmez.
 
-## 107.6 "Alan israfı" gözlemi — sayılarla kontrol ✔ ◐
+## 107.6 "Alan israfı" gözlemi — sayılarla kontrol ✔
 
 Videoda dikkat çeken bir gözlem: hoca GUI'yi açınca metal yolların alanın
 küçücük bir kısmını kapladığını görüp "aslında 250×250 mikron değil de
 120×120 mikrona da rahat sığarmış" diyor.
 
-Bölüm 102.5'te I2C tasarımının sentez sonrası hücre alanı **7.126 µm²**
-olarak ölçülmüştü.
-Bu değer kitap hazırlanırken Yosys 0.33 ile alınan çıktıdır; videodaki OpenLane çalışmasının kendi sentezi farklı bir alan vermiş olabilir.
-Doluluk, bu hücre alanının çekirdek alanına oranıdır; resizer'ın ve saat ağacının eklediği tamponlar ile tap hücreleri hesaba dahil değildir.
-Tablodaki 140 × 140 µm, Bölüm 104.7'de strap aralığından çıkarılan tahmindir; aşağıda ele alınır.
+Bu gözlem, hocanın I2C dosyasında yalnızca die boyutu değiştirilerek sınandı ✔
+(OpenLane `2023.09.21`, `PL_TARGET_DENSITY` 0,55; Bölüm 97.6).
+Doluluk, sentez sonrası hücre alanının (9.298 µm², Bölüm 102.5) çekirdek alanına oranıdır; resizer'ın, saat ağacının ve tap hücrelerinin eklediği alan hesaba dahil değildir.
 
-| Çekirdek | Alan | Doluluk |
-|---|---|---|
-| 120 × 120 µm | 14.400 µm² | **%49,5** |
-| 140 × 140 µm | 19.600 µm² | %36,4 |
-| 250 × 250 µm | 62.500 µm² | %11,4 |
+| Die | Çekirdek | Doluluk | Sonuç |
+|---|---|---|---|
+| 300 × 300 µm (depodaki değer) | 288,88 × 277,44 µm | %11,6 | Akış tamamlandı |
+| 250 × 250 µm (derste söylenen) | 238,74 × 225,76 µm | %17,3 | Akış tamamlandı |
+| 154,78 × 165,50 µm (`relative`, %45 hedefi) | 143,52 × 141,44 µm | %45,8 | Akış tamamlandı |
+| 120 × 120 µm | 108,56 × 97,92 µm | %87,5 | Yoğunluk 0,55 ile akış yerleştirmede durdu, araç en az 0,92 istedi; `PL_TARGET_DENSITY` 0,95 yapılınca tamamlandı |
+| 131,1 × 141,8 µm | 120,06 × 119,68 µm | %64,7 | Yoğunluk 0,55 ile durdu, araç en az 0,68 istedi; 0,70 yapılınca tamamlandı |
 
-Hocanın kendi belirlediği hedef `FP_CORE_UTIL` = 45.
-Bu hedef, 7.126 µm²'lik hücre alanı için yaklaşık 126 × 126 µm'lik bir çekirdeğe karşılık gelir.
-120 × 120 µm, %49,5 dolulukla %45 hedefine yakındır, ama onun biraz üstündedir; hesaba katılmayan tampon ve tap hücreleri eklenince doluluk daha da artar.
-Hocanın 120 × 120 µm sezgisi yine de makul görünür; ancak bu boyutta bir akış çalıştırılarak sınanmamıştır.
+Hocanın ana gözlemi doğrudur: 250 × 250 µm bu tasarım için fazlasıyla büyüktür, alanın beşte dördünden fazlası boştur.
+Hocanın 120 × 120 µm'nin yeteceği yönündeki sezgisi de doğru çıktı ✔, ama tek bir ayarla değil: die ya da çekirdek 120 µm'ye inince hedef yoğunluğun da yükseltilmesi gerekti.
+Daha sıkışık çalışmanın bedeli yönlendirmede görüldü: 120 × 120 µm die'da ihlaller ancak on turda sıfırlandı (1501 → 789 → 645 → 141 → 74 → 34 → 5 → 1 → 1 → 0) ve detaylı yönlendirme A çalıştırmasındaki 99 saniye yerine 356 saniye sürdü.
+Bu, `DRT_OPT_ITERS` sınırına (10) çok yakındır; daha küçük bir die'da yönlendirmenin tamamlanacağı varsayılmamalıdır.
+OpenLane'in %45 hedefiyle kendi hesapladığı çekirdek ise 143,52 × 141,44 µm'dir.
 
-250 × 250 µm (%11,4) ise bu hedefle uyuşmaz.
-Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `FP_SIZING` absolute ve `DIE_AREA` 300 × 300 µm'dir; `FP_SIZING relative` satırı ise yoruma alınmıştır, yani etkin değildir ✔.
-Boyut mutlak verildiğinde `FP_CORE_UTIL` çekirdek boyutunu belirlemez; bu yüzden aynı dosyadaki 45 değeri burada boyutu belirleyen bir ayar değil, yalnızca bir karşılaştırma ölçütüdür.
-Depodaki 300 × 300 µm derste söylenen 250 × 250 µm ile aynı değildir; dosya videodaki çalışmanın birebir yapılandırması olmayabilir.
-Videodaki çalışmada da boyut mutlak verildiyse düşük doluluk bununla açıklanır ◐.
-Derste 250 × 250 µm'nin çekirdek mi die mı olduğu belirtilmez; tablodaki %11,4 bu ölçü çekirdek kabul edilerek hesaplanmıştır.
-Die ölçüsüyse çekirdek biraz daha küçük, doluluk da biraz daha yüksek olur, ama %45 hedefinin yine çok altında kalır.
-Aynı belirsizlik 120 × 120 µm için de geçerlidir ve orada etkisi daha büyüktür: die ölçüsüyse OpenLane 2023.09.21'in varsayılan kenar paylarıyla çekirdek yaklaşık 109 × 98 µm'ye iner, doluluk yaklaşık %67 olur ve %45 hedefine yakınlık değerlendirmesi geçerli olmaz.
+Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `FP_SIZING` absolute ve `DIE_AREA` 300 × 300 µm'dir; `FP_SIZING relative` satırı ise yoruma alınmıştır, yani etkin değildir.
+Boyut mutlak verildiğinde `FP_CORE_UTIL` çekirdek boyutunu belirlemez; bu yüzden aynı dosyadaki 45 değeri orada etkisizdir.
 
-Derste söylenen 250 × 250 µm değeri Bölüm 104.7'deki tahminle doğrudan
-uyuşmaz. Orada, videoda cetvelle ölçülen 35,07 µm'lik strap aralığından
-çekirdek genişliği yaklaşık 140 µm olarak çıkarılmıştı.
-OpenLane (2023.09.21), `FP_PDN_AUTO_ADJUST` açıkken (varsayılan), çekirdek genişliği `FP_PDN_VOFFSET` + `FP_PDN_VPITCH` toplamını ya da yüksekliği `FP_PDN_HOFFSET` + `FP_PDN_HPITCH` toplamını (sky130 varsayılanlarıyla ikisi de yaklaşık 170 µm) aşmadığında strap aralıklarını genişliğin ve yüksekliğin dörtte birine indirir; 140 × 140 µm'lik bir çekirdek için bu yaklaşık 35 µm eder.
-250 × 250 µm'lik bir çekirdekte varsayılan ayarlarla küçültme devreye girmez ve 35 µm'lik bir aralık beklenmez; depodaki 300 × 300 µm'lik die'ın çekirdeğinde de koşul sağlanmaz.
-Derste söylenen 250 µm ile yaklaşık 140 µm'lik tahmin arasındaki fark, değerlerin farklı çalışmalara ait olmasından kaynaklanıyor olabilir: depodaki dosyada yoruma alınmış `FP_SIZING relative` satırı, önceki bir çalışmada alanın %45 hedefinden hesaplandığını düşündürüyor (Bölüm 109.5).
-Bu açıklama sayılarla tam örtüşmez: 7.126 µm² ve %45 hedefi, kare bir çekirdek varsayıldığında yaklaşık 126 µm'lik bir genişlik ve yaklaşık 31,5 µm'lik bir aralık verir; 140 µm, o çalışmada hücre alanının, hedefin ya da en-boy oranının farklı olmasıyla açıklanabilir, ama bu belirlenemiyor ◐.
-120 × 120 µm yalnızca bir sığma hesabıdır; kullanılan çekirdek boyutunu göstermez.
+Derste geçen üç boyut (Ders 8'de ölçülen 35,07 µm'lik strap aralığından çıkan yaklaşık 140 µm, bu dersteki 250 µm ve depodaki 300 µm) tek bir çalışmaya ait olamaz: strap aralığı ancak küçük çekirdekte 35 µm'ye iner, 250 ve 300 µm'lik die'larda varsayılan 153,6 µm'de kalır ✔ (Bölüm 104.7).
+Hocanın aynı tasarımı farklı ayarlarla birkaç kez çalıştırdığı anlaşılıyor ◐.
 
 ## 107.7 Routing neden uzun sürer ○ ◐
 
@@ -221,7 +225,7 @@ DRT_OPT_ITERS       = 64    detaylı yönlendirme eniyilemesi
 
 Bu sayılar tur üst sınırlarıdır; ihlal ya da taşma kalmayınca durulur.
 Detaylı yönlendirmede ilk turlardan sonra ağırlıklı olarak ihlalli bölgeler sökülüp yeniden yönlendirilir (107.5).
-Büyük tasarımlarda süre belirgin biçimde uzar.
+Kitap için çalıştırılan akışlarda da en uzun adım detaylı yönlendirmeydi ✔: A çalıştırmasının 216 saniyesinin 99'u, B çalıştırmasının 251 saniyesinin 149'u bu adımda geçti (dört çekirdekli bir bulut makinesinde, dört akış aynı anda).
 `ROUTING_CORES` detaylı yönlendirmeyi (TritonRoute) birden çok iş parçacığına böler; hoca bu değeri 4 yapmıştır.
 
 Bölüm 93.3'teki "enter'a basıp kahve içmeye gidin" uyarısı bu aşama için
@@ -238,7 +242,6 @@ Kitap açısından bağlantısı: Bölüm 108'deki sign-off adımlarının sayı
 
 ## 107.9 Bu bölümün sınırları ◐
 
-Routing akışı (OpenROAD içindeki FastRoute ve TritonRoute)
-çalıştırılmadı.
-Bilgiler OpenLane ve OpenROAD kaynağına, PDK yapılandırmasına, teknoloji LEF dosyasına ve hocanın depolarındaki tasarım yapılandırmalarına dayanır; hücre alanı Bölüm 102.5'teki sentez ölçümünden alınmıştır.
-İhlal dizisi, derste söylenen boyutlar (250 × 250 ve 120 × 120 µm) ve cetvelle ölçülen strap aralığı videodan alınmıştır; `detailed.log` içeriği, via sayıları ve kablo uzunlukları doğrulanmamıştır.
+İhlal dizileri, süreler ve 107.6'daki sonuçlar kitap için çalıştırılan OpenLane akışlarından alınmıştır (Bölüm 97.6).
+Öteki bilgiler OpenLane ve OpenROAD kaynağına, PDK yapılandırmasına, teknoloji LEF dosyasına ve hocanın depolarındaki tasarım yapılandırmalarına dayanır.
+Videodaki ihlal dizisi (25 → 45 → 18 → 0), derste söylenen boyutlar (250 × 250 ve 120 × 120 µm) ve cetvelle ölçülen strap aralığı videodan aktarılmıştır; videodaki çalışmanın kendi çıktısı görülemediği için bunlar o çalışma için doğrulanmış sayılmaz.
