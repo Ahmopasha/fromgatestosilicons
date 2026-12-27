@@ -261,7 +261,7 @@ devrenin bir bölümü, flip-flop tarafında sayılmayan bu erişim mantığın�
 karşılığıdır. Üstelik flip-flop'lar %100 yoğunlukla yerleştirilemez;
 `PL_TARGET_DENSITY` (yerleştirmede hedeflenen hücre yoğunluğu) değeri
 hocanın `config.tcl` dosyasında 0,55, OpenLane
-2022.06.11_01.51.35'teki `spm` örneğinde (Bölüm 97.5) 0,70'tir. Yerleşim
+2022.06.11_01.51.35'teki `spm` örneğinde 0,70'tir (2022.07.14_01.36.48 etiketindeki dosyada bu satır yoktur). Yerleşim
 alanının da kabaca bu oranlarda dolduğu varsayılırsa flip-flop'ların etkin
 alanı yaklaşık 1,4–1,8 katına çıkar: bit başına kabaca 29–36 µm²; adres kod çözücü, yazma izni mantığı ve okuma çoklayıcısı
 hariç.

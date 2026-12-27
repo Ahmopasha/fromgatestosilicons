@@ -182,23 +182,33 @@ test:
    `make test TEST_DESIGN=<ad>` ile başka bir tasarım verilebilir.
    `spm` = serial-parallel multiplier, OpenLane'in
    kendi örnek tasarımlarından biri. Aynı etiketteki yapılandırması küçük
-   ve sade:
+   ve sade (`designs/spm/config.json`; öteki hücre kitaplıklarının blokları
+   çıkarılarak kısaltıldı):
 
    ```json
    {
-     "DESIGN_NAME"    : "spm",
-     "VERILOG_FILES"  : "./designs/spm/src/spm.v",
-     "CLOCK_PERIOD"   : 10.000,
-     "CLOCK_PORT"     : "clk",
-     "CLOCK_NET"      : "clk",
-     "SYNTH_MAX_FANOUT" : 6,
-     "FP_CORE_UTIL"   : 65,
-     "PL_TARGET_DENSITY" : 0.70
+       "DESIGN_NAME": "spm",
+       "VERILOG_FILES": "dir::src/*.v",
+       "CLOCK_PERIOD": 10,
+       "CLOCK_PORT": "clk",
+       "CLOCK_NET": "ref::$CLOCK_PORT",
+       "FP_PDN_AUTO_ADJUST": 0,
+       "FP_PDN_VOFFSET": 7,
+       "FP_PDN_HOFFSET": 7,
+       "FP_PIN_ORDER_CFG": "dir::pin_order.cfg",
+       "pdk::sky130A": {
+           "scl::sky130_fd_sc_hd": {
+               "CLOCK_PERIOD": 10,
+               "SYNTH_MAX_FANOUT": 5,
+               "FP_CORE_UTIL": 45
+           }
+       }
    }
    ```
-   (`designs/spm/config.json`)
-   `CLOCK_PERIOD` nanosaniye cinsindendir; dosya içeriğinde nokta ondalık
-   ayırıcıdır, yani saat periyodu 10 ns'dir.
+   `dir::` tasarım klasörünü, `ref::` başka bir değişkenin değerini gösterir;
+   `pdk::` ve `scl::` blokları yalnızca o PDK ve hücre kitaplığı seçiliyken
+   geçerlidir. `CLOCK_PERIOD` nanosaniye cinsindendir, yani saat periyodu
+   10 ns'dir.
 
 2. **Çalışma etiketi `openlane_test`.** `-tag` parametresi çalışma
    dizininin adını belirler; verilmezse tarih-saat damgası kullanılır.
