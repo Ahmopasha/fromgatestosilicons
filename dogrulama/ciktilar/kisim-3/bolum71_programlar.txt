@@ -1,0 +1,13 @@
+1 kB'lik iki önbellek: 64 satır, direct-mapped, 4 word'lük blok, write-back; bellek 100 çevrim
+satır satır toplama: bilgisayarda 33546240
+   işlemcide a0=33546240 buyruk=83293 cevrim=767346 CPI=9.21 | buyruk onbellegi 10 iska | veri onbellegi 20480 erisim 5120 iska 1024 geri yazma
+sütun sütun toplama: bilgisayarda 33546240
+   işlemcide a0=33546240 buyruk=83551 cevrim=2020980 CPI=24.19 | buyruk onbellegi 10 iska | veri onbellegi 20480 erisim 17408 iska 1024 geri yazma
+hızlı sıralama: bilgisayarda 965006306
+   işlemcide a0=965006306 buyruk=153862 cevrim=541497 CPI=3.52 | buyruk onbellegi 36 iska | veri onbellegi 30817 erisim 2017 iska 1192 geri yazma
+CRC, bayt erişimi: bilgisayarda -660399718
+   işlemcide a0=-660399718 buyruk=53427 cevrim=70548 CPI=1.32 | buyruk onbellegi 18 iska | veri onbellegi 1203 erisim 38 iska 0 geri yazma
+bölme (yazılımla): bilgisayarda -2025601674
+   işlemcide a0=-2025601674 buyruk=28161 cevrim=46228 CPI=1.64 | buyruk onbellegi 34 iska | veri onbellegi 22 erisim 4 iska 0 geri yazma
+aynı satıra düşen iki dizi: bilgisayarda 8388608
+   işlemcide a0=8388608 buyruk=45082 cevrim=1109837 CPI=24.62 | buyruk onbellegi 8 iska | veri onbellegi 12288 erisim 9216 iska 1024 geri yazma

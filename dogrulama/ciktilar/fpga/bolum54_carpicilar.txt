@@ -1,0 +1,8 @@
+multu_lut, tek başına:  CARRY4=16 IBUF=64 LUT2=377 LUT3=453 LUT4=302 LUT5=707 LUT6=346 OBUF=64; toplam 2329
+multu_lut (xc7a100tcsg324-1): LUT 2260, CARRY4 25, MUXF 6, FF 192
+  en uzun yol, 8 yerleştirme: en iyi 15.00 ns, ortanca 15.67 ns, en kötü 16.17 ns; ortancaya yakın yolda bağlantı payı %87, mantık kademesi 17
+  hedef 200 MHz (5.00 ns): slack en iyi -10.00, en kötü -11.17 ns; hedefi tutan 0/8
+multu_dsp, tek başına:  CARRY4=12 DSP48E1=4 IBUF=64 LUT2=47 OBUF=64; toplam 191
+multu_dsp (xc7a100tcsg324-1): LUT 110, CARRY4 12, DSP48E1 4, FF 190
+  en uzun yol, 8 yerleştirme: en iyi 11.03 ns, ortanca 11.46 ns, en kötü 12.61 ns; ortancaya yakın yolda bağlantı payı %28, mantık kademesi 15
+  hedef 200 MHz (5.00 ns): slack en iyi -6.03, en kötü -7.61 ns; hedefi tutan 0/8

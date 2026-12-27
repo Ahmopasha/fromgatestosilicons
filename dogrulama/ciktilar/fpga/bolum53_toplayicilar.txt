@@ -1,0 +1,16 @@
+rca, tek başına:  IBUF=65 LUT3=16 LUT5=32 OBUF=33; toplam 146
+rca (xc7a100tcsg324-1): LUT 80, FF 131
+  en uzun yol, 8 yerleştirme: en iyi 12.71 ns, ortanca 13.90 ns, en kötü 15.08 ns; ortancaya yakın yolda bağlantı payı %95, mantık kademesi 16
+  hedef 200 MHz (5.00 ns): slack en iyi -7.71, en kötü -10.08 ns; hedefi tutan 0/8
+cla, tek başına:  IBUF=65 LUT2=17 LUT3=17 LUT4=17 LUT5=23 LUT6=10 OBUF=33; toplam 182
+cla (xc7a100tcsg324-1): LUT 116, FF 131
+  en uzun yol, 8 yerleştirme: en iyi 6.34 ns, ortanca 6.79 ns, en kötü 8.02 ns; ortancaya yakın yolda bağlantı payı %90, mantık kademesi 6
+  hedef 200 MHz (5.00 ns): slack en iyi -1.34, en kötü -3.02 ns; hedefi tutan 0/8
+arti, tek başına:  CARRY4=9 IBUF=65 LUT2=32 OBUF=33; toplam 139
+arti (xc7a100tcsg324-1): LUT 64, CARRY4 9, FF 131
+  en uzun yol, 8 yerleştirme: en iyi 3.63 ns, ortanca 3.84 ns, en kötü 4.39 ns; ortancaya yakın yolda bağlantı payı %44, mantık kademesi 10
+  hedef 200 MHz (5.00 ns): slack en iyi +1.37, en kötü +0.61 ns; hedefi tutan 8/8
+add_sub, tek başına:  CARRY4=18 IBUF=65 INV=32 LUT2=3 LUT4=31 OBUF=33; toplam 182
+add_sub (xc7a100tcsg324-1): LUT 66, CARRY4 18, FF 131
+  en uzun yol, 8 yerleştirme: en iyi 5.19 ns, ortanca 5.61 ns, en kötü 5.94 ns; ortancaya yakın yolda bağlantı payı %54, mantık kademesi 12
+  hedef 200 MHz (5.00 ns): slack en iyi -0.19, en kötü -0.94 ns; hedefi tutan 0/8

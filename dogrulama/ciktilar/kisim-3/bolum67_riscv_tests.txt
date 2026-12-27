@@ -1,0 +1,8 @@
+riscv-tests 2026-12-18 , rv32ui: 43 program; ek olarak fence_i_bitisik
+[SATIR=64 YOL=1 KELIME=4 POLITIKA=2 GECIKME=100] geçen 43; geçmeyen: ma_data
+[YOL=2 SATIR=2 KELIME=1] geçen 43; geçmeyen: ma_data
+[POLITIKA=0 GECIKME=3] geçen 43; geçmeyen: ma_data
+[POLITIKA=1 SATIR=4 GECIKME=20] geçen 43; geçmeyen: ma_data
+[SATIR=1 YOL=4 GECIKME=1] geçen 43; geçmeyen: ma_data
+[SATIR=1 YOL=1] geçen 43; geçmeyen: ma_data
+[POLITIKA=1 SATIR=2 YOL=4 KELIME=8] geçen 43; geçmeyen: ma_data

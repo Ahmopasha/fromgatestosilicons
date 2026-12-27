@@ -1,0 +1,94 @@
+UVVM 376cc25a, 2026-12-17: uvvm_util-obj08.cf derlendi, 0 hata
+tamamlanırken değişen ve eklenen satırlar: 96
+
+=== hocanın IP; alıcı tvalid'i görünce hazır
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+***  ERROR #1  ***
+      10212.5 ns   TB seq.
+                   axistream_transmit(10 words[64b] = 80 bytes)=> Failed. Timeout waiting for tready during 1000 clock cycles. '10 sozcuk gonder'
+
+=== hocanın IP; alıcı baştan hazır
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+***  ERROR #1  ***
+          320 ns   TB seq.
+                   check_value(sl, 1) => Failed. Value was 0. Expected 1. 'Check tlast at expected last byte = 79. '10 sonuc bekle''
+
+=== hocanın IP; alıcı baştan hazır, 3. sözcükte 4 çevrim duruyor
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+ID_PACKET_COMPLETE               562.5 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Tx DONE. '10 sozcuk gonder'
+ID_PACKET_PAYLOAD              10540.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Rx Frame (24
+                                                                          bytes) (00, CD, BA, 00, 00, 00, 00, 00, 00, CD, BA, 00, 00, 00, 00, 00, 02, 00, 00, 00, 00, 00,
+                                                                          00, 00). '10 sonuc bekle'
+***  ERROR #1  ***
+        10540 ns   TB seq.
+                   axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Failed. Timeout waiting for valid data during 1000 clock cycles. '10
+
+=== hocanın IP; alıcı tvalid'i görünce hazır, 3. sözcükte 4 çevrim duruyor
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+***  ERROR #1  ***
+      10212.5 ns   TB seq.
+                   axistream_transmit(10 words[64b] = 80 bytes)=> Failed. Timeout waiting for tready during 1000 clock cycles. '10 sozcuk gonder'
+
+=== düzeltilmiş IP; alıcı tvalid'i görünce hazır
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+ID_PACKET_COMPLETE               312.5 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Tx DONE. '10 sozcuk gonder'
+ID_PACKET_PAYLOAD                322.5 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Rx Frame (80
+                                                                          bytes) (00, CD, BA, 00, 00, 00, 00, 00, 02, 00, 00, 00, 00, 00, 00, 00, 04, 00, 00, 00, 00, 00,
+                                                                          00, 00, 06, 00, 00, 00, 00, 00, 00, 00, 08, 00, 00, 00, 00, 00, 00, 00, 0A, 00, 00, 00, 00, 00,
+                                                                          00, 00, 0C, 00, 00, 00, 00, 00, 00, 00, 0E, 00, 00, 00, 00, 00, 00, 00, 10, 00, 00, 00, 00, 00,
+                                                                          00, 00, 12, 00, 00, 00, 00, 00, 00, 00). '10 sonuc bekle'
+ID_PACKET_COMPLETE               322.5 ns  axistream_expect(10 words[64b] = 80 bytes)=> OK, received 10 words[64b]. '10 sonuc bekle'
+ID_POS_ACK                       322.5 ns  check_value(bool, true) => OK. Value was true. 'bekleyen surec bitti'
+     >> Simulation SUCCESS: No mismatch between counted and expected serious alerts, but mismatch in minor alerts
+
+=== düzeltilmiş IP; alıcı baştan hazır
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+ID_PACKET_COMPLETE               312.5 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Tx DONE. '10 sozcuk gonder'
+ID_PACKET_PAYLOAD                322.5 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Rx Frame (80
+                                                                          bytes) (00, CD, BA, 00, 00, 00, 00, 00, 02, 00, 00, 00, 00, 00, 00, 00, 04, 00, 00, 00, 00, 00,
+                                                                          00, 00, 06, 00, 00, 00, 00, 00, 00, 00, 08, 00, 00, 00, 00, 00, 00, 00, 0A, 00, 00, 00, 00, 00,
+                                                                          00, 00, 0C, 00, 00, 00, 00, 00, 00, 00, 0E, 00, 00, 00, 00, 00, 00, 00, 10, 00, 00, 00, 00, 00,
+                                                                          00, 00, 12, 00, 00, 00, 00, 00, 00, 00). '10 sonuc bekle'
+ID_PACKET_COMPLETE               322.5 ns  axistream_expect(10 words[64b] = 80 bytes)=> OK, received 10 words[64b]. '10 sonuc bekle'
+ID_POS_ACK                       322.5 ns  check_value(bool, true) => OK. Value was true. 'bekleyen surec bitti'
+     >> Simulation SUCCESS: No mismatch between counted and expected serious alerts, but mismatch in minor alerts
+
+=== düzeltilmiş IP; alıcı baştan hazır, 3. sözcükte 4 çevrim duruyor
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+ID_PACKET_COMPLETE               352.5 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Tx DONE. '10 sozcuk gonder'
+ID_PACKET_PAYLOAD                362.5 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Rx Frame (80
+                                                                          bytes) (00, CD, BA, 00, 00, 00, 00, 00, 02, 00, 00, 00, 00, 00, 00, 00, 04, 00, 00, 00, 00, 00,
+                                                                          00, 00, 06, 00, 00, 00, 00, 00, 00, 00, 08, 00, 00, 00, 00, 00, 00, 00, 0A, 00, 00, 00, 00, 00,
+                                                                          00, 00, 0C, 00, 00, 00, 00, 00, 00, 00, 0E, 00, 00, 00, 00, 00, 00, 00, 10, 00, 00, 00, 00, 00,
+                                                                          00, 00, 12, 00, 00, 00, 00, 00, 00, 00). '10 sonuc bekle'
+ID_PACKET_COMPLETE               362.5 ns  axistream_expect(10 words[64b] = 80 bytes)=> OK, received 10 words[64b]. '10 sonuc bekle'
+ID_POS_ACK                       362.5 ns  check_value(bool, true) => OK. Value was true. 'bekleyen surec bitti'
+     >> Simulation SUCCESS: No mismatch between counted and expected serious alerts, but mismatch in minor alerts
+
+=== düzeltilmiş IP; alıcı tvalid'i görünce hazır, 3. sözcükte 4 çevrim duruyor
+ID_PACKET_INITIATE               215.0 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Receive packet.
+                                                                          '10 sonuc bekle'
+ID_PACKET_INITIATE               215.0 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Transmit packet. '10 sozcuk gonder'
+ID_PACKET_COMPLETE               352.5 ns  axistream_transmit(10 words[64b] = 80 bytes)=> Tx DONE. '10 sozcuk gonder'
+ID_PACKET_PAYLOAD                362.5 ns  axistream_expect(10 words[64b] = 80 bytes) while executing axistream_receive=> Rx Frame (80
+                                                                          bytes) (00, CD, BA, 00, 00, 00, 00, 00, 02, 00, 00, 00, 00, 00, 00, 00, 04, 00, 00, 00, 00, 00,
+                                                                          00, 00, 06, 00, 00, 00, 00, 00, 00, 00, 08, 00, 00, 00, 00, 00, 00, 00, 0A, 00, 00, 00, 00, 00,
+                                                                          00, 00, 0C, 00, 00, 00, 00, 00, 00, 00, 0E, 00, 00, 00, 00, 00, 00, 00, 10, 00, 00, 00, 00, 00,
+                                                                          00, 00, 12, 00, 00, 00, 00, 00, 00, 00). '10 sonuc bekle'
+ID_PACKET_COMPLETE               362.5 ns  axistream_expect(10 words[64b] = 80 bytes)=> OK, received 10 words[64b]. '10 sonuc bekle'
+ID_POS_ACK                       362.5 ns  check_value(bool, true) => OK. Value was true. 'bekleyen surec bitti'
+     >> Simulation SUCCESS: No mismatch between counted and expected serious alerts, but mismatch in minor alerts

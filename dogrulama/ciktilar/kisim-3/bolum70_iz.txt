@@ -1,0 +1,11 @@
+1  10110  index 110  tag 10  miss
+2  11010  index 010  tag 11  miss
+3  10110  index 110  tag 10   hit
+4  11010  index 010  tag 11   hit
+5  10000  index 000  tag 10  miss
+6  00011  index 011  tag 00  miss
+7  10000  index 000  tag 10   hit
+8  10010  index 010  tag 10  miss
+9  10000  index 000  tag 10   hit
+hit 4, miss 5
+71.4: 1200 adresi 11 numaralı blokta (tag 1)

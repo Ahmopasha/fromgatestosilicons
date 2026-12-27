@@ -39,6 +39,13 @@ s_bolum80_axilite() {
   gh tb_bolum80 5us --std=08 -- "${f[@]}" tb_bolum80.vhd
 }
 s_bolum82_cevrim() { gh tb_bolum82 5us --std=08 -- "$Z"/ders6/mba_ledsw_v1_0{_S00_AXI,}.vhd "$K/tb_bolum82.vhd"; }
+s_bolum82_duzeltme() {                             # 82.8: okuma kanalının tek satırlık düzeltmesi, aynı iki sınamayla
+  local g="$Z/ders6/mba_ledsw_v1_0_S00_AXI.vhd" f; python3 -I "$K/duzeltme/lite_okuma.py" "$g" S00.vhd; diff "$g" S00.vhd
+  for f in "$g" S00.vhd; do echo; echo "=== $(basename "$f")"; mkdir -p w; rm -f w/*
+    gh tb_bolum82 5us --std=08 --workdir=w -- "$f" "$Z/ders6/mba_ledsw_v1_0.vhd" "$K/tb_bolum82.vhd"
+    echo "--- rastgele beklemeler"; gh tb_lite_rastgele 5ms --std=08 --workdir=w -- "$f" "$Z/ders6/mba_ledsw_v1_0.vhd" "$K/tb_lite_rastgele.vhd"; done
+  sentez mba_ledsw_v1_0 --std=08 "$g" "$Z/ders6/mba_ledsw_v1_0.vhd"; sentez mba_ledsw_v1_0 --std=08 S00.vhd "$Z/ders6/mba_ledsw_v1_0.vhd"
+}
 s_bolum81_sentez() {
   local g="$Z/ders6/mba_ledsw_v1_0_S00_AXI.vhd" u="$Z/ders6/mba_ledsw_v1_0.vhd" n
   sentez mba_ledsw_v1_0 --std=08 "$g" "$u"
@@ -86,12 +93,14 @@ s_bolum83_tampon() {
 }
 baslangic() { sed -E 's/(signal +a[wr]_wrap_size +: +integer);/\1 := 0;/' "$Z/ders9/uart_axifull_v1_0_S01_AXI.vhd"; }
 ayrinti() { sed 's/^\( *\)disable_log_msg/\1--disable_log_msg/' "$1"; }      # testbench'in susturduğu iletileri aç
-s_uvvm() {                                         # hocanın üç UVVM testbench'i (Ek H.2'deki derleme sırasıyla)
-  local OPTS="--std=08 -frelaxed" f; mkdir -p libs/uvvm_util libs/work
+uvvm_derle() {
+  local OPTS="--std=08 -frelaxed" f; mkdir -p libs/uvvm_util
   sed -n 's#^\.\./src/##p' "$U/uvvm_util/script/compile_order.txt" | while read -r f; do ghdl -a $OPTS -Wno-hide --work=uvvm_util --workdir=libs/uvvm_util "$U/uvvm_util/src/$f"; done > derleme.log 2>&1
   for f in axilite/src/axilite axi/src/axi uart/src/uart axistream/src/axistream; do ghdl -a $OPTS -Wno-hide --work=uvvm_util --workdir=libs/uvvm_util "$U/bitvis_vip_${f}_bfm_pkg.vhd"; done >> derleme.log 2>&1
   echo "UVVM $(git -C "$U" log -1 --format='%h, %cs'): $(ls libs/uvvm_util) derlendi, $(grep -c error: derleme.log) hata"
-  OPTS="$OPTS -Plibs/uvvm_util"; u() { local v=$1 t=$2 w=$3; shift 3; mkdir -p $w; ghdl -a $OPTS -Wno-hide --workdir=$w "$@" && ghdl -e $OPTS --workdir=$w $v > /dev/null 2>&1 && ghdl -r $OPTS --workdir=$w $v --stop-time=$t > $w.log 2>&1
+}
+s_uvvm() {                                         # hocanın üç UVVM testbench'i (Ek H.2'deki derleme sırasıyla)
+  local OPTS="--std=08 -frelaxed -Plibs/uvvm_util" f; uvvm_derle; u() { local v=$1 t=$2 w=$3; shift 3; mkdir -p $w; ghdl -a $OPTS -Wno-hide --workdir=$w "$@" && ghdl -e $OPTS --workdir=$w $v > /dev/null 2>&1 && ghdl -r $OPTS --workdir=$w $v --stop-time=$t > $w.log 2>&1
     sed -n '/log file name set/,$p' $w.log | grep -vE '^(UVVM:)? *=*$|metavalue' | sed 's/^UVVM: *//; s/  *TB seq\.  */  /' > $w.kisa; echo "axi_write $(grep -c 'axi_write(.*completed' $w.log), axilite_write $(grep -c 'axilite_write(.*completed' $w.log), axilite_check $(grep -c 'axilite_check(.*OK' $w.log), uart_expect OK $(grep -c 'uart_expect(.*OK' $w.log)"; }
   echo; echo "--- Bölüm 82.9: tb_axilite"; f=lite.vhd; ayrinti "$A/website/axilite_uvvm/tb_axilite.vhd" > $f; u tb_axilite 10us w8 "$Z"/ders6/mba_ledsw_v1_0{_S00_AXI,}.vhd "$f"; cat w8.kisa
   echo; echo "--- Bölüm 83.6: tb_axifull, depodaki hâliyle"; f=full.vhd; ayrinti "$A/website/axifull_uvvm/tb_axifull.vhd" > $f
@@ -105,6 +114,20 @@ s_bolum91_yardimci_islemci() {
   gh tb_bolum91 5ms --std=08 -fsynopsys -- "${f[@]}" tb_bolum91.vhd
   echo "--- derleme seçenekleri"; for o in "--std=08" "--std=93" "--std=93 -fsynopsys" "--std=93 -fsynopsys -fexplicit" "--std=08 -fsynopsys"; do rm -rf w; mkdir w; echo "ghdl -a $o: $(ghdl -a --workdir=w $o "${f[@]}" 2>&1 | grep -m1 'error' | sed 's/.*error: //' | grep . || echo hatasız)"; done
   sentez axis_coprocessor_v1_0 "--std=08 -fsynopsys" "${f[@]}"
+}
+s_bolum91_duzeltme() {                             # 91.10: aynı testbench, düzeltilmiş mimariyle
+  yordamli 'procedure lite_yaz' "$K/tb_bolum91.vhd"; local f=("$Z"/ders17/axis_coprocessor_v1_0{_S00_AXI,}.vhd "$K/duzeltme/axis_coprocessor_duzeltilmis.vhd")
+  gh tb_bolum91 5ms --std=08 -fsynopsys -- "${f[@]}" tb_bolum91.vhd; sentez axis_coprocessor_v1_0 "--std=08 -fsynopsys" "${f[@]}"
+}
+s_bolum91_ders18() {                               # 91.9: ders18'deki testbench'in tamamlanmış hâli, iki IP'yle
+  uvvm_derle; local OPTS="--std=08 -frelaxed -fsynopsys -Plibs/uvvm_util" v g d; python3 -I "$K/duzeltme/ders18_tamamla.py" "$Z/ders18/tb_coprocessor_axistream_v1_0.vhd" tb18.vhd || return
+  echo "tamamlanırken değişen ve eklenen satırlar: $(diff <(tr -d '\r' < "$Z/ders18/tb_coprocessor_axistream_v1_0.vhd") tb18.vhd | grep -c '^>')"
+  for v in hocanın düzeltilmiş; do mkdir -p w; rm -f w/*; d=("$Z"/ders17/axis_coprocessor_v1_0{_S00_AXI,}.vhd); [ $v = hocanın ] || d+=("$K/duzeltme/axis_coprocessor_duzeltilmis.vhd")
+    ghdl -a -Wno-hide $OPTS --workdir=w "${d[@]}" tb18.vhd && ghdl -e $OPTS --workdir=w tb_coprocessor_axistream_v1_0 > /dev/null 2>&1
+    for g in "0 false" "0 true" "4 true" "4 false"; do set -- $g
+      echo; echo "=== $v IP; alıcı $([ $2 = true ] && echo "baştan hazır" || echo "tvalid'i görünce hazır")$([ $1 = 0 ] || echo ", 3. sözcükte $1 çevrim duruyor")"
+      ghdl -r $OPTS --workdir=w tb_coprocessor_axistream_v1_0 -gDURMA_SOZCUGU=3 -gDURMA_SURESI=$1 -gHAZIR_BASTA=$2 --stop-time=100us --ieee-asserts=disable 2>&1 |
+        grep -vE 'ID_PACKET_DATA|^UVVM: +[0-9]+\)\. |^UVVM: *[-=]*$' | grep -E 'ID_PACKET|ERROR #|=>|ns   TB|Simulation|bytes\)|^UVVM: {60,}' | sed 's/^UVVM: //; s/  *TB seq\.  */  /; s/ {60,}/      /' | head -20; done; done
 }
 s_betikler() { python3 -I "$K/betikler.py" "$Z"; }
 s_bolum82_iki_depo() { local f; for f in mba_ledsw_v1_0_S00_AXI.vhd mba_ledsw_v1_0.vhd; do find "$A" "$Z" -name "$f" -exec md5sum {} + | sed -e "s#$A#apis_anatolia#; s#$Z#zynq-soc-hw-sw-design#"; done; }

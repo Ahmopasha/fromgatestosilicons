@@ -1,0 +1,37 @@
+306c306
+< 	      if (axi_arready = '0' and S_AXI_ARVALID = '1') then
+---
+> 	      if (axi_arready = '0' and S_AXI_ARVALID = '1' and (axi_rvalid = '0' or S_AXI_RREADY = '1')) then
+
+=== mba_ledsw_v1_0_S00_AXI.vhd
+--- iki yazma, BREADY 10 cevrim bekletiliyor
+  kabul edilen adres: 2, kabul edilen veri: 2, yanit: 2
+--- iki okuma (0x4, 0x8), RREADY 10 cevrim bekletiliyor
+  415000000 fs  AR kabul, adres 0x4
+  435000000 fs  AR kabul, adres 0x8
+  515000000 fs  R aktarimi, veri 0x000000AB
+  kabul edilen adres: 2, yanit: 1
+simulation stopped @635ns
+--- rastgele beklemeler
+  yazma: kabul edilen adres 3637, yanit 3637
+  okuma: kabul edilen adres 5000, yanit 3723, yanlis veri 2765
+  yanit alinmadan degisen valid ya da veri: 0
+simulation stopped @151005ns
+
+=== S00.vhd
+--- iki yazma, BREADY 10 cevrim bekletiliyor
+  kabul edilen adres: 2, kabul edilen veri: 2, yanit: 2
+--- iki okuma (0x4, 0x8), RREADY 10 cevrim bekletiliyor
+  415000000 fs  AR kabul, adres 0x4
+  515000000 fs  R aktarimi, veri 0x000000AB
+  525000000 fs  AR kabul, adres 0x8
+  535000000 fs  R aktarimi, veri 0x000000CD
+  kabul edilen adres: 2, yanit: 2
+simulation stopped @725ns
+--- rastgele beklemeler
+  yazma: kabul edilen adres 4365, yanit 4365
+  okuma: kabul edilen adres 5000, yanit 5000, yanlis veri 0
+  yanit alinmadan degisen valid ya da veri: 0
+simulation stopped @181205ns
+mba_ledsw_v1_0: BUFG=1 FDRE=135 FDSE=3 IBUF=65 LUT2=1 LUT3=1 LUT4=2 LUT5=25 LUT6=22 MUXF7=12 OBUF=49
+mba_ledsw_v1_0: BUFG=1 FDRE=135 FDSE=3 IBUF=65 LUT3=1 LUT4=3 LUT5=25 LUT6=22 MUXF7=12 OBUF=49

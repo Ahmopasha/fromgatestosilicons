@@ -1,0 +1,4 @@
+Warning: Replacing memory \olcum_buffer with list of registers. See /home/user/k/digital-logic-design/verilog/week8/fsm_adas.v:110
+fsm_adas (xc7a35tcpg236-1): LUT 95, CARRY4 13, MUXF 6, FF 47
+  en uzun yol, 8 yerleştirme: en iyi 8.26 ns, ortanca 8.67 ns, en kötü 9.10 ns; ortancaya yakın yolda bağlantı payı %78, mantık kademesi 10
+  hedef 200 MHz (5.00 ns): slack en iyi -3.26, en kötü -4.10 ns; hedefi tutan 0/8

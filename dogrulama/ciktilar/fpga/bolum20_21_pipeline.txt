@@ -1,0 +1,9 @@
+pipeline (xc7a35tcpg236-1): LUT 50, CARRY4 12, FF 52
+  en uzun yol, 8 yerleştirme: en iyi 5.60 ns, ortanca 5.81 ns, en kötü 6.42 ns; ortancaya yakın yolda bağlantı payı %75, mantık kademesi 6
+  hedef 200 MHz (5.00 ns): slack en iyi -0.60, en kötü -1.42 ns; hedefi tutan 0/8
+pipeline_solved (xc7a35tcpg236-1): LUT 130, CARRY4 33, FF 163
+  en uzun yol, 8 yerleştirme: en iyi 4.61 ns, ortanca 4.94 ns, en kötü 5.31 ns; ortancaya yakın yolda bağlantı payı %87, mantık kademesi 3
+  hedef 200 MHz (5.00 ns): slack en iyi +0.39, en kötü -0.31 ns; hedefi tutan 5/8
+pipeline_shared (xc7a35tcpg236-1): LUT 131, CARRY4 27, FF 145
+  en uzun yol, 8 yerleştirme: en iyi 4.68 ns, ortanca 4.96 ns, en kötü 5.31 ns; ortancaya yakın yolda bağlantı payı %87, mantık kademesi 3
+  hedef 200 MHz (5.00 ns): slack en iyi +0.32, en kötü -0.31 ns; hedefi tutan 6/8

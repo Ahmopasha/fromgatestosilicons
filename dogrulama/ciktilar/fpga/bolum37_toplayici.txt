@@ -1,0 +1,6 @@
+ders35_seq (xc7a100tcsg324-1): LUT 88, CARRY4 3, FF 75
+  en uzun yol, 8 yerleştirme: en iyi 6.72 ns, ortanca 6.95 ns, en kötü 7.47 ns; ortancaya yakın yolda bağlantı payı %79, mantık kademesi 8
+  hedef 200 MHz (5.00 ns): slack en iyi -1.72, en kötü -2.47 ns; hedefi tutan 0/8
+ders35_pip (xc7a100tcsg324-1): LUT 68, CARRY4 21, FF 131
+  en uzun yol, 8 yerleştirme: en iyi 2.76 ns, ortanca 2.90 ns, en kötü 3.07 ns; ortancaya yakın yolda bağlantı payı %55, mantık kademesi 3
+  hedef 200 MHz (5.00 ns): slack en iyi +2.24, en kötü +1.93 ns; hedefi tutan 8/8
