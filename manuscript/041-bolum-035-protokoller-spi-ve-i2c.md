@@ -8,7 +8,7 @@ Ama hazır kod kullanımına dair derste şiddetli bir uyarı da yapılır ve bu
 
 ## 35.1 SPI Master
 
-**Video:** https://www.youtube.com/watch?v=OQzZQXvtKmA
+**Video:** https://www.youtube.com/watch?v=zp7I1ezEMyk
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders25/` — `spi_master.vhd`, `tb_spi_master.vhd`
 
@@ -62,7 +62,7 @@ Testbench dışarıdan bir slave cihaz varmış gibi davranıp veri gönderiyor.
 
 ## 35.2 SPI + ADXL362 ivmeölçer
 
-**Video:** https://www.youtube.com/watch?v=v8OiUdCiTMk
+**Video:** https://www.youtube.com/watch?v=Y-HwYzYc2fs
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders26/` — `ADXL362.vhd`, `spi_master.vhd`, `top.vhd`, `tb_ADXL362.vhd`, `adxl362.pdf`
 
@@ -119,7 +119,7 @@ Testbench, `assert false report "SIM DONE" severity failure;` satırıyla kendin
 
 ## 35.3 I2C Master
 
-**Video:** https://www.youtube.com/watch?v=ZaOCpXhSGTk
+**Video:** https://www.youtube.com/watch?v=aa6gbvoOHtM
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders27/` — `i2c_master.vhd`, `ADT7420.vhd`, `tb_ADT7420.vhd` + üç PDF
 
@@ -257,7 +257,7 @@ Dalga formunda önce bir yazma işlemi (start koşulu, cihaz adresi ve yazma bit
 
 ## 35.4 I2C + ADT7420 sıcaklık sensörü
 
-**Video:** https://www.youtube.com/watch?v=vTFVSZGiWTk
+**Video:** https://www.youtube.com/watch?v=2XbZ2YPrq0g
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders28/` — `ADT7420.vhd`, `i2c_master.vhd`, `UART_TX.vhd`, `top.vhd`
 
@@ -295,7 +295,7 @@ Hoca bunu Excel'de yapıyor. Donanımda da yapılabilirdi: işaret genişletilmi
 
 ## 35.5 QSPI Flash
 
-**Video:** https://www.youtube.com/watch?v=1BvKQIQpVvo
+**Video:** https://www.youtube.com/watch?v=Hp9JorE20eQ
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders29/` — S25FL128S flash veri sayfası (PDF), `ug470_7Series_Config.pdf`, `ug908-vivado-programming-debugging.pdf`, `xapp586-spi-flash.pdf`, `fast_boot.mcs`, `slow_boot.mcs`, `Nexys-4-DDR-Master_fast.xdc`, `Nexys-4-DDR-Master_slow.xdc`
 

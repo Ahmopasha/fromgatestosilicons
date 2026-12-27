@@ -4,7 +4,7 @@ Buraya kadar yapılan her şey kartın içine kapalıydı — LED, switch, 7-seg
 
 ## 31.1 UART protokolü
 
-**Video:** https://www.youtube.com/watch?v=fpaCG9Sqcmo
+**Video:** https://www.youtube.com/watch?v=5MzjKMZfLTk
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders16/uart_tx.vhd` *(kod bu derste yazılmaya başlanıyor, testi 31.2'de)*
 
@@ -62,7 +62,7 @@ Bölüm 28.2'deki (Ders 10) timer mantığının aynısı — sadece amacı LED 
 
 ## 31.2 UART Transmitter: kod, simülasyon, hata ayıklama
 
-**Video:** https://www.youtube.com/watch?v=uh0nBQmhbDs
+**Video:** https://www.youtube.com/watch?v=yRymSelnMCE
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders17/` — `uart_tx.vhd`, `tb_uart_tx.vhd`, `top.vhd`, `debounce.vhd`
 
@@ -183,7 +183,7 @@ GTKWave'de `tx_o`, `state` ve `shreg` yan yana izlenir. Testbench önce `x"51"`,
 
 ## 31.3 UART Receiver
 
-**Video:** https://www.youtube.com/watch?v=Kn6bJ2ClbSg
+**Video:** https://www.youtube.com/watch?v=d7XPkZDWWQY
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders18/` — `uart_rx.vhd`, `tb_uart_rx.vhd`
 

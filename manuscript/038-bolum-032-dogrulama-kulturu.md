@@ -36,7 +36,7 @@ Aracın verdiği mesaj Error değil Warning'dir. Yani akış durmaz: sentez tama
 
 ## 32.2 Testbench yazmamanın bedeli
 
-**Video:** https://www.youtube.com/watch?v=T3Lg8Cn7fO0
+**Video:** https://www.youtube.com/watch?v=ECLJU3-0SzU
 
 Bu ders (Ders 21), testbench yazmadan karta geçmenin sonucunu doğrudan gösterir.
 

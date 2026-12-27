@@ -4,7 +4,7 @@
 
 ## 30.1 Dosyadan doğrulama
 
-**Video:** https://www.youtube.com/watch?v=Fh9uWnYFyRo
+**Video:** https://www.youtube.com/watch?v=jAJ32LoO3Bw
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders45/` — `tb_FIR_LP_50_TAP.vhd`, `tb_FIR_LP_50_TAP_2.vhd`, `sin_noisy.txt`, `filter_out_noisy.txt`, MATLAB dosyaları
 
@@ -213,7 +213,7 @@ Bu döngü, FPGA kartı gerektirmeden simülasyon çıktısını görsel olarak 
 
 ## 30.2 Package ve function
 
-**Video:** https://www.youtube.com/watch?v=IqYQvOnn0EY
+**Video:** https://www.youtube.com/watch?v=V1xuQBjQoeI
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders46/` — `pck_bcd_2_7segment.vhd`, `top.vhd` ve Bölüm 29.4'teki (Ders 14) modüller
 

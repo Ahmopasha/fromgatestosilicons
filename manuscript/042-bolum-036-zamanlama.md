@@ -52,7 +52,7 @@ Bu konular için derste Pong P. Chu'nun *RTL Hardware Design Using VHDL* (özell
 
 ## 36.2 Clock skew
 
-**Video:** https://www.youtube.com/watch?v=hjqzGDJhOfQ
+**Video:** https://www.youtube.com/watch?v=JzRGn5fQZkk
 
 ### Varsayımın çöküşü
 

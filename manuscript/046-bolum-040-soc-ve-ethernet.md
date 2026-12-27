@@ -6,7 +6,7 @@ Konular, Bölüm 37.2'deki (Ders 33) mülakat soru bankasının **System-on-Chip
 
 ## 40.1 MicroBlaze SoC donanımı
 
-**Video:** Ders 41: https://www.youtube.com/watch?v=cuLbHRAvKfk
+**Video:** Ders 41: https://www.youtube.com/watch?v=gMsl-HLbNjs
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders41/` — Xilinx IP belgeleri (pg079-axi-timer, pg099-axi-intc, pg115-mdm, pg135-axi-ethernetlite, pg142-axi-uartlite, pg144-axi-gpio, pg146-mii-to-rmii, ug586_7Series_MIS)
 
@@ -24,7 +24,7 @@ AXI arayüzlerinin reset sinyali (ARESETn), AMBA AXI belirtimi gereği **etkin d
 
 ## 40.2 Tcl ile proje paylaşma
 
-**Video:** Ders 42: https://www.youtube.com/watch?v=eZ7fzeEhBFA
+**Video:** Ders 42: https://www.youtube.com/watch?v=86xKgap83ac
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders42/` — `build.tcl`, `ublaze.tcl`, `board.prj`, `constr.xdc`
 
@@ -38,7 +38,7 @@ Sürüm denetim sistemiyle izlenmeye uygun yöntem, projeyi iki küçük Tcl bet
 
 ## 40.3 C ile kesme
 
-**Video:** Ders 43: https://www.youtube.com/watch?v=xu-6MjIfvKA — Ders 44: https://www.youtube.com/watch?v=iAO8SgvMOEM
+**Video:** Ders 43: https://www.youtube.com/watch?v=IMkRTfxfJZI — Ders 44: https://www.youtube.com/watch?v=wZGdh3nVYqI
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders43/` ve `ders44/` — `helloworld.c`
 
@@ -62,7 +62,7 @@ Seviye duyarlı ayarda kaynağında (ör. AXI GPIO kesme durum yazmacında) temi
 
 ## 40.4 Ethernet
 
-**Video:** Ders 47: https://www.youtube.com/watch?v=t7YFvvPPTGE
+**Video:** Ders 47: https://www.youtube.com/watch?v=fFjHhVNQc-0
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders47/` — `Ders47-Microblaze Ethernet Uygulaması - Ethernet Nedir.pptx`, `LAN8720a.pdf`, `pg135-axi-ethernetlite.pdf`, `pg146-mii-to-rmii.pdf`
 
@@ -90,7 +90,7 @@ Bölüm 39'da (Ders 40) "FPGA'ya neden işlemci konur" sorusuna verilen üç cev
 
 ## 40.5 lwIP TCP/IP
 
-**Video:** Ders 48: https://www.youtube.com/watch?v=e3lNaEyLPeI
+**Video:** Ders 48: https://www.youtube.com/watch?v=L0SA3FzKYQ8
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders48/` — `echo.c`, `main.c`, `lwip141_v1_4.pdf`, `rawapi.txt`, `xapp1026.pdf`
 

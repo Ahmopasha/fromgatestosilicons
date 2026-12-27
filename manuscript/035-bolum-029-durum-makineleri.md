@@ -247,7 +247,7 @@ Kronometrenin ekrandaki görünümü yalnızca kart üzerinde gözlenebilir. Mod
 
 ## 29.4 Kronometrenin kodu
 
-**Video:** https://www.youtube.com/watch?v=EOfLZLNzHUw
+**Video:** https://www.youtube.com/watch?v=ZlStbH5lzn8
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders14/` — `bcd_incrementor.vhd`, `bcd_to_sevenseg.vhd`, `debounce.vhd`, `top.vhd`
 
@@ -392,7 +392,7 @@ Bu atamalar process dışındaki eşzamanlı atamalardır; mimarideki yerleri da
 
 ## 29.5 PWM
 
-**Video:** https://www.youtube.com/watch?v=oGDvzMbF0Ac
+**Video:** https://www.youtube.com/watch?v=L-my9ontFus
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders15/` — `pwm.vhd`, `tb_pwm.vhd`, `top.vhd`
 

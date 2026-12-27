@@ -8,7 +8,7 @@ Buraya kadar sorulan soru "kod doğru çalışıyor mu" idi; bu blokta soru değ
 
 ## 37.1 Metastability ve senkronizatör
 
-**Video:** https://www.youtube.com/watch?v=HpNXjcyF5cQ
+**Video:** https://www.youtube.com/watch?v=Kx3H21turYc
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders32/` — `synchonizer.vhd`, `uart_rx.vhd`, `top.vhd`, `Nexys-4-DDR-Master.xdc`
 
@@ -75,7 +75,7 @@ Asenkron gelen tek bitlik sinyaller: butonlar, switch'ler, `uart_rx`'in `rx_i` g
 
 ## 37.2 Mülakat soruları
 
-**Video:** https://www.youtube.com/watch?v=EJDfVIHTdSw
+**Video:** https://www.youtube.com/watch?v=w8sf3LgevtQ
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders33/` — `FPGA_Digital_Design_Interview_QA.docx`
 
@@ -99,7 +99,7 @@ Bir de sektör notu: havacılık elektroniğinde (RTCA DO-254) **izlenebilirlik*
 
 ## 37.3 Boru hattı
 
-**Video:** https://www.youtube.com/watch?v=iTFSJPKBBBA
+**Video:** https://www.youtube.com/watch?v=Qy3AoHlUJyI
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders34/` — `adder_comb.vhd`, `adder_seq.vhd`, `adder_pip.vhd`, `tb_adder_comb.vhd`, `tb_adder_seq.vhd`, `tb_adder_pip.vhd`, `constr.xdc`
 
@@ -200,7 +200,7 @@ Bitiş süresini testbench belirler; latency dalga formunda giriş değişimi il
 
 ## 37.4 Timing failure
 
-**Video:** https://www.youtube.com/watch?v=SU2iOKNJdvE
+**Video:** https://www.youtube.com/watch?v=9svUFEUsT-I
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders35/` — `adder_pip.vhd`, `adder_seq.vhd`, `top.vhd`, `top.xdc`
 
@@ -250,7 +250,7 @@ Hoca bu yüzden giriş pinlerini doğrudan kullanmak yerine araya bir giriş yaz
 
 ## 37.5 Kod incelemesi
 
-**Video:** https://www.youtube.com/watch?v=BdMc1lFYbFg
+**Video:** https://www.youtube.com/watch?v=VGkZO4So1Yk
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders36/` — öğrenci projeleri: `top_1531.vhd`, `top_1818.vhd`, `tb_1531.vhd`
 
@@ -293,7 +293,7 @@ Hoca bir öğrencinin istenmediği halde koruma amaçlı timeout sayacı ekledi�
 
 ## 37.6 Clock Domain Crossing
 
-**Video:** https://www.youtube.com/watch?v=hHYaLvOTbLQ
+**Video:** https://www.youtube.com/watch?v=DSgnE5JFazs
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders37/` — `cdc_flag.vhd`, `tb_cdc_flag.vhd`, `tb_clks.vhd`
 
@@ -377,7 +377,7 @@ GTKWave'de `flaga_i`, `flaga_toggle`, `shreg` ve `flagb_o` alt alta konduğunda 
 
 ## 37.7 CDC'nin bedeli
 
-**Video:** https://www.youtube.com/watch?v=6kOZSPKKQVI
+**Video:** https://www.youtube.com/watch?v=LIW549Sf3kI
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders38/` — `cdc_flag.vhd`, `sys1.vhd`, `sys2.vhd`, `top.vhd`, `top.xdc`, `tb_cdc_flag.vhd`
 

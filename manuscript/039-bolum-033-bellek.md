@@ -2,7 +2,7 @@
 
 ## 33.1 Block RAM ve Distributed RAM
 
-**Video:** https://www.youtube.com/watch?v=xNqPPmFqzqM
+**Video:** https://www.youtube.com/watch?v=EFYb2T8a6X0
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders20/` — `block_ram.vhd`, `tb_block_ram.vhd`
 
@@ -136,7 +136,7 @@ Testbench 330 ns'de `SIM DONE` iletisiyle (`severity failure`) kendini durdurur;
 
 ## 33.2 BRAM + UART, ve kilitlenen durum makinesi
 
-**Video:** Ders 21: https://www.youtube.com/watch?v=T3Lg8Cn7fO0 — Ders 22: https://www.youtube.com/watch?v=YQEwqLQqLZo
+**Video:** Ders 21: https://www.youtube.com/watch?v=ECLJU3-0SzU — Ders 22: https://www.youtube.com/watch?v=VuwI-kQ1Vwg
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders22/` — `top.vhd`, `block_ram.vhd`, `uart_rx.vhd`, `uart_tx.vhd`
 
@@ -236,7 +236,7 @@ Kolay değil, ama bu başarıldığında UART, BRAM ve durum makinesinin birlikt
 
 ## 33.3 LFSR'nin meyvesi
 
-**Video:** https://www.youtube.com/watch?v=CvbBGGxvhIA
+**Video:** https://www.youtube.com/watch?v=ddg-EQiyXDc
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders24/` — `lfsr.vhd`, `tb_lfsr.vhd`
 
