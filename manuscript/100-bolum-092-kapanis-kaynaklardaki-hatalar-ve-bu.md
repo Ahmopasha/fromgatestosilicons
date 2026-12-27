@@ -94,7 +94,7 @@ Kitap için tamamlandı ve çalıştırıldı; sonuçları aynı bölümdedir.
 Dürüstlük gereği bu listenin de yazılması gerekiyor.
 Bu kısımdaki şu bilgiler **yalnızca videoya dayanır**; kart ve araçlar olmadan sınanamadı:
 
-- Bölüm 88.3 ve 89.3'teki bütün süre ölçümleri (PS DMA: DDR → DDR ve DDR → OCM 73 µs, DDR → BRAM 125 µs; AXI CDMA: DDR → DDR 85 µs; CPU `for` döngüsü: DDR → DDR 19.000 µs). Bunlardan hesaplanan MB/s değerleri de aynı ölçüde
+- Bölüm 88.3 ve 89.3'teki bütün süre ölçümleri (PS DMA: DDR → DDR 73 µs, DDR → OCM 70 µs, DDR → BRAM 125 µs; AXI CDMA: DDR → DDR 85 µs, 64 bitlik kurulumda yaklaşık 40 µs; CPU `for` döngüsü: DDR → DDR 19.000 µs). Bunlardan hesaplanan MB/s değerleri de aynı ölçüde
   kaynağına bağlı.
 - Bölüm 90.5'teki ILA dalga formu gözlemleri.
 - Bölüm 81.4'teki 49 LUT rakamı (aynı yerdeki 146 flip-flop bu listeye girmez; RTL'den ve Yosys'ten sayılmıştır).
@@ -160,8 +160,8 @@ bu cümleydi; Zynq'in içine gömülü ARM çekirdeği bu cümleydi.
 DMA ve yardımcı işlemcide aynı düşünce bu kez işlemcinin yüküne uygulanır: genel amaçlı işlemcinin verimsiz yaptığı iş donanıma aktarılır.
 
 Ve Bölüm 81.8'in sonunda söylenen şey bu kısmın tamamı için geçerli kaldı: **en iyi yöntem yok, işe uygun olan var.**
-Bölüm 89'daki DDR → DDR ölçümünde CDMA'nın, bu aktarımda M_AXI_GP0'dan geçmeyip PS içindeki 64 bitlik yolu kullanan PS DMA'nın gerisinde kalması, sonucun yalnızca seçilen yönteme değil, nasıl kurulduğuna da bağlı olabileceğini düşündürür.
-Ölçüm, farkın CDMA'nın 32 bit genişlikte kurulmasından kaynaklandığı teşhisini destekler; 64 bitlik kurulum ölçülmemiştir (Bölüm 89.3, 89.6).
+Bölüm 89'daki DDR → DDR ölçümünde CDMA'nın, bu aktarımda M_AXI_GP0'dan geçmeyip PS içindeki 64 bitlik yolu kullanan PS DMA'nın gerisinde kalması, sonucun yalnızca seçilen yönteme değil, nasıl kurulduğuna da bağlı olduğunu gösterir.
+Fark, CDMA'nın 32 bit genişlikte kurulmasından kaynaklanıyor: hoca 64 bitlik kurulumda sürenin yaklaşık yarıya, 40 µs dolayına indiğini söylüyor ○ (Bölüm 89.3, 89.6).
 
 ## 92.8 Serinin durumu
 

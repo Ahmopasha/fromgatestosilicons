@@ -89,7 +89,7 @@ gösterilmediği anlamına gelir.
 | 61 | Prosedürler, Yığıt ve Bellek Düzeni | 16 |
 | 62 | Vize Sınavı: Sorular ve Çözümler | 17 |
 | 63 | Tek Çevrimli İşlemci: Tasarım Çerçevesi ve İlk Bileşenler | 18 |
-| 64 | Tek Çevrimli İşlemci: Denetim Birimi ve Başarım | 19 |
+| 64 | Tek Çevrimli İşlemci: Denetim Birimi ve Başarım | 19, 20 |
 | 65 | Çok Çevrimli İşlemci | 21 |
 | 66 | Boru Hattı (Pipeline) | 22 |
 | 67 | Boru Hattı Tehlikeleri (Hazards) | 23 |
@@ -155,6 +155,3 @@ eşlemesi kaynak notlarında yoktu; oynatma listesindeki video başlıklarından
 çıkarıldı (Ders 2: "Taban Nedir? 2'lik Taban | Tümleyen", Ders 3: "İşaretli
 Sayılar | Sayısal Devreler Tarihçesi"). Kısım I'in giriş videosu (Ders 1) ve
 Ders 3'teki tarihçe, Yöntem ve Kaynaklar bölümündedir (Kısım I, 0.1–0.2).
-Tabloda yer almayan tek video, Kısım III'ün 20. dersidir ("İşlemci
-Mikromimari Çalışma Detayları"): konusu Bölüm 64'e yakındır, ama o bölüm
-yazılırken kullanıldığına ilişkin bir kayıt yoktur.

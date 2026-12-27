@@ -176,7 +176,7 @@ Kitap için alınan 739 ve 726 değerleri bu aralığın biraz üzerindedir; yal
 `set_max_fanout` sınırı `MAX_FANOUT_CONSTRAINT` değişkeninden gelir.
 Adında fanout geçen `CLOCK_BUFFER_FANOUT` değişkeni bu değerin kaynağı olarak gösterilemez: `2023.09.21` belgesinde "Removed: Unused" diye işaretlidir. Videodaki "8 veya 16" değerinin kaynağı doğrulanamadı ○.
 
-Üç derste üç farklı boyut geçiyor: Ders 8'de (Bölüm 104) 35,07 µm strap aralığından çıkarılan, kenarı yaklaşık 140 µm olan çekirdek, Ders 11'de (Bölüm 107) türü belirtilmeyen 250 × 250 µm ○, bu derste 300 × 300 µm die ✔.
+Üç derste üç farklı boyut geçiyor: Ders 9 ve 10'da okunan (Bölüm 105.10), kenarı yaklaşık 140 µm olan çekirdek ○, Ders 11'de (Bölüm 107) türü belirtilmeyen 250 × 250 µm ○, bu derste 300 × 300 µm die ✔.
 İlk değer çekirdeğe aittir, die boyutu değildir; bu nedenle ötekilerle doğrudan karşılaştırılamaz.
 Bu değerler tek bir çalışmaya ait değildir: hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `relative` satırı yoruma alınmış, yerine 300 × 300 µm'lik mutlak boyut yazılmıştır.
 Kitap için iki ayar da çalıştırıldı ✔: `relative` ayarı 143,52 × 141,44 µm çekirdek ve 35,875 µm strap aralığı, mutlak boyut ise 153,6 µm strap aralığı verdi (Bölüm 104.7, 107.6). Yani 35,07 µm'lik ölçüm `relative` ayarıyla yapılmış bir çalışmadan gelir.

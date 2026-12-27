@@ -21,9 +21,10 @@ eşleyeceğini bilemez.
 
 ## 95.2 SKY130 aslında kaç nanometre? ✔
 
-Videoda hoca, SKY130'un aslında 150nm'lik bir altyapı olduğunu ama 130nm
-eşdeğerine karşılık geldiğini söylüyor. Bu ifade doğru yönde ama biraz
-bulanık; PDK'nin kendi belgeleri ayrıntıyı veriyor:
+Videoda hoca, SKY130'un aslında 150 nm olduğunu, sürecin ise 130 nm'ye
+karşılık geldiğinin söylendiğini, günümüzde düğüm adlarının artık transistör
+boyutunu göstermediğini anlatıyor ○. PDK'nin kendi belgeleri bunu
+destekliyor ve ayrıntısını veriyor:
 
 `docs/rules/background.rst`, SKY130'u olgun bir 180nm–130nm hibrit
 teknoloji ("mature 180nm-130nm hybrid technology") olarak tanımlar. Aynı
@@ -173,19 +174,18 @@ arasındaki sıralamayı değil. `ff_n40C_1v95` yukarıdaki listede yalnızca
 `_ccsnoise` ekiyle yer alır; kurulu PDK'deki dosya adı eksizdir. Akışta 16
 köşenin hepsi değil, yalnızca bu üçü kullanılır.
 
-## 95.7 SRAM meselesi: hoca haklı, ama ayrıntı önemli ◐
+## 95.7 SRAM meselesi: flip-flop yerine makro ✔ ○
 
 Ders 2'nin en pratik uyarısı şu: çipe hafıza konacaksa bu, Verilog'da dizi
-tanımlanıp flip-flop'larla kurulmamalı; hazır SRAM makrosu kullanılmalı —
-aksi halde korkunç bir alan israfı olur.
+tanımlanıp flip-flop'larla kurulmamalı; hazır SRAM makrosu kullanılmalı.
+Aksi hâlde sentez, bellek için çok büyük bir alan kaplayan bir flip-flop yığını üretir ○.
+Büyük hafızalar için bu tavsiye yerindedir ve yaygın uygulamadır.
 
-Büyük hafızalar için bu tavsiye yerindedir ve yaygın uygulamadır. Ama iki
-noktayı ayrıntılandırmak gerekiyor, ve bunu yaparken ortaya videoda olmayan
-somut sayılar çıkıyor.
+**SRAM makroları temel PDK'nin içinde değil.**
 
-**Ayrıntı 1: SRAM makroları temel PDK'nin içinde değil.**
-
-`google/skywater-pdk` deposunda SRAM kütüphanesi yok — Bölüm 95.3'teki on
+Hoca Sky130'un standart hücreleri arasında SRAM bulunmadığını söylüyor ve
+OpenRAM projesini gösteriyor ○. Depolar bunu doğruluyor ✔:
+`google/skywater-pdk` deposunda SRAM kütüphanesi yok, Bölüm 95.3'teki on
 kütüphanenin hiçbiri SRAM değil. Durum şöyle:
 
 - 6T (altı transistörlü) bit hücresinin kendisi ayrı bir depoda:
@@ -200,9 +200,12 @@ Yani PDK'nin kurulmuş olması SRAM makrolarının hazır olduğu anlamına
 gelmez. Bölüm 112'de Caravel'e bir tasarım entegre edilirken bu ayrım işe
 yarayacak.
 
-**Ayrıntı 2: Alan farkı ne kadar?**
+**Alan farkı ne kadar?**
 
-Karşılaştırmanın hangi düzeyde yapıldığı, bulunan oranı büyük ölçüde değiştiriyor.
+Videoda bir OpenRAM slaytı üzerinden flip-flop ile SRAM bit hücresinin alanı
+karşılaştırılıyor; güç bağlantısı eklenmiş ve çift portlu hücreler de
+gösteriliyor ○. Karşılaştırmanın hangi düzeyde yapıldığı, bulunan oranı büyük
+ölçüde değiştiriyor.
 
 *Bit hücresi düzeyinde — fark çok büyük:*
 

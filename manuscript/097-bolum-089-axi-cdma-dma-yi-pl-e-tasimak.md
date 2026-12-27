@@ -1,7 +1,7 @@
 # Bölüm 89 — AXI CDMA: DMA'yı PL'ye Taşımak
 
 Aynı ölçüm, farklı donanım. Bölüm 88'de DMA PS'nin içindeki sert bloktu;
-burada PL'ye yerleştirilen bir IP. Sonuç şaşırtıcı: **CDMA kaybediyor.**
+burada PL'ye yerleştirilen bir IP. İlk sonuç şaşırtıcı: **CDMA kaybediyor.**
 
 Ve dersin asıl değeri bu kayıpta — çünkü sebebi teşhis ediliyor ve
 teşhisin dayandığı 32 bit ayarı depodaki tasarım dosyasında
@@ -104,10 +104,10 @@ kendi kesmeleri şu satırla açılır:
 XAxiCdma_IntrEnable(&Dma, XAXICDMA_XR_IRQ_ALL_MASK);
 ```
 
-Yani hocanın "gerçek sistemde `XAxiCdma_IntrEnable` ile kesme kurmak
-gerekir" uyarısı, kodda zaten yapılmış durumda. Eksik olan kesmenin
-kendisi değil, **işlemcinin beklemeyi bırakması** — `while (!Done && !Error);`
-satırı hâlâ orada. Döngü `Error` bayrağını da denetler.
+Buna karşın `main()` yine `while (!Done && !Error);` döngüsünde bekler.
+Hoca bunun bilinçli bir seçim olduğunu söylüyor ○: örnekte işlemciyi bilerek
+bekletiyor; gerçek bir uygulamada işlemci kendi işine devam eder, aktarımın
+bittiğini kesmeyle öğrenir. Döngü `Error` bayrağını da denetler.
 
 ### Kart olmadan çalıştırmak: CDMA'nın yazılım modeli
 
@@ -148,10 +148,10 @@ Tablo yalnızca DDR → DDR aktarımını karşılaştırıyor. CDMA, PS DMA'nı
 %86'sı kadar hızlı. PL'ye özel donanım koymak işe yaramamış gibi
 görünüyor.
 
-Hocanın teşhisi: darboğaz CDMA değil, **veri yolu genişliği**. Hoca,
-BRAM'a erişebilmek için 32 bit seçtiğini söylüyor.
-Yalnızca DDR–DDR aktarımı yapılsaydı 64 bit seçilebilir ve süre ~40
-mikrosaniyeye inerdi diyor.
+Hocanın teşhisi: darboğaz CDMA değil, **veri yolu genişliği**. Hoca 64
+biti de denediğini anlatıyor ○: DDR–DDR aktarımı sorunsuz çalışmış ve süre
+yaklaşık 40 mikrosaniyeye inmiş, ama OCM ve BRAM erişiminde hata almış. Bu
+hedefleri de göstermek istediği için derste 32 biti kullanmış.
 
 **Teşhisin dayandığı 32 bit ayarı depodaki tasarım dosyasında
 görülebiliyor.** CDMA IP'sinin yapılandırması `ders15/zynq_axi_cdma.tcl`'de:
@@ -186,8 +186,8 @@ baştaki kısa bir süre ölçüme girmez; bitişte ise kesmenin işlenme
 gecikmesi ölçüme eklenir. İki etkinin büyüklüğü ölçülmediğinden bu
 oranlar yaklaşık değerlerdir.
 
-Bu oran teşhisi destekliyor. Kesin kanıt, aynı ölçümün 64 bit kurulmuş
-bir CDMA ile tekrarlanmasını gerektirir; bu yapılmadı. CDMA neredeyse
+Bu oran teşhisi destekliyor; hocanın 64 bitle aldığı yaklaşık yarı süre de
+aynı yönü gösteriyor. CDMA neredeyse
 veri yolunun izin verdiği azami hızda çalışıyor; geriye yaklaşık %6'lık bir
 pay kalıyor. Eldeki sayılar, sınırın CDMA'nın iç işleyişinden çok veri
 yolu genişliğinden geldiğine işaret ediyor.
@@ -199,9 +199,11 @@ yolu genişliğinden geldiğine işaret ediyor.
 32.768 bayt / 800 MB/s = 41,0 µs
 ```
 
-Hoca yaklaşık 40 µs öngörüyor. %100 verim varsayımıyla hesap 41,0 µs
-verir; bu bir alt sınırdır, gerçek sürenin daha uzun olması beklenir. 64
-bitlik kurulum ölçülmedi.
+Hocanın 64 bitlik denemesinden aktardığı süre de yaklaşık 40 µs'dir ○.
+Hesap %100 verim varsayar ve bir alt sınırdır; "40 mikrosaniyelerde falan"
+diye yuvarlanan bir ölçümün bu sınırın hemen yanına düşmesi, CDMA'nın 64
+bitte de tavana çok yakın çalıştığını gösterir. 64 bitlik tasarımın dosyası
+depoda yoktur, bu yüzden ayarları denetlenemedi.
 
 ## 89.4 Darboğazın kökeni: 32 bitlik yol
 
@@ -236,16 +238,18 @@ zincirin en dar halkası belirler; bu halka IP'nin kendi portunun ayarı
 da olabilir.** CDMA suçlu değil; hızı
 sınırlayan, master portunun 32 bit kurulmuş olması.
 
-Hoca 32 biti BRAM erişimiyle gerekçelendiriyor. Bu teknik bir zorunluluk
-değil, bu tasarımın seçimidir: AXI Interconnect dallar arasında genişlik
-dönüştürebilir, AXI BRAM denetleyicisi de 64 bit kurulabilir. CDMA 64
-bit kurulup BRAM dalında genişlik dönüştürülebilir ya da 64 bitlik BRAM
-denetleyicisi kullanılabilirdi; bu seçenekler denenmedi.
+Hoca 64 bitte BRAM erişiminin neden hata verdiğini kesinleştirmiyor;
+BRAM denetleyicisi de 64 bit yapılırsa çalışabileceğini söyleyip denemeyi
+izleyiciye bırakıyor ○. Bu öneri yerindedir: AXI BRAM denetleyicisi 64 bit
+kurulabilir, AXI Interconnect de dallar arasında genişlik dönüştürebilir.
+Yani 32 bit teknik bir zorunluluk değildir; bu seçenekler kitap için
+denenmedi.
 
 ## 89.5 Scatter-gather açık değil
 
-Videoda scatter-gather'a değiniliyor (kavram Bölüm 87.6'da
-açıklandı), ama depodaki tasarımda kapalı:
+Videoda basit aktarım (simple transfer) gösteriliyor; scatter-gather'dan
+yalnızca kullanılabilecek başka bir yapı olarak söz ediliyor ○ (kavram
+Bölüm 87.6'da açıklandı). Depodaki tasarımda da kapalıdır:
 
 ```tcl
 CONFIG.C_INCLUDE_SG {0}
@@ -275,20 +279,18 @@ yolundaki uzun burst'leri HP0'a giderken böler.
 | | PS DMA (Bölüm 88) | AXI CDMA (bu bölüm) |
 |---|---|---|
 | Nerede | PS içinde, sert blok | PL içinde, IP |
-| PL kaynağı | Sıfır | LUT, FF, BRAM |
+| PL kaynağı | Sıfır | LUT, FF, BRAM (derste okunan, tasarımın bütünü: yaklaşık 3.200 LUT, yani %6, ve 8 BRAM ○) |
 | Veri yolu genişliği | 64 bit (PS içi AXI) | 32 bit (bu tasarımda) |
-| DDR → DDR | 73 µs | 85 µs |
+| DDR → DDR | 73 µs | 85 µs (64 bit kurulunca yaklaşık 40 µs ○) |
 | Yapılandırılabilirlik | Donanımı sabit; burst ayarları yazılımla seçilir | Veri genişliği, azami burst uzunluğu ve SG desteği tasarım sırasında seçilir |
 | PL'deki IP'lere erişim | `M_AXI_GP0` üzerinden (32 bit) | PL içinden, kendi master portuyla |
 
 Son iki satır CDMA'nın varlık sebebi. Bu testte geride kalması, bu
 tasarımda dar (32 bit) yapılandırılmış olmasıyla açıklanıyor. 64 bit
-kurulduğunda hesap 41,0 µs'lik bir alt sınır verir; hocanın yaklaşık 40
-µs'si de bu büyüklükte yuvarlak bir öngörüdür. 32 bitte görülen yaklaşık
-%94'lük oran 64 bitte de korunursa süre 44 µs dolayında olur; bu, PS
-DMA'nın 73 µs'sinin (bölen düzeltmesiyle yaklaşık 74,9 µs) belirgin
-biçimde altındadır. Bu varsayımla CDMA'nın öne geçmesi beklenir, ancak
-bu kurulum ölçülmedi.
+kurulduğunda hesap 41,0 µs'lik bir alt sınır verir; hoca da bu kurulumda
+yaklaşık 40 µs gördüğünü söylüyor ○. Bu, PS DMA'nın 73 µs'sinin (bölen
+düzeltmesiyle yaklaşık 74,9 µs) belirgin biçimde altındadır: 64 bitlik CDMA
+öne geçer.
 
 Daha genel olarak: PS DMA'nın donanımı sabit ve hazır; CDMA'nın donanımı
 tasarıma göre kurulabilir, ama hızı nasıl kurulduğuna bağlı. Bölüm 81.8'deki üçlemenin sonucuyla aynı ders —
@@ -315,4 +317,5 @@ bekleme döngüsü. ✔ Çalıştırılarak doğrulandı (QEMU ve kitabın CDMA 
 bağlantılar, adres ataması, saat frekansları, CDMA veri genişliği, burst
 uzunluğu ve scatter-gather ayarı; port genişlikleri (DS190), PS DMA veri yolu
 genişliği ve HP portlarının AXI3 oluşu (UG585). ○ Videoya özgü: ölçülen
-süreler ve hocanın 64 bit için yaklaşık 40 µs öngörüsü.*
+süreler (32 bitte 85 µs, 64 bitte yaklaşık 40 µs) ve kaynak kullanımı;
+bunlar dersin transkriptiyle karşılaştırıldı.*

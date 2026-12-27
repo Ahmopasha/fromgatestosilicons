@@ -228,10 +228,12 @@ Derslerde chipIgnite için aynı ücret, farklı çip adetleriyle anılıyor
 |---|---|---|
 | Ders 14 (Bölüm 110) | 9.750 USD | ~50 |
 | Ders 15 (Bölüm 111) | 9.750 USD | **100** |
+| Ders 16 (Bölüm 112) | 9.750 USD | **100** |
 
-İki ders arasında adet iki katına çıkıyor. Hangisinin doğru olduğu
+Ders 14'ten sonra adet iki katına çıkıyor; Ders 16'daki 100 sayısı dersin
+transkriptinden doğrulandı. Hangisinin doğru olduğu
 belirlenemedi; efabless kapandığı için resmî sayfadan da teyit
-edilemiyor. Bu nedenle iki değer de derslerde geçtiği biçimiyle, ○
+edilemiyor. Bu nedenle iki sayı da derslerde geçtiği biçimiyle, ○
 işaretiyle aktarılmıştır.
 
 Bu rakamlar efabless dönemine aittir ve tarihsel kayıt olarak

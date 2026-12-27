@@ -69,9 +69,39 @@ değerleri Tcl betiklerinden bir programla okundu.
 - **Kaynaklarda yeni hatalar bulundu.** Bir kısmı yalnızca kod
   çalıştırılınca görünüyordu: bir çevrim erken okunan bellek, hiç artmayan bir
   LED sayacı, alıcı duraklayınca veri kaybeden bir IP. Ek C'deki kayıt sayısı
-  38'den 50'ye çıktı.
+  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 41'e indi.
 - **Videodaki sayıların bir bölümü doğrulandı.** 673 linter uyarısı ve 157
   `wb_clk_i` satırı birebir elde edildi (Bölüm 101.7 ve 106.2).
+
+## Video transkriptleriyle karşılaştırma
+
+Kitabın yalnızca videoya dayanan bilgileri Gemini özetlerinden gelmişti. Bu
+bilgilerin en çok yer tuttuğu on dersin YouTube transkripti Aralık 2026'da
+kitapla karşılaştırıldı:
+
+| Ders | Bölüm |
+|---|---|
+| VHDL ile FPGA Programlama, Ders 6 ve 48 | 27.1, 40.5 |
+| Bilgisayar Mimarisi, Ders 20 | 64 |
+| Zynq SoC, Ders 14 ve 15 | 88, 89 |
+| Çip Tasarımı, Ders 2, 9, 10, 12 ve 16 | 95, 105, 106, 108, 112 |
+
+Özetler ders akışını ve sayıların çoğunu doğru aktarmıştı, ama bazı sözleri
+hocaya yanlış yüklemişti. Kitap bunların bir bölümünü "hocanın hatası" diye
+düzeltiyordu; düzeltilecek bir hata yoktu. Örnekler:
+
+- Bölüm 105.5: hoca tıkanıklığa karşı alanı büyütmeyi öneriyor; kitap tersini
+  önerdiğini yazmıştı.
+- Bölüm 106.2: hoca 154 flip-flop sayıyor; kitap 155 dediğini yazmıştı.
+- Bölüm 108.4: DRC için "1 mikron" örneği derste geçmiyor.
+- Bölüm 89.3: 64 bitlik CDMA için söylenen 40 µs bir öngörü değil, hocanın
+  kendi denemesinin sonucu.
+
+Karşılaştırmanın iki sınırı var. Transkriptler YouTube'un otomatik
+altyazısıdır; terimler ve sayılar yer yer bozuktur (en çok Çip Tasarımı Ders
+2'de ve iki VHDL dersinde) ve ekranda görünen sayılar metinde yer almaz. Öteki
+derslerin transkriptleri henüz karşılaştırılmadı; o derslere dayanan ○
+işaretli bilgilerde aynı türden aktarım yanlışları bulunabilir.
 
 ## İşaretler
 

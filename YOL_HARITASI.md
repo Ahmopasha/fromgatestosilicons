@@ -16,8 +16,14 @@ doğrulandı" sayfasındadır.
 7. Kalan Zynq programları, yazılım modeliyle: Bölüm 89.2, 90.3.
 8. Çip görüntüleri: Bölüm 109.4, 109.7, 112.8.
 
-Derleyenin yardımı gerekir: `○` işaretli yerlerin videolarının YouTube'daki "Transkripti göster" metni.
-Buluttan video açılamıyor; metin elle kopyalanırsa bu ifadeler hocanın sözüyle karşılaştırılabilir.
+## Transkriptle denetim
+
+Buluttan video açılamıyor; YouTube'daki "Transkripti göster" metnini derleyen elle kopyalıyor.
+
+- Yapıldı (Aralık 2026): VHDL 6 ve 48, Bilgisayar Mimarisi 20, Zynq 14 ve 15, Çip Tasarımı 2, 9, 10, 12 ve 16.
+  On kayıt Ek C'den çıktı, bir kayıt eklendi; ayrıntısı "Nasıl doğrulandı" sayfasında.
+- Sırada: `○` işaretli bilgi içeren öteki dersler.
+- Dinlenerek bakılacak tek yer: Çip Tasarımı 16'da `user_project_wrapper` için söylenen yükseklik (Bölüm 112.2).
 
 Bulutta yapılamaz: Vivado/Vitis ekranları ve raporları, kart üzerinde ölçüm, MATLAB, silikon ölçümü.
 

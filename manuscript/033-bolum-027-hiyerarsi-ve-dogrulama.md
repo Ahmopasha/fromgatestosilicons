@@ -153,6 +153,20 @@ carry_o => LED(8)
 
 **`generic map( N => N )`** — Soldaki `nbit_adder`'ın generic'i, sağdaki `top`'un generic'i. `top`'ta N=8, dolayısıyla 8-bit toplayıcı üretilir; `nbit_adder.vhd` içindeki `:= 4` yalnızca varsayılan değerdir; `generic map` ile verilen değer bunun yerine geçer. Gösterilen kart bağlantıları sabit 8 bitlik dilimler (`SW(7 downto 0)`, `SW(15 downto 8)`, `LED(7 downto 0)`) kullandığından `top` düzeyinde N = 8 olmalıdır.
 
+### Derste kartta gösterilenler
+
+Derste simülasyon yapılmaz (o, bir sonraki dersin konusudur, 27.2); tasarım doğrudan Nexys 4 DDR kartına yüklenir ve anahtarlarla denenir. Aşağıdaki sonuçlar 9 bitlik toplamdan da hesaplanabilir:
+
+| Anahtarlar | `BTNL` (elde girişi) | Toplam | Yanan LED'ler |
+|---|---|---|---|
+| Hepsi aşağıda | 1 | 0 + 0 + 1 = 1 | Yalnızca `LED(0)` |
+| `10101010` ve `01010101` | 0 | 170 + 85 = 255 | `LED(7..0)`'ın sekizi |
+| `10101010` ve `01010101` | 1 | 256 | Yalnızca `LED(8)` |
+| Hepsi yukarıda | 0 | 255 + 255 = 510 | `LED(0)` dışında hepsi |
+| Hepsi yukarıda | 1 | 511 | Dokuzu da |
+
+Üçüncü satır elde zincirinin en uzun yolunu gösterir: en alttan giren tek bir elde, sekiz toplayıcının hepsinden geçip `LED(8)`'e ulaşır.
+
 ---
 
 ## 27.2 Testbench ve simülasyon

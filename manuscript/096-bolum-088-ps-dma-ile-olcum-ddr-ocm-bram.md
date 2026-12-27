@@ -79,7 +79,7 @@ Videoda okunan süreler ve bunlardan hesaplanan hızlar:
 | Aktarım | Süre | Hız |
 |---|---|---|
 | PS DMA, DDR → DDR | ~73 µs | **449 MB/s** |
-| PS DMA, DDR → OCM | ~73 µs | **449 MB/s** |
+| PS DMA, DDR → OCM | ~70 µs | **468 MB/s** |
 | PS DMA, DDR → BRAM | ~125 µs | **262 MB/s** |
 | CPU `for` döngüsü, DDR → DDR | ~19.000 µs | **1,7 MB/s** |
 
@@ -105,15 +105,17 @@ ona giden yoldan gelmesidir: 32 bitlik kapı 100 MHz'de 400 MB/s'lik bir
 tavan koyar; SmartConnect gecikmesi ve burst aralarındaki boşluklar da bu
 tavana ulaşılmasını engelliyor olabilir. Bu etkenler ayrı ayrı ölçülmedi.
 
-**DDR ile OCM neden aynı?** İkisine de PS'nin iç ara bağlantısı
-üzerinden erişiliyor. Olası açıklama, 32 KB'lık bir blokta darboğazın
+**DDR ile OCM neden bu kadar yakın?** Hoca OCM'nin çipin içinde olduğu
+için biraz daha hızlı çıktığını söylüyor ○; fark yaklaşık %4'tür.
+İkisine de PS'nin iç ara bağlantısı
+üzerinden erişiliyor. Farkın küçük kalmasının olası açıklaması, 32 KB'lık bir blokta darboğazın
 bellek değil, DMA'nın aktarım düzeni olmasıdır: kodda burst ayarı 4 × 4
 bayttır (`SrcBurstSize` = 4, `SrcBurstLen` = 4), yani her burst yalnızca
 16 bayt taşır; 32 KB bu ayarla 2.048 ayrı burst'e bölünür ve her
 burst'ün ayrı bir adres aşaması olduğundan küçük burst'ler aktarımı
 yavaşlatabilir. Bu, ölçümle ayrıca sınanmadı. İki aktarımda da veri
-DDR'den okunur, yalnızca hedef değişir; bu ölçümde OCM'nin çip içi olma
-avantajı görünmüyor.
+DDR'den okunur, yalnızca hedef değişir; OCM'nin çip içi olma avantajı bu
+yüzden ancak yazma tarafında görülebilir.
 
 Bölüm 87.4'teki merdivenle karşılaştırma:
 
@@ -124,7 +126,8 @@ Bölüm 87.4'teki merdivenle karşılaştırma:
 | AXI4-Lite çevre birimi (Bölüm 82'deki RTL simülasyonundan) | 133 | Bölüm 82.3 |
 | PS DMA → BRAM (ölçülen) | 262 | bu bölüm |
 | `M_AXI_GP0` teorik tavanı (32 bit, 100 MHz) | 400 | hesap |
-| PS DMA → DDR/OCM (ölçülen) | 449 | bu bölüm |
+| PS DMA → DDR (ölçülen) | 449 | bu bölüm |
+| PS DMA → OCM (ölçülen) | 468 | bu bölüm |
 | DDR kuramsal tepe değeri (ZedBoard betiğinden hesaplanan) | ~4.200 | Bölüm 87.4 |
 
 Her ölçüm kendi yolunun tavanının altında: BRAM aktarımı `M_AXI_GP0`'ın
@@ -164,7 +167,7 @@ Sonuç: gerçek süreler bildirilenden **%2,6 uzun**.
 | Aktarım | Bildirilen | Düzeltilmiş | Düzeltilmiş hız |
 |---|---|---|---|
 | DDR → DDR | 73 µs | 74,9 µs | 438 MB/s |
-| DDR → OCM | 73 µs | 74,9 µs | 438 MB/s |
+| DDR → OCM | 70 µs | 71,8 µs | 456 MB/s |
 | DDR → BRAM | 125 µs | 128,2 µs | 256 MB/s |
 | CPU döngüsü | 19.000 µs | 19.487 µs | 1,68 MB/s |
 
@@ -247,9 +250,9 @@ volatile int Done = 0;
 
 Kolay karıştırılan nokta: tamamlanma bildirimi kesmeyle gelir
 (`DmaDoneHandler`), ama `main()` bir bayrak üzerinde dönerek bekler;
-işlemci aktarım boyunca meşguldür. Hocanın gerçek sistemlerde kesme
-kullanılması gerektiği yönündeki uyarısı bu beklemeyle ilgilidir:
-kesmenin kazancı, `main()` bayrağı beklemek yerine başka iş yaptığında
+işlemci aktarım boyunca meşguldür. Hoca da bunu söylüyor: aktarım sürerken
+işlemciye başka iş yaptırılabilirdi, bu örnekte yaptırılmadı ○. Kesmenin
+kazancı, `main()` bayrağı beklemek yerine başka iş yaptığında
 ortaya çıkar.
 
 ## 88.5 CPU döngüsü neden 19 milisaniye?
@@ -283,8 +286,8 @@ büyüklüktür. (`-O2` ile derleyici bu döngüyü bütünüyle bir `memcpy`
 
 Bunun iki sonucu var:
 
-- Hocanın **260 kat** sonucu videoda ölçülmüş bir değerdir, ama CPU için
-  elverişsiz bir koşula aittir. Önbellek açık olsaydı ve kopya `memcpy`
+- **260 kat**, videoda okunan sürelerin oranıdır (hoca "yüzlerce kat"
+  diyor ○) ve CPU için elverişsiz bir koşula aittir. Önbellek açık olsaydı ve kopya `memcpy`
   ya da 32 bitlik sözcüklerle yapılsaydı CPU tarafı belirgin biçimde
   hızlanır, fark çok küçülür, hatta kapanabilirdi; bu durum burada
   ölçülmedi.
@@ -303,10 +306,9 @@ yaklaşık 19 milisaniye boyunca başka hiçbir iş yapılamıyor.
 
 ## 88.6 Adres çakışması uyarısı
 
-Hocanın vurguladığı tehlike: DDR'de rastgele bir hedef adres seçmek,
-programın kendi kodunun ya da verisinin üzerine yazma riski taşır.
-
-Kodda bunun izi var:
+DDR'de rastgele bir hedef adres seçmek, programın kendi kodunun ya da
+verisinin üzerine yazma riski taşır. Koddaki bir yorum satırı bu tehlikeye
+karşı yazılmıştır:
 
 ```c
 #define SRC_DDR_MEMORY  XPAR_PS7_DDR_0_S_AXI_BASEADDR + 0x00200000
@@ -314,7 +316,7 @@ Kodda bunun izi var:
 #define DST_DDR_MEMORY  SRC_DDR_MEMORY + 0x00200000
 ```
 
-Yorum satırı niyeti açıkça söylüyor: kod ve veri bölümlerini atlamak
+Niyet açık: kod ve veri bölümlerini atlamak
 için DDR taban sabitinin (`XPAR_PS7_DDR_0_S_AXI_BASEADDR`) 2 MB
 ilerisinden başla.
 
@@ -352,4 +354,5 @@ github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14 klasörü.
 döngüsünün makine kodu. ◐ Betikten
 doğrulandı: BRAM adresi ve boyutu, SmartConnect bağlantısı, `M_AXI_GP0`
 saati (100 MHz), APU frekansı. ○ Videoya özgü: aktarım süreleri
-(kartta sınanmadı); hızlar bu sürelerden hesaplanmıştır.*
+(dersin transkriptiyle karşılaştırıldı, kartta sınanmadı); hızlar bu
+sürelerden hesaplanmıştır.*

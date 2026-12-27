@@ -1,6 +1,6 @@
 # Bölüm 112 — Kendi tasarımını Caravel'e yerleştirmek
 
-Serinin son dersi. Bölüm 100–101'de yazılan ve Bölüm 102–109'da fiziksel akıştan geçirilen `i2c_master_top`, Bölüm 96, 110 ve 111'de tanıtılan Caravel çerçevesine yerleştiriliyor; tape-out öncesindeki ayarlar ve denetimler ele alınıyor.
+Serinin yayımlanan son dersi. Bölüm 100–101'de yazılan ve Bölüm 102–109'da fiziksel akıştan geçirilen `i2c_master_top`, Bölüm 96, 110 ve 111'de tanıtılan Caravel çerçevesine yerleştiriliyor; tape-out öncesindeki ayarlar ve denetimler ele alınıyor. Videodan (Ders 16) aktarılan ifadeler dersin transkriptiyle karşılaştırılmıştır.
 
 ## 112.1 Dosyalar nereye gidiyor ✔
 
@@ -13,8 +13,9 @@ Bölüm 111.2'deki ayrım burada uygulanıyor:
 | Pin sırası | `openlane/i2c_master_top/pin_order.cfg` |
 | Zamanlama kısıtları | `openlane/i2c_master_top/*.sdc` |
 
-Videoda `config.tcl` yerine `config.json` kullanıldığı, Caravel
-tarafının JSON'a geçtiği belirtiliyor ○. Depodaki durum bunu
+Hoca önce önceki derslerdeki gibi `config.tcl` denediğini, hata alınca
+`config.json`'a geçtiğini anlatıyor; Caravel tarafının da JSON'a geçtiğini
+belirtiyor ○. Depodaki durum bunu
 doğruluyor: `caravel_user_project` deposunun main dalında (Aralık 2026'da okundu; `OPENLANE_TAG` 2023.07.19-1) her iki blok da
 (`user_proj_example`, `user_project_wrapper`) `config.json` kullanıyor ✔.
 Bu bölümdeki öbür şablon değerleri de aynı sürümdendir; hocanın değerleri `mbaykenar/caravel-test` deposundan alınmıştır (5 Mart 2024; aynı `OPENLANE_TAG`, `MPW_TAG` mpw-9g).
@@ -23,7 +24,7 @@ Caravel şablonu JSON'ı tercih etmiş.
 
 ## 112.2 Sarmalayıcının gerçek boyutu ✔ ○
 
-Videoda KLayout cetveliyle `user_project_wrapper` alanı **2.900 × 3.000 µm** olarak ölçülüyor ○. Depodaki kesin değer
+Videoda `user_project_wrapper` alanının boyutu yaklaşık olarak söyleniyor; genişlik 2.900 µm dolayındadır ○ (yükseklik transkriptte okunamıyor). Depodaki kesin değer
 (`openlane/user_project_wrapper/config.json`):
 
 ```json
@@ -34,9 +35,7 @@ Videoda KLayout cetveliyle `user_project_wrapper` alanı **2.900 × 3.000 µm** 
 }
 ```
 
-Yani **2.920 × 3.520 µm**. Genişlik ölçümü isabetli (2.900 ≈ 2.920), ama
-yükseklik 3.000 olarak okunmuş — gerçek değerin %15 altında.
-Farkın nedeni videodan anlaşılmıyor; esas alınacak değer depodaki 2.920 × 3.520 µm'dir.
+Yani **2.920 × 3.520 µm**.
 
 Aynı dosyadaki `gf180mcu` varyantının `DIE_AREA` değeri `0 0 3000 3000`'dir.
 
@@ -48,7 +47,7 @@ serbestliği burada geçerli değil.
 
 ## 112.3 Alan karşılaştırması ✔ ◐
 
-Hocanın "devede kulak" nitelemesi sayılarla:
+Hoca tasarımının bu alanda çok küçük kaldığını söylüyor; sayılarla:
 
 | | Boyut | Alan | Oran |
 |---|---|---|---|
@@ -62,17 +61,20 @@ Kullanıcı alanı, alanca makronun yaklaşık 114 katıdır. Aralıksız dizili
 
 Makronun kendi içindeki doluluk da düşük:
 Bölüm 102.5'te ölçülen sentez sonrası hücre alanı 9.298 µm², yani 300 × 300 µm'lik makro alanının yaklaşık %10,3'ü; resizer, saat ağacı ve tap hücreleri de eklenince 10.585 µm² ile yaklaşık %11,8'i olur ✔ (A çalıştırması, Bölüm 97.6; dolgu hücreleri hariç).
-Bu, Bölüm 107.6'daki "alan israfı" itirafının Caravel tarafındaki devamı —
+Bu, Bölüm 107.6'daki "alan israfı" gözleminin Caravel tarafındaki devamı:
 tasarım, ayrılan alanın çok altında kalıyor.
+Hoca da makroyu 300 × 300 yerine belki 100 × 100 µm'ye bile sığdırabileceğini söylüyor ○.
+Kitabın çalıştırmalarında akış 120 × 120 µm die ile temiz bitti (Bölüm 107.6); çekirdek 101,20 × 100,64 µm'ye indirildiğinde ise yönlendirme tamamlanamadı (Bölüm 105.4) ✔.
+100 × 100 µm'lik bir die'da varsayılan kenar boşluklarından sonra kalan çekirdek yaklaşık 6.800 µm² olur ve 9.298 µm²'lik hücre alanı buna sığmaz; bu tasarım için sınır 100 ile 120 µm arasındadır ◐.
 
-Hocanın yaklaşık 10 mm²'lik kullanıcı alanı (10.278.400 µm² ≈ 10,3 mm²) hakkındaki değerlendirmesi ○: hocaya göre 32 bit RISC-V çekirdek, çarpanlar ve IoT hızlandırıcıları bu alana rahat sığar; Linux çalıştıracak 64 bit bir uygulama işlemcisi için alan yetersiz kalır. Sonuç seçilen çekirdeğe ve özellikle önbellek boyutuna bağlıdır.
+Hocanın yaklaşık 10 mm²'lik kullanıcı alanı (10.278.400 µm² ≈ 10,3 mm²) hakkındaki değerlendirmesi ○: hocaya göre RV32IMC düzeyinde 32 bit bir mikrodenetleyici, denenecek başka IP'ler ya da IoT için bir yapay zekâ hızlandırıcısı bu alana sığar; Linux çalıştıracak 64 bit bir uygulama işlemcisi ise "pek mümkün değil". Sonuç seçilen çekirdeğe ve özellikle önbellek boyutuna bağlıdır.
 Karşılaştırma için Bölüm 99.3'te ölçülen `picorv32` 113.765 µm² hücre alanı
 kaplıyordu — %50 doluluk varsayılırsa yaklaşık 0,23 mm², yani kullanıcı alanının %2,2'si.
 Kullanıcı alanı böylece alanca onlarca picorv32'ye karşılık gelir.
 
 ## 112.4 Makronun yerleşimi ✔ ○
 
-Videoda I2C makrosunun sarmalayıcının sol alt bölgesine yerleştirildiği gösteriliyor ○.
+Videoda I2C makrosu x ve y ekseninde 1.000 µm'ye, hocanın sözüyle "ortada bir yere" yerleştiriliyor ○.
 Makro yerleşimini belirleyen dosya `openlane/user_project_wrapper/macro.cfg`
 ve örnek projedeki içeriği tek satır:
 
@@ -105,9 +107,10 @@ Bu satırlar şablondaki örnek makroya aittir. Kendi makrosunu yerleştiren tas
 - `CLOCK_NET` bir örnek adı içeriyorsa (şablonda `mprj.clk`) o ad da güncellenir.
 
 Hocanın deposunda aynı dosyalar kendi makrosuna uyarlanmıştır: `macro.cfg` satırı `i2c_master_top_i 1000 1000 N` ✔.
-Bu satır makroyu köşeden 1.000 µm sağa ve 1.000 µm yukarıya koyar.
+Bu satır makroyu köşeden 1.000 µm sağa ve 1.000 µm yukarıya koyar; videoda söylenen değerlerle aynıdır.
 `FP_PDN_MACRO_HOOKS` aynı örnek adını taşır, `EXTRA_*` yolları ve `VERILOG_FILES_BLACKBOX` (`verilog/gl/i2c_master_top.v`) `i2c_master_top` dosyalarını gösterir, `EXTRA_SPEFS` listesinin ilk öğesi `i2c_master_top`'tur; `CLOCK_NET` ise örnek adı yerine sarmalayıcının saat portunu (`wb_clk_i`) gösterir ✔.
 Hocanın deposundaki `user_project_wrapper.v` ise hâlâ şablonun `user_proj_example` modülünü örnekler; yerine `i2c_master_top` modülü `i2c_master_top_i` örnek adıyla konmalı, güç pinleri dahil port bağlantıları da bu modüle göre yazılmalıdır.
+Hoca derste bunu yaptığını anlatıyor: örnek modülün yerine `i2c_master_top`'u koymuş, sinyallerin bir kısmını GPIO pinlerine, bir kısmını Wishbone'a, ayrıca güç pinlerini bağlamış ○. Depoya bu dosyanın son hâli konmamış görünüyor.
 
 `EXTRA_*` dörtlüsü Bölüm 105.9'daki hard makro tanımının pratik
 karşılığı: LEF (fiziksel sınır ve pinler), GDS (layout), LIB (zamanlama),
@@ -118,7 +121,7 @@ LEF ile GDS fiziksel adımlarda, LIB ile SPEF zamanlama analizinde kullanılır;
 
 ## 112.5 Hold ihlali: neden korkutucu ✔ ◐ ○
 
-Videoda sarmalayıcı akışı hold ihlali raporluyor; hoca hold ihlalinin setup ihlalinden daha ciddi olduğunu vurguluyor ○.
+Hoca, makroyu tek başına sertleştirip sarmalayıcıya koyduğunda hold ihlali aldığını anlatıyor ve bunun setup ihlalinden daha sıkıntılı olduğunu vurguluyor: setup için araya yazmaç konabilir ya da frekans düşürülebilir, hold için elle yapılabilecek pek bir şey yoktur ○.
 
 **Setup ihlali** yolun çok yavaş olması demek: veri, bir sonraki yakalama kenarından en az setup süresi kadar önce hedef flip-flop'un girişinde kararlı hale gelemiyor.
 Her zaman başvurulabilecek yol frekansı düşürmektir: periyot uzayınca ihlal kaybolur. Hedef frekans korunacaksa yolun gecikmesi azaltılır.
@@ -156,7 +159,7 @@ Hold onarımını yapan zamanlama resizer'ları da (CTS sonrasında `PL_RESIZER_
 Bu, zamanlama sorunu çıkmayacağı anlamına gelmez; videodaki hold ihlali bunun örneğidir ○.
 
 **Zamanlama resizer'ları kapalı olduğundan varsayılan sarmalayıcı akışı hold ihlalini kendiliğinden onarmaz.**
-Hoca çözüm olarak Integration Method 3'e (makro + standart hücre) geçiyor; `mbaykenar/openlane-designs` deposundaki açıklama da ihlalin makro öncelikli akışta zamanlama eniyilemesinin yapılamamasından doğduğunu söylüyor ✔.
+Hoca çözüm olarak Integration Method 3'e (makro + standart hücre) geçiyor; akışın bir saat ya da daha uzun sürdüğünü, sonunda yalnızca bir fan-out uyarısı kaldığını söylüyor ○. `mbaykenar/openlane-designs` deposundaki açıklama da ihlalin makro öncelikli akışta zamanlama eniyilemesinin yapılamamasından doğduğunu söylüyor ✔.
 İki akış da kitap için çalıştırıldı; videodaki ihlal ilkinde çıktı, üçüncü yöntemde tipik köşede kayboldu (Bölüm 112.8).
 
 Şablonun belgesi üç sertleştirme seçeneği sayar ✔: (1) makro önce ayrı olarak sertleştirilir, sonra üst düzeyde standart hücre olmadan sarmalayıcıya konur (yukarıdaki varsayılan senaryo, yani makro öncelikli akış); (2) makrolar sarmalayıcıyla birlikte düzleştirilir; (3) makrolar üst düzeyde standart hücrelerle birlikte yerleştirilir; hocanın "Method 3" dediği üçüncüsüdür.
@@ -168,29 +171,21 @@ Pratik sonuç: sarmalayıcıda zamanlama sorunu görülürse önce `user_project
 Sorun tasarımda değil, varsayılanların bilinçli olarak minimal
 tutulmasında olabilir.
 
-## 112.6 Düzeltme: `sky130_fd_sc_hd` kütüphanesinde `clkbuf_12` yok ✔
+## 112.6 Sarmalayıcıya eklenen tamponlar ✔ ○
 
-Videoda hold onarımı için eklenen tamponlar `clkbuf_8` ve `clkbuf_12`
-olarak anılıyor ○.
-
-`sky130_fd_sc_hd` kütüphanesinde saat tamponları yalnızca beş sürücü
-gücünde var (Bölüm 106.3'teki tabloda):
-
-```
-clkbuf_1  clkbuf_2  clkbuf_4  clkbuf_8  clkbuf_16
-```
-
-Videoda anılan `clkbuf_8` kütüphanede bulunuyor, **`clkbuf_12` ise yok.** Ama normal tampon ailesinde `buf_12` var:
+Videoda, üçüncü yöntemle tamamlanan sarmalayıcıda makronun çevresine eklenen hücrelere bakılıyor: 8'li ve 12'li tamponlar ile diyotlar; başka mantık hücresi yok ○.
+Bunlar `sky130_fd_sc_hd` kütüphanesinin olağan tampon ailesindendir ✔:
 
 ```
 buf_1  buf_2  buf_4  buf_6  buf_8  buf_12  buf_16
 ```
 
-Videoda `clkbuf_12` diye anılan hücre `sky130_fd_sc_hd__buf_12` olabilir ◐. Hocanın ayarlarıyla çalıştırılan sarmalayıcıda (Bölüm 112.8) en çok kullanılan tampon da `buf_12`'dir: 49 tane ✔. Hold onarımında veri yoluna normal tamponlar ya da gecikme hücreleri (`dlygate`, `clkdlybuf`) eklenebilir.
+Saat tamponu ailesinde (`clkbuf`, Bölüm 106.3) 12'li hücre yoktur; 12'li tampon görülüyorsa o `buf_12`'dir.
+Hocanın ayarlarıyla kitap için çalıştırılan sarmalayıcıda (Bölüm 112.8) en çok kullanılan tampon da `buf_12`'dir: 49 tane ✔. Hold onarımında veri yoluna normal tamponlar ya da gecikme hücreleri (`dlygate`, `clkdlybuf`) eklenebilir.
 
 ## 112.7 Tape-out öncesi ikinci kontrol ✔ ○
 
-Hocanın hatırlattığı nokta: yerel makinede akışın başarıyla tamamlanması yeterli değil; videonun çekildiği dönemde GDS sunucuya gönderildiğinde DRC ve LVS yeniden çalıştırılıyordu ○.
+Hocanın hatırlattığı nokta: yerel makinede akışın başarıyla tamamlanması yeterli değil; videonun çekildiği dönemde GDS sunucuya gönderildiğinde DRC ve LVS yeniden çalıştırılıyordu ○. Bunlardan geçen tasarım, hocanın verdiği rakamla 9.750 dolara 100 adet paketlenmiş çip olarak dönüyordu ○ (Bölüm 111.7).
 Güncel durum Bölüm 110.6'da anlatılıyor.
 
 Gönderimden önce yerelde çalıştırılabilen denetim, ön kontroldür (precheck, Bölüm 111.4).
@@ -242,7 +237,7 @@ Akış bu kez makronun içine 103 gecikme hücresi (`dlygate4sd3_1`) koydu; sarm
 
 ## 112.9 Serinin kapanışı
 
-Ders 16 ile seri tamamlanıyor. Serinin kapsadığı yol:
+Ders 16, serinin yayımlanan son dersidir; hoca dersi "bir sonraki derste görüşmek üzere" diye bitiriyor, ama oynatma listesinde 17. ders yoktur. Serinin kapsadığı yol:
 
 ```
 Verilog (Ders 4-5)

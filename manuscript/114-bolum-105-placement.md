@@ -1,7 +1,8 @@
 # Bölüm 105 — Placement
 
 Floorplan, sınırları ve güç ağını kurdu; placement o boşluğa asıl mantık hücrelerini diziyor.
-Videonun (Ders 9) ilk yedi sekiz dakikası slayt, kalanı OpenROAD GUI ve dosya incelemesi.
+Videonun (Ders 9) ilk on dakikası çoğunlukla slayt, kalanı OpenROAD GUI ve dosya incelemesi, sonunda kısa bir slayt bölümü.
+Bu bölümde videodan aktarılan ifadeler dersin transkriptiyle karşılaştırılmıştır.
 
 ## 105.1 `run_placement` adımları ✔
 
@@ -14,7 +15,7 @@ proc run_placement {args} {
     if { $::env(PL_RANDOM_GLB_PLACEMENT) } {
         random_global_placement          ;# çok küçük tasarımlar için
     } else {
-        global_placement_or              ;# 1. global yerleştirme (OpenROAD)
+        global_placement_or              ;# 1. global yerleştirme (OpenROAD), sonunda STA
     }
     run_resizer_design                   ;# 2. optimizasyon (resizer)
     detailed_placement_or                ;# 3. detaylı yerleştirme
@@ -27,9 +28,9 @@ Global yerleştirme hücrelere, kablo uzunluğunu ve yoğunluğu gözeterek yakl
 Resizer tampon ekler ve hücre boyutlarını değiştirir.
 Detaylı yerleştirme hücreleri satır ve site ızgarasına oturtup çakışmaları giderir.
 
-Videodaki üç adımlı anlatım doğru ✔. Kayda değer bir dördüncü adım daha
-var ve Bölüm 103'e doğrudan bağlanıyor: yerleştirme biter bitmez
-**tahmini kablo gecikmeleriyle STA çalışıyor** (`-estimate_placement`).
+Videoda sıra şöyle anlatılıyor: global yerleştirme, STA, resizer, detaylı yerleştirme, yine STA.
+Kaynak kod bu sırayı doğruluyor ✔: `run_sta` hem `global_placement_or` yordamının sonunda (satır 35) hem de `run_placement`'ın sonunda (satır 182) çağrılır.
+İkisi de Bölüm 103'e doğrudan bağlanıyor, çünkü STA burada **tahmini kablo gecikmeleriyle** çalışıyor (`-estimate_placement`).
 
 Bölüm 103.6'da sentez sonrası SDF'de bütün `(INTERCONNECT ...)`
 satırlarının sıfır olduğu görülmüştü — sebebi hücrelerin koordinatı
@@ -75,15 +76,15 @@ Yerleştirmede eklenen 30 hücre, resizer'ın giriş portlarına koyduğu 18 ve 
 Aynı adımda 669 hücrenin sürücü gücü de değiştirilmiştir; bu, alanı değiştirir, hücre sayısını değiştirmez.
 CTS'nin eklediği 17 hücre saat ağacının tamponlarıdır (Bölüm 106), yönlendirmedeki iki hücre anten diyotudur (Bölüm 107.1).
 
-Videoda tasarımın "1.000'e yakın logic cell" içerdiği söyleniyor ○.
-Bu, 769 mantık hücresinden fazla, 1.170 bileşenden azdır; videodaki sayı büyük olasılıkla tap ve endcap hücrelerini de kapsıyor ◐.
+Videoda hoca hücre sayısını tam anımsamadığını belli ederek "1.000'e yakındı sanki" diyor ○.
+Bu, 769 mantık hücresinden fazla, 1.170 bileşenden azdır; kesin bir sayı olarak okunmamalıdır.
 
 ## 105.3 `PL_TARGET_DENSITY 0.55` varsayılan formülün verdiği değerle aynı ◐
 
 Çekirdek doluluğu, hücrelerin toplam alanının çekirdek alanına oranıdır.
 Hedef yoğunluk (`PL_TARGET_DENSITY`) ise global yerleştirmenin çekirdeğin her yerel bölgesinde izin verdiği doluluk düzeyidir: büyüdükçe hücreler sıkışır, küçüldükçe çekirdeğe yayılır.
 Videoda hedef yoğunluk 0,55 olarak
-veriliyor; hocanın picorv32 ve I2C `config.tcl` dosyaları da aynı değeri taşıyor:
+veriliyor; hoca `FP_CORE_UTIL`'in 45 olduğunu, yoğunluğu da kendisinin 0,55 seçtiğini söylüyor ○. Hocanın picorv32 ve I2C `config.tcl` dosyaları da aynı değeri taşıyor:
 
 ```tcl
 set ::env(FP_CORE_UTIL) 45
@@ -107,9 +108,10 @@ Hücre dolgusunun (`GPL_CELL_PADDING`, PDK yapılandırmasından gelir; open_pdk
 ```
 
 0,55 bu varsayımla formülün verdiği değerle aynıdır ✔.
-Değerin formülden alınmış olması olasıdır, ama kaynakta belirtilmiyor ◐.
+Hoca bu değeri seçtiğini söylerken ekrandaki OpenLane belgesinin kuralını okuyor: çok küçük olmayan tasarımlarda hedef yoğunluk `FP_CORE_UTIL`'in yüzde bir ile beş üzerinde seçilir (`hardening_macros.md`, "`FP_CORE_UTIL` + 1~5%") ✔.
+Kaynak koddaki varsayılan on puan eklediği için belgedeki öneriden daha geniş bir pay bırakır; 0,55 de bu varsayılana denk gelir.
 Hocanın bu iki dosyasında `FP_SIZING` absolute olduğundan çekirdek 45'e göre
-değil, `DIE_AREA`'ya göre boyutlanır (Bölüm 104.3).
+değil, `DIE_AREA`'ya göre boyutlanır (Bölüm 104.3); videodaki çalıştırmalarda ise çekirdek `FP_CORE_UTIL` ile değişiyor (105.10).
 
 Dolgu sıfırken formül, hedef yoğunluğu `FP_CORE_UTIL` değerinden on puan fazla seçiyor (her dolgu birimi beş puan daha ekler).
 `FP_SIZING` absolute iken bu değer çekirdeğin gerçek doluluğunu göstermeyebilir.
@@ -123,9 +125,8 @@ Olası bir neden, yerleştiriciye doluluğun üzerinde hareket payı bırakmak v
 
 ## 105.4 Yoğunluk neden 1,0 olamaz ◐
 
-Videoda aracın %100 yoğunluğa asla ulaşamayacağı, zorlansa bile
-0,70–0,75 civarında kalınacağı söyleniyor ○.
-Bu rakam genel bir üst sınır olarak okunmamalıdır, ulaşılabilecek doluluk tasarıma bağlıdır.
+Videoda %100 yoğunluğun neredeyse olanaksız olduğu söyleniyor; hoca kendisinin 0,70–0,75'e kadar denediğini ekliyor ○.
+Ulaşılabilecek doluluk tasarıma bağlıdır.
 Kitap için aynı tasarım, `FP_SIZING` relative iken artan `FP_CORE_UTIL` değerleriyle akıştan geçirildi (2023.09.21 sürümü; hedef yoğunluk `FP_CORE_UTIL` + 10 puan) ✔:
 
 | `FP_CORE_UTIL` | `PL_TARGET_DENSITY` | Çekirdek (µm) | Detaylı yönlendirmede ihlal sayısı, tur tur | Sonuç |
@@ -135,9 +136,9 @@ Kitap için aynı tasarım, `FP_SIZING` relative iken artan `FP_CORE_UTIL` değe
 | 80 | 0,90 | 107,64 × 106,08 | 1.283 → 633 → 724 → 382 → 119 → 23 → 15 → 7 → 0 | DRC ve LVS temiz |
 | 90 | 1,00 | 101,20 × 100,64 | 2.666 → 1.804 → 1.580 → 1.147 → 990 → 812 → 588 → 428 → 376 → 360 → 211 | Hocanın 10 turluk `DRT_OPT_ITERS` sınırına gelindi, 211 ihlal kaldı; akış durdu |
 
-Yani bu küçük tasarım 0,70–0,75'in belirgin biçimde üzerinde de yönlendirilebildi, ama bir sınırla: %80'e kadar her deneme temiz bitti, %90'da yönlendirici ihlalleri temizleyemedi.
+Yani bu küçük tasarım, hocanın denediği 0,70–0,75'in üzerinde de yönlendirilebildi, ama bir sınırla: %80'e kadar her deneme temiz bitti, %90'da yönlendirici ihlalleri temizleyemedi.
 Sıkışmanın bedeli tur sayısında ve kablo boyunda da görülüyor: toplam kablo %80'de 23,1 mm iken %90'da 36,2 mm'ye çıktı, çünkü yollar dolanmak zorunda kaldı.
-Aşağıdaki etkenler, yerleştirme sonunda ulaşılan doluluğun neden pratikte 1,0'a yaklaştırılamadığını açıklar, ama 0,70–0,75 değerini tek başına göstermez:
+Aşağıdaki etkenler, yerleştirme sonunda ulaşılan doluluğun neden pratikte 1,0'a yaklaştırılamadığını açıklar:
 
 - Satırlara düzenli aralıklarla **tap hücreleri** giriyor (`FP_TAPCELL_DIST` 13; dama düzeni nedeniyle iç satırlarda 26 µm'de bir, Bölüm 104.6) — bu alan mantığa kapalı.
 - Floorplan'da satır uçlarına konan **endcap** hücreleri yer kaplıyor (`sky130_fd_sc_hd`'de bu iş için `decap_3` kullanılır, `FP_ENDCAP_CELL`).
@@ -148,21 +149,21 @@ Aşağıdaki etkenler, yerleştirme sonunda ulaşılan doluluğun neden pratikte
 Son madde, hocanın congestion (yönlendirme tıkanıklığı: bir bölgede gereken yönlendirme izlerinin eldeki izleri aşması) tavsiyesinin temelidir (Bölüm 105.5).
 Bunların dışındaki decap hücreleri ve fill hücreleri sonradan, yönlendirme aşamasında kalan boşluklara eklenir; bu sınırın nedeni değildir.
 
-## 105.5 Congestion tavsiyesi ○
+## 105.5 Congestion tavsiyesi ✔ ○
 
 Videodaki hata ayıklama tüyosu: routing aşamasında congestion hatası alınıyorsa sık görülen bir neden yerleşimin fazla sıkışık olmasıdır.
-Videoda `FP_CORE_UTIL`'in büyütülüp `PL_TARGET_DENSITY`'nin küçültülmesi öneriliyor ○; doğrusu `FP_CORE_UTIL`'in küçültülmesidir.
-`FP_SIZING` relative iken düşük doluluk daha büyük çekirdek, yani
+Hocanın önerisi alanı biraz büyütüp `PL_TARGET_DENSITY`'yi küçültmek: tasarım daha çok yer kaplar, ama yönlendirme kolaylaşır ○.
+Alan iki yoldan büyütülür.
+`FP_SIZING` relative iken `FP_CORE_UTIL` küçültülür; düşük doluluk daha büyük çekirdek, yani
 yönlendirmeye daha çok yer demektir. `FP_SIZING` absolute iken (hocanın
 dosyalarındaki durum) `DIE_AREA` büyütülür. Hocanın
 `mbaykenar/openlane-designs` deposunun README dosyası da yönlendirme
 ihlalleri için aynı iki yolu önerir ✔.
 
-Videoda `PL_TARGET_DENSITY` için 0,1–0,3 aralığı telaffuz ediliyor ○.
-Hedef yoğunluk çekirdeğin gerçek doluluğunun altına indirilemez; yerleştirici hata verir.
-`FP_SIZING` relative ve `FP_CORE_UTIL` 45 iken çekirdek yaklaşık %45 doludur; 0,1–0,3 aralığı bu durumda uygulanamaz.
-Kitap için 0,20 ile denendi: akış global yerleştirmede `GPL-0302` hatasıyla durdu ve yerleştirici 0,48 önerdi ✔.
-Aralık ancak gerçek doluluğu bu değerlerin altında kalan çok boş bir çekirdekte kullanılabilir.
+Bu iki ayar birlikte değiştirilmelidir.
+Videoda `PL_TARGET_DENSITY` için 0,1–0,3 gibi değerler örnek veriliyor ○; bunlar ancak alan gerçekten büyütüldüğünde kullanılabilir, çünkü hedef yoğunluk çekirdeğin gerçek doluluğunun altına indirilemez.
+Hoca bunu derste canlı gösteriyor ○: `FP_CORE_UTIL` 45 iken yoğunluğu 0,35 yapınca yerleştirici durup daha yüksek yoğunluk ya da floorplan'da daha geniş alan istiyor; `FP_CORE_UTIL` 25'e indirilince aynı 0,35 ile yerleştirme tamamlanıyor.
+Kitap için 45 ve 0,20 ile denendiğinde de sonuç aynıydı: akış global yerleştirmede `GPL-0302` hatasıyla durdu ve yerleştirici 0,48 önerdi ✔.
 Tıkanıklığı gidermek için önce `FP_CORE_UTIL` düşürülür (`FP_SIZING` relative iken, ör. 45 → 40) ya da `DIE_AREA` büyütülür (absolute iken); `PL_TARGET_DENSITY` sonra yeni doluluğun üzerinde kalacak biçimde seçilir (40 için formül, hücre dolgusu sıfır varsayılırsa 0,50 verir) ◐.
 Bu çözümün bedeli alandır: çekirdek büyür.
 
@@ -250,11 +251,18 @@ Videodaki ayrım standart ve doğru:
 OpenLane tarafındaki karşılığı `EXTRA_LEFS` ve `EXTRA_GDS_FILES` değişkenleri: hard makronun fiziksel görünümleri bunlarla tanıtılıyor (sentez için ayrıca `VERILOG_FILES_BLACKBOX` ile kara kutu tanımı verilir) ve `run_floorplan` içindeki makro yerleştirme dalı (Bölüm 104.1) devreye giriyor.
 Bu bölümde incelenen I2C tasarımında hard makro kullanılmıyor.
 
-## 105.10 Alan örnekleri ○
+## 105.10 Derste denenen çekirdek boyutları ○
 
-Videoda "300 × 400 µm alan verir, zorlanırsa 250 × 300'e sıkışır" gibi
-rakamsal örnekler geçiyor.
-Bunların bir ölçüme dayandığı belirtilmiyor; mertebe göstermek için verilmiş görünüyorlar ◐.
+Videoda aynı I2C tasarımı üç ayarla çalıştırılıyor ve hoca floorplan'ın verdiği çekirdek boyutunu ekrandan okuyor:
 
-Karşılaştırma için: Bölüm 104.7'deki çıkarıma göre videodaki I2C tasarımının çekirdeği yaklaşık 140 × 140 µm'dir ◐; hocanın sonradan yayımladığı I2C yapılandırmasında ise kalıp 300 × 300 µm'dir (Bölüm 104.3) ✔.
-Örneklerin hangi tasarıma ait olduğu belirtilmiyor.
+| `FP_CORE_UTIL` | `PL_TARGET_DENSITY` | Okunan çekirdek boyutu |
+|---|---|---|
+| 45 | 0,35 (yerleştirme bu yoğunlukla hata veriyor, 105.5) | "140'a 138" µm |
+| 25 | 0,35 | "188'lik" µm |
+| 55 | 0,70 | "126, 125" µm |
+
+Sayılar birbiriyle tutarlıdır ✔: çekirdek alanı ile doluluğun çarpımı, yani hücrelerin kapladığı alan üç satırda da 8.700 ile 8.900 µm² arasındadır.
+Kitabın sentezinde aynı tasarımın hücre alanı 9.298 µm²'dir (Bölüm 102.5); yüzde beş dolayındaki fark başka bir sürüm ve sentez ayarından gelebilir ◐.
+Boyutun `FP_CORE_UTIL` ile değişmesi, derste `FP_SIZING`'in relative olduğunu gösterir; hocanın sonradan yayımladığı I2C yapılandırmasında ise kalıp 300 × 300 µm olarak sabittir (Bölüm 104.3) ✔.
+
+Derste geçen 300 × 400 ve 250 × 300 µm değerleri ölçüm değildir; hoca alanı küçültmeyi anlatırken bunları varsayımsal örnek olarak veriyor ○.

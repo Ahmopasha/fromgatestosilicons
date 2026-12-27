@@ -6,6 +6,7 @@ kuralları çiğnenmiş mi.
 
 Video baştan sona teorik — ekranda terminal, log ya da GUI yok. Bu
 bölüm o teoriyi OpenLane'in gerçekte çalıştırdığı adımlarla eşleştiriyor.
+Videodan (Ders 12) aktarılan ifadeler dersin transkriptiyle karşılaştırılmıştır.
 
 ## 108.1 Sign-off aşamaları ✔
 
@@ -50,8 +51,9 @@ sınayan bir çapraz kontrol.
 
 ## 108.2 "İmza atmak" kod tarafında ne demek ✔
 
-Hocanın anlattığı tarihsel anekdotta mühendis kâğıda kalemle imza atar.
-OpenLane'de bu imzadan önceki denetimlerin bir bölümü
+Hocanın aktardığına göre ad, tasarım araçlarının olmadığı ilk yıllardan
+kalmadır: layout'u son kez denetleyen tasarımcı onu imzalardı (örneği Intel
+4004) ○. OpenLane'de bu imzadan önceki denetimlerin bir bölümü
 `configuration/checkers.tcl` (OpenLane 2023.09.21) dosyasındaki
 bayraklarla otomatik uygulanır:
 
@@ -162,12 +164,13 @@ Hold payı her üç ara bağlantı köşesinde de hızlı kitaplıkta en küçü
 kitaplık bileşimindeki ihlalde durdurur; öteki sekiz bileşimdeki ihlaller
 raporlardan ayrıca denetlenmelidir (OpenLane 2023.09.21).
 
-## 108.4 DRC: "1 mikron" değil, 0,14 mikron ✔
+## 108.4 DRC: SKY130'da metaller ne kadar yaklaşabilir ✔
 
-Videoda DRC örneği olarak "iki metal çizgi birbirine en fazla 1 mikron
-yaklaşabilir" deniyor. Bu, kuralın türünü göstermek için verilmiş bir
-örnektir; SKY130'da met1 için gerçek değer 0,14 µm'dir. Değerler PDK kural
-kitabındadır (`docs/rules/periphery-rules.rst`):
+Videoda DRC, aynı katmandaki iki metalin birbirine ne kadar
+yaklaşabileceğini ve kalınlıkları sınırlayan kurallarla, baskılı devre
+kartlarındaki karşılığına benzetilerek anlatılıyor; sayı verilmiyor ○.
+SKY130 için değerler PDK kural kitabındadır
+(`docs/rules/periphery-rules.rst`):
 
 | Kural | Açıklama | En küçük değer |
 |---|---|---|
@@ -178,9 +181,8 @@ kitabındadır (`docs/rules/periphery-rules.rst`):
 | `m4.1` / `m4.2` | met4 en küçük genişliği / aralığı | 0,300 µm |
 | `m5.1` / `m5.2` | met5 en küçük genişliği / aralığı | **1,600 µm** |
 
-Yani met1 ve met2'de kural 0,14 µm'dir; bu, videodaki örnek rakamın
-yaklaşık yedide biridir. Üst katmanlarda en küçük genişlik ve aralık
-büyüyor: met5'te 1,6 µm.
+Yani met1 ve met2'de kural 0,14 µm'dir. Üst katmanlarda en küçük genişlik
+ve aralık büyüyor: met5'te 1,6 µm.
 
 Bu tablo Bölüm 104.7'deki PDN sayılarının bir kısmını da açıklıyor. Yatay
 şeritler met5'tedir; `FP_PDN_HWIDTH` ve `FP_PDN_CORE_RING_HWIDTH`
@@ -195,12 +197,9 @@ dağıtımı için, alt katmanlar yoğun yerel bağlantılar için.
 
 ## 108.5 LVS neyi neyle karşılaştırıyor ✔
 
-Videoda LVS "Yosys'in ürettiği netlist ile OpenROAD'un çizdiği GDS"in
-karşılaştırılması olarak anlatılıyor. Ana fikir doğru, ama iki ayrıntı
-farklı: karşılaştırılan netlist Yosys'in ham çıktısı değil, fiziksel
-adımlardan sonraki güç bağlantılı netlist'tir; GDS'i de OpenROAD değil
-Magic ve KLayout yazar (Bölüm 108.1). Ayrıca zincir bir adım daha uzun
-(`flow.tcl` satır 75–87, kısaltılmış):
+Videoda LVS iki adımda anlatılıyor: önce layout'tan bir netlist çıkarılır
+(extraction), sonra bu netlist tasarımın kendi netlist'iyle karşılaştırılır ○.
+Kaynak kod da tam olarak bunu yapıyor (`flow.tcl` satır 75–87, kısaltılmış):
 
 ```tcl
 proc run_lvs_step {{ lvs_enabled 1 }} {
@@ -211,13 +210,14 @@ proc run_lvs_step {{ lvs_enabled 1 }} {
 }
 ```
 
-Yani karşılaştırma doğrudan GDS ile değil:
+Ayrıntılar şöyle:
 
 1. **Magic**, layout'tan devreyi tersine çıkarıp bir SPICE netlist'i
    üretiyor (`run_magic_spice_export`; varsayılan ayarda çıkarım GDS
    dosyasından değil, DEF/LEF görünümünden yapılır: `MAGIC_EXT_USE_GDS` 0,
    OpenLane 2023.09.21).
 2. **Netgen**, bu SPICE'ı tasarımın kendi netlist'iyle karşılaştırıyor.
+   Bu, Yosys'in ham çıktısı değil, fiziksel adımlardan sonraki netlist'tir.
 
 A çalıştırmasında Netgen iki tarafta da 797 eleman ve 809 net buldu ve
 raporu şu satırla bitirdi ✔: `Circuits match uniquely.`
@@ -258,7 +258,12 @@ girişlerinde, met1'de; oran sınırın 1,32 ve 1,19 katı). Aynı tasarımın k
 sign-off ayarlarında değil, routing parametrelerinde (`GRT_ANT_ITERS`,
 `DIODE_ON_PORTS`, `RUN_HEURISTIC_DIODE_INSERTION`) aranır.
 
-Anten etkisinin fiziği hocanın anlattığı gibi: üretim sırasında plazma
+Videoda anten etkisi, ucu boşta kalan bir telin anten gibi etrafa yayın
+yapması ve sinyal bütünlüğünü bozması olarak anlatılıyor ○. Bu denetimin
+baktığı etki başkadır ve çip çalışırken değil, üretilirken ortaya çıkar ✔.
+SKY130 kural kitabı da kuralı böyle tanımlar: aşındırma sırasında plazmaya
+açık kalan bağlantı alanının, elektriksel olarak bağlı olduğu kapı alanına
+oranı sınırlanır (`docs/rules/antenna.rst`). Plazma
 işlemleri uzun metal parçalarda yük biriktirir; bir transistör kapısına
 bağlı metal henüz bir diyota veya difüzyona bağlı değilse biriken yük kapı
 oksidine zarar verebilir. Risk, metal alanının kapı alanına oranıyla
@@ -268,9 +273,10 @@ boşalmasını sağlar. sky130'da kullanılan hücre `sky130_fd_sc_hd__diode_2`
 
 ## 108.7 OpenLane'de electromigration analizi yok ✔
 
-Videodaki sign-off listesinde elektro-göç (electromigration) de sayılıyor:
-yüksek akım yoğunluğunun metal atomlarını zamanla sürükleyerek hatlarda
-kopmaya ya da kısa devreye yol açabilmesi. Sektörde bu analiz gerçekten
+Videoda sign-off denetimleri anlatılırken elektro-göç (electromigration) de
+sayılıyor ○; hoca bunu OpenLane'in yaptığını söylemiyor, konuyu genel olarak
+tanıtıyor. Elektro-göç, yüksek akım yoğunluğunun metal atomlarını zamanla sürükleyerek hatlarda
+kopmaya ya da kısa devreye yol açabilmesidir. Sektörde bu analiz gerçekten
 sign-off'un parçasıdır, ama **OpenLane bu analizi yapmıyor.**
 
 `2023.09.21` sürümünün tamamında "electromigration" geçen tek bir dosya
@@ -296,11 +302,13 @@ kaldırılmış olarak işaretlidir.
 
 ## 108.8 Hocanın LVS tecrübesi ◐
 
-Videodaki en öğretici anekdot: makro eklerken Verilog'da güç pinlerini
-bağlamayı unutması, tasarımın sentez ve routing'i sorunsuz geçmesi, LVS'nin
-yakalaması.
+Hoca OpenLane'de LVS hatasını en çok güç bağlantılarında aldığını
+anlatıyor ○: bazen standart hücreler güce bağlanmamış oluyor, bazen
+makronun güç pinlerini Verilog'da bağlamayı unutuyor ya da makroyu yanlış
+örnekliyor, bazen de bir yapılandırma parametresi yanlış giriliyor. Önerisi,
+LVS raporlarını okumak.
 
-Hatanın sentez ve routing'de neden görünmediği şöyle açıklanır: sentez
+Unutulmuş bir güç bağlantısı sentez ve routing'de görünmeyebilir. Nedeni şu: sentez
 çıktısı olan mantık netlist'i güç bağlantısı taşımaz (Bölüm 105.7'deki `.nl.v`
 "unpowered" dosyası) ve sentez güç bağlantılarının doğruluğunu denetlemez,
 routing de sinyalleri bağlar. Makronun güç bağlantısının netlist ile

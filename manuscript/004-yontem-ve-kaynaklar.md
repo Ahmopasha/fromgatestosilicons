@@ -548,7 +548,7 @@ kullanılmadı ve fiziksel ZedBoard yok. Dolayısıyla:
   gerçek dalga formu yakalamak, kart üzerinde ölçüm almak, QSPI flash'a
   imaj yazıp boot ettirmek.
 
-Kart üzerinde ölçülen başarım rakamları videodan alınmıştır ve ○ ile işaretlenmiştir.
+Kart üzerinde ölçülen başarım rakamları videodan alınmıştır ve ○ ile işaretlenmiştir; Ders 14 ve 15'tekiler dersin YouTube transkriptiyle karşılaştırılmıştır.
 
 ## 0.4 Bölüm haritası
 
@@ -589,7 +589,9 @@ Bu kısım dört ayrı kaynak katmanından derleniyor. Aynı sürüm ve aynı ya
 4. **Video kaydı ve transkripti** — [Çip Tasarımı Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn50933bLMsXUxmsQMSdaIjEMRcB)
    oynatma listesinden: hocanın sözlü anlatımı, ekranda gösterdiği
    sayılar, canlı çözdüğü hatalar. Bunlara Google Gemini'nin çıkardığı
-   özetler üzerinden ulaşıldı (bkz. Önsöz, Yapay zekâ kullanımı).
+   özetler üzerinden ulaşıldı (bkz. Önsöz, Yapay zekâ kullanımı). Ders 2,
+   9, 10, 12 ve 16'nın sözlü anlatımı YouTube transkriptiyle de
+   karşılaştırıldı.
 
 Bu sıralama OpenLane'e ilişkin iddialar için geçerlidir; PDK ve Caravel'e ilişkin iddialarda ilgili projenin kendi kaynağı (madde 3) esas alınır. Bir OpenLane varsayılanı ile derste görülen değer arasındaki fark tek başına çelişki sayılmaz: varsayılanlar incelenen etikete, derste kullanılan değerler saptanabildiği ölçüde dersin yapılandırmasına (`config.tcl` ya da videoda görünen ayar) bağlanarak verilir.
 
@@ -636,7 +638,7 @@ Serinin omurgası doğrusal bir RTL2GDS akışıdır (Ders 5–13); ilk dört vi
 
 Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar verilmiştir:
 
-- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 23 kayıt)
+- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 16 kayıt)
 - **Ek J** — `config` değişken referansı, aşama aşama
 - **Ek K** — komut referansı ve dosya yolları
 - **Ek L** — kitap hazırlanırken alınan ölçümler ve başvuru değerleri

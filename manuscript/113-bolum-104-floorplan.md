@@ -98,9 +98,9 @@ varsayılanı 50; yani hoca varsayılandan biraz daha bol bırakmış.
 Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırması
 (`designs/i2c_master_top/config.tcl`, Ocak 2024) aynı iki değeri taşır,
 ama kipi `absolute`, `DIE_AREA`'sı 300 × 300 µm'dir; bir üstteki
-`relative` satırı yoruma alınmıştır ✔. Yoruma alınmış bu satır, önceki
-bir çalışmada alanın doluluk hedefinden hesaplandığını düşündürüyor;
-videodaki çalışmanın hangi kipte olduğu buradan kesinleşmez ◐.
+`relative` satırı yoruma alınmıştır ✔. Videodaki çalışmalar bu yoruma
+alınmış ayarla yapılmıştır: bir sonraki derste çekirdek boyutunun
+`FP_CORE_UTIL` ile değiştiği görülüyor ○ (Bölüm 105.10).
 
 ## 104.4 "33 pin" — birebir doğrulandı ✔ ○
 
@@ -307,7 +307,7 @@ ayara dokunulmadı:
 | | `2023.09.21` | `2024.01.12` | Video ○ |
 |---|---|---|---|
 | Sentez sonrası hücre alanı | 9.297,67 µm² | 9.114,99 µm² | — |
-| Çekirdek | 143,52 × 141,44 µm | 142,14 × 141,44 µm | — |
+| Çekirdek | 143,52 × 141,44 µm | 142,14 × 141,44 µm | "140'a 138" µm (Ders 9) |
 | `FP_PDN_VPITCH` | **35,875 µm** | **35,535 µm** | **35,07 µm** |
 | `FP_PDN_HPITCH` | 35,360 µm | 35,360 µm | — |
 
@@ -318,9 +318,11 @@ da verir. Videodaki 35,07 µm, geriye doğru gidildiğinde yaklaşık 140,3 µm'
 bir çekirdek genişliğine (305 site) ve yaklaşık 8.900 µm² hücre alanına
 karşılık gelir. Buradaki iki değerle fark %1–2'dir ve videodaki sentezin
 biraz daha az hücre üretmiş olmasıyla uyumludur (videoda 691 hücre, burada
-739 ve 726; Bölüm 102.6). Demek ki videodaki ölçüm, `relative` kipte
-çalıştırılmış bir akışta ve aynı ağın iki dikey strap'i arasında
-yapılmıştır; bunu kesinleştirecek tek şey videodaki `config.tcl`'dir ◐.
+739 ve 726; Bölüm 102.6). Bu çıkarımı bir sonraki ders doğruluyor: Ders 9'da
+hoca `FP_CORE_UTIL` 45 iken floorplan'ın verdiği çekirdeği "140'a 138" µm
+olarak okuyor, değeri 25 yapınca kenar 188 µm'ye çıkıyor ○ (Bölüm 105.10).
+Demek ki videodaki ölçüm, `relative` kipte çalıştırılmış bir akışta ve aynı
+ağın iki dikey strap'i arasında yapılmıştır.
 
 Deponun `absolute` kipteki 300 × 300 µm'lik hali ise bu ölçümü vermez ✔: orada
 çekirdek 288,88 × 277,44 µm'dir, otomatik ayar devreye girmez ve strap

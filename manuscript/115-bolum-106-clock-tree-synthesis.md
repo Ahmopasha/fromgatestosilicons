@@ -3,6 +3,8 @@
 Yerleştirme bitti, hücreler yerinde. Ama saat sinyali hâlâ tek bir
 kaynaktan yüzlerce flip-flop'a doğrudan gidiyor. Saat ağacı sentezi
 (Clock Tree Synthesis, CTS) bu dağıtımı dengeli bir ağaca dönüştürüyor.
+Bu bölümde videodan (Ders 10) aktarılan ifadeler dersin transkriptiyle
+karşılaştırılmıştır.
 
 ## 106.1 Neden gerekli: skew ve fan-out ◐
 
@@ -28,10 +30,12 @@ nasıl dallanacağına ise CTS kendi ayarlarıyla karar verir (106.4);
 videodaki ağaçta 10'dan büyük dallanmalar da görülür (kökte 16 dal, küme
 başına 13'e varan flip-flop; 106.3).
 
-## 106.2 "157 satır" — toplam aynı, ayrışım farklı ✔
+## 106.2 "157 satır": 154 flip-flop ve üç bildirim ✔
 
 Videoda `.nl.v` dosyasında `wb_clk_i` aranıyor ve **157 satırda**
-bulunduğu, bunun "155 flip-flop + 2 wire" olduğu söyleniyor.
+bulunuyor. Hoca bunlardan modül başlığını ve giriş bildirimini, ardından
+bir de `wire` satırını düşüyor; GUI'de saat ağının sürdüğü flip-flop
+sayısını da **154** olarak okuyor ○.
 
 Kitap için OpenLane ile üretilen netlist'te (Bölüm 97.6; hem `2023.09.21`
 hem `2024.01.12` sürümünde) aynı arama şu sonucu verir:
@@ -41,7 +45,7 @@ $ grep -c "wb_clk_i" results/synthesis/i2c_master_top.v
 157
 ```
 
-**Toplam birebir tuttu** ✔. Ama ayrışım şöyle:
+**Toplam da ayrışım da videodakiyle birebir tuttu** ✔:
 
 | Satır türü | Adet |
 |---|---|
@@ -51,29 +55,25 @@ $ grep -c "wb_clk_i" results/synthesis/i2c_master_top.v
 | `module i2c_master_top(wb_clk_i, ...);` — port listesi | 1 |
 | **Toplam** | **157** |
 
-Netlist'teki flip-flop sayısı **154**'tür;
-157'nin kalan üç satırı input, wire ve modül başlığıdır. Aynı netlist'in
-`stat` çıktısı (Bölüm 102.5) ve CTS'nin kendi günlüğü (`Clock net
-"wb_clk_i" has 154 sinks`) da 154 flip-flop gösterir. Bu sayı denenen bütün
-sentez stratejilerinde aynı kaldığına göre, videodaki 155 sayısı büyük
-olasılıkla modül başlığı satırının da flip-flop sayılmasından
-kaynaklanıyor ◐.
+Aynı netlist'in `stat` çıktısı (Bölüm 102.5) ve CTS'nin kendi günlüğü
+(`Clock net "wb_clk_i" has 154 sinks`) da 154 flip-flop gösterir. Bu sayı
+denenen bütün sentez stratejilerinde aynı kaldı.
 
 > **Yöntem notu**
 > `grep -c` ile netlist'te sinyal saymak pratik bir alışkanlık, ama
-> bildirim satırlarını da sayar. CTS öncesi bu netlist için daha doğru
-> sayım bağlantı deseniyle yapılır: `grep -c "\.CLK(wb_clk_i)"`. CTS
+> bildirim satırlarını da sayar; hocanın yaptığı gibi bunlar tek tek
+> düşülmelidir. CTS öncesi bu netlist için doğrudan sayım bağlantı
+> deseniyle yapılır: `grep -c "\.CLK(wb_clk_i)"`. CTS
 > sonrasında flip-flop'lar ağacın ara netlerine bağlandığı için bu desen
 > onları bulmaz.
 
 ## 106.3 `clkbuf_16`'daki "16" fan-out değil ✔
 
-Bu bölümün en önemli düzeltmesi.
-
-Videoda merkezdeki tamponun `clkbuf_16` olduğu tespit ediliyor ve
-çıkışının "tam 16 farklı yere" dağıldığı söyleniyor; alt kademedeki
-`clkbuf_8`'in ise 8–13 flip-flop sürdüğü gözleniyor. Buradan sayının
-fan-out anlamına geldiği izlenimi doğuyor. ○
+Videoda merkezdeki tamponun `clkbuf_16` olduğu görülüyor ("16'lı bir
+clock buffer") ve çıkışının 16 yere gittiği sayılıyor; alt kademedeki
+`clkbuf_8`'lerin ise 8–13 flip-flop sürdüğü gözleniyor. Hoca "8'li" bir
+tamponun 12 flip-flop sürmesini, çıkışlarının birden fazla kez kullanılmış
+olmasıyla açıklıyor; yani addaki sayı fan-out gibi okunuyor. ○
 
 **Sonek fan-out değil, sürücü gücüdür.** Bölüm 95.5'te anlatılan
 `_1/_2/_4/_8` ekinin aynısı. `sky130_fd_sc_hd` kütüphanesindeki `clkbuf`
@@ -268,7 +268,8 @@ toplam 245 µm² eder; bu, sentez sonrası 9.298 µm²'lik hücre alanının
 
 ## 106.7 NRE maliyeti ○
 
-Hocanın FPGA/ASIC karşılaştırmasında geçen kavram: maske seti üretimi,
+Hoca, üretimden sonra bulunan bir hatanın bedelini düğüme göre on
+binlerce dolardan milyonlarca dolara kadar veriyor. Maske seti üretimi,
 tekrarlanmayan mühendislik maliyetinin (NRE) önemli bir kalemidir; hata
 maskeler üretildikten sonra, silikonda bulunursa maske maliyetinin tümü
 ya da önemli bir bölümü yeniden ödenir.
@@ -287,4 +288,4 @@ Netlist sayımı, saat ağacı ve skew değerleri kitap için çalıştırılan
 OpenLane akışlarından alınmıştır (Bölüm 97.6). Öteki bilgiler ders
 videosuna (○), PDK'nin yapılandırma ve LEF dosyalarına, OpenLane kaynak
 koduna ve belgesine dayanır. Videodaki çalışmanın kendi saat ağacı raporu
-elde olmadığı için 8–13 aralığı videodan aktarılmıştır (○).
+elde olmadığı için 8–13 aralığı hocanın derste okuduğu değerlerdir (○).

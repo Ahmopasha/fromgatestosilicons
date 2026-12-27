@@ -278,7 +278,8 @@ Slayt her bileşene bir gecikme değeri atıyor:
 Bu hesapta denetim biriminin (ana denetim ve ALU denetimi) gecikmesi, her kontrol sinyalinin denetlediği birime (mux, ALU) veriden önce ulaştığı varsayımıyla sayılmamıştır.
 Slayt da `ALUSrc` için aynı varsayımı yapar; `Add` (90 ps) ve
 `Mem_Write` (200 ps) değerleri ise slaydın gecikme tablosunda değil,
-buyruk toplamlarının içinde geçer.
+buyruk toplamlarının içinde geçer; hoca derste bunlar için kendi tahminini
+kullandığını söylüyor.
 
 Dört buyruğun toplam gecikmesi:
 
@@ -367,8 +368,9 @@ Yani işlemcinin saat frekansı, sıradan bir flip-flop'tan
 flip-flop'a yolun analiziyle aynı kuralla belirleniyor — yalnızca
 aradaki kombinasyonel mantık çok daha büyük.
 
-Hocanın sözlü olarak eklediği overclocking uyarısı da doğrudan bu
-formüle dayanıyor: donanım 750 ps gerektirirken
+Hocanın sözünü ettiği overclocking de bu formüle bağlıdır: saat
+hızlandırıldığında tek bir buyruk değil, bütün buyruklar birlikte
+hızlandırılmış olur. Sınır yine en yavaş yoldur. Donanım 750 ps gerektirirken
 saat 600 ps'ye zorlanırsa, yolu bundan uzun olan buyruklarda (`lw`, `sw`) işlem bitmeden kenar gelir ve yazmaca ya da belleğe yanlış veri yazılabilir.
 Bölüm 52.3'ün diliyle: **setup slack negatife
 düşer.**
@@ -418,4 +420,4 @@ Yani bu bölümdeki temel öğeler yalnızca RISC-V'e özgü değil. Bölüm 57.
 RISC felsefesi maddeleri — temel buyruk kümesinde eşit uzunlukta
 buyruklar, sabit konumlu alanlar, ALU işlemlerinin bellek operandı almaması (operandlar yazmaçtan ya da immediate'ten gelir) — hepsi bu ortak temeli mümkün kılan kararlar.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 19. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture10.pdf ve lecture11.pdf ders notlarındandır. Depoda bu bölümün kodu yoktur.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 19. ve 20. derslerine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture10.pdf ve lecture11.pdf ders notlarındandır. Depoda bu bölümün kodu yoktur.*

@@ -206,8 +206,8 @@ OpenLane'in %45 hedefiyle kendi hesapladığı çekirdek ise 143,52 × 141,44 µ
 Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `FP_SIZING` absolute ve `DIE_AREA` 300 × 300 µm'dir; `FP_SIZING relative` satırı ise yoruma alınmıştır, yani etkin değildir.
 Boyut mutlak verildiğinde `FP_CORE_UTIL` çekirdek boyutunu belirlemez; bu yüzden aynı dosyadaki 45 değeri orada etkisizdir.
 
-Derste geçen üç boyut (Ders 8'de ölçülen 35,07 µm'lik strap aralığından çıkan yaklaşık 140 µm, bu dersteki 250 µm ve depodaki 300 µm) tek bir çalışmaya ait olamaz: strap aralığı ancak küçük çekirdekte 35 µm'ye iner, 250 ve 300 µm'lik die'larda varsayılan 153,6 µm'de kalır ✔ (Bölüm 104.7).
-Hocanın aynı tasarımı farklı ayarlarla birkaç kez çalıştırdığı anlaşılıyor ◐.
+Derste geçen üç boyut (Ders 9'da okunan ve Ders 8'deki 35,07 µm'lik strap aralığıyla uyuşan yaklaşık 140 µm, bu dersteki 250 µm ve depodaki 300 µm) tek bir çalışmaya ait olamaz: strap aralığı ancak küçük çekirdekte 35 µm'ye iner, 250 ve 300 µm'lik die'larda varsayılan 153,6 µm'de kalır ✔ (Bölüm 104.7).
+Hoca aynı tasarımı farklı ayarlarla birkaç kez çalıştırıyor; Ders 9'da bunu canlı olarak da yapıyor ○ (Bölüm 105.10).
 
 ## 107.7 Routing neden uzun sürer ○ ◐
 
