@@ -6,8 +6,10 @@ kendi tasarımını yazıp kendi hatalarını ayıklamaktan gelir.
 Somut bir sonraki adım arıyorsan: Kısım II ve Kısım V'te öğrendiklerini
 birleştirip **kendi küçük tasarımını RTL'den GDSII'ye kadar götür**.
 UART (Bölüm 31), FIFO (Bölüm 33) ya da SPI master (Bölüm 35) iyi
-başlangıçlardır. Bu kodlar yalnızca VHDL ile yazıldı ve kitap hazırlanırken
-simüle edilmedi; akışa vermeden önce bir testbench ile sına. Bölüm 31 ve
+başlangıçlardır. Bu kodlar yalnızca VHDL ile yazıldı; kitap için GHDL'de
+simüle edildiler, ama çip akışından geçirilmediler. Kendi değişikliğini akışa
+vermeden önce bir testbench ile sına (kitabın testbench'leri depodaki
+`dogrulama/kisim-2` klasöründedir). Bölüm 31 ve
 35'teki modüllerin reset girişi yoktur: FPGA'da sinyallere verilen başlangıç
 değerleri çip akışında geçerli değildir ve RTL simülasyonu bu farkı
 göstermeyebilir; durum tutan elemanlara (FSM, sayaç) reset ekle. Kısım V'teki

@@ -17,5 +17,6 @@ uzanan çip akışı anlatılır.
 | Bölüm | 112 (5 kısım) |
 | Ek | 12 |
 | Kaynak video | 132 |
-| Video eşlemesi kayıtlı bölüm | 108 / 112 |
-| Bulunan hata ve tutarsızlık | 38 kayıt (Ek C; ayrıca 15 alt bölümlük dizin) |
+| Video eşlemesi kayıtlı bölüm | 110 / 112 |
+| Bulunan hata ve tutarsızlık | 50 kayıt (Ek C; ayrıca 15 alt bölümlük dizin) |
+| Kodun çalıştırıldığı sınama | @@SAY@@ |

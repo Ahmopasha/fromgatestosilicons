@@ -1,6 +1,6 @@
 # Ek E — Testbench Kalıpları
 
-Kitapta dağınık olarak anlatılan VHDL testbench kalıplarının kısa özeti. Ayrıntılar için, gösterildiği yerlerde ilgili bölüme bakılabilir.
+Kitapta dağınık olarak anlatılan VHDL testbench kalıplarının kısa özeti. Ayrıntılar için, gösterildiği yerlerde ilgili bölüme bakılabilir. E.1, E.2, E.4–E.11'deki kalıplar küçük bir örnek tasarımla GHDL 4.1.0'da çalıştırıldı ve burada anlatıldığı gibi davrandı (`dogrulama/ekler`).
 
 ## E.1 İskelet
 

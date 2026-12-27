@@ -40,6 +40,17 @@ run_cts
 run_routing
 ```
 
+Docker kurulamayan bir Linux makinesinde aynı araçlar, kitabın deposundaki
+betiklerle de çalıştırılabilir (`dogrulama/kisim-5`; `root` yetkisi ve
+yaklaşık 6 GB disk ister). Betikler, OpenLane'in Docker imajını ve hazır
+PDK'yi indirip bir klasöre açar (Bölüm 97.6):
+
+```bash
+./openlane_kur.sh r23 ~/ol                       # r23 = 2023.09.21
+./calistir.sh hazirla ~/ol ~/is <openlane-designs klonu> <apis_anatolia klonu>
+sudo ./calistir.sh akis ~/ol ~/is 'r23.*hoca'    # sonuç: ~/is/tasarim/<tasarım>/runs/
+```
+
 Konteynerin dışında, `make clean_runs` `designs/`, `designs/ci/` ve `tests/` altındaki bütün tasarımların `runs/` dizinlerini ve `_build/it_tc_logs` dizinini siler (Bölüm 97.3).
 
 ## K.2 Caravel kullanıcı projesi
@@ -84,6 +95,9 @@ stat -top <tasarım> -liberty <lib>
 
 ## K.4 Önemli dosya yolları
 
+Yollar, hocanın I2C tasarımı `2023.09.21` ile GDSII'ye kadar götürülürken
+oluşan dizinle karşılaştırıldı ✔ (Bölüm 97.6).
+
 `<n>`, dosyayı üreten adımın sıra numarasıdır (Bölüm 98.6). `<tasarım>`, yapılandırmadaki `DESIGN_NAME` değeridir (üst modülün adı); klasör adıyla aynı olmayabilir. Yollar tasarım klasörüne göredir; Caravel projesinde bu klasör `openlane/<blok_klasoru>/`'dur.
 
 ```
@@ -92,7 +106,7 @@ stat -top <tasarım> -liberty <lib>
 ├── logs/synthesis/linter.log              ← linter; sayı öneki yok
 ├── logs/routing/<n>-detailed.log          ← ayrıntılı yönlendirme
 ├── reports/synthesis/<n>-synthesis.<strateji>.stat.rpt
-├── reports/signoff/<tasarım>.xor.gds      ← Magic ile KLayout farkı
+├── reports/signoff/<n>-xor.rpt, .xml      ← Magic ile KLayout farkı
 ├── results/synthesis/<tasarım>.v          ← sentez netlist'i
 ├── results/floorplan/<tasarım>.def
 ├── results/cts/<tasarım>.def, .sdc, .odb  ← netlist yok (Bölüm 106.5)

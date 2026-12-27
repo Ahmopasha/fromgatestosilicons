@@ -1,6 +1,6 @@
 # Ek F — GHDL Komut ve Hata Sözlüğü
 
-Bu ekteki seçenekler ve hata iletileri GHDL 4.1.0'ın belgesine ve kaynak koduna göredir; başka sürümlerde iletilerin metni değişebilir. Kurulum Bölüm 24'tedir.
+Bu ekteki seçenekler ve hata iletileri GHDL 4.1.0'a göredir; F.3'teki iletiler, belirtilen dosyalar çalıştırılırken görülmüş ya da GHDL'nin kaynak kodundan alınmıştır; başka sürümlerde iletilerin metni değişebilir. Kurulum Bölüm 24'tedir.
 
 ## F.1 Üç adım
 
@@ -59,14 +59,19 @@ Nedeni genellikle küçültülmemiş bir generic'tir (Ek E.3).
 **Türkçe karakterler bozuk görünüyor**
 `ders27/i2c_master.vhd` dosyası UTF-8 değil, Windows-1254 kodlamasındadır; metin düzenleyicide bu kodlamayla açılır.
 
-## F.4 GHDL'nin reddetmesi beklenen dosyalar
+## F.4 GHDL'nin reddettiği dosyalar
 
-`apis_anatolia` deposunun `VHDL_ile_FPGA_PROGRAMLAMA` klasöründe, derslerde Vivado ile kullanılan ama olduğu hâliyle GHDL'nin analizinden geçmesi beklenmeyen dosyalar:
+`apis_anatolia` deposunun `VHDL_ile_FPGA_PROGRAMLAMA` klasöründeki 86 `.vhd` dosyasının tamamı, ders ders, `--std=08 -fsynopsys` seçenekleriyle GHDL 4.1.0'dan geçirildi. 69'u analizden geçti, 17'si geçmedi. Derslerde Vivado ile kullanılan ama kendi içindeki bir uyumsuzluk yüzünden reddedilen dosyalar:
 
 | Dosya | Bölüm | Sorun | Çözüm |
 |---|---|---|---|
-| `ders20/block_ram.vhd`, `ders22/block_ram.vhd` | 33 | Fonksiyon gövdesi bildirime uymuyor | Gövdeye `in` eklemek ya da `-frelaxed` |
+| `ders20/block_ram.vhd`, `ders22/block_ram.vhd`, `ders22/top.vhd` | 33 | Fonksiyon gövdesi bildirime uymuyor | Gövdeye `in` eklemek ya da `-frelaxed` |
 | `ders24/lfsr.vhd`, `ders24/tb_lfsr.vhd` | 34 | Aggregate'te `others` ile birlikte yerel olarak statik olmayan seçim | `f_seed` fonksiyonu; testbench'te `(others => '0')` |
 | `ders27/i2c_master.vhd`, `ders28/i2c_master.vhd` | 35 | `case` seçimi yerel olarak statik değil | `if/elsif` |
 
-`ders5/vhdl_file_example.vhd` ise hiçbir araçta derlenmeyecek satırlar içeren bir söz dizimi örneğidir (Bölüm 26.3). Tablo, bölümlerde incelenen dosyalara dayanır; klasörün tamamı GHDL ile denenmemiştir.
+Geçmeyen öbür on dosyanın nedeni ders kodundaki bir uyumsuzluk değildir:
+
+- `ders5/vhdl_file_example.vhd`, hiçbir araçta derlenmeyecek satırlar içeren bir söz dizimi örneğidir (Bölüm 26.3).
+- `ders20/tb_block_ram.vhd` ve `ders36/top_1531.vhd`, `ram_pkg` paketini arar; paket, `block_ram.vhd` düzeltilip önce analiz edilince bulunur. `ders36` klasöründe o dosya yoktur, `ders22`'dekinin düzeltilmiş hâli kullanılabilir.
+- `ders20` altındaki üç `blk_mem_gen` dosyası Vivado'nun ürettiği IP dosyalarıdır; ikisi şifrelidir.
+- `ders4` klasöründeki dört dosya (`numeric_std.vhd`, `std_logic_arith.vhd`, `std_logic_textio.vhd`, `std_logic_unsigned.vhd`) IEEE ve Synopsys paketlerinin kopyalarıdır; GHDL bu paketleri kendi içinde getirir, dosyaların derlenmesi gerekmez.

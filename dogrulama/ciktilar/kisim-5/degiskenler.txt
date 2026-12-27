@@ -1,0 +1,6 @@
+? LINTER_DEFINES: kitapta '', çözümlenmiş yapılandırmada yok
+✘ FP_PDN_VPITCH: kitapta '153.6', yapılandırmada '5.175'
+✘ FP_PDN_HPITCH: kitapta '153.18', yapılandırmada '4.760'
+✘ PL_TARGET_DENSITY: kitapta '', yapılandırmada '0.6'
+uyan 92, farklı 3, yapılandırmada bulunmayan 1
+Not: FP_PDN_VPITCH/HPITCH küçük çekirdekte akış tarafından küçültülür (Bölüm 104.7); PL_TARGET_DENSITY kitaptaki formülle (50 + 10 + 5×0)/100 = 0,6 eder.

@@ -21,7 +21,7 @@ Depolar klonlandı, kaynak dosyalar okundu ve kodun bir bölümü
 çalıştırıldı; çalıştırılmayan kodun sonuçları "koda göre beklenen" diye
 verildi. Bilgisayar Mimarisi, Zynq ve Çip Tasarımı kısımlarında
 bilgilerin hangi düzeyde doğrulandığı ayrıca işaretlendi. Kaynak
-materyalde bulunan 38 hata ve tutarsızlık gizlenmedi, ayrı bir ekte
+materyalde bulunan 50 hata ve tutarsızlık gizlenmedi, ayrı bir ekte
 kataloglandı.
 
 Metnin yazımı ve kaynaklarla karşılaştırılması Claude ile birlikte

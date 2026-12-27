@@ -1,0 +1,35 @@
+cev 0 q=0001 tc=0
+cev 1 q=0010 tc=0
+cev 2 q=0011 tc=0
+cev 3 q=0100 tc=0
+cev 4 q=0101 tc=0
+cev 5 q=0110 tc=0
+cev 6 q=0111 tc=0
+cev 7 q=1000 tc=0
+cev 8 q=1001 tc=0
+cev 9 q=1010 tc=0
+cev 10 q=1011 tc=0
+cev 11 q=1100 tc=0
+cev 12 q=1101 tc=0
+cev 13 q=1110 tc=0
+cev 14 q=1111 tc=1
+cev 15 q=0000 tc=0
+cev 16 q=0001 tc=0
+cev 17 q=0010 tc=0
+cev 18 q=0010 tc=0
+cev 19 q=0010 tc=0
+cev 20 q=0010 tc=0
+cev 21 q=0010 tc=0
+cev 22 q=0011 tc=0
+cev 23 q=0100 tc=0
+cev 24 q=0101 tc=0
+cev 25 q=0000 tc=0
+iki dilin çıktısı aynı (40 satır)
+--- N = 30 ve N = 31 (2**N - 1 tamsayı olarak hesaplanır)
+N=30
+architecture rtl of counter is
+N=31
+counter.vhd:28:26:error: integer overflow
+counter.vhd:28:30:error: integer overflow
+ghdl:error: overflow in exponentiation
+ghdl:error: simulation failed

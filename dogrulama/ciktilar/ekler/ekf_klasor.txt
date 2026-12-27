@@ -1,0 +1,18 @@
+ders20/blk_mem_gen_0/blk_mem_gen_v8_3_2/hdl/blk_mem_gen_v8_3.vhd: 8:1:error: missing entity, architecture, package or configuration
+ders20/blk_mem_gen_0/blk_mem_gen_v8_3_2/hdl/blk_mem_gen_v8_3_vhsyn_rfs.vhd: 8:1:error: missing entity, architecture, package or configuration
+ders20/blk_mem_gen_0/synth/blk_mem_gen_0.vhd: 222:33:error: no "clka" for attribute specification
+ders20/block_ram.vhd: 10:10:error: body of function "clogb2" does not conform with specification at line 5:14
+ders20/tb_block_ram.vhd: 26:10:error: unit "ram_pkg" not found in library "work"
+ders22/block_ram.vhd: 10:10:error: body of function "clogb2" does not conform with specification at line 5:14
+ders22/top.vhd: 10:10:error: body of function "clogb2" does not conform with specification at line 5:14
+ders24/lfsr.vhd: 24:72:error: not static choice exclude others choice
+ders24/tb_lfsr.vhd: 34:72:error: not static choice exclude others choice
+ders27/i2c_master.vhd: 113:9:error: choice is not locally static
+ders28/i2c_master.vhd: 113:9:error: choice is not locally static
+ders36/top_1531.vhd: 5:10:error: unit "ram_pkg" not found in library "work"
+ders4/numeric_std.vhd: 829:12:error: redeclaration of function "STD_MATCH" defined at line 824:12
+ders4/std_logic_arith.vhd: 238:15:error: value of 'FOREIGN attribute does not begin with VHPIDIRECT
+ders4/std_logic_textio.vhd: 34:19:error: redeclaration of procedure "READ" defined at line 26:19
+ders4/std_logic_unsigned.vhd: 83:15:error: value of 'FOREIGN attribute does not begin with VHPIDIRECT
+ders5/vhdl_file_example.vhd: 81:26:error: missing ";" at end of object declaration
+86 VHDL dosyasının 17 tanesi analizden geçmedi

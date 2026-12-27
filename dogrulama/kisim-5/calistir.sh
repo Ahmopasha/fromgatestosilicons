@@ -28,7 +28,7 @@ linter)
     verilator -Wall --lint-only --Wno-DECLFILENAME --top-module i2c_master_top $ek tmp/synthesis/blackbox/sky130_fd_sc_hd__blackbox.v /is/tasarim/i2c_master_top/src/*.v -Wno-fatal --relative-includes > /tmp/l 2>&1
     echo "[${ek:-seçeneksiz}] uyarı $(grep -c %Warning /tmp/l), hata $(grep -c %Error /tmp/l): $(grep -oE "%(Warning|Error)[-A-Z]*" /tmp/l | sort | uniq -c | tr -s " " | paste -sd";")"; done' ;;
 topla)
-  O=$1; mkdir -p "$O"; A=$T/i2c_master_top/runs/r23-hoca; cd "$T" || exit
+  O=$(realpath -m "$1"); mkdir -p "$O"; A=$T/i2c_master_top/runs/r23-hoca; cd "$T" || exit
   grep -v '^#' "$B/calismalar.txt" | while IFS='|' read -r r d t _; do [ -d "$d/runs/$r-$t" ] && python3 -I "$B/ozet.py" "$d/runs/$r-$t"; done > "$O/akislar.txt"
   for d in "$OLKLASOR"/r2*/openlane/designs/spm/runs/deneme; do [ -d "$d" ] && { echo "## $(echo "$d" | grep -oE 'r2[234]' | head -1)"; python3 -I "$B/ozet.py" "$d"; }; done > "$O/spm.txt"
   cp "$A"/reports/manufacturability.rpt "$O/A_manufacturability.rpt"

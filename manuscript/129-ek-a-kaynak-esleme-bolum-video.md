@@ -16,8 +16,8 @@ gösterilmediği anlamına gelir.
 
 | Bölüm | Başlık | Video |
 |:---|:--------------------|:-----|
-| 1 | Sayı Sistemleri ve Taban Aritmetiği | — |
-| 2 | Tümleyen ve İşaretli Sayı Gösterimi | — |
+| 1 | Sayı Sistemleri ve Taban Aritmetiği | 2 |
+| 2 | Tümleyen ve İşaretli Sayı Gösterimi | 2, 3 |
 | 3 | Bool Cebiri | 4, 5 |
 | 4 | Karnaugh Haritası (K-Map) | 6 |
 | 5 | FPGA Mimarisi | 7 |
@@ -149,7 +149,12 @@ gösterilmediği anlamına gelir.
 | 111 | Caravel kurulumu ve proje yapısı | 15 |
 | 112 | Kendi tasarımını Caravel'e yerleştirmek | 16 |
 
-**Kapsam.** 112 bölümün 108'inde video eşlemesi kayıtlı. Bölüm 1, 2, 73 ve
-92 için belirli bir ders gösterilmedi: Bölüm 73 ve 92 kendi kısımlarının
-kapanışıdır, Bölüm 1 ve 2'nin kaydı ise tutulmamıştır. Eksik eşlemeler
-tahminle doldurulmamıştır. Kısım I'in 1–3 ve Kısım III'ün 20 numaralı videoları bu tabloda hiçbir bölümle eşlenmemiştir.
+**Kapsam.** 112 bölümün 110'unda video eşlemesi kayıtlı. Bölüm 73 ve 92 kendi
+kısımlarının kapanışıdır, belirli bir derse dayanmaz. Bölüm 1 ve 2'nin
+eşlemesi kaynak notlarında yoktu; oynatma listesindeki video başlıklarından
+çıkarıldı (Ders 2: "Taban Nedir? 2'lik Taban | Tümleyen", Ders 3: "İşaretli
+Sayılar | Sayısal Devreler Tarihçesi"). Kısım I'in giriş videosu (Ders 1) ve
+Ders 3'teki tarihçe, Yöntem ve Kaynaklar bölümündedir (Kısım I, 0.1–0.2).
+Tabloda yer almayan tek video, Kısım III'ün 20. dersidir ("İşlemci
+Mikromimari Çalışma Detayları"): konusu Bölüm 64'e yakındır, ama o bölüm
+yazılırken kullanıldığına ilişkin bir kayıt yoktur.

@@ -9,9 +9,9 @@ Amaç bir dili öğretmek değil, bir kısımda öğrenilen yapının öbür kı
 tanınmasını sağlamaktır.
 
 > Bu ekteki tasarımlar derslerdeki örneklerden uyarlanmıştır (lisans için
-> Önsöz'e bakın). D.4'teki çıktılar koda göre
-> beklenen değerlerdir; testbench'ler yazıldıktan sonra aynı yerdeki
-> komutlarla iki dilde sınanabilir.
+> Önsöz'e bakın). Ekteki kodlar kitap için GHDL 4.1.0, Icarus Verilog
+> 12.0 ve Yosys 0.33 ile çalıştırıldı; testbench'ler kitabın deposunda
+> `dogrulama/ekler`, çıktılar `dogrulama/ciktilar/ekler` klasöründedir.
 
 ## D.1 Yapı karşılıkları
 
@@ -106,7 +106,8 @@ kullanılabildiği için böyle bir dönüşüm yoktur. VHDL güçlü tipli bir
 dildir, Verilog'un tip denetimi ise gevşektir.
 
 VHDL'deki `2**N - 1` ifadesi `integer` olarak hesaplanır; bu yazım
-`N` 30'u geçmediği sürece kullanılabilir.
+`N` 30'u geçmediği sürece kullanılabilir. `N = 31` ile çalıştırıldığında
+GHDL `overflow in exponentiation` hatasıyla durdu.
 
 ## D.3 Aynı FSM, iki dil
 
@@ -182,7 +183,9 @@ Fark `default` satırındadır. VHDL'de `durum_t` yalnızca üç değer alabilir
 derleme hatası verir. Verilog'da `durum` iki bitlik bir `reg`'dir ve
 `2'd3` değerini de alabilir; bu değer için `sonraki`'ye atama yapılmazsa
 eski değerin korunması gerekir ve sentez aracı **istenmeyen bir latch**
-üretir. `default` dalı bunu önler.
+üretir. `default` dalı bunu önler. İki durum da denendi: `default` satırı
+silinince Yosys `sonraki` için `Latch inferred` iletisi verdi; VHDL'de `S2`
+dalı silinince GHDL dosyayı `no choice for S2` hatasıyla reddetti.
 
 ## D.4 İki sürümü karşılaştırma
 
@@ -208,11 +211,14 @@ diff vhdl.out verilog.out
 FSM için aynı komutlar `counter` yerine `fsm` yazılarak (`fsm.vhd`,
 `tb_fsm.vhd`, `fsm.v`, `tb_fsm.v`) kullanılır.
 
-İki testbench aynı girişleri sürer ve her yükselen kenardan sonra aynı
-biçimde bir satır yazarsa tasarım satırlarının aynı olması beklenir;
-araçların eklediği iletiler (dosya adı, zaman, `$finish` bildirimi)
-farklıdır. `rst = 0`, `en = 1` ve `N = 4` iken, sayaç 0'dan başlatılıp 18
-yükselen kenar izlendiğinde koda göre beklenen satırlardan bazıları:
+Kitap için yazılan iki testbench aynı girişleri sürer ve her yükselen
+kenardan sonra aynı biçimde bir satır yazar. Araçların eklediği iletiler
+(dosya adı, zaman, bitiş bildirimi) dışında iki dilin çıktısı aynı çıktı:
+sayaçta 40, durum makinesinde 1.012 satırın hepsi tuttu. Sayaç
+denemesi sayma izninin kapatılmasını ve sıfırlamayı, durum makinesi
+denemesi 1.000 adımlık sözde rastgele bir giriş dizisini de içerir.
+
+`rst = 0`, `en = 1` ve `N = 4` iken sayacın ilk 18 satırından bazıları:
 
 ```
 cev 0  q=0001 tc=0
@@ -222,8 +228,8 @@ cev 17 q=0010 tc=0
 ```
 
 FSM'ye S0 durumundan başlayarak her çevrimde bir bit olmak üzere
-`011011101100` dizisi verildiğinde koda göre beklenen ilk adımlar (`y`,
-yükselen kenardan sonraki değerdir):
+`011011101100` dizisi verildiğinde ilk adımlar (`y`, yükselen kenardan
+sonraki değerdir):
 
 ```
 adim 0 x=0 y=0
@@ -262,7 +268,9 @@ Verilog'da da derlenir, ama yanlış sonuç verir.
 `'0'`→`'1'` geçişinde doğrudur (zayıf değerler `'L'` ve `'H'` de 0 ve 1
 sayılır). Verilog'da `posedge`, `0`→`1` geçişinin yanında `0`→`x`, `0`→`z`,
 `x`→`1` ve `z`→`1` geçişlerinde de tetiklenir. Simülasyonun ilk anlarında,
-`clk` henüz belirsizken, iki dil bu yüzden farklı davranabilir.
+`clk` henüz belirsizken, iki dil bu yüzden farklı davranabilir. Aynı saat
+dizisi (belirsiz → `1` → `0` → `x` → `1` → `0` → `z` → `1`) iki dilde de
+sürüldüğünde Verilog beş kez tetiklendi, VHDL ise hiç.
 
 **Vektör yönü.** VHDL'de `downto` da `to` da yazılabilir; Verilog'da
 karşılıkları `[N-1:0]` ve `[0:N-1]` biçimleridir. İki dilde de soldaki bit

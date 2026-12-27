@@ -28,7 +28,7 @@ numarasıdır.
 | `<n>-synthesis.<strateji>.stat.rpt` | **Nihai rapor** — sky130 hücreleriyle, alan bilgisiyle |
 | `<n>-synthesis.<strateji>.chk.rpt` | Yosys `check` çıktısı (kombinasyonel döngü, çoklu sürücü, sürücüsüz sinyal uyarıları) |
 | `<n+1>-syn_sta...` | Sentez sonrası OpenSTA zamanlama raporu (Bölüm 103) |
-| `exploration_analysis.html` | Strateji karşılaştırma tablosu (`-synth_explore`) |
+| `<n>-exploration_analysis.html` | Strateji karşılaştırma tablosu (`-synth_explore`) |
 
 Latch çıkarımı `.chk.rpt` dosyasında bildirilmez; sentez günlüğünde görünür.
 

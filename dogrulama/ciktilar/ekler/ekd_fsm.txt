@@ -1,0 +1,26 @@
+adim 0 x=0 y=0
+adim 1 x=1 y=0
+adim 2 x=1 y=1
+adim 3 x=0 y=0
+adim 4 x=1 y=0
+adim 5 x=1 y=1
+adim 6 x=1 y=1
+adim 7 x=0 y=0
+adim 8 x=1 y=0
+adim 9 x=1 y=1
+adim 10 x=0 y=0
+adim 11 x=0 y=0
+iki dilin çıktısı aynı (1012 satır)
+--- default dalı silinirse (Yosys)
+fsm.v: 0 latch
+f2.v: 1 latch
+Latch inferred for signal `\fsm.\sonraki' from process `\fsm.$proc$f2.v:9$2': $auto$proc_dlatch.cc:427:proc_dlatch$37
+--- VHDL'de S2 dalı silinirse
+$ ghdl -a --std=08 f3.vhd
+f3.vhd:1:1:warning: entity "fsm" was also defined in file "fsm.vhd" [-Wlibrary]
+library ieee;
+^
+f3.vhd:24:5:error: no choice for S2
+    case durum is
+    ^
+(çıkış kodu 1)

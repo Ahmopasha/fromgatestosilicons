@@ -1,0 +1,21 @@
+$ ghdl -a --std=08 tasarim.vhd tb_tasarim.vhd
+$ ghdl -r --std=08 tb_tasarim
+tb_tasarim.vhd:27:5:@100ns:(assertion failure): SIM DONE
+ghdl:error: assertion failed
+ghdl:error: simulation failed
+(çıkış kodu 1)
+$ ghdl -a --std=08 kaliplar.vhd
+$ ghdl -r --std=08 kaliplar
+kaliplar.vhd:48:5:@20ns:(report note): E.4: bir cevrim sonra cikis = A3
+kaliplar.vhd:51:5:@130ns:(report note): E.9: iki yukselis icin sayilan kenar = 2
+kaliplar.vhd:43:38:@140ns:(report note): E.11: SCL = 'H'; '1' kosulu false, 'H' kosulu true, to_x01 kosulu true
+kaliplar.vhd:38:42:@501ns:(report note): E.7: bekleme, once yukselmis sinyali yakalamadi (500 ns sonra zaman asimi)
+kaliplar.vhd:52:29:@1us:(report note): E.8: 1000 ns icinde (100 cevrim, sinir 5) darbe = 19
+kaliplar.vhd:53:5:@1us:(assertion error): E.6: error duzeyi simulasyonu durdurmaz
+kaliplar.vhd:54:5:@1us:(report note): E.5: finish ile hatasiz bitis
+simulation finished @1us
+$ ghdl -a --std=08 dosya.vhd
+$ ghdl -r --std=08 dosya
+cikti.txt:
+FFFF0000
+21524110

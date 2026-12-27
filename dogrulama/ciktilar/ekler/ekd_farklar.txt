@@ -1,0 +1,27 @@
+--- Verilog (Icarus)
+a & b = 00, {a,b} = 0110
+ilk degeri olmayan reg = x
+C1 [7:0] -> [0:7]: deger c1, asagi[0]=1, yukari[0]=1
+8 bit A5 -> 4 bit: 5, 4 bit F -> 8 bit: 0f
+  posedge, clk=1, t=10000
+  posedge, clk=x, t=30000
+  posedge, clk=1, t=40000
+  posedge, clk=z, t=60000
+  posedge, clk=1, t=70000
+posedge sayisi = 5
+--- VHDL (GHDL)
+0ms:(report note): s henuz eski degerinde: '0'
+0ms:(report note): ilk degeri olmayan std_logic='U', integer=-2147483648
+0ms:(report note): 01 & 10 = 0110
+1ns:(report note): C1 downto -> to: deger C1, asagi(0)='1', yukari(0)='1'
+1ns:(report note): unsigned 4 bit F + 8 bit 01 = 10; 4 bit F + 4 bit 1 = 0
+10ns:(report note): s henuz eski degerinde: 'U'
+20ns:(report note): s henuz eski degerinde: '1'
+30ns:(report note): s henuz eski degerinde: '0'
+40ns:(report note): s henuz eski degerinde: 'X'
+50ns:(report note): s henuz eski degerinde: '1'
+60ns:(report note): s henuz eski degerinde: '0'
+70ns:(report note): s henuz eski degerinde: 'Z'
+80ns:(report note): s henuz eski degerinde: '1'
+90ns:(report note): s henuz eski degerinde: 'L'
+90ns:(report note): rising_edge, sayi=1

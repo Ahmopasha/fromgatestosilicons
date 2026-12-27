@@ -81,7 +81,7 @@ uygulanacağına Claude karar verdi. Kitabın geneline ilişkin kararlar ve yay�
 çalışmanın sahibine aittir. Bu sürüm itibarıyla kitabı baştan sona bir uzman denetlemedi.
 Ayrıntısı önsözde.
 
-**Bulunan hatalar.** Kaynak materyalde bulunan 38 hata ve tutarsızlık gizlenmedi,
+**Bulunan hatalar.** Kaynak materyalde bulunan 50 hata ve tutarsızlık gizlenmedi,
 kaynağı ve doğrusuyla birlikte **Ek C**'de listelendi.
 
 **Terimler.** Kavramın yerleşik Türkçesi varsa Türkçe (yazmaç, buyruk, boru hattı),

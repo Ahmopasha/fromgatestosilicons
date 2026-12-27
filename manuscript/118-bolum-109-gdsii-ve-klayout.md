@@ -102,7 +102,7 @@ Yani **iki değişken zincirli**:
 | 0 | 0 | met4 dikey strap'ler + met1 rayları (met5 yok) |
 | 0 | 1 | **Hata**, akış durur |
 
-Tablo dört bileşimin üçü için sınandı ✔ (hocanın I2C dosyası, 300 × 300 µm, `2024.01.12`). İlk satırda (1, 0) DEF'te 12 met4 ve 4 met5 strap parçası, üçüncü satırda (0, 0) yalnızca 4 met4 strap'i çıktı.
+Tablonun dört satırı da sınandı ✔ (hocanın I2C dosyası, 300 × 300 µm, `2024.01.12`). İlk satırda (1, 0) DEF'te 12 met4 ve 4 met5 strap parçası, üçüncü satırda (0, 0) yalnızca 4 met4 strap'i çıktı. İkinci satırda (1, 1) ızgaraya çekirdeği çevreleyen halka eklendi; akış DRC ve LVS hatası olmadan tamamlandı.
 Son satırda (0, 1) akış güç ağı adımında durdu; ama ekranda yukarıdaki açıklayıcı ileti değil, `invalid command name "throw"` göründü, çünkü OpenROAD'un içindeki Tcl sürümü `throw` komutunu tanımıyor. Bu iletiyi gören birinin nedeni tahmin etmesi zordur; bakılacak yer bu iki değişkendir.
 Değişkenin henüz bulunmadığı `2023.09.21` sürümü ise dosyadaki `FP_PDN_MULTILAYER 0` satırını sessizce yok sayar ve met5 strap'lerini çizer ✔.
 
@@ -131,9 +131,11 @@ runs/<tag>/results/signoff/<tasarım>.gds
 
 Aynı dizinde Magic'in ve KLayout'un ayrı ürettiği sürümler de duruyor
 (`.magic.gds`, `.klayout.gds`); nihai `.gds`, `PRIMARY_GDSII_STREAMOUT_TOOL` varsayılan değerindeyken (`magic`) `.magic.gds` dosyasının kopyasıdır (sürüm `2024.01.12`).
-XOR karşılaştırmasının sonucu
-`reports/signoff/<tasarım>.xor.gds` olarak yazılıyor (Bölüm 108.1'deki
-`gds_klayout` adımı).
+XOR karşılaştırmasının sonucu `reports/signoff/<n>-xor.rpt` (fark sayısı) ve
+`<n>-xor.xml` (farkların yeri) dosyalarına yazılıyor ✔ (Bölüm 108.1'deki
+`gds_klayout` adımı; `2023.09.21` ve `2024.01.12`). 2022 sürümlerinde fark
+ayrıca `<tasarım>.xor.gds` olarak da kaydediliyordu (Bölüm 98.3); yeni
+sürümlerin kodunda bu ad hâlâ geçer, ama dosya üretilmez.
 Akış sonunda nihai dosyalar `results/final/` altına da kaydedilir (sürüm `2024.01.12`).
 
 Videoda katman renklerini düzeltmek için KLayout'a PDK ile gelen `.lyp` dosyası yükleniyor ○.

@@ -103,8 +103,19 @@ Köşeli ayraçtaki son halka yapılandırmaya bağlı ince ayardır: `SYNTH_BUF
 Videodaki slaytta strateji listesi gösteriliyor, ancak ekranda değiştirilen değişken `SYNTH_STRATEGY` değil, `SYNTH_NO_FLAT`.
 Dokuz stratejinin
 karşılaştırması OpenLane'de ayrı bir kip: `SYNTH_EXPLORE` açıldığında
-hepsi tek tek çalıştırılıp `reports/synthesis/exploration_analysis.html`
-üretiliyor (Bölüm 99.1).
+hepsi tek tek çalıştırılıp `reports/synthesis/0-exploration_analysis.html`
+üretiliyor (Bölüm 99.1). Kitap için I2C tasarımında denendi ✔ (Bölüm 97.6;
+rapordaki hücre sayıları flip-flop'ları içermez):
+
+| Strateji | Kombinasyonel hücre | Alan | Gecikme |
+|---|---|---|---|
+| `AREA 1` (en az hücre, en küçük alan) | 485 | 4.070 µm² | 3.872 ps |
+| `AREA 0` (varsayılan) | 514 | 4.257 µm² | 3.889 ps |
+| `DELAY 3` (hocanın dosyası) | 583 | 5.299 µm² | 2.241 ps |
+| `AREA 3` (en hızlı) | 832 | 6.401 µm² | 1.534 ps |
+
+Adlar yanıltıcı olabilir: bu tasarımda en hızlı sonucu `DELAY` ailesi değil
+`AREA 3` verdi, ama en büyük alanla. Strateji adına değil rapora bakılmalıdır.
 
 ## 102.5 Flatten deneyi ✔
 

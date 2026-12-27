@@ -85,8 +85,10 @@ zinciri Bölüm 24'te anlatılır. Kısaca:
 
 - **Kaynak:** [VHDL ile FPGA Programlama Dersleri](https://www.youtube.com/playlist?list=PLZyLAHn509339oyv3vi-3Gdyb8bfPx7Ro)
   oynatma listesi.
-- **Doğrulama:** Komutlar GHDL 4.1.0'a göre verilir; çıktılar, aksi
-  belirtilmedikçe koda göre beklenen değerlerdir. Vivado gerektiren dersler (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
+- **Doğrulama:** Derslerin VHDL tasarımları GHDL 4.1.0 ile çalıştırıldı;
+  depoda testbench'i olmayanlar için kitap testbench yazdı
+  (`dogrulama/kisim-2`). "Koda göre beklenen" denen sonuçlar bunun
+  dışındadır. Vivado gerektiren dersler (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
   Ders 40–44'teki MicroBlaze) Bölüm 24'te belirtilir.
 - Kısım II'de doğrulama işareti kullanılmaz.
 
@@ -521,7 +523,7 @@ bölümün sonunda o bölümün hangi seviyede doğrulandığı açıkça yazıy
 
 | İşaret | Anlamı |
 |---|---|
-| **✔ Kodla doğrulandı** | Kaynak dosya okundu; davranış koda göre çıkarıldı, çalıştırılarak sınanmadı |
+| **✔ Kodla doğrulandı** | Kaynak dosya okundu ve davranış koda göre çıkarıldı. Kod ayrıca çalıştırıldıysa bölüm notunda "çalıştırılarak" diye yazar |
 | **◐ Betikten doğrulandı** | Vivado açılmadı; block design `.tcl` dosyasından satır satır okundu. Betikte açıkça yazılı IP'ler, bağlantılar ve adres atamaları buradan alınmıştır; otomatik atanan ya da yürütmeye bağlı sonuçlar doğrulanmamıştır |
 | **◐ Belgeden doğrulandı** | Üretici ya da standart belgesiyle (veri sayfası, kullanım kılavuzu, standart metni) karşılaştırıldı |
 | **○ Videoya özgü** | Yalnızca video anlatımına dayanıyor, bağımsız kaynak yok |
@@ -535,9 +537,10 @@ bulunur. Önemli olan, okuyucunun hangisini okuduğunu bilmesi.
 Bu kısmın sınırı iki ayrı nedene dayanıyor: Vivado
 kullanılmadı ve fiziksel ZedBoard yok. Dolayısıyla:
 
-- **Vivado ve kart olmadan yapılabilir:** VHDL kaynaklarını GHDL ile
-  derleyip simüle etmek (gereken testbench'ler Ek I'dedir), block design'ı Tcl'den belgelemek, betikte açıkça yazılı olduğu ölçüde adres haritalarını
-  çıkarmak, C kodunu mantıksal olarak incelemek.
+- **Vivado ve kart olmadan yapıldı:** VHDL kaynaklarını GHDL ile
+  derleyip simüle etmek (testbench'ler Ek I'de ve `dogrulama/kisim-4`
+  klasöründedir), hocanın UVVM testbench'lerini çalıştırmak, block design'ı Tcl'den belgelemek, betikte açıkça yazılı olduğu ölçüde adres haritalarını
+  çıkarmak, C kodunu ARM derleyicisiyle derleyip PL gerektirmeyenleri QEMU'da çalıştırmak (Ek H.5).
 - **Yapılmadı (kart gerektirmez):** Block design'ı Vivado'da
   açmak, sentez/yerleştirme raporlarını görmek, bitstream üretmek. Neden:
   Vivado kullanılmadı.
@@ -599,7 +602,7 @@ modülü, Ders 4'ünki yine OpenCores'un FPU'su — ikisi de ders deposunda
 yürüttüğü ayrı bir çalışma. I2C tasarımının kaynağı ve yapılandırması
 hocanın sonradan açtığı `openlane-designs` ve `caravel-test` depolarında
 bulunuyor; ama bu dosyalar derslerdeki her çalışmanın ayarını taşımaz ve
-çalışma çıktılarını içermez. Dolayısıyla **derslerde gösterilen sayısal sonuçlar hocanın depolarındaki dosyalarla doğrulanamıyor; videodan aktarılan sayılar ○ ile işaretlenir.** Bu kısımda doğrulama işareti bu yüzden diğer
+çalışma çıktılarını içermez. Bu yüzden **videodan aktarılan sayılar ○ ile işaretlenir**; yanlarına, hocanın dosyaları OpenLane ile kitap için yeniden çalıştırılarak alınan sayılar ✔ ile eklenir (Bölüm 97.6). İkisi her zaman aynı değildir, çünkü videodaki sürüm ve ayarlar tam olarak bilinmiyor. Bu kısımda doğrulama işareti bu yüzden diğer
 kısımlardan daha kritik.
 
 ## 0.2 Doğrulama seviyeleri
@@ -633,7 +636,7 @@ Serinin omurgası doğrusal bir RTL2GDS akışıdır (Ders 5–13); ilk dört vi
 
 Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar verilmiştir:
 
-- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 24 kayıt)
+- **Ek C** — Kaynaklardaki hata ve tutarsızlıklar (bu kısma ait 23 kayıt)
 - **Ek J** — `config` değişken referansı, aşama aşama
 - **Ek K** — komut referansı ve dosya yolları
 - **Ek L** — kitap hazırlanırken alınan ölçümler ve başvuru değerleri
@@ -642,5 +645,5 @@ Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar ve
 > Bu seri 2022–2024 arasında çekildi. Kitabın Bölüm 110.6'sında
 > anlatıldığı gibi **efabless Mart 2025'te faaliyetlerini durdurdu**;
 > Eylül 2025'te ChipFoundry (Umbralogic Technologies LLC) varlıklarını
-> satın aldı. Ders 14–16'daki adımlar güncel Caravel/PDK sürümüyle denenmedi;
+> satın aldı. Ders 14–16'daki Caravel adımları çalıştırılmadı;
 > komutlar ve depo adresleri değişmiş olabilir. Videolarda gösterilen efabless üretim hizmeti, fiyatlar ve shuttle takvimi serinin çekildiği döneme aittir ve artık geçerli değildir.

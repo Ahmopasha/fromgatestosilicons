@@ -42,7 +42,7 @@ Metinde geçen `✔` (kaynak koddan doğrulandı ya da çalıştırıldı), `◐
 videoya dayanıyor) işaretleri bir iddianın hangi düzeyde doğrulandığını
 gösterir.
 Ayrıntılı tanımlar Yöntem ve Kaynaklar bölümünde (0.2 Doğrulama seviyeleri) verilir.
-İşaretler Kısım III–V'te kullanılır; Kısım I ve II'de işaret yoktur: Kısım I'deki kodların bir bölümü derlenip çalıştırılmıştır ve bu, metinde belirtilir; "koda göre beklenen" denen sonuçlar koddan çıkarılmış, doğrulanamayanlar "videoya özgü, doğrulanamadı" notuyla belirtilmiştir; Kısım II'deki komutlar GHDL'ye göre verilmiştir (Bölüm 24), çıktılar ise aksi belirtilmedikçe koda göre beklenen değerlerdir.
+İşaretler Kısım III–V'te kullanılır; Kısım I ve II'de işaret yoktur: iki kısmın kodları kitap için derlenip çalıştırılmıştır (Icarus Verilog ve GHDL). "Koda göre beklenen" denen sonuçlar koddan çıkarılmış, doğrulanamayanlar "videoya özgü, doğrulanamadı" notuyla belirtilmiştir.
 İşaretlerin bu kısımların her birinde nasıl yerleştirildiği Yöntem ve Kaynaklar'da o kısmın başlığı altında anlatılır.
 Bir iddianın yanında kendi işareti varsa o geçerlidir.
 Kendi işareti yoksa, iddiayı kapsayan en yakın işaretli başlığın (alt başlık ya da onun üst başlığı) işareti geçerlidir.
@@ -54,6 +54,8 @@ kısım ile kesri ayıran yeri anlatır; metinde o yer de virgülle gösterilir.
 
 Çalıştırılarak elde edilen sonuçlar metinde böyle belirtilir; "koda göre
 beklenen" denen sonuçlar kaynak kod okunarak çıkarılmıştır. Vivado ve
-Vitis komutları ile kart üzerindeki gösterimler çalıştırılmamıştır;
-Kısım IV'te yalnızca videoya dayanan bilgiler Bölüm 92.4'te
-(Kart olmadan doğrulanamayanlar) listelenir.
+Vitis komutları ile kart üzerindeki gösterimler çalıştırılmamıştır.
+Neyin nasıl doğrulandığı ve nelerin neden yapılamadığı kitabın sonundaki
+"Nasıl doğrulandı" ve "Bu kitabın bilinen boşlukları" sayfalarında topluca
+anlatılır. Kendin yinelemek istersen betikler ve çıktılar kitabın GitHub
+deposundaki `dogrulama` klasöründedir.
