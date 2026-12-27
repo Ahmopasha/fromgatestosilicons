@@ -68,8 +68,8 @@ saat çevriminde (tek aşamada) tamamlandığı** bir devre. İlk `always`
 bloğu kontrol sinyallerini kombinasyonel olarak üretir; ikincisi saat
 kenarında yazmaçları günceller. Derste bu tasarımın hedef frekansta
 (depodaki `constr_pipeline.xdc` kısıtına göre 5 ns periyot, yani 200 MHz)
-negatif slack verdiği Vivado raporuyla gösterilir. Zamanlama sonucu derse
-dayanır, bu metinde yeniden üretilmemiştir. Burada depodaki
+negatif slack verdiği Vivado raporuyla gösterilir. Açık kaynak akışla yapılan
+ölçüm de aynı sonucu verdi (Bölüm 21.6). Burada depodaki
 `week11/pipeline.v` esas alınmıştır; modül yalnızca toplama, çıkarma, karşılaştırma ve bit düzeyi mantık işlemleri ile bunlar arasında seçim içerir.
 
 ```verilog
@@ -133,7 +133,7 @@ Dolayısıyla hiçbir girişte `ctrl_result` 355'e ulaşmaz, `gr=1` olmaz.
 65.536 `(ctrl1, ctrl2)` kombinasyonunun tamamı simülasyonla da tarandı: `gr` bir kez bile 1 olmadı, `ctrl_result` hiç 355'e eşit çıkmadı, en büyük değeri 255'ti.
 Yani 8 bitlik kontrol girişleriyle `gr` dalı ve `ctrl_result == 355` durumundaki son `else` dalı hiçbir zaman seçilmez: kod derlenir ve yazıldığı gibi çalışır, ama bu iki dal ölü koddur ve modül her zaman `sm` formülünü kullanır.
 Üç formülün de seçilebilmesi amaçlandıysa bu bir tasarım kusurudur: 8 bitlik kontrol girişleri 355 eşiğine ulaşmaya yetmez; tam da bir code review'da yakalanacak türden bir gözlem.
-Sentez aracı bu sabit koşulları görüp kullanılmayan mantığı budayabilir. (Yosys 0.33 budamadı: 7 serisi hedefiyle `ctrl1` ve `ctrl2` yazmaçları dahil 68 flip-flop'un hepsi kaldı.)
-Bu, modülün işlevini değiştirmez ama alanı ve zamanlama sonucunu etkileyebilir. Budamanın yapılıp yapılmadığı ve kapsamı araç sürümüne, hedef aygıta ve sentez ayarlarına bağlıdır; bu nedenle okurun kendi sentezinde göreceği kritik yol ve slack, derste gösterilen rapordan farklı olabilir.
+Sentez aracı bu sabit koşulları görüp kullanılmayan mantığı budayabilir. Yosys 0.33'te sonuç kullanılan seçeneğe bağlı çıktı: 7 serisi hedefinin varsayılan ayarıyla `ctrl1` ve `ctrl2` yazmaçları dahil 68 flip-flop'un hepsi kaldı ve devre 115 LUT tuttu; `-abc9` seçeneğiyle bu iki yazmaç (16 flip-flop) ve arkalarındaki mantık kalktı, geriye 52 flip-flop ve 50 LUT kaldı.
+Bu, modülün işlevini değiştirmez ama alanı ve zamanlama sonucunu etkileyebilir. Budamanın yapılıp yapılmadığı ve kapsamı araca, araç sürümüne ve sentez ayarlarına bağlıdır; bu nedenle okurun kendi sentezinde göreceği kritik yol ve slack, derste gösterilen rapordan farklı olabilir.
 
 *Bu bölüm Mantıksal Devre Tasarımı, Ders 21'e ve github.com/mbaykenar/digital-logic-design deposundaki verilog/week11/ klasörüne (pipeline.v ve constr_pipeline.xdc) dayanır.*

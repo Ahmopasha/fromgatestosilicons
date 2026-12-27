@@ -1,0 +1,4 @@
+rv32i_cekirdek, tek başına:  BUFG=1 CARRY4=49 FDRE=408 IBUF=68 INV=2 LUT2=122 LUT3=206 LUT4=191 LUT5=230 LUT6=297 MUXF7=6 MUXF8=2 OBUF=106 RAM32M=12 SRL16E=1; toplam 1701
+rv32i_cekirdek (xc7a100tcsg324-1): LUT 1148, CARRY4 52, MUXF 7, FF 687
+  en uzun yol, 8 yerleştirme: en iyi 15.79 ns, ortanca 16.49 ns, en kötü 18.11 ns; ortancaya yakın yolda bağlantı payı %86, mantık kademesi 14
+  hedef 200 MHz (5.00 ns): slack en iyi -10.79, en kötü -13.11 ns; hedefi tutan 0/8

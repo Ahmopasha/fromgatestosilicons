@@ -199,6 +199,9 @@ gövde seçilir.
 > sentezlendiğinde de aynı sayılar çıktı: 4 DSP bloğu ve 47 LUT.
 > Kaydır-topla gövdesinde ise Yosys 2.448 LUT kullandı; bu gövdede
 > sonuç, aracın toplama zincirini ne kadar iyi düzenlediğine çok bağlıdır.
+> Açık kaynak yerleştirmede (Bölüm 17.5; yazmaçtan yazmaca, sekiz yerleştirmenin
+> ortancası) kaydır-topla 15,67 ns, `*` 11,46 ns sürdü. Kazancın kaynağı da
+> aynıdır: yolun bağlantılarda geçen payı %87'den %28'e iner.
 > Simülasyon yalnızca iki gövdenin *işlevsel*
 > olarak denk olduğunu gösterebilir; kaynak kullanımı ve zamanlama
 > farkı yalnızca hedef FPGA için sentez ve implementation ile ölçülür.

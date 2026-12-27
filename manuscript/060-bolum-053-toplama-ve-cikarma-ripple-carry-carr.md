@@ -258,6 +258,32 @@ Kitap için yapılan denemede Yosys 0.33, 7 serisi hedefiyle yalın 32 bitlik
 raporuyla doğrudan karşılaştırılamaz; yine de 81 LUT'u açıklayan bir
 sonuç çıkmadı.
 
+### Dört gerçeklenme, aynı koşullarda
+
+Yukarıdaki belirsizlik, dört devreyi aynı araçla ve aynı koşulda ölçerek
+giderilebilir. Dersteki aygıt (`xc7a100tcsg324-1`) için Bölüm 17.5'teki açık
+kaynak akış kullanıldı. Her toplayıcı iki yazmaç katı arasına kondu; ölçülen
+süre pinden pine değil yazmaçtan yazmacadır, bu yüzden yukarıdaki Vivado
+değerlerinden kısadır:
+
+| Gerçeklenme | LUT | CARRY4 | En iyi | Ortanca | En kötü |
+|---|---|---|---|---|---|
+| Ripple-carry | 48 | 0 | 12,71 ns | 13,90 ns | 15,08 ns |
+| Carry-lookahead (`cla32`) | 84 | 0 | 6,34 ns | 6,79 ns | 8,02 ns |
+| `add_sub`, `ADD_SUB_OPERATOR` gövdesi | 34 | 18 | 5,19 ns | 5,61 ns | 5,94 ns |
+| **Yalın `+`** | **32** | **9** | **3,63 ns** | **3,84 ns** | **4,39 ns** |
+
+İlk iki satır dersin sonucunu yineler: CLA, RCA'dan 2,0 kat hızlıdır (Vivado
+raporunda 1,88 kat) ve daha çok LUT ister. Son satır asıl soruyu cevaplar:
+**yalın `+` dördünün hem en küçüğü hem en hızlısıdır.** Nedeni CARRY4'tür.
+`+` satırında en uzun yolun %44'ü bağlantılarda geçerken CLA'da bu pay
+%90'dır; taşıma, zincirin içindeki sabit hatlarda ilerlediği için genel
+yönlendirme ağına çıkmaz. CLA'nın kazandırdığı kademe sayısı, FPGA'da
+kabloların maliyetinin altında kalır.
+
+Videodaki 81 LUT'luk satırın hangi devre olduğu yine bilinmiyor; ama yalın bir
+`+` için ne 81 LUT ne de CLA'ya eşit bir süre beklenmelidir.
+
 Bu, hedef teknolojiyi bilmenin neden gerektiğine bir örnektir. Aynı
 üç kod bir ASIC akışında sentezlenseydi sıralama farklı çıkabilirdi.
 CARRY4 bir FPGA özelliğidir; ASIC'te böyle sabit bir blok yoktur, sentez aracı `+` için zamanlama kısıtına uygun bir toplayıcı mimarisini standart hücrelerle kurar.

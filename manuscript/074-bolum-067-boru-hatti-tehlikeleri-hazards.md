@@ -496,4 +496,65 @@ konuları dönem içinde syllabus'tan düşmüştü. Superscalar tasarım
 indirmeyi, out-of-order execution ise tehlikelerden doğan beklemeleri
 azaltmayı amaçlar.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 23. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture12.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*
+## 67.7 Yedi buyruktan tam RV32I'ya
+
+Bu kısımda kurulan işlemciler yedi buyruğu destekler ve her belleğin tek
+çevrimde cevap verdiğini varsayar. İki sınırın da kalkabileceğini göstermek
+için kitapta beş aşamalı işlemcinin genişletilmiş bir hâli yazıldı. Yapı
+aynıdır: iletme, load-use beklemesi ve EX aşamasında çözülen dallanma. İki şey
+değişti:
+
+- **Buyruk kümesi.** RV32I'nın 40 buyruğu ve `fence.i` desteklenir. Yeni
+  gelenler ALU'nun kalan işlemleri, `lui`/`auipc`, `jal`/`jalr`, altı
+  dallanma, bayt ve yarım word erişimleridir. `ecall` ve `ebreak`
+  işlemciyi durdurur; kesme, CSR ve ayrıcalık düzeyi yoktur.
+- **Bellek sinyali.** İki bellek de birer `hazir` sinyali verir. Biri 0 iken
+  bütün aşamalar durur; önbellek bu sayede bağlanır (Bölüm 71.5).
+
+Denetim birimi büyüse de çekirdek 86 satırdır. `dogrulama/kisim-3/rv32i`
+klasöründeki `cekirdek.v`, 67.2–67.5'teki kuralların hangi satırda
+uygulandığını yorumlarla gösterir.
+
+### Resmî sınamalar
+
+RISC-V topluluğunun `riscv-tests` deposunda her buyruk için ayrı bir sınama
+programı bulunur. RV32I'yı kapsayan `rv32ui` kümesinde 43 program vardır.
+İşlemci, denenen yedi önbellek ayarının hepsinde bunların 42'sini geçti.
+Geçmeyen `ma_data`, hizasız bellek erişimini donanımın yapmasını bekler;
+belirtim bunu zorunlu tutmaz ve bu işlemci desteklemez.
+
+Sınamalar iki hatayı yakaladı; ikisi de öğreticidir.
+
+**İşaretli kaydırma.** `sra`, `srai` ve `lui` ilk denemede kaldı. ALU'daki
+satır şöyleydi:
+
+```verilog
+y = altE ? $signed(s1) >>> s2[4:0] : s1 >> s2[4:0];
+```
+
+Verilog'da bir ifadenin işaretli sayılması için bütün işlenenlerinin
+işaretli olması gerekir. `?:` işlecinin iki kolu aynı ifadenin
+işlenenleridir; ikinci kol işaretsiz olduğundan birincideki `>>>` de
+işaretsiz kaydırmaya dönüşür. `$signed` yazılı olduğu hâlde işaret biti
+çoğaltılmaz. Çözüm, işaretli kaydırmayı ayrı bir `wire` satırına almaktır.
+
+**`fence.i`.** Bu buyruk, belleğe yeni yazılmış kodun çalıştırılmasından önce
+gelir: veri önbelleğindeki değişiklikleri belleğe indirir, buyruk önbelleğini
+geçersiz kılar. İlk yazımda, geçersiz kılma sürerken buyruk önbelleğinin
+çıkışı boru hattına alınıyordu. Resmî `fence_i` sınaması, varsayılan
+direct-mapped önbellekle bu hatayı görmeden geçti; hata, önbellek ayarı
+değiştirilince ortaya çıktı. Hatayı her ayarda yakalayan on altı satırlık ek
+bir sınama yazıldı (`fence_i_bitisik.S`). Çıkan ders şudur: **bir sınamayı
+geçmek, sınamanın denediği durum için geçerlidir.** Aynı sınamaları farklı
+donanım ayarlarıyla yinelemek ucuz ve etkili bir yoldur.
+
+### Kaç MHz?
+
+Çekirdek, önbellekler olmadan, açık kaynak akışla (Bölüm 17.5) bir Artix-7
+XC7A100T'ye yerleştirildi. Sekiz yerleştirmede en uzun yol 15,8 ile 18,1 ns
+arasında, ortancası 16,5 ns çıktı; bu yaklaşık 60 MHz'dir. Yolun %86'sı
+hücrelerde değil bağlantılarda geçer. Çekirdeğin kendisi 408 flip-flop
+kullanır; yazmaç dosyası flip-flop'lara değil LUT belleğine (`RAM32M`)
+yerleşir. Tasarım kartta çalıştırılmadı.
+
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 23. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture12.pdf ders notundandır. Depoda bu bölümün kodu yoktur. 67.7 bu kitabın eklemesidir; sınamalar github.com/riscv-software-src/riscv-tests deposundandır.*

@@ -109,6 +109,33 @@ gerekir" uyarısı, kodda zaten yapılmış durumda. Eksik olan kesmenin
 kendisi değil, **işlemcinin beklemeyi bırakması** — `while (!Done && !Error);`
 satırı hâlâ orada. Döngü `Error` bayrağını da denetler.
 
+### Kart olmadan çalıştırmak: CDMA'nın yazılım modeli
+
+QEMU'nun Zynq modelinde PL yoktur, bu yüzden Bölüm 88'deki programın tersine bu
+program orada kendi başına çalışamaz. Kitap için CDMA'nın küçük bir yazılım
+modeli yazıldı (`dogrulama/kisim-4/zynq/pl_modeli.c`). Xilinx sürücüsü IP'ye
+yalnızca `Xil_In32` ve `Xil_Out32` ile eriştiğinden, CDMA'nın adres aralığına
+giden erişimleri modele yönlendirmek yeter. Model, yazmaçları sürücünün başlık
+dosyasındaki adres ve bitlerle taklit eder; 32 KB'lık BRAM'ı işlemciye
+`0x4000_0000`'da, CDMA'ya `0xC000_0000`'da gösterir. Aktarım, 100 MHz'de çevrim
+başına bir sözcük taşınacak kadar sürer ve bitince GIC'e gerçek bir kesme
+gelir. Hocanın C kodu ve Xilinx sürücüsü değiştirilmeden derlendi:
+
+| Derleme | Sonuç |
+|---|---|
+| `-O0` | Üç aktarım da (DDR, OCM, BRAM) doğru; `main` 0 döndürdü |
+| `-O2` | İlk aktarım bitti, kesme geldi, `Done` 1 oldu; program yine de ilk beklemede **sonsuza kadar kaldı** |
+| `-O2`, `Done` ve `Error` `volatile` | Üç aktarım da doğru; `main` 0 döndürdü |
+| `-O0`, OCM hedefi `0xFFFF_0000` | Adres hatası; `main` 1 döndürdü |
+
+İkinci satır, 88.4'te derleme çıktısına bakılarak söylenen kusurun
+çalışırken görülmüş hâlidir: donanım işini bitirir, işlemci bunu göremez.
+Son satır, yukarıdaki adres görünümü açıklamasının denemesidir.
+
+Model CDMA'nın kendisi değildir ve QEMU'da 0 adresinde OCM değil DDR vardır.
+Bu deneme programın ve sürücünün mantığını sınar; 89.3'teki süreler, veri yolu ve
+önbellek tutarlılığı hakkında bir şey söylemez.
+
 ## 89.3 Ölçüm: CDMA neden kaybediyor?
 
 | Yöntem | 32 KB için süre | Hız |
@@ -283,7 +310,8 @@ taşındığı Bölüm 90 ve 91'de ele alınıyor.
 *Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 15. dersine dayanır; kod:
 github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders15 klasörü. ✔
 Kodla doğrulandı: aktarım çağrısı, hedef adresler, kesme kurulumu ve
-bekleme döngüsü. ◐ Betikten ve belgeden doğrulandı: IP listesi,
+bekleme döngüsü. ✔ Çalıştırılarak doğrulandı (QEMU ve kitabın CDMA modeli):
+89.2'deki tablo. ◐ Betikten ve belgeden doğrulandı: IP listesi,
 bağlantılar, adres ataması, saat frekansları, CDMA veri genişliği, burst
 uzunluğu ve scatter-gather ayarı; port genişlikleri (DS190), PS DMA veri yolu
 genişliği ve HP portlarının AXI3 oluşu (UG585). ○ Videoya özgü: ölçülen

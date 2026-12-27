@@ -219,6 +219,15 @@ Negatif slack kırmızı görünür; böyle bir yolda yanlış değer yakalanabi
 
 **Derste gösterilen sonuç: `ders35/top.xdc`'deki 5 ns'lik (200 MHz) saat kısıtıyla boru hattı olmayan tasarım (`adder_seq`) negatif slack verdi, yani zamanlama karşılanmadı; boru hattına ayrılmış tasarım (`adder_pip`) kısıtı pozitif slack'le karşıladı.**
 
+Aynı iki tasarım, aynı `top.xdc` ve aynı aygıtla (`xc7a100tcsg324-1`) Bölüm 17.5'teki açık kaynak akıştan da geçirildi. Sonuç hocanınkiyle aynı yöndedir; süreler sekiz yerleştirmeden alınmıştır:
+
+| Tasarım | LUT | Flip-flop | En uzun yol (en iyi / ortanca / en kötü) | 5 ns'ye göre slack | Hedefi tutan |
+|---|---|---|---|---|---|
+| `adder_seq` | 88 | 75 | 6,72 / 6,95 / 7,47 ns | −1,72 ile −2,47 ns arası | 0 / 8 |
+| `adder_pip` | 68 | 131 | 2,76 / 2,90 / 3,07 ns | +1,93 ile +2,24 ns arası | 8 / 8 |
+
+Boru hattı en uzun yolu 2,4 kat kısaltır. 37.3'te üç toplayıcı katmanının üçe bölünmesiyle ideal kazancın üç kat olduğu, yazmaç ek yükünün bunu düşürdüğü söylenmişti; ölçüm bununla uyuşur. Sayılar Vivado'nunkiler değildir; karşılaştırma aynı araç içindir.
+
 ### Critical path
 
 Raporun gösterdiği şey **en kötü slack'e sahip yol (çoğunlukla en uzun yol)** — sinyalin bir flip-flop'tan çıkıp LUT'lardan geçip öteki flip-flop'a varana kadar geçen toplam süre. Devrenin hızını bu tek yol belirliyor.

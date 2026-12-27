@@ -13,8 +13,8 @@ Kısım III'ün izlediği yol:
 | 48–52 | Geliştirme ortamı, Verilog, zaman analizi | Slayt + video + depodaki kod |
 | 53–56 | Aritmetik devreler ve sayı gösterimleri | Slayt + video + depodaki kod |
 | 57–62 | RISC-V ISA, assembly ve vize soruları | Slayt + video + depodaki kod |
-| 63–67 | İşlemci mikromimarisi | Slayt + video + kitap için yazılan ve çalıştırılan Verilog + hesap |
-| 68–71 | Bellek hiyerarşisi ve önbellek | Slayt + video + hesap; Bölüm 69.2'nin döngüleri çalıştırıldı |
+| 63–67 | İşlemci mikromimarisi | Slayt + video + kitap için yazılan ve çalıştırılan Verilog + hesap; 67.7'de resmî `riscv-tests` |
+| 68–71 | Bellek hiyerarşisi ve önbellek | Slayt + video + hesap; Bölüm 69.2'nin döngüleri ve 71.5'teki önbellek çalıştırıldı |
 | 72–73 | Mikrodenetleyiciler, SoC ve kapanış | Slayt + video (Bölüm 72); Bölüm 73 bu kısmın özetidir |
 
 Bölüm 48–62'de deponun `verilog/` ve `assembly/` (vize çözümleri `assembly/midterm/`) klasörlerindeki kod kullanıldı; Bölüm 63–71'in konuları için dersin deposunda kod yoktur.
@@ -59,12 +59,13 @@ Ders bunlara girmez; tasarlanan işlemci işletim sistemi olmadan (bare-metal) �
 
 **Depoda karşılığı olmayanlar.** İşlemci tasarımının (Bölüm 63–67) ve
 bellek sisteminin (Bölüm 68–71) Verilog gerçeklenmesi.
-İşlemciler kitap için yazıldı ve sınandı; ancak yalnızca yedi buyruğu
-destekler ve bir FPGA'da denenmedi. Önbelleğin Verilog gerçeklenmesi
-yazılmadı; bu bölümler ders notlarına, videolara ve hesaplara dayanır.
+İkisi de kitap için yazıldı ve simülasyonda sınandı: üç işlemci yedi buyrukla
+(Bölüm 63–67), boru hatlı işlemcinin genişletilmiş hâli tam RV32I ile (Bölüm
+67.7), önbellek on ayrı ayarla (Bölüm 71.5).
+Kartta çalıştırılmadılar.
 
 **Doğrulanamayanlar.** Vivado sentez ve zamanlama raporları
-(Bölüm 53.3, 54.3, 56.4), filtrelerin kaynak tablosu (Bölüm 55.4) ve
+(Bölüm 53.3, 54.3, 56.4; ilk ikisi açık kaynak akışla ayrıca ölçüldü), filtrelerin kaynak tablosu (Bölüm 55.4) ve
 `fp_addsub` IP çekirdeğinin iç davranışı (Bölüm 56.5). Raporlar ve tahminler slayttan alındı ve öyle işaretlendi; Yosys ile yapılan denemeler farklı bir araca ait olduğundan bu raporların yerini tutmaz. `fp_addsub` IP çekirdeği depoda bulunmadığı için iç davranışı sınanamadı; Ek G'deki `fp_addsub_model.v` onun yerine yazılmış bir modeldir, çekirdeğin kendisi değildir.
 
 **%30 ağırlıklı proje.** Bölüm 42.1'de belirtildiği gibi dersin
@@ -84,6 +85,7 @@ Slaytlarda ve videolarda bulunmayan, bu kısım için hazırlanan başlıca katk
 - `cla32` ve `ripple_carry_adder` modüllerinin `+` işlemiyle denkliğinin bütün girişler için kanıtlanması (Bölüm 53.2)
 - DA ve doğrudan-form filtrenin tasarım hedeflerini tutturup tutturmadığının hesaplanması (Bölüm 55.4)
 - Üç işlemcinin (tek çevrimli, çok çevrimli, boru hatlı) Verilog'a çevrilip rastgele programlarla sınanması (Bölüm 63–67)
+- Tam RV32I işlemci ve ayarlanabilir önbellek; `riscv-tests` ile sınanmaları ve on önbellek ayarında CPI ölçümü (Bölüm 67.7 ve 71.5)
 - 3. hafta ödevinin çözülmesi ve `rv32i`/`rv32imc` disassembly
   karşılaştırması (Yöntem ve Kaynaklar 0.6)
 - Tek çevrimli, çok çevrimli ve boru hatlı mimarilerin, her birinde kullanılan gecikme değerleri belirtilerek karşılaştırılması (Bölüm 65.5, 66.2, 66.6, 67.6)

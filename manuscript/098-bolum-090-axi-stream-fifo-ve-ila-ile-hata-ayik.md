@@ -145,6 +145,37 @@ sonra kaynak ve hedef tamponlarını karşılaştırır. Kolay karıştırılan
 nokta: `Done` yalnız gönderimin bittiğini bildirir; alımın bittiğini
 ayrıca göstermez. `Done` ve `Error` bayrakları burada `volatile int` tanımlıdır (Bölüm 88.4).
 
+### Yazılım modeliyle çalıştırma
+
+Program, Bölüm 89.2'deki yöntemle QEMU'da çalıştırıldı. Modelde FIFO'nun
+derinliği 512 sözcüktür (IP bunun 508'ini kullandırır) ve TXD çıkışı,
+tasarımdaki gibi RXD girişine bağlıdır. Hocanın kodu ve Xilinx sürücüsü
+değiştirilmedi. Program `-O0` ve `-O2` ile aynı çıktıyı verdi (`[FIFO]` satırı
+modelindir):
+
+```
+--- Entering main() ---
+Transmitting Data ...
+  [FIFO] 256 word'luk paket alindi
+Receiving Data...
+Comparing data...
+Successfully ran Axi Streaming FIFO Interrupt Example
+--- Exiting main() ---
+```
+
+Bayrakların `volatile` olması burada `-O2`'yi de kurtarır. Yukarıda koddan
+okunan iki sınır da ayrıca denendi:
+
+- **`Done` alımı beklemez.** Modelde alımın bitişi gönderimden 1 ms sonraya
+  alınınca program, veri daha gelmeden karşılaştırmaya geçti ve hata verdi.
+  Tasarımda iki olay birbirine çok yakın olduğundan bu görülmez; araya
+  gecikmesi olan bir blok girerse görülür. Güvenilir ölçüt, alma kesmesinde
+  kurulan ayrı bir bayraktır.
+- **Sığmayan veri sessizce atlanır.** `NO_OF_PACKETS` 128 yapılıp 512 sözcük
+  gönderilmek istenince yalnızca 508'i gitti. Uzunluk yazmacına 512
+  sözcüğün boyu yazıldığı için IP uyuşmazlığı hata kesmesiyle bildirdi ve
+  program bunu yakaladı.
+
 ## 90.4 ILA tuzağı: saat işlemciden geliyor
 
 Dersin öne çıkan pratik noktalarından biri budur.
@@ -237,4 +268,4 @@ seçiliyor.
 Bölüm 82.9 ve 83.7'de ele alınan AXI-Lite ve AXI4-Full testbench'lerinin
 AXI-Stream karşılığıdır.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 16. dersine dayanır; kod: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders16 klasörü. ✔ Kodla doğrulandı: sabitler, gönderme döngüsü, paket uzunluğu ve alma tarafındaki kesme akışı. ◐ Betikten doğrulandı: IP listesi, bağlantılar ve ILA ayarları. ○ Videoya özgü: ILA'nın görünmemesi ve çözümü, dalga formu gözlemleri.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 16. dersine dayanır; kod: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders16 klasörü. ✔ Kodla doğrulandı: sabitler, gönderme döngüsü, paket uzunluğu ve alma tarafındaki kesme akışı. ✔ Çalıştırılarak doğrulandı (QEMU ve kitabın FIFO modeli): 90.3'teki çıktılar. ◐ Betikten doğrulandı: IP listesi, bağlantılar ve ILA ayarları. ○ Videoya özgü: ILA'nın görünmemesi ve çözümü, dalga formu gözlemleri.*

@@ -62,8 +62,8 @@ kenar4  e=22 f=1002
 Sonuç Bölüm 20.5'teki ile aynıdır (`e=22`, `f=1002`, yani 10 bitlik
 2'ye tümleyen olarak −22) ve **3. kenarda** görünür — boru hattı
 olmayan sürümde 2. kenardaydı. Yani sonuç, boru hattı olmayan sürüme
-göre bir çevrim daha geç gelir. Bu izleme yalnızca bu test vektörünün sonucunu ve gecikmesini gösterir; başka girdilerde neyin değiştiği 21.4'tedir. Zamanlamanın karşılanıp karşılanmadığı ancak Vivado'nun
-zamanlama raporuyla değerlendirilebilir. Bölüm 20.2'nin "boru hattına ayırma latency'yi
+göre bir çevrim daha geç gelir. Bu izleme yalnızca bu test vektörünün sonucunu ve gecikmesini gösterir; başka girdilerde neyin değiştiği 21.4'tedir. Zamanlamanın karşılanıp karşılanmadığını simülasyon değil,
+zamanlama raporu gösterir (21.6). Bölüm 20.2'nin "boru hattına ayırma latency'yi
 azaltmaz, artırabilir" uyarısı burada somut olarak görülür: eklenen tek boru hattı katmanı kadar, bir çevrimlik ek gecikme.
 
 ## 21.4 İkinci Geçiş: Kaynak Paylaşımı (`pipeline_shared.v`)
@@ -118,4 +118,21 @@ nedeniyle kazanç genellikle giderek azalır; latency ise çevrim cinsinden her
 aşamada bir artar — mühendislik burada bir denge noktası bulmakla
 ilgili.
 
-*Kaynak: Mantıksal Devre Tasarımı, Ders 22; github.com/mbaykenar/digital-logic-design, verilog/week11/ (`pipeline_solved.v`, `pipeline_shared.v`).*
+## 21.6 Üç Sürümün Zamanlaması
+
+Üç modül, deponun `constr_pipeline.xdc` dosyasıyla (5 ns, Basys 3 kartının aygıtı) Bölüm 17.5'teki açık kaynak akıştan geçirildi. Her modül sekiz ayrı başlangıçla yerleştirildi; süreler yazmaçtan yazmaca en uzun yoldur:
+
+| Modül | LUT | Flip-flop | En iyi | Ortanca | En kötü | 5 ns'yi tutan |
+|---|---|---|---|---|---|---|
+| `pipeline.v` | 50 | 52 | 5,60 ns | 5,81 ns | 6,42 ns | 0 / 8 |
+| `pipeline_solved.v` | 130 | 163 | 4,61 ns | 4,94 ns | 5,31 ns | 5 / 8 |
+| `pipeline_shared.v` | 131 | 145 | 4,68 ns | 4,96 ns | 5,31 ns | 6 / 8 |
+
+Dersin sonucu bu akışta da görülür: boru hattı olmadan hedef hiç tutmaz, tek kesimle tutabilir. İki ayrıntı daha okunur:
+
+- **Kazanç beklenenden küçüktür.** Yol ikiye bölündüğü hâlde süre yarıya inmez, %15 kısalır. Bir nedeni 20.6'daki budamadır: araç `pipeline.v`'de uzun kontrol yolunu tümden sildiği için ilk satırdaki devre zaten kısalmıştır. Öteki nedeni bağlantılardır; boru hattılı sürümde en uzun yolun %87'si kablolarda geçer ve kesim, kabloların kendisini kısaltmaz.
+- **Kaynak paylaşımı hızı değiştirmez.** `pipeline_shared.v` 18 flip-flop daha az kullanır, süresi ise öbürününkiyle aynıdır.
+
+Hedefi sekiz denemenin beşinde ya da altısında tutan bir tasarım sınırdadır. Böyle bir durumda 21.5'teki ikinci kesim, aracı yeni başlangıçlarla yeniden çalıştırmaktan daha güvenli bir yoldur.
+
+*Kaynak: Mantıksal Devre Tasarımı, Ders 22; github.com/mbaykenar/digital-logic-design, verilog/week11/ (`pipeline_solved.v`, `pipeline_shared.v`). 21.6 bu kitabın eklemesidir.*

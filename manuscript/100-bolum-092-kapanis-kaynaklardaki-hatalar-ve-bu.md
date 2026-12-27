@@ -78,15 +78,16 @@ gereken bir davranış.
 **4. `ders17` akış denetimi (Bölüm 91.3).**
 
 Alıcı durakladığında veri kaybolur ve yinelenir: çevrimlerin %30'unda duraklayan bir alıcıyla 1.000 verinin 480'i kayboldu, 153'ü iki kez geldi.
+Hazır olmak için `tvalid`'i bekleyen bir alıcıyla ise IP kilitlenir (Bölüm 91.9). Düzeltilmiş hâli Bölüm 91.10'dadır; aynı sınamada kayıp ve yineleme olmaz.
 
 **5. AXI4-Lite iskeleti bir okuma yanıtını yitirebiliyor (Bölüm 82.8).**
 
-İlk okumanın yanıtı alınmadan ikinci bir okuma adresi verilirse iskelet iki adresi de kabul eder, ama tek yanıt döndürür. Kusur hocanın kodunda değil, Vivado'nun ürettiği şablondadır; `ders6` IP'si bu şablonu kullanır.
+İlk okumanın yanıtı alınmadan ikinci bir okuma adresi verilirse iskelet iki adresi de kabul eder, ama tek yanıt döndürür. Kusur hocanın kodunda değil, Vivado'nun ürettiği şablondadır; `ders6` IP'si bu şablonu kullanır. Bölüm 82.8'deki tek satırlık değişiklik bunu giderir.
 
 Daha küçük bir bulgu: `ders15` linker script'i `Dst_BRAM`'i tanımsız bir bellek bölgesine yolluyor (Bölüm 86.4).
 
 Ayrıca `ders18/tb_coprocessor_axistream_v1_0.vhd` **tamamlanmamış** (Bölüm 91.9): varlık adı uyuşmuyor, dört sabit bildirilmemiş, iki değişkene `<=` ile atama yapılmış ve DUT'un AXI4-Lite portları bağlanmamış.
-Dosya bu kısımda da tamamlanmadı.
+Kitap için tamamlandı ve çalıştırıldı; sonuçları aynı bölümdedir.
 
 ## 92.4 Kart olmadan doğrulanamayanlar
 
@@ -116,8 +117,9 @@ Bunların dışındaki bilgiler için her bölümün doğrulama düzeyi kendi so
 | `ders9` AXI4-Full IP'si | GHDL ile çalıştırıldı; ayrıca 1.200 rastgele burst | Bölüm 83 |
 | Hocanın UVVM testbench'leri | GHDL ve UVVM ile çalıştırıldı | Bölüm 82.9, 83.7 |
 | `ders14` C kodu | ARM GCC ile derlendi, QEMU'da çalıştırıldı (süreler hariç) | Bölüm 88 |
-| `ders15` ve `ders16` C kodları | ARM GCC ile derlendi; PL'deki IP'leri gerektirdiği için çalıştırılamadı | Bölüm 89, 90 |
-| `ders17` AXI-Stream yardımcı işlemcisi | GHDL ile çalıştırıldı | Bölüm 91 |
+| `ders15` ve `ders16` C kodları | QEMU'da, PL'deki IP'lerin kitap için yazılan yazılım modeliyle çalıştırıldı; hız ölçülmedi | Bölüm 89.2, 90.3 |
+| `ders17` AXI-Stream yardımcı işlemcisi | GHDL ile çalıştırıldı; akış denetimi düzeltilip yeniden sınandı | Bölüm 91 |
+| `ders18` testbench'i | Kitap için tamamlandı, GHDL ve UVVM ile çalıştırıldı | Bölüm 91.9 |
 | `.xsa` arşivi | Açılıp `ps7_init.c` içindeki yazmalar sayıldı | Bölüm 85.2–85.3 |
 | `.tcl` betikleri | Bir programla tarandı: adres, port, saat, genişlik | Bölüm 76.3–76.4, 78.2–78.4, 89.3 |
 | Üretici belgeleri ve belirtimler (başlıca DS190, UG585 ve ZedBoard Hardware User's Guide) | İlgili bilgiler belgeden doğrulandı | Bölüm 75–79, 81–87 ve 89 (ayrıntı bölüm sonu notlarında) |

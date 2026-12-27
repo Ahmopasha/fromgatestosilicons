@@ -262,4 +262,62 @@ işlemi aslında alt bitleri almaktır" tespitinin sayısal bir örneği:
 sayılarak) aynı sonucu veriyor. Bu eşitlik, blok boyutu ve blok sayısı
 2'nin kuvveti olduğunda geçerlidir.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 26. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture14.pdf ders notundandır. Depoda bu bölümün kodu yoktur.*
+Bölüm 71.5'teki önbellek modülüne aynı adres verildiğinde de veri 11
+numaralı bloğa yerleşti.
+
+## 71.5 Önbelleğin kendisi: ölçüm
+
+Bölüm 70 ve 71'de anlatılan önbellek bu kitap için Verilog'la yazıldı
+(`dogrulama/kisim-3/rv32i/onbellek.v`, 95 satır) ve Bölüm 67.7'deki RV32I
+işlemcisine bağlandı. Set sayısı, yol sayısı, blok boyutu ve yazma politikası
+parametredir. Modül, Bölüm 70.3'teki dokuz erişimlik izi verince tablodaki
+sonucun aynısını üretti: 4 hit, 5 miss.
+
+Dört küçük C programı `gcc` ile RV32I için derlendi ve çalıştırıldı. Sonuçları
+bilgisayarda çalışan hâllerininkiyle aynıdır. İlk üçü 16 kB'lık bir dizi
+ya da onun bir bölümü üzerinde çalışır. Bellek, bir bloğu 100 çevrimde
+verir. Başlangıç ayarı 1 kB'lık (64 satır, 4 word'lük blok) direct-mapped,
+write-back bir önbellektir. Tablodaki sayılar CPI'dır:
+
+| Önbellek | Satır satır toplama | Sütun sütun toplama | Hızlı sıralama | Çakışan iki dizi |
+|---|---|---|---|---|
+| **1 kB, direct-mapped** | **9,21** | **24,19** | **3,52** | **24,62** |
+| 1 kB, 2-way | 9,21 | 24,19 | 3,34 | 10,72 |
+| 1 kB, 4-way | 9,21 | 24,19 | 3,40 | 10,72 |
+| 1 kB, fully-associative | 9,21 | 9,19 | 3,42 | 10,72 |
+| 1 kB, blok 1 word | 31,78 | 31,69 | 9,05 | 38,50 |
+| 1 kB, blok 8 word | 5,45 | 22,94 | 2,61 | 22,30 |
+| 4 kB, direct-mapped | 9,21 | 24,19 | 1,81 | 24,62 |
+| 16 kB, direct-mapped | 2,95 | 2,95 | 1,58 | 3,79 |
+| 1 kB, write-through + tampon | 11,43 | 26,40 | 7,90 | 28,73 |
+| 1 kB, write-through | 11,73 | 26,70 | 8,96 | 29,27 |
+
+Tablo, bu iki bölümdeki kuralların çoğunu tek tek gösterir:
+
+- **Uzamsal yerellik.** Aynı 4.096 sayının aynı toplamı, dizi satır satır
+  gezildiğinde 2,6 kat daha hızlı bulunur. Bölüm 69.2'deki döngü sırası
+  deneyinin küçük bir benzeridir. Blok 1 word olunca fark kaybolur, çünkü
+  yararlanılacak komşu veri gelmez.
+- **Çakışma.** Son sütundaki program, aralarında 8 kB bulunan iki diziyi
+  sırayla okur; direct-mapped önbellekte ikisi hep aynı satıra düşer ve
+  birbirini çıkarır. İkinci yol bu çakışmayı bitirir, dördüncü yol bir şey
+  eklemez.
+- **İlişkilendirmenin sınırı.** Sütun sütun gezişte 2-way ve 4-way işe
+  yaramaz: bir sütunun 64 bloğu, yol sayısı kaç olursa olsun, önbellekte
+  yalnızca dört yere eşlenir. Fully-associative önbellek 64 bloğun
+  hepsini tutar ve program satır satır gezişle aynı hıza ulaşır.
+- **Kapasite.** Boyut 16 kB olunca dizinin tamamı sığar ve gezme sırası
+  önemini yitirir.
+- **Yazma politikası.** En büyük fark çok yazan programda, sıralamadadır:
+  write-back 3,52, write-through 8,96. Dört girişli tampon bunu ancak 7,90'a
+  indirir; `store`'lar tamponun boşalma hızından sık geldiği için tampon
+  çoğu zaman doludur (71.2).
+
+Bu sayılar belli bir düzene aittir. Buyruk önbelleğinin boyutu ve yol sayısı
+da veri önbelleğininkiyle birlikte değişir. Bellek, blok ne kadar büyük olursa
+olsun 100 çevrimde cevap verir. Bu varsayım büyük blokları gerçekte olduğundan
+iyi gösterir, çünkü daha uzun bir bloğun taşınması da daha uzun sürer
+(Bölüm 70.4). İsabet süresi de her ayarda bir çevrim alınmıştır; 71.3'te
+anlatılan, yol sayısı arttıkça uzayan isabet süresi bu tabloda görünmez.
+
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 26. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture14.pdf ders notundandır. Depoda bu bölümün kodu yoktur. 71.5'teki önbellek ve ölçümler bu kitabın eklemesidir.*

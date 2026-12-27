@@ -1,0 +1,65 @@
+60 dosya derlendi (embeddedsw xilinx_v2021.1 = f16ead73fb)
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+
+--- ders15 (AXI CDMA), -O0
+init_platform
+  [CDMA] 0x001151AC -> 0x0011D1AC, 32768 bayt
+  [CDMA] 0x001151AC -> 0x00000000, 32768 bayt
+  [CDMA] 0x001151AC -> 0xC0000000, 32768 bayt
+cleanup_platform (programin sonu)
+main dondu: 0
+
+--- ders15 (AXI CDMA), -O2
+init_platform
+  [CDMA] 0x0011D1DC -> 0x001151DC, 32768 bayt
+(10 saniyede bitmedi, durduruldu)
+
+--- ders15, -O2, Done ve Error volatile yapılınca
+init_platform
+  [CDMA] 0x0011D1DC -> 0x001151DC, 32768 bayt
+  [CDMA] 0x0011D1DC -> 0x00000000, 32768 bayt
+  [CDMA] 0x0011D1DC -> 0xC0000000, 32768 bayt
+cleanup_platform (programin sonu)
+main dondu: 0
+
+--- ders15, -O0, OCM hedefi yüksek adreste (0xFFFF0000)
+init_platform
+  [CDMA] 0x001151AC -> 0x0011D1AC, 32768 bayt
+  [CDMA] 0x001151AC -> 0xFFFF0000, 32768 bayt: adres hatasi
+main dondu: 1
+
+--- ders16 (AXI4-Stream FIFO), -O0
+--- Entering main() ---
+Transmitting Data ... 
+  [FIFO] 256 word'luk paket alindi
+Receiving Data... 
+Comparing data...
+Successfully ran Axi Streaming FIFO Interrupt Example
+--- Exiting main() ---
+main dondu: 0
+
+--- ders16 (AXI4-Stream FIFO), -O2
+--- Entering main() ---
+Transmitting Data ... 
+  [FIFO] 256 word'luk paket alindi
+Receiving Data... 
+Comparing data...
+Successfully ran Axi Streaming FIFO Interrupt Example
+--- Exiting main() ---
+main dondu: 0
+
+--- ders16, -O2, alım gönderimden 1 ms sonra tamamlanınca
+--- Entering main() ---
+Transmitting Data ... 
+Comparing data...
+Axi Streaming FIFO Interrupt Example Test Failed--- Exiting main() ---
+main dondu: 1
+
+--- ders16, -O2, 512 word gönderilince (FIFO'da 508 word'lük yer var)
+--- Entering main() ---
+Transmitting Data ... 
+  [FIFO] 508 word'luk paket alindi
+Receiving Data... 
+Errors in the FIFO
+Axi Streaming FIFO Interrupt Example Test Failed--- Exiting main() ---
+main dondu: 1

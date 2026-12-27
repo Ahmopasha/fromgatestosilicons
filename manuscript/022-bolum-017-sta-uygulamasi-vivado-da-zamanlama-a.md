@@ -1,6 +1,6 @@
 # Bölüm 17 — STA Uygulaması: Vivado'da Zamanlama Analizi
 
-Bu bölüm, Bölüm 16'da anlatılan statik zamanlama analizinin Vivado'da nasıl uygulandığını gösterir. Yeni bir Verilog modülü yazılmaz; Bölüm 15'teki `fsm_adas.v` tasarımı sentezlenip zamanlama açısından analiz edilir. Bölümdeki frekans ve slack değerleri temsili örneklerdir; gerçek değerler hedef FPGA'ya, araç sürümüne ve tasarıma göre değişir.
+Bu bölüm, Bölüm 16'da anlatılan statik zamanlama analizinin Vivado'da nasıl uygulandığını gösterir. Yeni bir Verilog modülü yazılmaz; Bölüm 15'teki `fsm_adas.v` tasarımı sentezlenip zamanlama açısından analiz edilir. 17.1–17.4'teki frekans ve slack değerleri temsili örneklerdir (17.5'tekiler ölçülmüştür); gerçek değerler hedef FPGA'ya, araç sürümüne ve tasarıma göre değişir.
 
 ## 17.1 Kısıt Olmadan Zamanlama Denetimi Olmaz
 
@@ -26,4 +26,25 @@ create_clock -period 5.0 -name clk [get_ports clk]
 
 5 ns periyot, 200 MHz'e karşılık gelir. Bu satır `fsm_adas.v`'nin `clk` portunda (bkz. Bölüm 15.4) `clk` saatini tanımlar; bu tek saatli örnekte kısıtlanan, `clk` ile sürülen register'dan register'a yollardır; giriş/çıkış portlarından geçen yollar ayrıca kısıt gerektirir. Burada `fsm_adas.v` içindeki `fsm_adas` modülünün sentezde üst modül (top) olarak seçildiği varsayılır; `get_ports clk` üst düzeydeki `clk` portunu arar. Bu satır olmadan, Bölüm 15'te doğrulanan öncelik mantığı fonksiyonel olarak doğru çalışsa bile, Vivado o tasarımın 200 MHz'de (ya da başka herhangi bir hızda) gerçekten yetişip yetişmediğini hiç sormamış olurdu. Akış şöyledir: kısıt XDC dosyasına eklenir, sentez ve uygulama çalıştırılır, ardından uygulama sonrası zamanlama özeti (Report Timing Summary) açılır. Bu özette `clk` için setup tarafında WNS (Worst Negative Slack), hold tarafında WHS (Worst Hold Slack) değerinin negatif olmamasına bakılır. Negatif slack varsa özette `clk` altındaki ilgili setup ya da hold yollarından en düşük slack'li olan açılır; yol raporunda başlangıç ve bitiş noktaları ile veri yolu gecikmesinin (Data Path Delay) mantık ve yönlendirme payları okunur. Olası nedenler ve çözüm yolları için bkz. Bölüm 17.2 ve 17.3. Ayrıca `check_timing` ile saat tanımı eksik ya da kısıtsız kalmış bir uç olup olmadığı denetlenir (bkz. Bölüm 17.1).
 
-*Kaynak: Mantıksal Devre Tasarımı, Ders 18; ders, Bölüm 12 ve Bölüm 14'teki yöntemleri pekiştiren iki alıştırmayla biter. `fsm_adas.v` dosyası için bkz. github.com/mbaykenar/digital-logic-design, verilog/week8/.*
+## 17.5 Vivado Olmadan: Açık Kaynak Akışla Ölçülen Değerler
+
+Vivado bu kitabın doğrulandığı bulut makinesinde yoktu. Artix-7 için bir de açık kaynak akış vardır: Yosys sentezi, **nextpnr** yerleştirme ile yönlendirmeyi yapar ve zamanlama raporunu verir. Aygıtın iç yapısı Project X-Ray'in çıkardığı veri tabanından gelir; bu parçaları openXC7 projesi bir araya getirir. Kitaptaki FPGA ölçümleri bu akışla alındı (`dogrulama/fpga/fpga.sh`).
+
+`fsm_adas.v`, Bölüm 17.4'teki kısıt ve deponun `week9/constr.xdc` dosyasındaki pinlerle, Basys 3 kartının aygıtı olan `xc7a35tcpg236-1`'e yerleştirildi:
+
+| Ölçüt | Değer |
+|---|---|
+| Kaynak | 95 LUT, 13 CARRY4, 47 flip-flop |
+| Yazmaçtan yazmaca en uzun yol, 8 yerleştirme | en iyi 8,26 ns, ortanca 8,67 ns, en kötü 9,10 ns |
+| 5 ns hedefe göre slack | −3,26 ile −4,10 ns arası |
+| Ortanca yoldaki pay | %78 bağlantı, %22 hücreler ve yazmaç |
+
+Tablo bu bölümün üç iddiasını da gerçek bir örnekte gösterir:
+
+- **Kısıt olmadan soru sorulmamıştır.** Tasarım işlevsel olarak doğrudur ama 200 MHz'de çalışamaz; ulaşabildiği frekans yaklaşık 115 MHz'dir. Bunu ancak 5 ns'lik kısıtla yapılan rapor söyler.
+- **Bağlantı, mantıktan pahalıdır.** Gecikmenin beşte dörde yakını kablolarda geçer (17.3).
+- **Araç mucize yaratmaz.** Yerleştirme rastgele bir başlangıçtan yola çıkar; aynı devre sekiz ayrı başlangıçla yerleştirildiğinde sonuçlar 0,84 ns oynadı, ama hiçbiri hedefe yaklaşmadı. Açık bu kadar büyükse çözüm araç ayarında değil, tasarımdadır.
+
+Bu sayılar Vivado'nun vereceği sayılar değildir. nextpnr'ın gecikme modeli Vivado'nunkine göre ayarlanmıştır ama onun yerini tutmaz, G/Ç tamponlarının gecikmesini içermez ve Vivado aynı devreyi daha iyi yerleştirebilir. Aynı akışla ölçülmüş iki tasarımı karşılaştırmak ise anlamlıdır; Bölüm 21.6, 37.4 ve 53.3'te böyle yapılmıştır.
+
+*Kaynak: Mantıksal Devre Tasarımı, Ders 18; ders, Bölüm 12 ve Bölüm 14'teki yöntemleri pekiştiren iki alıştırmayla biter. `fsm_adas.v` dosyası için bkz. github.com/mbaykenar/digital-logic-design, verilog/week8/. 17.5 bu kitabın eklemesidir.*

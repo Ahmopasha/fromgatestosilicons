@@ -34,8 +34,8 @@ yerlestir() {
       --report $ad.$s.rapor.json -q -l $ad.$s.log > /dev/null 2>&1 || { grep -m3 ERROR $ad.$s.log; return 1; }; done
   python3 -I "$B/rapor.py" $ad "$ayg" $ad.yosys.log $(for s in $TOHUM; do echo $ad.$s.rapor.json; done)
 }
-# kombinasyonel <ad> <modül> <Yosys okuma komutları>: modülü yazmaçlar arasına koyup yerleştirir
-kombinasyonel() {
+# sarili <ad> <modül> <Yosys okuma komutları>: modülü yazmaçlar arasına koyup yerleştirir
+sarili() {
   yosys -q -l $1.tek.log -p "$3; synth_xilinx -flatten -abc9 -arch xc7 -top $2; write_json $1.tek.json" > /dev/null || { tail -n 5 $1.tek.log; return 1; }
   echo "$1, tek başına: $(sed -n '/Printing statistics/,$p' $1.tek.log | awk '/Number of cells/{t=$4} /^ +[A-Z][A-Z0-9_]+ +[0-9]+$/{printf " %s=%s",$1,$2} END{print "; toplam " t}')"
   python3 -I "$B/sar.py" $1.tek.json $2 > $1.sarili.v
@@ -46,16 +46,17 @@ tek() { local t; t=$(mktemp -d); (cd "$t" && "s_$1") > "$t/cikti" 2>&1 || true; 
 
 ARTIX=xc7a100tcsg324-1
 s_bolum53_toplayicilar() {
-  kombinasyonel rca ripple_carry_adder "read_verilog $W5/ripple_carry_adder.v $W3/full_adder.v"
-  kombinasyonel cla cla32 "read_verilog $W5/cla32.v $W5/cla16.v $W5/cla8.v $W5/cla4.v $W5/cla2.v $W5/cla1.v $W5/prop_gen.v"
-  kombinasyonel arti arti "read_verilog $B/arti.v"
-  kombinasyonel add_sub add_sub "read_verilog -I$W5 $W5/add_sub.v"
+  sarili rca ripple_carry_adder "read_verilog $W5/ripple_carry_adder.v $W3/full_adder.v"
+  sarili cla cla32 "read_verilog $W5/cla32.v $W5/cla16.v $W5/cla8.v $W5/cla4.v $W5/cla2.v $W5/cla1.v $W5/prop_gen.v"
+  sarili arti arti "read_verilog $B/arti.v"
+  sarili add_sub add_sub "read_verilog -I$W5 $W5/add_sub.v"
 }
 s_bolum54_carpicilar() {
   mkdir -p lut; grep -v 'define USE_DSP' "$W5/defines.vh" > lut/defines.vh; cp "$W5/multu.v" lut/
-  kombinasyonel multu_lut multu "read_verilog -Ilut lut/multu.v"
-  kombinasyonel multu_dsp multu "read_verilog -I$W5 $W5/multu.v"
+  sarili multu_lut multu "read_verilog -Ilut lut/multu.v"
+  sarili multu_dsp multu "read_verilog -I$W5 $W5/multu.v"
 }
+s_bolum67_islemci() { sarili rv32i_cekirdek cekirdek "read_verilog -sv $B/../kisim-3/rv32i/cekirdek.v"; }     # önbelleksiz çekirdek
 s_bolum17_fsm_adas() { kisit "$M/week9/constr.xdc" > k.xdc; yerlestir fsm_adas fsm_adas xc7a35tcpg236-1 k.xdc "read_verilog $M/week8/fsm_adas.v"; }
 s_bolum20_21_pipeline() {
   local f; kisit "$M/week11/constr_pipeline.xdc" > k.xdc

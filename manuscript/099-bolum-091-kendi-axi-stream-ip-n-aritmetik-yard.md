@@ -128,7 +128,8 @@ geriden izler; paket sonu işareti girişten çıkışa kopyalanır.
 > beklemesine ve el sıkışmadan önce `tvalid`'i geri çekmesine izin
 > vermez. `tlast` ise `tvalid`'den bağımsız kopyalanır. Alıcı hep hazırsa
 > (Bölüm 90.5'teki gibi) sorun görünmez. Genel çözüm, el sıkışmaya bağlı
-> bir yazmaç dilimi ya da küçük bir FIFO'dur (skid buffer).
+> bir yazmaç dilimi ya da küçük bir FIFO'dur (skid buffer); ilki Bölüm
+> 91.10'da yazılıp sınanmıştır.
 
 Bu eksik simülasyonda ölçüldü. IP'ye 1'den 1.000'e kadar numaralanmış
 veriler gönderildi; gönderen taraf AXI4-Stream kurallarına uyuyordu:
@@ -329,4 +330,86 @@ bağlantısını bildirmeye sıra gelmez; o satır kaynaktan okunmuştur.)
 Dosya tamamlanmadan bırakılmış bir taslaktır; burada yalnızca başlıca
 eksikleri verilmiştir.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 17. dersine dayanır; kod: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders17 ve ders18 klasörleri. ✔ Kodla doğrulandı: arayüzler ve generic'ler, kullanıcı mantığı, çıkış yazmacı, kütüphane satırları. ✔ Çalıştırılarak doğrulandı (GHDL): 91.5 ve 91.6'daki sonuçlar, 91.3'teki kayıp ve yineleme, derleme bayrakları, ders18 testbench'inin derleme hataları. ◐ Belgeden doğrulandı: DSP sayısı ve AXI4-Stream el sıkışma kuralları. ○ Videoya özgü: yardımcı işlemci gerekçesi, sihirbazdaki 64 bit kısıtı, yazmaçlı çıkış vurgusu ve güç tüketimi yorumu.*
+Bu kitap için taslak tamamlandı ve GHDL ile çalıştırıldı. Tablodaki
+eksiklere ek olarak BFM arayüzlerinin yönleri düzeltildi (taslakta gönderen
+ve alan taraf yer değiştirmişti), beklenen veri listesine unutulan ilk sonuç
+eklendi, bayt sırası BFM'ninkine uyduruldu ve bekleme ayrı bir process'e
+taşındı. Son değişiklik zorunludur: gönderme ve bekleme aynı process'te art
+arda çağrıldığında, gönderen taraf hiç açılmayan alıcıyı bekler ve
+simülasyon kilitlenir. Toplam 96 satır eklendi ya da değişti; değişiklikleri
+uygulayan betik `dogrulama/kisim-4/duzeltme/ders18_tamamla.py` dosyasındadır.
+
+Tamamlanan testbench IP'ye on sözcüklük bir paket gönderir ve on sonuç bekler.
+Dört ayrı alıcı davranışının hiçbirinde IP sınamayı geçemedi:
+
+| Alıcı | Sonuç |
+|---|---|
+| `tready`'yi ancak `tvalid`'i görünce yükseltiyor (UVVM BFM'inin varsayılanı) | **Kilitlenme**: 1.000 çevrim sonra zaman aşımı |
+| Aynı alıcı, üçüncü sözcükte 4 çevrim duruyor | Aynı kilitlenme |
+| Baştan hazır | İlk sonuç iki kez geliyor; `tlast` beklenen yerde değil |
+| Baştan hazır, üçüncü sözcükte 4 çevrim duruyor | On sonuç yerine yalnızca üç sözcük geliyor (ikisi aynı sonuç), sonra zaman aşımı |
+
+Kilitlenmenin nedeni 91.3'teki notta geçen kuraldır. Alıcının `tready` için
+`tvalid`'i beklemesi serbesttir; kaynağın `tvalid` için `tready`'yi beklemesi
+yasaktır. Bu IP yasak olanı yaptığından iki taraf birbirini bekler.
+91.3'teki ölçümde bu durum görülmemişti, çünkü oradaki alıcı `tvalid`'e
+bakmıyordu. UVVM gibi hazır bir doğrulama kitaplığının yararı burada
+ortaya çıkıyor: kitaplık, protokolün izin verdiği ama testbench yazanın aklına
+gelmeyen bir davranışı kendiliğinden sınıyor.
+
+## 91.10 Akış denetiminin düzeltilmiş hâli
+
+IP'nin hesabı doğru, akış denetimi eksiktir. Eksik, üç ayrı process yerine
+tek bir koşulla giderilir: çıkış yazmacı ya boşsa ya da içindeki veri bu
+çevrimde alınıyorsa yeni veri kabul edilir. `dolu`, yazmaçta alıcının henüz
+almadığı bir sonuç bulunduğunu gösterir:
+
+```vhdl
+hazir    <= not dolu or m_tready;
+s_tready <= hazir;
+m_tvalid <= dolu;
+
+P_CIKIS : process (clk)
+begin
+if rising_edge(clk) then
+    if rstn = '0' then
+        dolu <= '0';
+    elsif hazir = '1' then        -- hazir = '0' iken tvalid, tdata ve tlast değişmez
+        dolu    <= s_tvalid;
+        m_tdata <= std_logic_vector(result);
+        m_tlast <= s_tlast;
+    end if;
+end if;
+end process P_CIKIS;
+```
+
+91.3'te sayılan kusurların hepsi bu yapıda kendiliğinden ortadan kalkar:
+
+- `m_tvalid`, `m_tready`'ye bakmaz; kilitlenme olmaz.
+- `hazir = '0'` iken üç çıkış birden yerinde kalır; sunulan veri geri çekilmez
+  ve üzerine yazılmaz.
+- `s_tready`, `m_tready`'yi aynı çevrimde izler; kabul edilen her veri tam bir
+  kez çıkışa geçer.
+- `tlast`, ait olduğu veriyle birlikte taşınır.
+
+Bu yapıya yazmaç dilimi (register slice) denir. Her çevrimde bir veri
+aktarabilir. Bedeli, `m_tready`'den `s_tready`'ye giden kombinezonsal yoldur;
+art arda çok sayıda dilim bağlandığında bu yol uzar. O durumda iki yazmaçlı
+skid buffer kullanılır.
+
+Düzeltilmiş IP, hocanın AXI4-Lite dosyasına bağlanıp aynı testbench'lerden
+geçirildi:
+
+| Sınama | Hocanın IP'si | Düzeltilmiş IP |
+|---|---|---|
+| 91.5 ve 91.6'daki değerler | Hepsi doğru | Hepsi doğru |
+| Her işlemde 2.000 rastgele çift | Fark yok | Fark yok |
+| 1.000 veri, alıcı %30 duraklıyor | 480 kayıp, 153 yineleme | 0 kayıp, 0 yineleme |
+| Geri çekilen `tvalid` | 326 | 0 |
+| Tamamlanmış ders18 testbench'i, dört alıcı | Dördünde de hata | Dördünde de başarılı |
+
+Tek bir gönderen ve tek bir alıcıyla, rastgele beklemelerle yapılan bu
+sınamalar kanıt değildir; biçimsel doğrulama yapılmadı. Kod
+`dogrulama/kisim-4/duzeltme/axis_coprocessor_duzeltilmis.vhd` dosyasındadır.
+
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 17. dersine dayanır; kod: github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders17 ve ders18 klasörleri. ✔ Kodla doğrulandı: arayüzler ve generic'ler, kullanıcı mantığı, çıkış yazmacı, kütüphane satırları. ✔ Çalıştırılarak doğrulandı (GHDL): 91.5 ve 91.6'daki sonuçlar, 91.3'teki kayıp ve yineleme, derleme bayrakları, ders18 testbench'inin derleme hataları ve tamamlanmış hâlinin sonuçları, 91.10'daki düzeltilmiş IP. ◐ Belgeden doğrulandı: DSP sayısı ve AXI4-Stream el sıkışma kuralları. ○ Videoya özgü: yardımcı işlemci gerekçesi, sihirbazdaki 64 bit kısıtı, yazmaçlı çıkış vurgusu ve güç tüketimi yorumu.*

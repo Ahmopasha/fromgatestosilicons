@@ -85,6 +85,28 @@ s_bolum88_dma() {                                  # ders14'ün C kodu, hiç de�
   echo "--- bağlayıcı betikleri: Dst_OCM ve Dst_BRAM'in yeri"; arm-none-eabi-gcc $CF -DYERLESIM -c "$K/zynq/kucuk.c" -o y.o
   for p in ders14 ders15; do echo "$p:"; arm-none-eabi-gcc -mcpu=cortex-a9 -mfpu=vfpv3 -mfloat-abi=hard -nostartfiles -Wl,-T,"$Z/$p/lscript.ld" -o y.elf y.o bsp/obj/*.o 2>&1 | grep region | sed 's/.*warning/warning/'; arm-none-eabi-nm y.elf | grep Dst_; done
 }
+pl_derle() {                                       # pl_derle <C dosyası> <sürücü> <elf> <gcc seçenekleri>: program + sürücü + PL modeli
+  local c=$1 s=$2 e=$3 f; shift 3; local CF="-mcpu=cortex-a9 -mfpu=vfpv3 -mfloat-abi=hard -w -Ibsp/inc"
+  rm -rf pl; mkdir pl; for f in bsp/src/XilinxProcessorIPLib/drivers/$s/src/*.c; do arm-none-eabi-gcc $CF -O2 -DPL_MODELI -include "$K/zynq/pl.h" -c "$f" -o pl/$(basename "$f").o; done
+  arm-none-eabi-gcc $CF "$@" -DPL_MODELI -include "$K/zynq/pl.h" -c "$c" -o pl/program.o; arm-none-eabi-gcc $CF -O2 "$@" -c "$K/zynq/pl_modeli.c" -o pl/model.o
+  bagla l.ld "$e" pl/*.o
+}
+# -icount: QEMU'nun saati buyruk sayısına bağlanır (buyruk başına 2 ns); sonuç bilgisayarın hızına göre değişmez
+pl_kos() { timeout 10 qemu-system-arm -M xilinx-zynq-a9 -m 512 -icount shift=1 -nographic -serial null -serial mon:stdio -semihosting -kernel "$1" 2>&1 | tr -d '\r' | grep -v 'terminating on signal'; [ ${PIPESTATUS[0]} = 124 ] && echo "(10 saniyede bitmedi, durduruldu)"; return 0; }
+s_bolum89_pl_modeli() {                            # ders15 ve ders16'nın C kodu, PL'deki IP'lerin yazılım modeliyle
+  bash "$K/zynq/derle.sh" "$X" $ETIKET bsp; qemu-system-arm --version | head -1; local c="$Z/ders15/znyq_axi_cdma_tutorial.c" h="$Z/ders16/helloworld.c" p
+  # ders15'in betiği ".mba_bram_section" için tanımsız bir bölge adı kullanıyor (Bölüm 86.4); QEMU'da PL yok, bölge DDR'nin sonuna alınıyor
+  sed -e 's/axi_bram_ctrl_1_Mem0/axi_bram_ctrl_0_Mem0/' -e 's/ORIGIN = 0x40000000/ORIGIN = 0x1F000000/' -e 's/0x1FF00000/0x1EF00000/' "$Z/ders15/lscript.ld" > l.ld
+  for p in 0 2; do echo; echo "--- ders15 (AXI CDMA), -O$p"; pl_derle "$c" axicdma m.elf -O$p; pl_kos m.elf; done
+  sed 's/^int Done = 0;/volatile int Done = 0;/; s/^int Error = 0;/volatile int Error = 0;/' "$c" > v.c
+  echo; echo "--- ders15, -O2, Done ve Error volatile yapılınca"; pl_derle v.c axicdma m.elf -O2; pl_kos m.elf
+  sed 's/^#define CDMA_OCM_MEMORY_0 0x00000000/#define CDMA_OCM_MEMORY_0 0xFFFF0000/' "$c" > v.c
+  echo; echo "--- ders15, -O0, OCM hedefi yüksek adreste (0xFFFF0000)"; pl_derle v.c axicdma m.elf -O0; pl_kos m.elf
+  for p in 0 2; do echo; echo "--- ders16 (AXI4-Stream FIFO), -O$p"; pl_derle "$h" llfifo m.elf -O$p; pl_kos m.elf; done
+  echo; echo "--- ders16, -O2, alım gönderimden 1 ms sonra tamamlanınca"; pl_derle "$h" llfifo m.elf -O2 -DALIM_GECIKMESI=100000; pl_kos m.elf
+  sed 's/^#define NO_OF_PACKETS 64/#define NO_OF_PACKETS 128/' "$h" > v.c
+  echo; echo "--- ders16, -O2, 512 word gönderilince (FIFO'da 508 word'lük yer var)"; pl_derle v.c llfifo m.elf -O2; pl_kos m.elf
+}
 s_bolum83_tampon() {
   echo "--- depodaki S01_AXI, değiştirilmeden"; local d=("$Z"/ders9/uart_tx.vhd "$Z"/ders9/uart_axifull_v1_0_S00_AXI.vhd)
   mkdir -p w1; gh tb_bolum83 5ms --std=08 --workdir=w1 -- "${d[@]}" "$Z/ders9/uart_axifull_v1_0_S01_AXI.vhd" "$Z/ders9/uart_axifull_v1_0.vhd" "$K/tb_bolum83.vhd" 2>&1 | head -5

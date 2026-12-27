@@ -1,8 +1,8 @@
-"""Kombinasyonel bir modülü yazmaçlar arasına koyar: sar.py <yosys json> <modül> > sarili.v
+"""Bir modülü yazmaçlar arasına koyar: sar.py <yosys json> <modül> > sarili.v
 
 nextpnr G/Ç tamponlarının gecikmesini hesaba katmaz ve pinden pine yol raporlamaz. Bu yüzden girişler bir kaydırma
 yazmacından gelir, çıkışlar bir yazmaca yazılır ve rapor yazmaçtan yazmaca yolu verir. Sonuçlar ayrı bir kaydırma
-yazmacıyla dışarı alınır; böylece ölçülen yola fazladan mantık girmez ve dört pin yeter.
+yazmacıyla dışarı alınır; böylece ölçülen yola fazladan mantık girmez ve dört pin yeter. "clk" adlı giriş, saate bağlanır.
 """
 import json, sys
 
@@ -10,6 +10,9 @@ ust = sys.argv[2]
 portlar = json.load(open(sys.argv[1]))["modules"][ust]["ports"]
 bagla, boy = [], {"input": 0, "output": 0}
 for ad, p in portlar.items():
+    if ad == "clk":
+        bagla.append(".clk(clk)")
+        continue
     y, n = p["direction"], len(p["bits"])
     bagla.append(f".{ad}({'g' if y == 'input' else 'y'}[{boy[y]} +: {n}])")
     boy[y] += n

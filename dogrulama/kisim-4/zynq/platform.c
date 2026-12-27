@@ -11,7 +11,6 @@ XDmaPs_Config XDmaPs_ConfigTable[] = {
 
 void init_platform(void)
 {
-    *(volatile unsigned *)0xE0001000 = 0x14; /* UART1 alıcı/verici açık; kartta bunu ps7_init yapar */
     xil_printf("init_platform\r\n");
 }
 
@@ -27,5 +26,6 @@ void _exit(int kod)
     for (;;) { }
 }
 
-void _init(void) { }
+/* main'den önce, C kitaplığı çağırır: UART1'in alıcı ve vericisini açar. Kartta bunu ps7_init yapar. */
+void _init(void) { *(volatile unsigned *)0xE0001000 = 0x14; }
 void _fini(void) { }

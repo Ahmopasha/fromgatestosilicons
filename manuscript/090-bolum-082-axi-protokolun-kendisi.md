@@ -253,15 +253,41 @@ bırakmaktı**.
 **Hazır iskelet de kusursuz değil.** Bu kitap için yapılan bir sınamada
 IP'ye, ilk okumanın yanıtı daha alınmamışken (`rready` 10 çevrim 0'da
 tutularak) ikinci bir okuma adresi verildi. İskelet iki adresi de kabul
-etti, ama yalnızca bir yanıt döndürdü: birinci okumanın verisi, master onu
-almadan ikincininkiyle değişti ve ikinci yanıt hiç gelmedi. Oysa 82.3'teki
-kurala göre `rvalid` 1 iken sunulan veri değişemez ve kabul edilen her
-adres bir yanıt gerektirir. Yazma kanalında aynı sınama sorunsuz geçti (iki
-adres, iki yanıt). Vivado şablonundaki bu kusur bağımsız olarak da
+etti, ama yalnızca bir yanıt döndürdü: birinci okumanın verisi doğru geldi,
+ikinci okumanın yanıtı hiç gelmedi. Oysa kabul edilen her adres bir yanıt
+gerektirir. Yazma kanalında aynı sınama sorunsuz geçti (iki adres, iki
+yanıt). Vivado şablonundaki bu kusur bağımsız olarak da
 yayımlanmıştır (ZipCPU blogu, "Fixing Xilinx's Broken AXI-lite Design in
 VHDL", 22 Mayıs 2021). Bir okuma bitmeden yenisini başlatmayan bir
 master'da bu durum doğmaz; genel çözüm, `axi_arready`'yi bekleyen yanıt
 alınana kadar 1 yapmamaktır.
+
+Bu çözüm iskelette tek satırlık bir değişikliktir. `axi_arready`'yi üreten
+process'teki koşula, bekleyen bir yanıt olmaması ya da o yanıtın bu çevrimde
+alınıyor olması eklenir:
+
+```vhdl
+-- önce
+if (axi_arready = '0' and S_AXI_ARVALID = '1') then
+-- sonra
+if (axi_arready = '0' and S_AXI_ARVALID = '1' and (axi_rvalid = '0' or S_AXI_RREADY = '1')) then
+```
+
+İki hâl aynı sınamalardan geçirildi. İkinci sınamada `valid` ve `ready`
+sinyalleri rastgele çevrimlerde bekletilir ve gelen her veri, yazmaçta
+bulunması gerekenle karşılaştırılır:
+
+| Sınama | İskeletin aslı | Düzeltilmiş hâl |
+|---|---|---|
+| `rready` 0 iken iki okuma | 2 adres, 1 yanıt | 2 adres, 2 yanıt |
+| 5.000 rastgele okuma | 3.723 yanıt | 5.000 yanıt |
+| Bunlardan beklenen veriyi taşımayanlar | 2.765 | 0 |
+| Rastgele yazmalar | Hepsi yanıtlandı | Hepsi yanıtlandı |
+
+Aslındaki 2.765 yanlış verinin nedeni bozulma değil kaymadır: bir yanıt
+yitince master sonraki yanıtı bir önceki adresin yanıtı sanar. Düzeltme
+kaynak açısından bedelsizdir; Yosys iki hâlde de 51 LUT ve 138 flip-flop
+sayıyor. Betikler `dogrulama/kisim-4` klasöründedir.
 
 ## 82.9 BFM ve UVVM: doğrulama katmanı
 
