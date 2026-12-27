@@ -17,9 +17,10 @@ bir başvuru kaynağına dönüştürüldü: bir mantık kapısından başlayıp
 tasarımını silikona göndermeye kadar giden tek bir yol.
 
 Kitabın ayırt edici yanı, neyin nasıl doğrulandığını açıkça yazmasıdır.
-Depolar klonlandı, kaynak dosyalar okundu ve kodun bir bölümü
-çalıştırıldı; çalıştırılmayan kodun sonuçları "koda göre beklenen" diye
-verildi. Bilgisayar Mimarisi, Zynq ve Çip Tasarımı kısımlarında
+Depolar klonlandı, kaynak dosyalar okundu ve beş kısımdaki kodların
+büyük bölümü açık kaynak araçlarla çalıştırıldı; Vivado, kart ve Caravel
+gerektiren adımlar çalıştırılamadı ve bu, nedenleriyle birlikte kitapta
+yazıyor. Bilgisayar Mimarisi, Zynq ve Çip Tasarımı kısımlarında
 bilgilerin hangi düzeyde doğrulandığı ayrıca işaretlendi. Kaynak
 materyalde bulunan 50 hata ve tutarsızlık gizlenmedi, ayrı bir ekte
 kataloglandı.

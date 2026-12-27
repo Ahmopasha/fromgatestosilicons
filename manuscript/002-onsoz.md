@@ -19,8 +19,8 @@ bir yol olacak şekilde beş kısma yerleştirildi.
 
 Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 
-**Teknik iddialar, kaynakların izin verdiği ölçüde kaynak kodla ve belgelerle karşılaştırıldı.** Depolar klonlandı, kaynak dosyalar okundu, kodun bir bölümü çalıştırıldı,
-sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verildi. Doğrulanamayan şeyler
+**Teknik iddialar, kaynakların izin verdiği ölçüde kaynak kodla ve belgelerle karşılaştırıldı.** Depolar klonlandı, kaynak dosyalar okundu, beş kısımdaki kodların büyük bölümü çalıştırıldı,
+sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Vivado, kart ve Caravel gerektiren adımlar çalıştırılamadı; nelerin neden yapılamadığı kitabın sonunda, "Bu kitabın bilinen boşlukları" sayfasında yazıyor. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
 **Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 50 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
@@ -31,7 +31,7 @@ Bu bir eleştiri listesi değil; materyali kullanacak bir sonraki kişi için va
 
 **İki dil arasında köprü kuruldu.** Kaynak seriler bir yerde Verilog, bir
 yerde VHDL kullanıyor.
-Ek D aynı devreyi iki dilde yan yana veriyor; oradaki test girdileri için ikisinden de aynı çıktılar beklenir.
+Ek D aynı devreyi iki dilde yan yana veriyor; oradaki test girdileriyle çalıştırıldıklarında ikisi de aynı çıktıyı verdi.
 
 ## Bu kitabın olmadığı şey
 
@@ -74,12 +74,12 @@ yukarıda anılan izin çerçevesinde kullanır. Bu izin bu kitaba verilmiştir;
 Depolarda yer alan üçüncü taraf dosyalar kendi sahiplerinin lisanslarına tabidir; bu kitaba verilen izin onları kapsamaz.
 
 **Bu derlemenin kendisi** — bölüm düzeni, yazılan açıklamalar,
-doğrulama kayıtları ve bu kitap için hazırlanan tablolar ve ekler (kitapta "bu kitap için yazıldı" diye işaretlenen kodlar ve kitabın deposundaki `araclar/` klasörü hariç) —
+doğrulama kayıtları ve bu kitap için hazırlanan tablolar ve ekler (kitapta "bu kitap için yazıldı" diye işaretlenen kodlar ve kitabın deposundaki `araclar/` klasörü ile `dogrulama/` klasöründeki betikler ve testbench'ler hariç) —
 [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) ile paylaşılmaktadır.
 Mehmet Burak Aykenar'ın izni, kitabın ücretsiz olarak paylaşılmasını kapsar.
 Lisansa göre bu derlemeyi ticari olmayan amaçlarla çoğaltabilir, paylaşabilir (yeniden dağıtabilir) ve uyarlayabilirsin. Paylaşırken kaynak göstermen, lisansa bağlantı vermen ve değişiklik yaptıysan bunu belirtmen gerekir. Ticari amaçla kullanamazsın. Uyarlamanı paylaşırsan aynı lisansla (ya da lisansın izin verdiği uyumlu bir lisansla) paylaşman gerekir.
 
-Bu kitap için sıfırdan yazılmış kodlar ise [MIT lisansı](https://opensource.org/license/mit) ile paylaşılmaktadır; MIT yalnızca `araclar/` klasöründeki kodları ve kitapta "bu kitap için yazıldı" diye işaretlenen kodları kapsar.
+Bu kitap için sıfırdan yazılmış kodlar ise [MIT lisansı](https://opensource.org/license/mit) ile paylaşılmaktadır; MIT yalnızca `araclar/` klasöründeki kodları, `dogrulama/` klasöründeki betikleri ve testbench'leri ve kitapta "bu kitap için yazıldı" diye işaretlenen kodları kapsar.
 Kitap için yazılan kodlar Ek G'de (Bu kitap için yazılan yardımcı kodlar) ve Ek I'de (Kaynak kodlar) toplanıyor.
 Bu kodları serbestçe kullanabilirsin; tek koşul, kodun tamamını ya da önemli bir bölümünü içeren her kopyaya lisansın telif ve izin bildirimini eklemendir.
 Lisans metni ve telif bildirimi kitabın GitHub deposundaki ([github.com/Ahmopasha/fromgatestosilicons](https://github.com/Ahmopasha/fromgatestosilicons)) `LICENSE` dosyasındadır.

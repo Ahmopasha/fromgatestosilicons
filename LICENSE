@@ -56,7 +56,8 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.tr
 2. Kod (derleme araçları ve kitap için yazılmış kodlar)
 ----------------------------------------------------------------------
 
-Kapsam: araclar/ ve .github/ klasörleri ile kitapta "bu kitap için
+Kapsam: araclar/ ve .github/ klasörleri, dogrulama/ klasöründeki betikler
+ve testbench'ler (dogrulama/ciktilar/ hariç) ile kitapta "bu kitap için
 yazıldı" diye işaretlenen kodlar (Ek G'de toplanır). Kaynak koddan
 çevrilen ya da uyarlanan kodlar bu kapsama girmez.
 

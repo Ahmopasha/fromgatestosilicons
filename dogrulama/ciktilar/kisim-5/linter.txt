@@ -1,0 +1,3 @@
+[seçeneksiz] uyarı 438, hata 51:  1 %Error; 50 %Error-NEEDTIMINGOPT; 437 %Warning-TIMESCALEMOD; 1 %Warning-WIDTHTRUNC
+[--no-timing] uyarı 673, hata 0:  234 %Warning-ASSIGNDLY; 1 %Warning-CASEINCOMPLETE; 437 %Warning-TIMESCALEMOD; 1 %Warning-WIDTHTRUNC
+[--timing] uyarı 439, hata 0:  1 %Warning-CASEINCOMPLETE; 437 %Warning-TIMESCALEMOD; 1 %Warning-WIDTHTRUNC

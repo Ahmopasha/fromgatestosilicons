@@ -1,0 +1,174 @@
+# Kaynaklar: openlane-designs, caravel-test, OPEN_SOURCE_ASIC_DESIGN; OpenLane (2022.07.14, 2023.09.21, 2024.01.12, superstable), PDK ayarları, caravel, caravel_user_project, caravel_mgmt_soc_litex, open_pdks, mpw_precheck
+# Aşağıdakiler kaynaklarda birebir bulunmayan satırlar: komutlar, araç çıktıları, çizimler, kitabın kendi örnekleri ve "..." ile kısaltılmış satırlar
+== 102-bolum-093-asic-ile-fpga-arasindaki-fark.md: 0 parça, 0 bulunamadı
+== 103-bolum-094-acik-kaynak-yiginin-uc-ayagi.md: 0 parça, 0 bulunamadı
+== 104-bolum-095-sky130-pdk.md: 6 parça, 3 bulunamadı
+    131 [] sky130_fd_sc_hd__nand2_4
+    152 [] ff_n40C_1v95_ccsnoise
+    154 [] ss_100C_1v40   ss_100C_1v60   ss_n40C_1v60_ccsnoise
+== 105-bolum-096-google-open-mpw-ve-efabless.md: 0 parça, 0 bulunamadı
+== 106-bolum-097-kurulum-ve-dizin-yapisi.md: 21 parça, 7 bulunamadı
+     28 [] Makefile  flow.tcl  env.py  run_designs.py
+     29 [] configuration/  designs/  scripts/  dependencies/  docker/  docs/
+     30 [] tests/  regression_results/  .github/
+    190 [json] "VERILOG_FILES"  : "./designs/spm/src/spm.v",
+    191 [json] "CLOCK_PERIOD"   : 10.000,
+    195 [json] "FP_CORE_UTIL"   : 65,
+    196 [json] "PL_TARGET_DENSITY" : 0.70
+== 107-bolum-098-calisma-dizini-anatomisi.md: 28 parça, 11 bulunamadı
+     14 [] designs/<tasarım>/runs/<tag>/
+     16 [] ├── logs/
+     17 [] │   ├── synthesis/  floorplan/  placement/  cts/  routing/  eco/  signoff/
+     18 [] ├── reports/
+     19 [] │   └── (aynı yedi alt klasör)
+     20 [] ├── results/
+     21 [] │   └── (aynı yedi alt klasör)
+     22 [] └── tmp/
+     23 [] └── (aynı yedi alt klasör)
+    129 [text] A run for <tasarım> with tag '<tag>' already exists. Pass the -overwrite option to overwrite it.
+    130 [text] /runs/<tag>/config.tcl. Any changes to the DESIGN config file will NOT be applied.
+== 108-bolum-099-sentez-raporunu-okumak.md: 23 parça, 20 bulunamadı
+     51 [] === counter ===
+     53 [] Number of wires:                 21
+     54 [] Number of wire bits:             27
+     55 [] Number of cells:                 19
+     56 [] sky130_fd_sc_hd__a21o_2         1
+     57 [] sky130_fd_sc_hd__a21oi_2        1
+     58 [] sky130_fd_sc_hd__a22o_2         3
+     59 [] sky130_fd_sc_hd__and3_2         2
+     60 [] sky130_fd_sc_hd__buf_1          1
+     61 [] sky130_fd_sc_hd__dfrtp_2        4
+     62 [] sky130_fd_sc_hd__nand2_2        3
+     63 [] sky130_fd_sc_hd__nor2_2         1
+     64 [] sky130_fd_sc_hd__o21ba_2        2
+     65 [] sky130_fd_sc_hd__o31ai_2        1
+     67 [] Chip area for module '\counter': 228.969600
+    105 [] sky130_fd_sc_hd__buf_1       2226     (tampon)
+    106 [] sky130_fd_sc_hd__mux2_2      1928     (2 girişli çoklayıcı)
+    107 [] sky130_fd_sc_hd__dfxtp_2     1841     (flip-flop)
+    108 [] sky130_fd_sc_hd__mux4_2       409     (4 girişli çoklayıcı)
+    109 [] sky130_fd_sc_hd__nand2_2      377
+== 109-bolum-100-openlane-e-kendi-tasarimini-eklemek.md: 18 parça, 7 bulunamadı
+     24 [] OpenLane/designs/<klasör>/
+     26 [] └── src/
+     86 [bash] ./flow.tcl -design <klasör> -init_design_config -add_to_designs
+    123 [tcl] set ::env(DESIGN_NAME)   "fpu"
+    124 [tcl] set ::env(VERILOG_FILES) "$::env(DESIGN_DIR)/src/*.v"
+    125 [tcl] set ::env(CLOCK_PORT)    "<fpu'nun saat portu>"
+    126 [tcl] set ::env(CLOCK_PERIOD)  50.0
+== 110-bolum-101-linting-sifirinci-asama.md: 42 parça, 22 bulunamadı
+     60 [tcl] <verilog dosyaları> \
+     62 [tcl] [--relative-includes] \
+     63 [tcl] [+define+
+    119 [] runs/<tag>/logs/synthesis/linter.log
+    205 [] %Error-NEEDTIMINGOPT: i2c_master_bit_ctrl.v:194:19: Use --timing or --no-timing
+    206 [] to specify how timing controls should be handled
+    207 [] 194 |       dscl_oen <= #1 scl_oen;
+    209 [] %Error-NEEDTIMINGOPT: i2c_master_bit_ctrl.v:211:21:
+    210 [] 211 |           cnt    <= #1 16'h0;
+    211 [] %Error-NEEDTIMINGOPT: i2c_master_bit_ctrl.v:212:21:
+    212 [] 212 |           clk_en <= #1 1'b1;
+    238 [] %Warning-CASEINCOMPLETE: i2c_master_byte_ctrl.v:230:8:
+    239 [] Case values incompletely covered (example pattern 0x3)
+    240 [] 230 |        case (c_state)
+    262 [] %Warning-WIDTHTRUNC: i2c_master_bit_ctrl.v:257:41: Operator ASSIGNDLY expects
+    263 [] 14 bits on the Assign RHS, but Assign RHS's SHIFTR generates 16 bits.
+    264 [] 257 |       else if (~|filter_cnt) filter_cnt <= clk_cnt >> 2;
+    299 [] 234 ASSIGNDLY + 1 CASEINCOMPLETE + 1 WIDTHTRUNC   = 236 (tasarım)
+    300 [] 437 TIMESCALEMOD                                  = 437 (kütüphane hücreleri)
+    322 [verilog] `ifdef SIMULATION
+    325 [verilog] dscl_oen <= scl_oen;
+    340 [tcl] set ::env(QUIT_ON_LINTER_ERRORS) 0
+== 111-bolum-102-sentez-netlist-ve-flatten.md: 41 parça, 22 bulunamadı
+     34 [tcl] prep -design <tasarım>
+     48 [] proc_*
+     51 [] opt_expr / opt_clean / opt
+     53 [] wreduce / peepopt / alumacc / share
+     54 [] memory -nomap / memory_map
+     58 [] tee -o <n>-synthesis_pre.stat stat
+     59 [] dfflibmap -liberty <lib>
+     60 [] tee -o <n>-synthesis_dff.stat stat
+     61 [] abc -D <periyot> -constr <sdc> -liberty <lib> -script <strateji>
+     62 [] setundef -zero / hilomap / splitnets / insbuf
+     63 [] tee -o <n>-synthesis.<strateji>.stat.rpt stat -top <tasarım> -liberty <lib>
+     64 [] write_verilog -noattr -noexpr -nohex -nodec -defparam <netlist>
+     65 [] ↓ yalnızca SYNTH_NO_FLAT = 1 ise
+     66 [] <netlist> → <tasarım>.hierarchy.nl.v olarak kopyalanır
+     67 [] read_verilog <netlist>
+     68 [] synth -top <tasarım> -flatten
+     69 [] <strateji> yeniden çalıştırılır
+     95 [] read_constr → fx → mfs → strash → refactor → resyn2 →
+     96 [] retime(-M,5) → scleanup → choice2 → amap → retime → &dch → &nf → [buffer/upsize/dnsize]
+    181 [verilog] module i2c_master_top(wb_clk_i, wb_rst_i, arst_i, wb_adr_i,
+    189 [verilog] module i2c_master_bit_ctrl(clk, rst, nReset, ena, clk_cnt, cmd,
+    198 [verilog] module i2c_master_top(wb_clk_i, wb_rst_i, arst_i,
+== 112-bolum-103-statik-zamanlama-analizi-sdc-ve-sdf.md: 24 parça, 4 bulunamadı
+    144 [] ss_n40C_1v28    →  slow-slow süreç, −40 °C, 1,28 V
+    145 [] tt_025C_1v80    →  typical, 25 °C, 1,80 V
+    146 [] ff_100C_1v95    →  fast-fast, 100 °C, 1,95 V
+    192 [] (INTERCONNECT wb_clk_i _1166_.CLK (0.000:0.000:0.000))
+== 113-bolum-104-floorplan.md: 24 parça, 2 bulunamadı
+    298 [] VPITCH = core_width / 4      HPITCH = core_height / 4
+    299 [] VOFFSET = core_width / 8     HOFFSET = core_height / 8
+== 114-bolum-105-placement.md: 19 parça, 0 bulunamadı
+== 115-bolum-106-clock-tree-synthesis.md: 20 parça, 9 bulunamadı
+     40 [] $ grep -c "wb_clk_i" results/synthesis/i2c_master_top.v
+    100 [] Clock net "wb_clk_i" has 154 sinks.
+    101 [] Level 1    Sinks per sub-region: 77
+    102 [] Level 2    Sinks per sub-region: 39
+    103 [] Level 3    Sinks per sub-region: 20
+    104 [] Level 4    Sinks per sub-region: 10
+    105 [] Stop criterion found. Max number of sinks is 15.
+    106 [] Created 17 clock buffers.
+    107 [] Fanout distribution for the current clock = 6:1, 7:2, 8:1, 9:4, 10:2, 11:3, 12:2, 13:1..
+== 116-bolum-107-routing.md: 20 parça, 3 bulunamadı
+    221 [] GRT_OVERFLOW_ITERS  = 50    global taşma giderme
+    222 [] GRT_ANT_ITERS       = 15    anten onarımı
+    223 [] DRT_OPT_ITERS       = 64    detaylı yönlendirme eniyilemesi
+== 117-bolum-108-sign-off.md: 21 parça, 0 bulunamadı
+== 118-bolum-109-gdsii-ve-klayout.md: 32 parça, 6 bulunamadı
+      8 [bash] ./flow.tcl -design master_top
+     14 [] verilator_lint_check → synthesis → floorplan → placement → cts →
+     15 [] routing → parasitics_sta → irdrop → gds_magic → gds_klayout →
+     16 [] lvs → drc → antenna_check
+     73 [tcl] -pins "$::env(FP_PDN_VERTICAL_LAYER)"
+    129 [] runs/<tag>/results/signoff/<tasarım>.gds
+== 119-bolum-110-caravel-cercevesi-ve-mpw-ekonomisi.md: 6 parça, 0 bulunamadı
+== 120-bolum-111-caravel-kurulumu-ve-proje-yapisi.md: 35 parça, 18 bulunamadı
+     26 [] OpenLane/designs/<tasarım>/
+     28 [] └── src/*.v
+     35 [] ├── Makefile
+     37 [] │   ├── Makefile
+     38 [] │   ├── user_proj_example/
+     39 [] │   └── user_project_wrapper/
+     40 [] ├── verilog/
+     41 [] │   └── rtl/
+     42 [] │       ├── user_proj_example.v
+     43 [] │       ├── user_project_wrapper.v
+     44 [] │       ├── user_defines.v
+     45 [] │       ├── defines.v
+     46 [] │       └── uprj_netlists.v
+     47 [] ├── sdc/  def/  gds/  lef/  lib/  mag/  spef/  signoff/  lvs/  spi/
+    208 [] --with-sky130-variants=all|A|B
+    247 [bash] ssh-keygen -t ed25519 -C "eposta@adresiniz"
+    248 [bash] eval "$(ssh-agent -s)"
+    249 [bash] ssh-add ~/.ssh/id_ed25519
+== 121-bolum-112-kendi-tasarimini-caravel-e-yerlestir.md: 41 parça, 17 bulunamadı
+     95 [json] /min.spef", "
+     95 [json] /nom.spef", "
+     95 [json] /max.spef"],
+    180 [] clkbuf_1  clkbuf_2  clkbuf_4  clkbuf_8  clkbuf_16
+    186 [] buf_1  buf_2  buf_4  buf_6  buf_8  buf_12  buf_16
+    214 [] Verilog (Ders 4-5)
+    215 [] → linting (Ders 5)
+    216 [] → sentez (Ders 6)
+    217 [] → STA (Ders 7)
+    218 [] → floorplan (Ders 8)
+    219 [] → placement (Ders 9)
+    220 [] → CTS (Ders 10)
+    221 [] → routing (Ders 11)
+    222 [] → sign-off (Ders 12)
+    223 [] → GDSII (Ders 13)
+    224 [] → Caravel entegrasyonu (Ders 14-16)
+    225 [] → tape-out
+TOPLAM 421 parça, 151 bulunamadı

@@ -31,7 +31,8 @@ sayfasında bulunur.
 - **Derlemenin kendisi** (bölüm düzeni, yazılan açıklamalar, doğrulama kayıtları,
   bu kitap için hazırlanan tablolar ve ekler)
   [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.tr) ile
-  paylaşılır. `araclar/` altındaki derleme araçları ve kitapta "bu kitap için
+  paylaşılır. `araclar/` altındaki derleme araçları, `dogrulama/` altındaki betikler ve
+  testbench'ler ile kitapta "bu kitap için
   yazıldı" diye işaretlenen kodlar (Ek G ve Ek I) MIT lisanslıdır. Kaynaktan doğrudan alınan
   malzeme bu lisansların dışındadır. Ayrıntılar `LICENSE` dosyasında.
 
@@ -68,11 +69,12 @@ biçimde beş kısma yerleştirildi. Kısımlar arasındaki bağlar (Kısım I'd
 zamanlama analizinin Kısım V'te OpenSTA çıktısı olarak dönmesi gibi) metin içinde açıkça
 kuruldu.
 
-**Doğrulama.** Depolar klonlandı, kaynak dosyalar okundu ve kodun bir bölümü çalıştırıldı;
-çalıştırılmayan kodun sonuçları "koda göre beklenen" diye verilir. Kısım III, IV ve V'te
-bilgilerin hangi düzeyde doğrulandığı `✔`, `◐` ve `○` işaretleriyle gösterilir; anlamları
-kitabın "Yöntem ve Kaynaklar" bölümünde. Hangi araçların çalıştırıldığı "Nasıl doğrulandı"
-sayfasında yazılıdır.
+**Doğrulama.** Depolar klonlandı, kaynak dosyalar okundu ve beş kısımdaki kodların büyük
+bölümü açık kaynak araçlarla çalıştırıldı (Icarus Verilog, GHDL, Yosys, QEMU, OpenLane).
+Betikler ve alınan çıktılar `dogrulama/` klasöründedir. Vivado, kart ve Caravel gerektiren
+adımlar çalıştırılamadı; neyin neden yapılamadığı kitabın "Bu kitabın bilinen boşlukları"
+sayfasında yazılıdır. Kısım III, IV ve V'te bilgilerin hangi düzeyde doğrulandığı `✔`, `◐` ve
+`○` işaretleriyle gösterilir; anlamları kitabın "Yöntem ve Kaynaklar" bölümünde.
 
 **Yapay zekâ kullanımı.** Metnin yazımı ve kaynaklarla karşılaştırılması Claude ile birlikte
 yürütüldü. Videoların içeriği, Google Gemini'nin çıkardığı özetler üzerinden işlendi. Bütün
@@ -106,6 +108,7 @@ resim/kapak.jpg, kapak.png          kapak (2550×3300)
 araclar/birlestir.py                 bölümleri tek dosyada birleştirir, isteğe bağlı PDF
 araclar/pdf/baslik.tex               PDF biçimlendirmesi
 araclar/pdf/duzen.lua                PDF yerleşimi: kısım sayfaları, tablo sütun genişlikleri
+dogrulama/                           kitaptaki kodları çalıştıran betikler ve alınan çıktılar
 BAKIM.md                             kilitli kararlar (terim politikası, yapı), yapılmış denetimler
 YOL_HARITASI.md                      bilinen hatalar ve sıradaki işler
 LEANPUB.md                           Leanpub sayfasının künyesi (başlık, açıklama, etiketler)

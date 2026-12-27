@@ -1,0 +1,21 @@
+✔ logs/routing/<n>-detailed.log  (dosya 116): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ logs/synthesis/  (dosya 110): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ logs/synthesis/1-synthesis.log  (dosya 103): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ reports/routing/  (dosya 107): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ reports/signoff/  (dosya 117): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ reports/signoff/<n>-xor.rpt  (dosya 118): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ reports/signoff/<tasarım>.xor.gds  (dosya 107): deneme@spm
+✔ reports/synthesis/  (dosya 107, 108): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✘ reports/synthesis/0-exploration_analysis.html  (dosya 111): hiçbirinde yok
+✘ reports/synthesis/<n>-synthesis  (dosya 108): hiçbirinde yok
+✔ results/cts/  (dosya 115): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ results/final/  (dosya 107, 118): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✘ results/magic/  (dosya 107): hiçbirinde yok
+✔ results/routing/  (dosya 115): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ results/signoff/  (dosya 106, 107, 109): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ results/signoff/<tasarım>.gds  (dosya 107, 119): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ results/signoff/spm.gds  (dosya 106): deneme@spm
+✔ results/synthesis/  (dosya 111, 112): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ results/synthesis/i2c_master_top.sdf  (dosya 112): r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+✔ tmp/cts/  (dosya 115, 139): deneme@spm, r23-hoca@i2c_master_top, r24-hoca@i2c_master_top
+20 yol, 3 tanesi hiçbir çalışmada yok

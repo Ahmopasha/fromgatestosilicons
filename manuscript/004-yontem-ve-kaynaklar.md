@@ -87,8 +87,7 @@ zinciri Bölüm 24'te anlatılır. Kısaca:
   oynatma listesi.
 - **Doğrulama:** Derslerin VHDL tasarımları GHDL 4.1.0 ile çalıştırıldı;
   depoda testbench'i olmayanlar için kitap testbench yazdı
-  (`dogrulama/kisim-2`). "Koda göre beklenen" denen sonuçlar bunun
-  dışındadır. Vivado gerektiren dersler (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
+  (`dogrulama/kisim-2`). Vivado gerektiren dersler (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
   Ders 40–44'teki MicroBlaze) Bölüm 24'te belirtilir.
 - Kısım II'de doğrulama işareti kullanılmaz.
 

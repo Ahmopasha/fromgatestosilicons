@@ -243,9 +243,8 @@ klasik bir FPGA gibi değil, işlemci tabanlı bir SoC gibi boot eder. Bölüm
 Hoca iki yönde ölçeklemeden söz ediyor.
 
 **Aşağı doğru: tek çekirdek.** Hocanın anlatımına göre Zynq başlangıçta çift
-çekirdekli çıkmış, sonra piyasadan "benim işime tek çekirdek yetiyor, neden
-çift çekirdeğin maliyetini ve gücünü ödeyeyim" talebi gelmiş ve Xilinx tek
-çekirdekli sürümler üretmiş. DS190'ın aile tablosu tek çekirdekli üyeleri
+çekirdekli çıkmış; ikinci çekirdeğin maliyetini ve güç tüketimini gereksiz bulan
+müşterilerin talebi üzerine Xilinx tek çekirdekli sürümler de üretmiş. DS190'ın aile tablosu tek çekirdekli üyeleri
 listeliyor: **Z-7007S, Z-7012S ve Z-7014S** tek çekirdekli Cortex-A9 taşıyor, geri kalan yedi
 üye çift çekirdekli. Sondaki "S" harfi tam olarak bunu gösteriyor.
 
