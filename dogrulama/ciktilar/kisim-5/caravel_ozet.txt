@@ -7,8 +7,24 @@ Design is LVS clean.
 Antenna Summary:
 Pin violations: 19
 Net violations: 19
+[INFO]: No DRC violations after detailed routing.
 [ERROR]: There are hold violations in the design at the typical corner. Please refer to '../is/caravel/yontem1/openlane/user_project_wrapper/runs/son/reports/signoff/21-rcx_sta.min.rpt'.
 [ERROR]: Flow failed.
+en kötü anten oranı (kısmi/izin verilen): Partial/Required: 36.81, Required:    400.0, Partial: 14723.01, Net: io_in[8], Pin: i2c_master_top_i/scl_pad_i, Layer: m
+
+## yontem3
+Magic DRC Summary:
+Total Magic DRC violations is 0
+LVS Summary:
+Number of nets: 558                        |Number of nets: 558                        
+Design is LVS clean.
+Antenna Summary:
+Pin violations: 8
+Net violations: 8
+[INFO]: No DRC violations after detailed routing.
+[INFO]: There are no hold violations in the design at the typical corner.
+[SUCCESS]: Flow complete.
+en kötü anten oranı (kısmi/izin verilen): Partial/Required:  1.39, Required:    400.0, Partial:   556.05, Net: net56, Pin: wire55/A, Layer: met1
 
 ## kisitli
 Magic DRC Summary:
@@ -19,8 +35,10 @@ Design is LVS clean.
 Antenna Summary:
 Pin violations: 19
 Net violations: 19
+[INFO]: No DRC violations after detailed routing.
 [INFO]: There are no hold violations in the design at the typical corner.
 [SUCCESS]: Flow complete.
+en kötü anten oranı (kısmi/izin verilen): Partial/Required: 54.06, Required:    400.0, Partial: 21625.02, Net: io_in[9], Pin: i2c_master_top_i/sda_pad_i, Layer: m
 
 ## diyotlu
 Magic DRC Summary:
@@ -31,6 +49,8 @@ Design is LVS clean.
 Antenna Summary:
 Pin violations: 18
 Net violations: 18
+[INFO]: No DRC violations after detailed routing.
 [INFO]: There are no hold violations in the design at the typical corner.
 [SUCCESS]: Flow complete.
+en kötü anten oranı (kısmi/izin verilen): Partial/Required:  7.80, Required:  2773.88, Partial: 21625.02, Net: io_in[9], Pin: i2c_master_top_i/sda_pad_i, Layer: m
 

@@ -157,7 +157,7 @@ Bu, zamanlama sorunu çıkmayacağı anlamına gelmez; videodaki hold ihlali bun
 
 **Zamanlama resizer'ları kapalı olduğundan varsayılan sarmalayıcı akışı hold ihlalini kendiliğinden onarmaz.**
 Hoca çözüm olarak Integration Method 3'e (makro + standart hücre) geçiyor; `mbaykenar/openlane-designs` deposundaki açıklama da ihlalin makro öncelikli akışta zamanlama eniyilemesinin yapılamamasından doğduğunu söylüyor ✔.
-Yeni akışın sonucu kitap için çalıştırılarak sınanmadı.
+İki akış da kitap için çalıştırıldı; videodaki ihlal ilkinde çıktı, üçüncü yöntemde tipik köşede kayboldu (Bölüm 112.8).
 
 Şablonun belgesi üç sertleştirme seçeneği sayar ✔: (1) makro önce ayrı olarak sertleştirilir, sonra üst düzeyde standart hücre olmadan sarmalayıcıya konur (yukarıdaki varsayılan senaryo, yani makro öncelikli akış); (2) makrolar sarmalayıcıyla birlikte düzleştirilir; (3) makrolar üst düzeyde standart hücrelerle birlikte yerleştirilir; hocanın "Method 3" dediği üçüncüsüdür.
 Üçüncü seçenekte üst düzeyde standart hücre bulunabildiği için, ilgili bayraklar açıldığında zamanlama resizer'ları sarmalayıcı düzeyindeki yollara tampon ekleyebilir. Sertleştirilmiş makronun içindeki yolları ise değiştiremez; ihlal oradaysa onarım makronun kendi akışında yapılır ◐.
@@ -186,7 +186,7 @@ Videoda anılan `clkbuf_8` kütüphanede bulunuyor, **`clkbuf_12` ise yok.** Ama
 buf_1  buf_2  buf_4  buf_6  buf_8  buf_12  buf_16
 ```
 
-Videoda `clkbuf_12` diye anılan hücre `sky130_fd_sc_hd__buf_12` olabilir; bu bir tahmindir ◐. Hold onarımında veri yoluna normal tamponlar ya da gecikme hücreleri (`dlygate`, `clkdlybuf`) eklenebilir.
+Videoda `clkbuf_12` diye anılan hücre `sky130_fd_sc_hd__buf_12` olabilir ◐. Hocanın ayarlarıyla çalıştırılan sarmalayıcıda (Bölüm 112.8) en çok kullanılan tampon da `buf_12`'dir: 49 tane ✔. Hold onarımında veri yoluna normal tamponlar ya da gecikme hücreleri (`dlygate`, `clkdlybuf`) eklenebilir.
 
 ## 112.7 Tape-out öncesi ikinci kontrol ✔ ○
 
@@ -206,7 +206,41 @@ Tablodaki ön kontrol listesi `mpw_precheck` deposunun mpw-9g ve 2024.09.12-1 s�
 | `precheck` (`make run-precheck`) | Başlıcaları: lisans, Makefile, belgeleme, tutarlılık, GPIO tanımları, XOR, Magic DRC, KLayout denetimleri, OEB ve LVS |
 | Sunucu tarafı (videonun çekildiği dönemde) | DRC ve LVS'nin bağımsız tekrarı ○ |
 
-## 112.8 Serinin kapanışı
+## 112.8 Sarmalayıcı akışını çalıştırmak ✔
+
+Bu bölümde anlatılan akış kitap için dört kez çalıştırıldı. Araç ve PDK sürümü Caravel şablonunun sabitlediğidir (OpenLane `2023.07.19-1`, Bölüm 111.5). Makro hocanın I2C tasarımı ve ayarları, sarmalayıcı `mbaykenar/caravel-test` yapılandırmasıdır. Depoda `i2c_master_top` örneklemesi bulunmadığı için (Bölüm 112.4) bu parça yazıldı: Wishbone veri yolunun alt 8 biti makroya, SCL ve SDA 8. ve 9. GPIO'ya bağlandı.
+
+![I2C makrosu Caravel'in kullanıcı alanında. Koyu kare, 300 × 300 µm'lik makrodur; sarı yatay çizgiler met5, mor dikey çizgiler met4 güç şeritleridir. KLayout, birinci yöntemin düzeltilmiş çalışması.](resim/sarmalayici.png)
+
+| Çalışma | Tipik köşede hold ve removal | Yavaş ve hızlı köşe | Sonuç |
+|---|---|---|---|
+| 1. yöntem, şablonun bayrakları | `wbs_dat_i`: 40 yol, en kötü −0,40 ns; `wbs_adr_i`: 3 yol, −0,07 ns; asenkron sıfırlama: 143 yol, −1,60 ns | Benzer ihlaller | **Akış hold ihlaliyle durdu** |
+| 3. yöntem, hocanın bayrakları | İhlal yok; en küçük pay 0,04 ns | Hızlı köşede 6 yol, −0,04 ns | Akış tamamlandı |
+| 1. yöntem, makro dış gecikmelerle sertleştirildi | İhlal yok; en küçük pay 0,12 ns | İhlal yok | Akış tamamlandı |
+| Üstteki, makro girişlerine diyot eklendi | İhlal yok; en küçük pay 0,12 ns | İhlal yok | Akış tamamlandı |
+
+Dördünde de detaylı yönlendirme sonrasında DRC ihlali yok, Magic DRC'si sıfır, LVS temizdir.
+
+**İlk satır videodaki sorundur.** İhlallerin hepsi sarmalayıcının girişlerinden makronun flip-flop'larına giden yollardadır; makronun kendi içinde ihlal yoktur. Kaynağı da bellidir. Makronun SDC dosyası yalnızca saati tanımlar (Bölüm 103.3), yani makro sertleştirilirken akış girişlerin ne zaman değişeceğini bilmiyordu. Caravel'in SDC dosyası ise bunu söyler: `wbs_dat_i` saat kenarından en erken 1,04 ns sonra değişir. Makronun içindeki saat ağacının gecikmesi buna eklenince pay eksiye düşer.
+
+**İki çözüm denendi.** Hocanın seçtiği üçüncü yöntemde resizer, sarmalayıcıdaki sekiz uç noktada ihlal bulup sekiz tampon ekledi ve tipik köşeyi temizledi. Sıfırlama ihlalinin kaybolması ise eniyilemeden değil, bağlantıdandır: bu yöntemde sarmalayıcıya değil kapısı konabildiği için sıfırlama `wb_rst_i`'den türetildi, birinci yöntemde Logic Analyzer pininden geliyordu. Hızlı köşede 0,04 ns'lik ihlal kaldı; akış yalnızca tipik köşeye bakarak durur (Bölüm 108.3), bu yüzden bu ihlal raporda ayrıca aranmalıdır. Bu yöntemin bir bedeli de var: sarmalayıcının tamamı tap ve dolgu hücreleriyle kaplanır (143.637 tap hücresi). İlk yöntemin akışı 2 dakika sürerken bu akış, yarım saatten uzunu Magic DRC olmak üzere, bir saati geçti.
+
+Öteki çözüm sorunu çıktığı yerde giderir: makro, Caravel SDC'sindeki dış gecikmeler giriş ve çıkışlarına yazılarak yeniden sertleştirilir.
+
+```tcl
+set_input_delay -max 4.61 -clock [get_clocks {clk}] [get_ports {wb_dat_i[*]}]
+set_input_delay -min 1.04 -clock [get_clocks {clk}] [get_ports {wb_dat_i[*]}]
+```
+
+Akış bu kez makronun içine 103 gecikme hücresi (`dlygate4sd3_1`) koydu; sarmalayıcı, eniyileme bayrakları kapalıyken bile üç köşede ihlalsiz çıktı. **Makro sertleştirilirken konacağı yerin zamanlaması da kısıt olarak verilmelidir.**
+
+**Anten ihlalleri.** Akışın durmadığı bir konu daha var: birinci yöntemde makronun 19 giriş pininde anten ihlali kalır. Bu pinlere giden teller sarmalayıcı boyunca uzanır ve şablonda anten onarımı kapalıdır. En kötü pinde oran izin verilenin ilk çalışmada 37, dış gecikmelerle sertleştirilmiş makroda 54 katıdır. Makro girişlerine diyot koyan `DIODE_ON_PORTS` ayarıyla ihlal sayısı yalnızca 18'e, ama en kötü oran 7,8 kata indi. Anten onarımı açık olan üçüncü yöntemde araç 63 diyot ekledi; geriye 8 ihlal kaldı ve en kötüsü sınırın 1,4 katıdır.
+
+**Ön kontrol.** Üçüncü satırdaki proje, `mpw_precheck`'in bütün denetimlerinden geçirildi. On dokuzunun hepsi geçti: lisans, belge ve tutarlılık denetimleri, XOR, Magic ve KLayout DRC'leri, OEB ve LVS. Araç Docker dışında çalıştırıldığı için sonucun desteklenmediğini belirten bir uyarı verir. Denetimlerin hiçbiri anten oranına bakmaz; yukarıdaki 19 ihlal ön kontrolden geçti.
+
+İki uyarı gerekir. Bu sonuçlar bir çip üretildiği anlamına gelmez; tasarım gönderilmedi. Pin bağlantıları da kitabındır, hocanınkilerle aynı olmayabilir; videodaki ihlal sayıları bu yüzden tabloyla karşılaştırılamaz ○.
+
+## 112.9 Serinin kapanışı
 
 Ders 16 ile seri tamamlanıyor. Serinin kapsadığı yol:
 
@@ -227,6 +261,6 @@ Verilog (Ders 4-5)
 
 Kitabın Bölüm 100–109'u bu akışın Verilog'dan GDSII'ye kadarki on aşamasını, Bölüm 110–112'si üretim tarafını kapsıyor.
 
-## 112.9 Bu bölümün sınırları ◐
+## 112.10 Bu bölümün sınırları ◐
 
-Caravel entegrasyon akışı çalıştırılmadı. Bilgiler `caravel_user_project` ve `caravel` depolarının yapılandırma dosyalarına, hocanın `mbaykenar/caravel-test` ve `mbaykenar/openlane-designs` depolarına, `mpw_precheck` deposuna (mpw-9g ve 2024.09.12-1 sürümleri), OpenLane belgesine (2023.09.21) ve SKY130 hücre kütüphanesine dayanır. Hold ihlali raporu, KLayout'taki yerleşim ve ○ ile işaretli öbür bilgiler yalnızca videodan bilinir.
+Makro ve sarmalayıcı akışı ile ön kontrol, kitap için Docker'sız çalıştırıldı (Bölüm 112.8); betikler `dogrulama/kisim-5/caravel/` altındadır. `make` hedeflerinin kendisi çalıştırılmadı. Öteki bilgiler `caravel_user_project` ve `caravel` depolarının yapılandırma dosyalarına, hocanın `mbaykenar/caravel-test` ve `mbaykenar/openlane-designs` depolarına, `mpw_precheck` deposuna (mpw-9g ve 2024.09.12-1 sürümleri), OpenLane belgesine (2023.09.21) ve SKY130 hücre kütüphanesine dayanır. Hold ihlali raporu, KLayout'taki yerleşim ve ○ ile işaretli öbür bilgiler yalnızca videodan bilinir.

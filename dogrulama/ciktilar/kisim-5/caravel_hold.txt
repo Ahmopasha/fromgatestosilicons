@@ -20,6 +20,26 @@ $ hold_ozet.py: sign-off STA, nominal ara bağlantı, en kötü yollar
     yazmaç          hold     yol  113, ihlal    0, en kötü pay   0.18 ns
     wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.49 ns
     wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.68 ns
+## yontem3/openlane/rcx_nom_sta.min.rpt
+  Fastest
+    wbs_adr_i[*]    hold     yol   43, ihlal    4, en kötü pay  -0.04 ns
+    wbs_dat_i[*]    hold     yol    2, ihlal    2, en kötü pay  -0.02 ns
+    yazmaç          hold     yol  117, ihlal    0, en kötü pay   0.02 ns
+    wb_rst_i        removal  yol  143, ihlal    0, en kötü pay  11.69 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.89 ns
+  Slowest
+    wbs_dat_i[*]    hold     yol   19, ihlal    0, en kötü pay   0.23 ns
+    yazmaç          hold     yol  118, ihlal    0, en kötü pay   0.64 ns
+    wbs_adr_i[*]    hold     yol   24, ihlal    0, en kötü pay   0.74 ns
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.91 ns
+    wb_rst_i        removal  yol  143, ihlal    0, en kötü pay  11.32 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  12.60 ns
+  Typical
+    wbs_dat_i[*]    hold     yol   10, ihlal    0, en kötü pay   0.04 ns
+    wbs_adr_i[*]    hold     yol   30, ihlal    0, en kötü pay   0.15 ns
+    yazmaç          hold     yol  122, ihlal    0, en kötü pay   0.18 ns
+    wb_rst_i        removal  yol  143, ihlal    0, en kötü pay  11.58 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  12.08 ns
 ## kisitli/openlane/rcx_nom_sta.min.rpt
   Fastest
     wbs_dat_i[*]    hold     yol   22, ihlal    0, en kötü pay   0.05 ns

@@ -30,6 +30,11 @@ alınmıştı; onların yerini bu tablo aldı.
 | En kötü setup ve hold payı (A, bütün köşeler) | 4,82 ns ve 0,28 ns | 108 |
 | En kötü IR düşümü (B) | 0,24 mV | 108 |
 | RTL'den GDSII'ye süre (A / B) | 3 dk 36 sn / 4 dk 11 sn (4 çekirdekli makinede) | 97.6 |
+| A'nın netlist'i SDF ile, yavaş köşe | 4,8 ns'ye kadar ihlal yok; STA'nın verdiği en kısa periyot 5,12 ns | 103.8 |
+| İdeal ve gerçek saat ağacıyla STA farkı (A, üç köşe) | en çok 0,04 ns | 106.6 |
+| Kısım II'nin UART'ı, reset'siz / reset'li | 230 / 254 hücre; 8.304 / 8.882 µm² die; netlist'te 24 baytın 0'ı / 24'ü doğru | 109.7 |
+| I2C makrosu Caravel sarmalayıcısında, şablonun bayrakları (`2023.07.19-1`) | tipik köşede en kötü hold payı −0,40 ns, removal payı −1,60 ns | 112.8 |
+| Aynı makro, dış gecikmeler verilerek | üç köşede ihlal yok; en küçük pay tipik köşede 0,12 ns | 112.8 |
 
 ## L.2 Kaynak dosyalardan okunan ya da hesaplanan değerler ✔
 
