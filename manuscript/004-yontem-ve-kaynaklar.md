@@ -88,7 +88,8 @@ zinciri Bölüm 24'te anlatılır. Kısaca:
 - **Doğrulama:** Derslerin VHDL tasarımları GHDL 4.1.0 ile çalıştırıldı;
   depoda testbench'i olmayanlar için kitap testbench yazdı
   (`dogrulama/kisim-2`). Vivado gerektiren dersler (Ders 34, 35, 38 ve 39'daki zamanlama raporları,
-  Ders 40–44'teki MicroBlaze) Bölüm 24'te belirtilir.
+  Ders 40–44'teki MicroBlaze) Bölüm 24'te belirtilir; birkaç tasarımın zamanlaması
+  açık kaynak bir akışla ölçüldü (Bölüm 17.5, 37.4).
 - Kısım II'de doğrulama işareti kullanılmaz.
 
 
@@ -539,7 +540,7 @@ kullanılmadı ve fiziksel ZedBoard yok. Dolayısıyla:
 - **Vivado ve kart olmadan yapıldı:** VHDL kaynaklarını GHDL ile
   derleyip simüle etmek (testbench'ler Ek I'de ve `dogrulama/kisim-4`
   klasöründedir), hocanın UVVM testbench'lerini çalıştırmak, block design'ı Tcl'den belgelemek, betikte açıkça yazılı olduğu ölçüde adres haritalarını
-  çıkarmak, C kodunu ARM derleyicisiyle derleyip PL gerektirmeyenleri QEMU'da çalıştırmak (Ek H.5).
+  çıkarmak, C kodunu ARM derleyicisiyle derleyip QEMU'da çalıştırmak; PL'deki CDMA ve FIFO'nun yerini kitabın yazdığı yazılım modeli tutar (Ek H.5).
 - **Yapılmadı (kart gerektirmez):** Block design'ı Vivado'da
   açmak, sentez/yerleştirme raporlarını görmek, bitstream üretmek. Neden:
   Vivado kullanılmadı.
@@ -564,7 +565,7 @@ Kart üzerinde ölçülen başarım rakamları videodan alınmıştır ve ○ il
 Depodaki yedi ders klasöründen `ders18/`, oynatma listesindeki hiçbir videoya karşılık gelmediği için açıklama gerektiriyor.
 
 Oynatma listesi 17 video içeriyor ve seri Ders 17'de bitiyor (bkz. Bölüm 91.9). Depodaki `ders18/` klasörü,
-çekilmemiş bir dersin tamamlanmamış testbench'idir; testbench'in başlıca eksikleri Bölüm 91.9'da listelenir.
+çekilmemiş bir dersin tamamlanmamış testbench'idir; başlıca eksikleri ve kitap için tamamlanan hâlinin sonucu Bölüm 91.9'dadır.
 
 
 ## Kısım V — ÇİP TASARIMI
@@ -644,5 +645,5 @@ Aşağıdaki ekler kitap geneline aittir; listede bu kısımla ilgili olanlar ve
 > Bu seri 2022–2024 arasında çekildi. Kitabın Bölüm 110.6'sında
 > anlatıldığı gibi **efabless Mart 2025'te faaliyetlerini durdurdu**;
 > Eylül 2025'te ChipFoundry (Umbralogic Technologies LLC) varlıklarını
-> satın aldı. Ders 14–16'daki Caravel adımları çalıştırılmadı;
-> komutlar ve depo adresleri değişmiş olabilir. Videolarda gösterilen efabless üretim hizmeti, fiyatlar ve shuttle takvimi serinin çekildiği döneme aittir ve artık geçerli değildir.
+> satın aldı. Ders 14–16'daki yerleştirme akışı kitap için Aralık 2026'da
+> çalıştırıldı (Bölüm 112.8); komutlar ve depo adresleri yine de değişebilir. Videolarda gösterilen efabless üretim hizmeti, fiyatlar ve shuttle takvimi serinin çekildiği döneme aittir ve artık geçerli değildir.

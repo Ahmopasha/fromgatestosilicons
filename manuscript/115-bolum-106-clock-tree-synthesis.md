@@ -223,24 +223,43 @@ run_sta -estimate_placement -no_save $::env(cts_results) -log $::env(cts_logs)/c
 ```
 
 Bölüm 105.1'deki üç kademeli tablo burada bir satır daha kazanıyor. CTS
-sonrası STA'da saat artık ideal kabul edilmez: ağaçtaki tamponların
-gecikmesi gerçek hücrelerden hesaplanır. Saat tellerinin ve veri yolu
-tellerinin gecikmesi ise yönlendirmeye kadar yerleşimden kestirilir;
-tellerin çıkarılmış değerleri yönlendirme sonrasında SPEF ile gelir.
+sonrasında saat ağacı artık gerçektir: ağaçtaki tamponların gecikmesi
+hücrelerden, tellerin gecikmesi yönlendirmeye kadar yerleşimden kestirilerek
+hesaplanabilir; tellerin çıkarılmış değerleri yönlendirme sonrasında SPEF ile
+gelir.
 
-| Aşama | Saat gecikmesi | Veri yolu kablo gecikmesi |
+| Aşama | Saat ağacının gecikmesi | Veri yolu kablo gecikmesi |
 |---|---|---|
-| Sentez sonrası | İdeal (sıfır) | Sıfır |
-| Yerleştirme sonrası | İdeal (sıfır) | Tahmini |
+| Sentez sonrası | Ağaç yok (ideal saat) | Sıfır |
+| Yerleştirme sonrası | Ağaç yok (ideal saat) | Tahmini |
 | **CTS sonrası** | **Gerçek tamponlar, tahmini tel** | Tahmini |
 | Yönlendirme sonrası | Gerçek | Gerçek (SPEF) |
 
-Sayılarla ✔ (A çalıştırması): yerleştirme sonrasında OpenSTA iki flip-flop
-arasındaki skew'u 0,00 ns gösterir, çünkü saat idealdir. CTS sonrasında en
+Sayılarla ✔ (A çalıştırması): yerleştirme sonrasında OpenSTA'nın saat kayması
+raporu iki flip-flop arasındaki skew'u 0,00 ns gösterir. CTS sonrasında en
 büyük skew 0,02 ns, sign-off'ta üç köşenin en kötüsünde 0,03 ns'dir; saatin
 kökten flip-flop'a gecikmesi (latency) CTS sonrasında yaklaşık 0,3 ns'dir.
 Ağaç dengeli olduğu için gecikme hepsinde neredeyse aynıdır; önemli olan
 gecikmenin kendisi değil, farkıdır.
+
+**Setup ve hold raporları ise bu gecikmeyi kullanmıyor ✔.** STA saat ağacını
+hesaba ancak SDC'de `set_propagated_clock` varsa katar. `cts.tcl` bu komutu
+verir, ama sonraki adımlar kullanıcının SDC dosyasını yeniden okur; ne
+hocanın iki satırlık SDC'sinde ne de `2023.09.21` ve `2024.01.12`
+sürümlerinin `base.sdc` dosyasında bu komut vardır. Bu yüzden akışın sign-off
+raporlarındaki her yolda `clock network delay (ideal)` yazar. Aynı netlist
+ve SPEF ile STA iki türlü çalıştırıldı:
+
+| Köşe | Setup payı, ideal / gerçek saat | Hold payı, ideal / gerçek saat |
+|---|---|---|
+| Hızlı | 8,394 / 8,382 ns | 0,281 / 0,297 ns |
+| Tipik | 7,418 / 7,412 ns | 0,454 / 0,473 ns |
+| Yavaş | 4,883 / 4,859 ns | 0,920 / 0,958 ns |
+
+Bu küçük ve dengeli ağaçta fark en çok 0,04 ns'dir ve sonucu değiştirmez.
+Büyük bir tasarımda değiştirebilir; sign-off SDC'sine
+`set_propagated_clock [all_clocks]` eklenmelidir. Caravel şablonunun
+sarmalayıcı için verdiği SDC dosyasında bu satır vardır.
 
 CTS'nin bir yan etkisi de var: eklenen tamponlar alan ve güç tüketiyor.
 Bu tasarımda 16 `clkbuf_8` (13,76 µm²) ve bir `clkbuf_16` (25,02 µm²)

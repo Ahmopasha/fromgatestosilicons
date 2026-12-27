@@ -262,13 +262,13 @@ uzak adresi SSH biçiminde olmalıdır
 
 ## 111.9 Bu bölümün sınırları ◐
 
-`make setup` akışı çalıştırılmadı; Docker, volare ve birkaç gigabaytlık
-indirme gerektiriyor. Bu bölümdeki ✔ işaretli bilgiler
+`make setup` hedefinin kendisi çalıştırılmadı, çünkü Docker ister. Aynı
+sürümler (OpenLane, PDK, şablon ve ön kontrol aracı) kitap için Docker'sız
+indirildi ve sarmalayıcı onlarla üretildi (Bölüm 112.8). Bu bölümdeki ✔ işaretli bilgiler
 `caravel_user_project`, `caravel`, `open_pdks` ve `OpenLane` depolarının
 kaynak dosyalarına, ○ işaretli olanlar ders videolarına dayanıyor;
-111.7'deki ChipFoundry bilgisi ise şirketin sitesinden alınmıştır. Akış
-çalıştırılmadığından kurulum log'u, `dependencies/` altındaki nihai dizin
-yapısı ve `user_project_wrapper`'ın KLayout görüntüsü yer almıyor.
-efabless kapandıktan sonra da `make setup`'ın klonladığı depolar Aralık
-2026 itibarıyla GitHub'da erişilebilir durumdaydı; indirme adımlarının
-tamamı denenmedi.
+111.7'deki ChipFoundry bilgisi ise şirketin sitesinden alınmıştır. Bu yüzden
+`make setup`'ın kurulum log'u ve `dependencies/` altındaki nihai dizin
+yapısı yer almıyor. efabless kapandıktan sonra da `make setup`'ın
+klonladığı depolar Aralık 2026 itibarıyla GitHub'da erişilebilir
+durumdaydı; indirme adımlarının tamamı denenmedi.

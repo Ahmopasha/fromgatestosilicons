@@ -173,8 +173,8 @@ okunan iki sınır da ayrıca denendi:
   kurulan ayrı bir bayraktır.
 - **Sığmayan veri sessizce atlanır.** `NO_OF_PACKETS` 128 yapılıp 512 sözcük
   gönderilmek istenince yalnızca 508'i gitti. Uzunluk yazmacına 512
-  sözcüğün boyu yazıldığı için IP uyuşmazlığı hata kesmesiyle bildirdi ve
-  program bunu yakaladı.
+  sözcüğün boyu yazıldığı için model, IP'nin belgesindeki gibi, uyuşmazlığı
+  hata kesmesiyle bildirdi ve program bunu yakaladı.
 
 ## 90.4 ILA tuzağı: saat işlemciden geliyor
 

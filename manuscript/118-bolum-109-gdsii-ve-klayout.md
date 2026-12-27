@@ -154,6 +154,10 @@ KLayout'un bu akışta iki ayrı rolü olduğunu ayırmak gerekiyor:
 Videoda elle gösterilen ikinci roldür ○; birincisi tam akışın içinde kendiliğinden gerçekleşir.
 Bu ayrım önemli çünkü OpenROAD GUI'nin çalışmadığı durumlarda (Bölüm 100.7) layout'a bakmanın pratik yollarından biri budur ve konteyner dışından da yapılabilir.
 
+Aşağıdaki resim aynı araçla, kitap için üretilen bir GDSII'den alındı ✔. Yalnızca alt katmanlar açıktır. Yatay mavi bantlar hücre satırlarının güç hatlarıdır (met1); 2,72 µm'lik satır yüksekliği (Bölüm 104) iki bant arasındaki uzaklıktır. Yeşil alanlar difüzyon, kırmızı dikey çizgiler polisilikondur; ikisinin kesiştiği her yer bir transistörün kapısıdır. İnce mavi çizgiler hücreleri birbirine bağlayan met1 telleridir, geniş turuncu alanlar dolgu amaçlı ayrıştırma (decap) hücreleridir.
+
+![109.7'deki UART'tan 20 × 12 µm'lik bir kesit: standart hücreler ve met1. KLayout, sky130A.lyp renkleri.](resim/hucre.png)
+
 ## 109.5 Sayılar ve önceki derslerle tutarlılık ○ ◐
 
 Videoda geçen rakamlar:
@@ -186,14 +190,48 @@ Küçük tasarım için söylenen kitap için sınandı ✔: 739 hücrelik I2C t
 10.519 hücrelik picorv32 ise aynı makinede 22 dakika sürdü; detaylı yönlendirmenin bellek kullanımı yaklaşık 1,7 GB'ye çıktı ✔.
 50.000 hücrenin üzerindeki tasarımlar için verilen süreler ise denenmedi ○.
 
-## 109.7 Slack ve topluluk ○
+## 109.7 Kısım II'den bir tasarım: VHDL UART'ı GDSII'ye götürmek ✔
+
+Kitabın adındaki yolun iki ucu burada birleşiyor: Bölüm 31'deki UART vericisi ve alıcısı, hocanın VHDL dosyalarına dokunmadan OpenLane'e verildi. OpenLane VHDL okumaz; GHDL'in `--synth --out=verilog` seçeneği iki modülü ve onları bağlayan küçük bir üst modülü Verilog'a çevirdi. Saat 100 MHz, baud hızı 115.200'dür.
+
+![UART vericisi ve alıcısı, 89 × 99,8 µm (reset'li sürüm). Mor dikey ve sarı yatay şeritler güç ağıdır (met4 ve met5). KLayout.](resim/uart.png)
+
+| | Hocanın kodu | Senkron reset eklenmiş |
+|---|---|---|
+| Sentez sonrası hücre | 230 | 254 |
+| Flip-flop | 50 | 50 |
+| Die alanı | 8.304 µm² | 8.882 µm² |
+| Tel uzunluğu | 4.836 µm | 5.493 µm |
+| DRC, LVS, anten | Temiz | Temiz |
+| Setup ve hold ihlali | Yok | Yok |
+| Netlist simülasyonunda doğru alınan bayt | **24'te 0** | 24'te 24 |
+
+**İlk sütun, bütün denetimlerden geçen ama çalışmayan bir çiptir.** Verici alıcıya bağlanıp 24 bayt gönderildiğinde Verilog RTL'i hepsini doğru alır; sentez netlist'i ve yönlendirilmiş netlist hiçbirini almaz. DRC, LVS ve STA bunu göremez, çünkü hiçbiri devrenin ne yaptığına bakmaz. Kod yanlış değildir; FPGA için yazılmıştır ve orada doğru çalışır.
+
+Sebep reset'in olmamasıdır. Kod yazmaçların ilk değerini bildirimde verir:
+
+```vhdl
+signal bitcntr : integer range 0 to 7 := 0;
+```
+
+FPGA'da bu değer bitstream ile yüklenir. Çipte böyle bir düzenek yoktur; sentez `:= 0`'ı atar ve flip-flop besleme geldiğinde 0 ya da 1 olabilir. Bölüm 10.6'daki uyarının somut hâli budur. Simülatör bilinmeyen değeri `x` ile gösterir ve `x` devrede yayılır.
+
+`x` gerçek bir çipten daha karamsardır. Bunun için ikinci bir deneme yapıldı: yazmaçlara `x` yerine rastgele 0 ve 1 verildi ve reset'siz tasarım 100 farklı açılışla sınandı. Besleme geldikten 20 çevrim sonra dört bayt gönderildi ve 100 denemenin hepsinde bayt kayboldu. 20.000 çevrim beklendiğinde 31 denemede yine kayıp vardı, 68 denemede alıcı hiç gönderilmemiş fazladan bir bayt bildirdi; yalnızca biri hatasızdı. Beklemek yetmez, çünkü alıcının `bitcntr` sayacı `S_IDLE` durumunda sıfırlanmaz: rastgele bir değerle başlayan sayaç ilk çerçeveyi erken bitirir ve sonraki baytı da kaydırır.
+
+Düzeltme, her süreçte bildirimdeki değerleri yükleyen bir senkron reset dalıdır. Bedeli alanda %7'dir. Reset'li tasarım aynı 100 denemede hatasız çalıştı; yönlendirilmiş netlist, SDF gecikmeleriyle üç köşede ve 100 MHz'de 24 baytı doğru aldı.
+
+**FPGA için yazılmış bir kod çipe götürülürken ilk bakılacak yer, `:=` ile başlatılan ama reset'i olmayan yazmaçlardır.**
+
+Betikler `dogrulama/kisim-5/vhdl/` altındadır.
+
+## 109.8 Slack ve topluluk ○
 
 Videonun sonunda Open Source Silicon Slack'inin `#openlane` kanalı
 gösteriliyor; hoca kendi adını aratıp 441 mesaj attığını gösteriyor.
 
 Bölüm 100.7'de belirtildiği gibi, bu akışta karşılaşılan bazı sorunların yanıtı belgelerde bulunmayabilir; bu durumda topluluk kanalı ve kaynak kod iki tamamlayıcı başvuru yeridir.
 
-## 109.8 Bu bölümün sınırları ◐
+## 109.9 Bu bölümün sınırları ◐
 
 Hocanın I2C tasarımı kitap için iki OpenLane sürümünde (`2023.09.21` ve `2024.01.12`) GDSII'ye kadar götürüldü (Bölüm 97.6); bu bölümdeki ✔ işaretli çıktılar oradandır.
 Videodaki GDS görüntüsüne ilişkin gözlemler ve 109.5'teki ○ işaretli değerler videoya dayanır ○; akış sonu iletisinin metni (`Flow complete.`) ve denetimlerin davranışı `flow.tcl` kaynak kodundan alınmıştır (sürüm `2024.01.12`).

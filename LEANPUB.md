@@ -18,7 +18,7 @@ tasarımını silikona göndermeye kadar giden tek bir yol.
 
 Kitabın ayırt edici yanı, neyin nasıl doğrulandığını açıkça yazmasıdır.
 Depolar klonlandı, kaynak dosyalar okundu ve beş kısımdaki kodların
-büyük bölümü açık kaynak araçlarla çalıştırıldı; Vivado, kart ve Caravel
+büyük bölümü açık kaynak araçlarla çalıştırıldı; Vivado ve kart
 gerektiren adımlar çalıştırılmadı ve bu, nedenleriyle birlikte kitapta
 yazıyor. Bilgisayar Mimarisi, Zynq ve Çip Tasarımı kısımlarında
 bilgilerin hangi düzeyde doğrulandığı ayrıca işaretlendi. Kaynak

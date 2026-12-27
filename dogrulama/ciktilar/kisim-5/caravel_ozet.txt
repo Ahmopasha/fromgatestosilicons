@@ -1,0 +1,36 @@
+## yontem1
+Magic DRC Summary:
+Total Magic DRC violations is 0
+LVS Summary:
+Number of nets: 42                         |Number of nets: 42                         
+Design is LVS clean.
+Antenna Summary:
+Pin violations: 19
+Net violations: 19
+[ERROR]: There are hold violations in the design at the typical corner. Please refer to '../is/caravel/yontem1/openlane/user_project_wrapper/runs/son/reports/signoff/21-rcx_sta.min.rpt'.
+[ERROR]: Flow failed.
+
+## kisitli
+Magic DRC Summary:
+Total Magic DRC violations is 0
+LVS Summary:
+Number of nets: 42                         |Number of nets: 42                         
+Design is LVS clean.
+Antenna Summary:
+Pin violations: 19
+Net violations: 19
+[INFO]: There are no hold violations in the design at the typical corner.
+[SUCCESS]: Flow complete.
+
+## diyotlu
+Magic DRC Summary:
+Total Magic DRC violations is 0
+LVS Summary:
+Number of nets: 42                         |Number of nets: 42                         
+Design is LVS clean.
+Antenna Summary:
+Pin violations: 18
+Net violations: 18
+[INFO]: There are no hold violations in the design at the typical corner.
+[SUCCESS]: Flow complete.
+

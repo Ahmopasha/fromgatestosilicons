@@ -147,7 +147,12 @@ qemu-system-arm -M xilinx-zynq-a9 -m 512 -nographic \
 
 Bu yöntemle C kodunun **işlevi** sınanır: DMA programı, kesme kurulumu,
 bellek yerleşimi. **Hızı** sınanamaz: QEMU gerçek çipin bellek ve veri
-yolu gecikmelerini taklit etmez. PL'deki IP'leri kullanan `ders15` (AXI
-CDMA) ve `ders16` (AXI-Stream FIFO) kodları da böyle çalıştırılamaz;
-yalnızca derlenebilir. Derleme betiği ve yardımcı dosyalar
-`dogrulama/kisim-4/zynq` klasöründedir.
+yolu gecikmelerini taklit etmez.
+
+PL'deki IP'leri kullanan `ders15` (AXI CDMA) ve `ders16` (AXI-Stream FIFO)
+kodları için bir adım daha gerekir. Sürücüler IP'ye `Xil_In32` ve `Xil_Out32`
+ile eriştiğinden, bu iki işlev PL adreslerinde bir C modeline yönlendirilir;
+model yazmaçları tutar, veriyi kopyalar ve GIC'e kesme gönderir
+(`pl_modeli.c`). Zamana bağlı hataların her çalıştırmada aynı yerde görülmesi
+için QEMU'ya `-icount shift=1` verilir. Sonuçlar Bölüm 89.2 ve 90.3'tedir.
+Derleme betiği ve yardımcı dosyalar `dogrulama/kisim-4/zynq` klasöründedir.

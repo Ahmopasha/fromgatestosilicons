@@ -7,6 +7,9 @@ yapılamadığı kitabın "Bu kitabın bilinen boşlukları" sayfasındadır.
 |---|---|---|
 | `araclar/` | Bölüm dosyalarından kod bloklarını çıkaran betik; sınanan kod, basılan kodun kendisidir | |
 | `kisim-1/` … `kisim-5/`, `ekler/` | Testbench'ler ve her klasörde bir `calistir.sh` | Kısım I–V, Ek D–F |
+| `fpga/` | Açık kaynak FPGA akışı (Yosys, nextpnr): Artix-7'de yerleştirme, yönlendirme, zamanlama | Bölüm 17.5, 20, 21, 37, 53, 54, 67.7 |
+| `kisim-3/rv32i/` | Tam RV32I işlemci ve önbellek, `riscv-tests` | Bölüm 67.7, 71.5 |
+| `kisim-4/duzeltme/` | Düzeltilen AXI IP'leri ve tamamlanan `ders18` testbench'i | Bölüm 82.8, 91.9, 91.10 |
 | `ciktilar/` | Son çalıştırmanın çıktıları (Aralık 2026); dosya adı bölüm numarasını taşır | |
 
 ## Yineleme
@@ -29,6 +32,8 @@ sürümler kullanıldı:
 | `mbaykenar/zynq-soc-hw-sw-design` | `fa780bf` |
 | `mbaykenar/openlane-designs` | `1e5ec43` |
 | `mbaykenar/caravel-test` | `4905356` |
+| `UVVM/UVVM` ve `Xilinx/embeddedsw` (Kısım IV) | betiğin başındaki etiketler |
+| `riscv-software-src/riscv-tests` (`kisim-3/rv32i`) | `d11abcf` |
 
 ```bash
 git clone https://github.com/mbaykenar/apis_anatolia
@@ -59,11 +64,34 @@ hangi denemenin hangi ayarla yapıldığını yazar. `alinti_tara.py`,
 `sayilar.py`, `degiskenler.py` ve `yollar.py` kitaptaki alıntıları, sayıları,
 varsayılan ayarları ve dosya yollarını kaynak depolarla karşılaştırır.
 
+Aşağıdakiler yukarıdaki akışların üzerine kurulur; her betik, ne istediğini
+ilk satırlarında yazar.
+
+| Betik | Ne yapar | Kitapta |
+|---|---|---|
+| `kisim-5/caravel/caravel.sh` | I2C makrosunu sertleştirir, Caravel sarmalayıcısına yerleştirir, `mpw_precheck`'i çalıştırır. Önce `openlane_kur.sh r23c` (Caravel'in sabitlediği sürüm) | Bölüm 112.8 |
+| `kisim-5/netlist/netlist.sh` | Yönlendirilmiş I2C netlist'ini SDF gecikmeleriyle simüle eder. Kaynak koddan derlenmiş Icarus Verilog 13.0 ister | Bölüm 103.8 |
+| `kisim-5/netlist/sta_saat.tcl` | STA'yı ideal ve yayılmış saatle karşılaştırır | Bölüm 106.6 |
+| `kisim-5/vhdl/uart.sh` | Bölüm 31'deki UART'ı GDSII'ye götürür ve netlist'ini sınar | Bölüm 109.7 |
+| `kisim-5/resim/resimler.sh` | Kitaptaki çip resimlerini KLayout ile üretir | Bölüm 109.4, 109.7, 112.8 |
+
+## Açık kaynak FPGA akışı
+
+```bash
+dogrulama/fpga/fpga.sh kur  ~/xc7                                    # yaklaşık 40 dakika, bir kez
+dogrulama/fpga/fpga.sh dene ~/xc7 <hocanın depolarının klasörü> /tmp/cikti
+```
+
+Her tasarım sekiz tohumla yerleştirilir; kitapta en küçük, ortanca ve en
+büyük değer verilir.
+
 ## Sınırlar
 
 - Vivado, Vitis ve kart kullanılmadı. Zynq programları QEMU'da çalıştı; bu
-  işlevi sınar, hızı sınamaz.
-- Yosys'in hücre sayıları Vivado'nun sayılarının yerine geçmez.
+  işlevi sınar, hızı sınamaz. PL'deki CDMA ve FIFO'nun yerini kitap için
+  yazılan bir model tutar; model IP'nin kendisi değildir.
+- Yosys'in hücre sayıları ve nextpnr'ın gecikmeleri Vivado'nun sayılarının
+  yerine geçmez.
 - Bir sınamanın hatasız geçmesi, denenen girişler dışında kodun doğru
   olduğunu göstermez.
 - Hocanın depolarındaki dosyalar burada çoğaltılmaz; betikler onları klondan

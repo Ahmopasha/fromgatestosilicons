@@ -303,7 +303,50 @@ yüzden yolun gecikmesini de etkiler.
 > hangi zamanlama arkına ait olduğu videodan belirlenemediği için karşılaştırma
 > yapılmadı.
 
-## 103.8 Bu bölümün sınırları ◐
+## 103.8 Netlist'i SDF gecikmeleriyle simüle etmek ✔
+
+STA hiçbir sinyal değeri uygulamadan bütün yolları denetler. Gecikmeli kapı
+düzeyi simülasyon (gate-level simulation) ise tersini yapar: netlist'i gerçek
+uyaranlarla, SDF'deki gecikmelerle çalıştırır. Seride bu adım gösterilmiyor.
+Kitap için hocanın I2C tasarımına bir testbench yazıldı ve aynı testbench
+tasarımın üç hâline uygulandı: RTL, sentez netlist'i ve yönlendirme sonrası
+netlist. Testbench çekirdeği Wishbone'dan ayarlar, bir köleye iki bayt yazar,
+geri okur ve olmayan bir köleden NACK geldiğini denetler. Üçünde de hata
+çıkmadı.
+
+Yönlendirilmiş netlist ardından üç köşenin SDF dosyalarıyla, 100 ns ve
+10 ns periyotta çalıştırıldı. Altı çalıştırmanın hepsinde işlev doğru,
+setup ve hold ihlali sıfırdır. Periyot kısaltılınca yavaş köşede şunlar
+görüldü (STA bu köşede en kısa periyodu 5,12 ns verir):
+
+| Periyot | Olağan test | En uzun yolu da çalıştıran test |
+|---|---|---|
+| 5,2–4,8 ns | İhlal yok | İhlal yok |
+| 4,6–4,4 ns | **İhlal yok** | 1 setup ihlali |
+| 4,2 ns | 519 setup ihlali | 519 setup ihlali |
+| 4,0 ns | 519 setup ihlali | 521 setup ihlali |
+| 3,8 ns | İşlev bozuk | İşlev bozuk |
+
+STA'nın güvenli bulmadığı 4,4 ns'de olağan test hiçbir sorun göstermedi. En
+uzun yol süzgeç sayacının ödünç zinciridir; sayaç belirli bir değerden
+geçmedikçe bu yol çalışmaz. Test, sayacı o değere getirecek biçimde
+genişletilince ihlal ortaya çıktı. **Simülasyon yalnızca uyaranın geçtiği
+yolları görür; STA hepsini görür.** Kapı düzeyi simülasyon bu yüzden STA'nın
+yerine geçmez. Onun yakaladığı başka şeylerdir: sentezin işlevi değiştirmesi,
+eksik sıfırlama (Bölüm 109.7'de böyle bir kusur bu yolla bulunuyor) ve yanlış
+yazılmış zamanlama istisnaları.
+
+Tablodaki 4,6–4,0 ns satırlarında işlev, ihlale karşın doğru görünür. Bu
+bir pay değildir: simülasyondaki flip-flop, ihlal edilen kenarda da bir
+değer alır; gerçek flip-flop metastabil duruma düşebilir (Bölüm 16.5).
+
+Araç hakkında iki not: Ubuntu 24.04'ün getirdiği Icarus Verilog 12, SDF'nin
+`INTERCONNECT` satırlarını uygulamıyor; bu deneme kaynak koddan derlenen
+13.0 sürümüyle yapıldı. İkisi de hücre modellerindeki setup/hold
+denetimlerini çalıştırmıyor; denetimi, sınırları SDF'den okuyan küçük bir
+modül yapıyor (`dogrulama/kisim-5/netlist/`).
+
+## 103.9 Bu bölümün sınırları ◐
 
 103.6'daki zamanlama değerleri ve SDF satırları, kitap için çalıştırılan
 OpenLane `2023.09.21` akışından (OpenSTA) alınmıştır (Bölüm 97.6). Öteki

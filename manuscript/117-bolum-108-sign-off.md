@@ -123,12 +123,16 @@ dosyasında ise IR düşümü raporu kapatılmıştır (`RUN_IRDROP_REPORT` 0).
 
 Bölüm 103.6, 105.1 ve 106.6'da kurulan tablo burada tamamlanıyor:
 
-| Aşama | Saat gecikmesi | Veri yolu kablo gecikmesi |
+| Aşama | Saat ağacının gecikmesi | Veri yolu kablo gecikmesi |
 |---|---|---|
-| Sentez sonrası | İdeal | **Sıfır** |
-| Yerleştirme sonrası | İdeal | Tahmini |
-| CTS sonrası | Gerçek ağaç | Tahmini |
+| Sentez sonrası | Ağaç yok | **Sıfır** |
+| Yerleştirme sonrası | Ağaç yok | Tahmini |
+| CTS sonrası | Gerçek ağaç, tahmini tel | Tahmini |
 | **Sign-off (`parasitics_sta`)** | **Gerçek ağaç; kablo gecikmesi SPEF'ten** | **Çıkarılmış — SPEF'ten** |
+
+Saat sütunu, ağacın o aşamada bilinen gecikmesidir. Setup ve hold raporlarının
+bunu kullanması için SDC'de `set_propagated_clock` bulunmalıdır; bu akışta
+yoktur ve etkisi en çok 0,04 ns'dir (Bölüm 106.6).
 
 `RUN_SPEF_EXTRACTION` açıkken yönlendirilmiş layout'un geometrisinden
 direnç ve kapasitans değerleri hesaplanıp `.spef` dosyalarına yazılıyor,

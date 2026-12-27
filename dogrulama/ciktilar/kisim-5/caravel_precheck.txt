@@ -1,0 +1,110 @@
+MPW Precheck is being executed outside Docker, this mode is no longer supported. Efabless bears no responsibility for the generated results !!!
+If you want to proceed please type 'continue' and press 'Enter'.
+{{EXTRACTING FILES}} Extracting compressed files in: /is/caravel/kisitli
+{{Project Type Info}} digital
+{{Project GDS Info}} user_project_wrapper: f8382bfee59b8f7f2485438a1457450d1fc0ea93
+{{Tools Info}} KLayout: v0.29.2 | Magic: v8.3.471
+{{PDKs Info}} SKY130A: None | Open PDKs: 6d4d11780c40b20ee63cc98e645307a9bf2b2ab8
+{{START}} Precheck Started, the full log 'precheck.log' will be located in '/is/caravel/kisitli/precheck_results/son/logs'
+{{PRECHECK SEQUENCE}} Precheck will run the following checks: [License, Makefile, Default, Documentation, Top Cell Check, Consistency, GPIO-Defines, XOR, Magic DRC, Klayout FEOL, Klayout BEOL, Klayout Offgrid, Klayout Me
+{{STEP UPDATE}} Executing Check 1 of 19: License
+An approved LICENSE (Apache-2.0) was found in /is/caravel/kisitli.
+{{MAIN LICENSE CHECK PASSED}} An approved LICENSE was found in project root.
+{{SUBMODULES LICENSE CHECK PASSED}} No prohibited LICENSE file(s) was found in project submodules
+{{SPDX COMPLIANCE CHECK PASSED}} Project is compliant with the SPDX Standard
+{{STEP UPDATE}} Executing Check 2 of 19: Makefile
+{{MAKEFILE CHECK PASSED}} Makefile valid.
+{{STEP UPDATE}} Executing Check 3 of 19: Default
+{{README DEFAULT CHECK PASSED}} Project 'README.md' was modified and is not identical to the default 'README.md'
+{{CONTENT DEFAULT CHECK PASSED}} Project 'gds' was modified and is not identical to the default 'gds'
+{{STEP UPDATE}} Executing Check 4 of 19: Documentation
+{{DOCUMENTATION CHECK PASSED}} Project documentation is appropriate.
+{{STEP UPDATE}} Executing Check 5 of 19: Top Cell Check
+Success: Single top cell 'user_project_wrapper' found in the GDS layout.
+{{Top Cell Check CHECK PASSED}} The GDS file, user_project_wrapper.gds, has exactly 1 topcell.
+{{STEP UPDATE}} Executing Check 6 of 19: Consistency
+PORTS CHECK PASSED: Netlist user_project_wrapper ports match the golden wrapper ports
+COMPLEXITY CHECK PASSED: Netlist user_project_wrapper contains at least 1 instances (1 instances). 
+MODELING CHECK PASSED: Netlist user_project_wrapper is structural.
+LAYOUT CHECK PASSED: The GDS layout for user_project_wrapper matches the provided structural netlist.
+POWER CONNECTIONS CHECK PASSED: All instances in user_project_wrapper are connected to power
+PORT TYPES CHECK PASSED: Netlist user_project_wrapper port types match the golden wrapper port types.
+{{NETLIST CONSISTENCY CHECK PASSED}} user_project_wrapper netlist passed all consistency checks.
+{{CONSISTENCY CHECK PASSED}} The user netlist and the top netlist are valid.
+{{STEP UPDATE}} Executing Check 7 of 19: GPIO-Defines
+GPIO-DEFINES: Checking verilog/rtl/user_defines.v, parsing files: ['/opt/mpw_precheck/checks/gpio_defines_check/verilog_assets/gpio_modes_base.v', '/is/caravel/kisitli/verilog/rtl/user_defines.v', '/opt/mpw_precheck/chec
+Generating LALR tables
+WARNING: 183 shift/reduce conflicts
+GPIO-DEFINES report path: /is/caravel/kisitli/precheck_results/son/outputs/reports/gpio_defines.report
+{{GPIO-DEFINES CHECK PASSED}} The user verilog/rtl/user_defines.v is valid.
+{{STEP UPDATE}} Executing Check 8 of 19: XOR
+{{XOR CHECK UPDATE}} Total XOR differences: 0, for more details view /is/caravel/kisitli/precheck_results/son/outputs/user_project_wrapper.xor.gds
+{{XOR CHECK PASSED}} The GDS file has no XOR violations.
+{{STEP UPDATE}} Executing Check 9 of 19: Magic DRC
+Found 0 violations
+0 DRC violations
+{{MAGIC DRC CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 10 of 19: Klayout FEOL
+in CUSTOM klayout_gds_drc_check
+run: klayout -b -r /opt/mpw_precheck/checks/tech-files/sky130A_mr.drc -rd input=/is/caravel/kisitli/gds/user_project_wrapper.gds -rd topcell=user_project_wrapper -rd report=/is/caravel/kisitli/precheck_results/son/output
+No DRC Violations found
+{{Klayout FEOL CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 11 of 19: Klayout BEOL
+in CUSTOM klayout_gds_drc_check
+run: klayout -b -r /opt/mpw_precheck/checks/tech-files/sky130A_mr.drc -rd input=/is/caravel/kisitli/gds/user_project_wrapper.gds -rd topcell=user_project_wrapper -rd report=/is/caravel/kisitli/precheck_results/son/output
+No DRC Violations found
+{{Klayout BEOL CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 12 of 19: Klayout Offgrid
+in CUSTOM klayout_gds_drc_check
+run: klayout -b -r /opt/mpw_precheck/checks/tech-files/sky130A_mr.drc -rd input=/is/caravel/kisitli/gds/user_project_wrapper.gds -rd topcell=user_project_wrapper -rd report=/is/caravel/kisitli/precheck_results/son/output
+No DRC Violations found
+{{Klayout Offgrid CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 13 of 19: Klayout Metal Minimum Clear Area Density
+in CUSTOM klayout_gds_drc_check
+run: klayout -b -r /opt/mpw_precheck/checks/drc_checks/klayout/met_min_ca_density.lydrc -rd input=/is/caravel/kisitli/gds/user_project_wrapper.gds -rd topcell=user_project_wrapper -rd report=/is/caravel/kisitli/precheck_
+No DRC Violations found
+{{Klayout Metal Minimum Clear Area Density CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 14 of 19: Klayout Pin Label Purposes Overlapping Drawing
+in CUSTOM klayout_gds_drc_check
+run: klayout -b -r /opt/mpw_precheck/checks/drc_checks/klayout/pin_label_purposes_overlapping_drawing.rb.drc -rd input=/is/caravel/kisitli/gds/user_project_wrapper.gds -rd topcell=user_project_wrapper -rd report=/is/cara
+No DRC Violations found
+{{Klayout Pin Label Purposes Overlapping Drawing CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 15 of 19: Klayout ZeroArea
+in CUSTOM klayout_gds_drc_check
+run: klayout -b -r /opt/mpw_precheck/checks/drc_checks/klayout/zeroarea.rb.drc -rd input=/is/caravel/kisitli/gds/user_project_wrapper.gds -rd topcell=user_project_wrapper -rd report=/is/caravel/kisitli/precheck_results/s
+No DRC Violations found
+{{Klayout ZeroArea CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no DRC violations.
+{{STEP UPDATE}} Executing Check 16 of 19: Spike Check
+run: bash /opt/mpw_precheck/checks/spike_check/gdsArea0 -V -m /is/caravel/kisitli/precheck_results/son/outputs/reports/spike_check.xml /is/caravel/kisitli/gds/user_project_wrapper.gds >& /is/caravel/kisitli/precheck_resu
+No Spikes found
+{{Spike Check CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no spike errors.
+{{STEP UPDATE}} Executing Check 17 of 19: Illegal Cellname Check
+{{Illegal Cellname Check CHECK PASSED}} The GDS file, user_project_wrapper.gds, has no Illegal Cellnames errors.
+{{STEP UPDATE}} Executing Check 18 of 19: OEB
+Loading LVS environment from /is/caravel/kisitli/lvs/user_project_wrapper/lvs_config.json
+EXTRACT_FLATGLOB : 
+EXTRACT_ABSTRACT : *__fill_* *__fakediode_* *__tapvpwrvgnd_*
+LVS_FLATTEN : 
+LVS_NOFLATTEN : 
+LVS_IGNORE : 
+LVS_SPICE_FILES : /pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_ef_sc_hd__decap_12.spice /pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+LVS_VERILOG_FILES : /is/caravel/kisitli/verilog/gl/i2c_master_top.v /is/caravel/kisitli/verilog/gl/user_project_wrapper.v
+LAYOUT_FILE : /is/caravel/kisitli/gds/user_project_wrapper.gds
+run: run_oeb_check
+OEB output directory: /is/caravel/kisitli/precheck_results/son
+{{OEB CHECK PASSED}} The design, user_project_wrapper, has no OEB violations.
+{{STEP UPDATE}} Executing Check 19 of 19: LVS
+Loading LVS environment from /is/caravel/kisitli/lvs/user_project_wrapper/lvs_config.json
+EXTRACT_FLATGLOB : 
+EXTRACT_ABSTRACT : *__fill_* *__fakediode_* *__tapvpwrvgnd_*
+LVS_FLATTEN : 
+LVS_NOFLATTEN : 
+LVS_IGNORE : 
+LVS_SPICE_FILES : /pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_ef_sc_hd__decap_12.spice /pdk/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+LVS_VERILOG_FILES : /is/caravel/kisitli/verilog/gl/i2c_master_top.v /is/caravel/kisitli/verilog/gl/user_project_wrapper.v
+LAYOUT_FILE : /is/caravel/kisitli/gds/user_project_wrapper.gds
+run: run_be_checks
+LVS output directory: /is/caravel/kisitli/precheck_results/son
+{{LVS CHECK PASSED}} The design, user_project_wrapper, has no LVS violations.
+{{FINISH}} Executing Finished, the full log 'precheck.log' can be found in '/is/caravel/kisitli/precheck_results/son/logs'
+{{SUCCESS}} All Checks Passed !!!

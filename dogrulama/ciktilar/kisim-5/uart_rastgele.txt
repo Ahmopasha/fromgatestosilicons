@@ -1,0 +1,4 @@
+Yazmaçların açılış değeri rastgele, 100 deneme, dörder bayt:
+uart_resetli   ilk bayttan önce    20 çevrim: hatasız 100, bayt kaybı 0, yalnızca fazladan bayt 0
+uart_resetsiz  ilk bayttan önce    20 çevrim: hatasız 0, bayt kaybı 100, yalnızca fazladan bayt 0
+uart_resetsiz  ilk bayttan önce 20000 çevrim: hatasız 1, bayt kaybı 31, yalnızca fazladan bayt 68

@@ -1,0 +1,60 @@
+$ hold_ozet.py: sign-off STA, nominal ara bağlantı, en kötü yollar
+## yontem1/openlane/rcx_nom_sta.min.rpt
+  Fastest
+    la_data_in[*]   removal  yol  143, ihlal  143, en kötü pay  -1.34 ns
+    wbs_dat_i[*]    hold     yol   40, ihlal   40, en kötü pay  -0.30 ns
+    wbs_adr_i[*]    hold     yol    8, ihlal    8, en kötü pay  -0.22 ns
+    yazmaç          hold     yol  114, ihlal    0, en kötü pay   0.02 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.62 ns
+  Slowest
+    la_data_in[*]   removal  yol  143, ihlal  143, en kötü pay  -2.22 ns
+    wbs_dat_i[*]    hold     yol   40, ihlal   39, en kötü pay  -0.53 ns
+    wbs_adr_i[*]    hold     yol    8, ihlal    0, en kötü pay   0.26 ns
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.52 ns
+    yazmaç          hold     yol  113, ihlal    0, en kötü pay   0.64 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  12.00 ns
+  Typical
+    la_data_in[*]   removal  yol  143, ihlal  143, en kötü pay  -1.60 ns
+    wbs_dat_i[*]    hold     yol   40, ihlal   40, en kötü pay  -0.40 ns
+    wbs_adr_i[*]    hold     yol    8, ihlal    3, en kötü pay  -0.07 ns
+    yazmaç          hold     yol  113, ihlal    0, en kötü pay   0.18 ns
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.49 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.68 ns
+## kisitli/openlane/rcx_nom_sta.min.rpt
+  Fastest
+    wbs_dat_i[*]    hold     yol   22, ihlal    0, en kötü pay   0.05 ns
+    yazmaç          hold     yol  140, ihlal    0, en kötü pay   0.10 ns
+    la_data_in[*]   removal  yol  143, ihlal    0, en kötü pay   0.24 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.59 ns
+  Slowest
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.45 ns
+    wbs_dat_i[*]    hold     yol   27, ihlal    0, en kötü pay   0.50 ns
+    wbs_we_i        hold     yol    7, ihlal    0, en kötü pay   0.66 ns
+    yazmaç          hold     yol  127, ihlal    0, en kötü pay   0.89 ns
+    la_data_in[*]   removal  yol  143, ihlal    0, en kötü pay   2.42 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.94 ns
+  Typical
+    wbs_dat_i[*]    hold     yol   35, ihlal    0, en kötü pay   0.12 ns
+    yazmaç          hold     yol  126, ihlal    0, en kötü pay   0.32 ns
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.44 ns
+    la_data_in[*]   removal  yol  143, ihlal    0, en kötü pay   0.73 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.64 ns
+## diyotlu/openlane/rcx_nom_sta.min.rpt
+  Fastest
+    wbs_dat_i[*]    hold     yol   22, ihlal    0, en kötü pay   0.05 ns
+    yazmaç          hold     yol  140, ihlal    0, en kötü pay   0.10 ns
+    la_data_in[*]   removal  yol  143, ihlal    0, en kötü pay   0.24 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.59 ns
+  Slowest
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.45 ns
+    wbs_dat_i[*]    hold     yol   26, ihlal    0, en kötü pay   0.50 ns
+    wbs_we_i        hold     yol    7, ihlal    0, en kötü pay   0.66 ns
+    yazmaç          hold     yol  128, ihlal    0, en kötü pay   0.89 ns
+    la_data_in[*]   removal  yol  143, ihlal    0, en kötü pay   2.41 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.93 ns
+  Typical
+    wbs_dat_i[*]    hold     yol   33, ihlal    0, en kötü pay   0.12 ns
+    yazmaç          hold     yol  128, ihlal    0, en kötü pay   0.32 ns
+    wbs_cyc_i       hold     yol    1, ihlal    0, en kötü pay   0.44 ns
+    la_data_in[*]   removal  yol  143, ihlal    0, en kötü pay   0.73 ns
+    wb_rst_i        hold     yol    2, ihlal    0, en kötü pay  11.64 ns

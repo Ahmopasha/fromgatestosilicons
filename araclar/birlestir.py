@@ -89,6 +89,7 @@ def pdf(kaynak):
         "pandoc", str(kaynak), "-o", str(hedef),
         "--from", "markdown-yaml_metadata_block+autolink_bare_uris",
         "--pdf-engine=xelatex",
+        "--resource-path", str(MANUSCRIPT),
         "--top-level-division=part",
         "--toc", "--toc-depth=2",
         "-H", str(BASLIK_TEX),

@@ -1,0 +1,46 @@
+$ RTL, sentez netlist'i ve yerleşim sonrası netlist (gecikmesiz)
+Icarus Verilog version 13.0 (stable) (v13_0-dirty)
+prescaler:
+  okunan 03, beklenen 03          
+köle belleğine yazılan:
+  okunan 3c, beklenen 3c          
+  okunan a7, beklenen a7          
+köleden okunan:
+  okunan 3c, beklenen 3c          
+  okunan a7, beklenen a7          
+olmayan köle: RxACK = 1, beklenen 1          
+0 hata, periyot 10.00 ns
+0 hata, periyot 10.00 ns
+0 hata, periyot 10.00 ns
+
+$ SDF gecikmeleriyle, üç köşe
+Fastest   10000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Fastest  100000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest   10000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest  100000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Typical   10000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Typical  100000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+
+$ periyot taraması (Slowest: STA en kısa periyodu 5,12 ns veriyor)
+Slowest    5200 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest    5200 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0  [+sayac]
+Slowest    5000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest    5000 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0  [+sayac]
+Slowest    4800 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest    4800 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0  [+sayac]
+Slowest    4600 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest    4600 ps  işlev doğru  zamanlama ihlali: setup/recovery 1, hold/removal 0  [+sayac]
+Slowest    4400 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0
+Slowest    4400 ps  işlev doğru  zamanlama ihlali: setup/recovery 1, hold/removal 0  [+sayac]
+Slowest    4200 ps  işlev doğru  zamanlama ihlali: setup/recovery 519, hold/removal 0
+Slowest    4200 ps  işlev doğru  zamanlama ihlali: setup/recovery 519, hold/removal 0  [+sayac]
+Slowest    4000 ps  işlev doğru  zamanlama ihlali: setup/recovery 519, hold/removal 0
+Slowest    4000 ps  işlev doğru  zamanlama ihlali: setup/recovery 521, hold/removal 0  [+sayac]
+Slowest    3800 ps  işlev yanlış zamanlama ihlali: setup/recovery 864, hold/removal 0
+Slowest    3800 ps  işlev yanlış zamanlama ihlali: setup/recovery 864, hold/removal 0  [+sayac]
+Typical    2600 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0  [+sayac]
+Typical    2400 ps  işlev doğru  zamanlama ihlali: setup/recovery 0, hold/removal 0  [+sayac]
+Typical    2200 ps  işlev doğru  zamanlama ihlali: setup/recovery 1, hold/removal 0  [+sayac]
+Typical    2000 ps  işlev doğru  zamanlama ihlali: setup/recovery 519, hold/removal 0  [+sayac]
+Typical    1800 ps  işlev yanlış zamanlama ihlali: setup/recovery 67, hold/removal 0  [+sayac]
+Typical    1600 ps  işlev yanlış zamanlama ihlali: setup/recovery 687, hold/removal 0  [+sayac]

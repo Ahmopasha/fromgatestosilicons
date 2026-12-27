@@ -158,7 +158,8 @@ kullanır. Sonuç: tasarım yalnızca başlangıç değerini sağlayan bir aygı
 gerekmeyebilir; çalışma sırasında yeniden başlatılması gereken mantıkta
 ise reset yine gerekir. Kod bir ASIC'e ya da bu başlatmayı sağlamayan bir
 aygıta taşınacaksa, başlangıç değerine dayanan flip-flop'lar için reset
-ayrıca **taşınabilirlik için gereklidir.**
+ayrıca **taşınabilirlik için gereklidir.** Reset'siz bir tasarımın çipte
+nasıl bozulduğu Bölüm 109.7'de gösteriliyor.
 Gereksiz reset ek yönlendirme (routing) kaynağı tüketir ve zamanlamayı
 zorlaştırabilir.
 

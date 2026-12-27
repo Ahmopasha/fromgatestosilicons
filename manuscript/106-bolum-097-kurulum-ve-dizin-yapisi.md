@@ -293,7 +293,8 @@ boyutunu küçültmek, doluluğu artırmak, sentez stratejilerini taramak,
 yapıldığında (yalnızca IR düşümü raporu açılarak) tablodaki sayıların hepsi
 aynı çıktı.
 
-**Yapılmayanlar.** `make` hedeflerinin kendisi (Docker gerektirir) ve
-Caravel'in `make setup` akışı çalıştırılmadı; hiçbir tasarım üretime
-gönderilmedi ve hiçbir yonga ölçülmedi. Bu kısımdaki sayılar araçların
+**Yapılmayanlar.** `make` hedeflerinin kendisi (Docker gerektirir)
+çalıştırılmadı; Caravel'e yerleştirme, onların çağırdığı araçlarla yapıldı
+(Bölüm 112.8). Hiçbir tasarım üretime gönderilmedi ve hiçbir yonga
+ölçülmedi. Bu kısımdaki sayılar araçların
 raporlarıdır, silikon ölçümü değildir.

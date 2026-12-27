@@ -2,6 +2,7 @@
 --   1. Baştaki başlık bölümünü atar; aynı bilgi zaten kapak sayfasında yazar.
 --   2. Kısım başlığının altındaki tanıtım satırlarını kısım sayfasında ortalar.
 --   3. Geniş tablolarda sütun genişliklerini içeriğe göre dağıtır.
+--   4. Yatay resimleri metin genişliğine, dik olanları üçte ikisine sığdırır.
 
 local METIN_GENISLIGI = 470 -- pt; a4, 2,2 cm kenar boşluğu
 local SUTUN_BOSLUGU = 8.5   -- pt; iki sütun arası (2 x tabcolsep)
@@ -43,6 +44,16 @@ local function hucre_olc(hucre, sutun)
       sutun.toplam = sutun.toplam + d.en_uzun_satir
     end
   end
+end
+
+function Image(r)
+  if not r.attributes.width then
+    local _, veri = pandoc.mediabag.fetch(r.src)
+    local en, boy = 1, 1
+    if veri and veri:sub(2, 4) == "PNG" then en, boy = string.unpack(">I4I4", veri, 17) end
+    r.attributes.width = en > boy and "100%" or "66%"
+  end
+  return r
 end
 
 function Table(t)

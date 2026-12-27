@@ -251,9 +251,10 @@ Sentez aracı bu aralığa bakıp bit genişliğini belirliyor. `range` yazılma
 
 - **Parity desteği yok** — parity biti kullanılan bağlantılarda bu denetim gerekir
 - **Framing error tespiti yok** — stop biti '1' değilse fark edilmiyor
+- **Reset yok** — FPGA'da başlangıç değerleri bitstream ile yüklendiği için sorun çıkmaz; aynı kod çipe götürülünce alıcı ilk baytları yitirir (Bölüm 109.7)
 - **Senkronizatör yok** — `rx_i` başka bir saat alanından geliyor, aslında Bölüm 37'deki (Ders 32) gibi bir senkronizatörden geçmeli
 
-Üçüncüsü ciddi ve serinin ilerisinde ele alınıyor: `ders32/top.vhd` içinde `uart_rx`'in senkronizatörlü ve senkronizatörsüz iki örneği yer alır; senkronizatör aynı klasördeki `synchonizer.vhd` dosyasındadır. Bu bağlantı Bölüm 37'de yeniden karşılaşılacak bir konudur.
+Sonuncusu ciddi ve serinin ilerisinde ele alınıyor: `ders32/top.vhd` içinde `uart_rx`'in senkronizatörlü ve senkronizatörsüz iki örneği yer alır; senkronizatör aynı klasördeki `synchonizer.vhd` dosyasındadır. Bu bağlantı Bölüm 37'de yeniden karşılaşılacak bir konudur.
 
 ### Çalıştırma
 

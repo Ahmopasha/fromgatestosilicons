@@ -9,7 +9,9 @@ yazıldı.
 Kitabın 1.1 ve önceki sürümlerinde kodun yalnızca bir bölümü çalıştırılmış,
 kalanı için "koda göre beklenen" sonuçlar verilmişti; GHDL ve OpenLane
 sonuçları kitaba hiç girmemişti. Aralık 2026'da kodlar bir bulut makinesinde
-baştan çalıştırıldı ve bölümler çıkan sonuçlara göre düzeltildi.
+baştan çalıştırıldı ve bölümler çıkan sonuçlara göre düzeltildi. Ardından
+"yapılamadı" diye yazılan işler yeniden ele alındı; açık kaynak araçlarla
+yapılabilenler yapıldı.
 
 ## Ne çalıştırıldı
 
@@ -22,8 +24,21 @@ baştan çalıştırıldı ve bölümler çıkan sonuçlara göre düzeltildi.
 | V | Hocanın I2C tasarımı, `picorv32` ve `counter`, RTL'den GDSII'ye kadar; ayar denemeleriyle birlikte yirmiyi aşkın akış | OpenLane 1'in üç sürümü (Verilator, Yosys, OpenROAD, OpenSTA, Magic, Netgen, KLayout; Bölüm 97.6) |
 | Ekler | Ek D'deki iki dilli tasarımlar, Ek E'deki testbench kalıpları, Ek G ve I'daki kodlar | GHDL, Icarus Verilog, Yosys |
 
+"Yapılamadı" listesinden çıkan işler:
+
+| Ne yapıldı | Nasıl | Nerede |
+|---|---|---|
+| I2C makrosu Caravel'e yerleştirildi, ön kontrolden geçirildi | Şablonun sabitlediği OpenLane `2023.07.19-1` ve `mpw_precheck` | Bölüm 112.8 |
+| Tasarımlar Artix-7'ye yerleştirilip yönlendirildi, zamanlamaları ölçüldü | Yosys ve nextpnr (openXC7 projesinin Artix-7 veri tabanıyla); Vivado'nun yerine | Bölüm 17.5, 20.5, 21.6, 37.4, 53.3, 67.7 |
+| Yönlendirilmiş netlist, SDF gecikmeleriyle üç köşede simüle edildi | Icarus Verilog 13.0 | Bölüm 103.8 |
+| Kusurlu iki IP düzeltildi, yarım kalmış testbench tamamlandı | GHDL, UVVM | Bölüm 82.8, 91.9, 91.10 |
+| Tam RV32I işlemci ve önbellek yazıldı | Icarus Verilog, resmî `riscv-tests` | Bölüm 67.7, 71.5 |
+| Kısım II'nin UART'ı VHDL'den GDSII'ye götürüldü | GHDL, OpenLane `2023.09.21` | Bölüm 109.7 |
+| AXI CDMA ve FIFO programları kartsız çalıştırıldı | QEMU ve kitabın yazdığı yazılım modeli | Bölüm 89.2, 90.3 |
+| Üretilen yerleşimlerin resimleri alındı | KLayout | Bölüm 109.4, 109.7, 112.8 |
+
 Her sınamanın betiği ve alınan çıktı kitabın deposundadır:
-`dogrulama/kisim-1` … `kisim-5` ve `ekler` klasörlerinde betikler,
+`dogrulama/kisim-1` … `kisim-5`, `fpga` ve `ekler` klasörlerinde betikler,
 `dogrulama/ciktilar` altında çıktılar. Betikler kitaptaki kod bloklarını
 doğrudan bölüm dosyalarından okur; yani sınanan kod, basılan kodun
 kendisidir. Nasıl yineleneceği `dogrulama/README.md` dosyasında yazar.
@@ -45,7 +60,12 @@ değerleri Tcl betiklerinden bir programla okundu.
   sanıyordu. Yanlış olan, sentezi OpenLane dışında taklit eden ölçümdü;
   OpenLane'in kendisi hocayı doğruladı. Bölüm 18'deki ara sınav da video
   özetine göre yanlış anlatılmıştı, sınavın depodaki metnine göre yeniden
-  yazıldı.
+  yazıldı. Bölüm 106.6 da STA'nın CTS'den sonra gerçek saat ağacını
+  kullandığını söylüyordu; raporlar kullanmadığını gösterdi.
+- **Yalnızca okumakla görülmeyen hatalar ortaya çıktı.** Bölüm 109.7'deki UART
+  bütün çip denetimlerinden geçti, ama reset'i olmadığı için netlist'i
+  çalışmadı. Bölüm 67.7'deki işlemcinin bir hatası da ancak önbellek ayarları
+  değiştirilince göründü.
 - **Kaynaklarda yeni hatalar bulundu.** Bir kısmı yalnızca kod
   çalıştırılınca görünüyordu: bir çevrim erken okunan bellek, hiç artmayan bir
   LED sayacı, alıcı duraklayınca veri kaybeden bir IP. Ek C'deki kayıt sayısı

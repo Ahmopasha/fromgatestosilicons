@@ -70,8 +70,8 @@ zamanlama analizinin Kısım V'te OpenSTA çıktısı olarak dönmesi gibi) meti
 kuruldu.
 
 **Doğrulama.** Depolar klonlandı, kaynak dosyalar okundu ve beş kısımdaki kodların büyük
-bölümü açık kaynak araçlarla çalıştırıldı (Icarus Verilog, GHDL, Yosys, QEMU, OpenLane).
-Betikler ve alınan çıktılar `dogrulama/` klasöründedir. Vivado, kart ve Caravel gerektiren
+bölümü açık kaynak araçlarla çalıştırıldı (Icarus Verilog, GHDL, Yosys, nextpnr, QEMU,
+OpenLane). Betikler ve alınan çıktılar `dogrulama/` klasöründedir. Vivado ve kart gerektiren
 adımlar çalıştırılmadı; neyin neden yapılamadığı kitabın "Bu kitabın bilinen boşlukları"
 sayfasında yazılıdır. Kısım III, IV ve V'te bilgilerin hangi düzeyde doğrulandığı `✔`, `◐` ve
 `○` işaretleriyle gösterilir; anlamları kitabın "Yöntem ve Kaynaklar" bölümünde.
@@ -104,10 +104,11 @@ manuscript/                          kitabın kaynağı, Leanpub düzeninde
   006-bolum-001-...md                Bölüm 1
   ...
   129-ek-a-...md … 140-ek-l-...md    ekler
+  resim/                             bölümlerdeki resimler
 resim/kapak.jpg, kapak.png          kapak (2550×3300)
 araclar/birlestir.py                 bölümleri tek dosyada birleştirir, isteğe bağlı PDF
 araclar/pdf/baslik.tex               PDF biçimlendirmesi
-araclar/pdf/duzen.lua                PDF yerleşimi: kısım sayfaları, tablo sütun genişlikleri
+araclar/pdf/duzen.lua                PDF yerleşimi: kısım sayfaları, tablo sütun ve resim genişlikleri
 dogrulama/                           kitaptaki kodları çalıştıran betikler ve alınan çıktılar
 BAKIM.md                             kilitli kararlar (terim politikası, yapı), yapılmış denetimler
 YOL_HARITASI.md                      bilinen hatalar ve sıradaki işler

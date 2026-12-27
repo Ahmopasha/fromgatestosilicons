@@ -20,7 +20,7 @@ bir yol olacak şekilde beş kısma yerleştirildi.
 Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 
 **Teknik iddialar, kaynakların izin verdiği ölçüde kaynak kodla ve belgelerle karşılaştırıldı.** Depolar klonlandı, kaynak dosyalar okundu, beş kısımdaki kodların büyük bölümü çalıştırıldı,
-sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Vivado, kart ve Caravel gerektiren adımlar çalıştırılmadı; nelerin neden yapılamadığı kitabın sonunda, "Bu kitabın bilinen boşlukları" sayfasında yazıyor. Doğrulanamayan şeyler
+sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Vivado ve kart gerektiren adımlar çalıştırılmadı; nelerin neden yapılamadığı kitabın sonunda, "Bu kitabın bilinen boşlukları" sayfasında yazıyor. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
 **Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 50 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte

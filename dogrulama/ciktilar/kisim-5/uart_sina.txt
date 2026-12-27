@@ -1,0 +1,9 @@
+uart_resetsiz, RTL                                         gonderilen 24, dogru alinan 24, toplam alinan 24
+uart_resetsiz, sentez netlisti                             gonderilen 24, dogru alinan 0, toplam alinan 0
+uart_resetsiz, yerlesim sonrasi netlist                    gonderilen 24, dogru alinan 0, toplam alinan 0
+uart_resetli, RTL                                          gonderilen 24, dogru alinan 24, toplam alinan 24
+uart_resetli, sentez netlisti                              gonderilen 24, dogru alinan 24, toplam alinan 24
+uart_resetli, yerlesim sonrasi netlist                     gonderilen 24, dogru alinan 24, toplam alinan 24
+uart_resetli, netlist + SDF, Typical, 100 MHz              gonderilen 24, dogru alinan 24, toplam alinan 24
+uart_resetli, netlist + SDF, Fastest, 100 MHz              gonderilen 24, dogru alinan 24, toplam alinan 24
+uart_resetli, netlist + SDF, Slowest, 100 MHz              gonderilen 24, dogru alinan 24, toplam alinan 24
