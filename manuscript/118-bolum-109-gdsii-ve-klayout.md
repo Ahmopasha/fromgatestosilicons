@@ -183,6 +183,7 @@ Bu nedenle serideki alan rakamları birbiriyle doğrudan karşılaştırılmamal
 Hocanın tecrübesi: 1.000 hücrenin altındaki tasarımlar için 16 GB RAM'lı bir dizüstü yeterli; 50.000–100.000 hücrelik tasarımlarda akış 6–7 saat veya daha uzun sürüyor ve iş istasyonu sınıfı donanım gerekiyor.
 
 Küçük tasarım için söylenen kitap için sınandı ✔: 739 hücrelik I2C tasarımı, 4 çekirdekli ve 15 GB bellekli bir bulut makinesinde RTL'den GDSII'ye yaklaşık 3–9 dakikada geldi; bu sırada aynı makinede birkaç akış birden çalışıyordu.
+10.519 hücrelik picorv32 ise aynı makinede 22 dakika sürdü; detaylı yönlendirmenin bellek kullanımı yaklaşık 1,7 GB'ye çıktı ✔.
 50.000 hücrenin üzerindeki tasarımlar için verilen süreler ise denenmedi ○.
 
 ## 109.7 Slack ve topluluk ○

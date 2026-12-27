@@ -33,6 +33,11 @@ linter)
 topla)
   O=$(realpath -m "$1"); mkdir -p "$O"; A=$T/i2c_master_top/runs/r23-hoca; cd "$T" || exit
   grep -v '^#' "$B/calismalar.txt" | while IFS='|' read -r r d t _; do [ -d "$d/runs/$r-$t" ] && python3 -I "$B/ozet.py" "$d/runs/$r-$t"; done > "$O/akislar.txt"
+  grep -v '^#' "$B/calismalar.txt" | while IFS='|' read -r r d t _; do
+    C="$d/runs/$r-$t"; [ -d "$C" ] || continue
+    if grep -q "Flow complete" "$C/openlane.log"; then s="tamamlandı"
+    else s="durdu: $(cat "$C/openlane.log" "$C"/logs/*/*.log | grep -E '^\[ERROR [A-Z]+-[0-9]+\]|^Error: |Number of violations is|Suggested target' | sort -u | paste -sd'|' | cut -c1-300)"; fi
+    echo "$r $d $t: $s"; done > "$O/durumlar.txt"
   for d in "$OLKLASOR"/r2*/openlane/designs/spm/runs/deneme; do [ -d "$d" ] && { echo "## $(echo "$d" | grep -oE 'r2[234]' | head -1)"; python3 -I "$B/ozet.py" "$d"; }; done > "$O/spm.txt"
   for f in "$T"/i2c_master_top/runs/r23-kesif/reports/synthesis/*exploration_analysis.html; do [ -f "$f" ] && python3 -I "$B/tablo.py" "$f" > "$O/strateji_kesif.txt"; done
   cp "$A"/reports/manufacturability.rpt "$O/A_manufacturability.rpt"

@@ -72,7 +72,7 @@ kuruldu.
 **Doğrulama.** Depolar klonlandı, kaynak dosyalar okundu ve beş kısımdaki kodların büyük
 bölümü açık kaynak araçlarla çalıştırıldı (Icarus Verilog, GHDL, Yosys, QEMU, OpenLane).
 Betikler ve alınan çıktılar `dogrulama/` klasöründedir. Vivado, kart ve Caravel gerektiren
-adımlar çalıştırılamadı; neyin neden yapılamadığı kitabın "Bu kitabın bilinen boşlukları"
+adımlar çalıştırılmadı; neyin neden yapılamadığı kitabın "Bu kitabın bilinen boşlukları"
 sayfasında yazılıdır. Kısım III, IV ve V'te bilgilerin hangi düzeyde doğrulandığı `✔`, `◐` ve
 `○` işaretleriyle gösterilir; anlamları kitabın "Yöntem ve Kaynaklar" bölümünde.
 

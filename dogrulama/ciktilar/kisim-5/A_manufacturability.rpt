@@ -1,0 +1,19 @@
+Design Name: i2c_master_top
+Run Directory: /is/tasarim/i2c_master_top/runs/r23-hoca
+----------------------------------------
+
+Magic DRC Summary:
+Source: /is/tasarim/i2c_master_top/runs/r23-hoca/reports/signoff/drc.rpt
+Total Magic DRC violations is 0
+----------------------------------------
+
+LVS Summary:
+Source: /is/tasarim/i2c_master_top/runs/r23-hoca/logs/signoff/37-i2c_master_top.lef.lvs.log
+Number of nets: 809                        |Number of nets: 809                        
+Design is LVS clean.
+----------------------------------------
+
+Antenna Summary:
+Source: /is/tasarim/i2c_master_top/runs/r23-hoca/logs/signoff/39-arc.log
+Pin violations: 2
+Net violations: 2

@@ -62,12 +62,21 @@ Akış boyunca zamanlama tahmininin üç ana kademesi:
 | `PL_RESIZER_SETUP_SLACK_MARGIN` | 0,05 ns | Setup payı | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
 | `PL_RESIZER_SETUP_MAX_BUFFER_PERCENT` | 50 | Setup onarımında eklenebilecek tampon üst sınırı (tasarımdaki hücre örneği sayısının yüzdesi) | CTS sonrası (`run_resizer_timing`, `cts.tcl`) |
 
-Bunun hücre sayısına yansıyan bir sonucu var. Videoda tasarımın
-"1.000'e yakın logic cell" içerdiği söyleniyor ○. Kitap hazırlanırken
-Yosys 0.33 ile alınan sentez çıktısında aynı tasarım 769 hücredir
-(Bölüm 102.5).
-Farkın bir bölümü resizer'ın eklediği tamponlardan, bir bölümü de videodaki akışın sentez aracı sürümünün ya da ayarlarının farklı olmasından gelebilir; videodaki sayıya tap ve endcap hücreleri de girmiş olabilir ◐.
-Resizer'ın hücre büyütmesi ise bu farkı açıklamaz: büyütme alanı artırır, hücre sayısını artırmaz.
+Bunun hücre sayısına yansıyan bir sonucu var. Kitap için çalıştırılan akışta (B çalıştırması, Bölüm 97.6) DEF dosyalarındaki bileşen sayıları adım adım şöyle değişti ✔:
+
+| Adım sonrası | Mantık hücresi | Tap | Decap (endcap dahil) | Fill | Toplam bileşen |
+|---|---|---|---|---|---|
+| Floorplan | 739 | 297 | 104 | 0 | 1.140 |
+| Yerleştirme | 769 | 297 | 104 | 0 | 1.170 |
+| CTS | 786 | 297 | 104 | 0 | 1.187 |
+| Yönlendirme | 788 | 297 | 1.018 | 413 | 2.516 |
+
+Yerleştirmede eklenen 30 hücre, resizer'ın giriş portlarına koyduğu 18 ve çıkış portlarına koyduğu 12 tampondur.
+Aynı adımda 669 hücrenin sürücü gücü de değiştirilmiştir; bu, alanı değiştirir, hücre sayısını değiştirmez.
+CTS'nin eklediği 17 hücre saat ağacının tamponlarıdır (Bölüm 106), yönlendirmedeki iki hücre anten diyotudur (Bölüm 107.1).
+
+Videoda tasarımın "1.000'e yakın logic cell" içerdiği söyleniyor ○.
+Bu, 769 mantık hücresinden fazla, 1.170 bileşenden azdır; videodaki sayı büyük olasılıkla tap ve endcap hücrelerini de kapsıyor ◐.
 
 ## 105.3 `PL_TARGET_DENSITY 0.55` varsayılan formülün verdiği değerle aynı ◐
 
@@ -116,7 +125,18 @@ Olası bir neden, yerleştiriciye doluluğun üzerinde hareket payı bırakmak v
 
 Videoda aracın %100 yoğunluğa asla ulaşamayacağı, zorlansa bile
 0,70–0,75 civarında kalınacağı söyleniyor ○.
-Bu rakam bağımsız olarak doğrulanamadı; genel bir üst sınır olarak okunmamalıdır, ulaşılabilecek doluluk tasarıma bağlıdır.
+Bu rakam genel bir üst sınır olarak okunmamalıdır, ulaşılabilecek doluluk tasarıma bağlıdır.
+Kitap için aynı tasarım, `FP_SIZING` relative iken artan `FP_CORE_UTIL` değerleriyle akıştan geçirildi (2023.09.21 sürümü; hedef yoğunluk `FP_CORE_UTIL` + 10 puan) ✔:
+
+| `FP_CORE_UTIL` | `PL_TARGET_DENSITY` | Çekirdek (µm) | Detaylı yönlendirmede ihlal sayısı, tur tur | Sonuç |
+|---|---|---|---|---|
+| 60 | 0,70 | 124,20 × 122,40 | 984 → 422 → 384 → 103 → 15 → 0 | DRC ve LVS temiz |
+| 70 | 0,80 | 115,00 × 114,24 | 1.007 → 505 → 460 → 249 → 57 → 26 → 0 | DRC ve LVS temiz |
+| 80 | 0,90 | 107,64 × 106,08 | 1.283 → 633 → 724 → 382 → 119 → 23 → 15 → 7 → 0 | DRC ve LVS temiz |
+| 90 | 1,00 | 101,20 × 100,64 | 2.666 → 1.804 → 1.580 → 1.147 → 990 → 812 → 588 → 428 → 376 → 360 → 211 | Hocanın 10 turluk `DRT_OPT_ITERS` sınırına gelindi, 211 ihlal kaldı; akış durdu |
+
+Yani bu küçük tasarım 0,70–0,75'in belirgin biçimde üzerinde de yönlendirilebildi, ama bir sınırla: %80'e kadar her deneme temiz bitti, %90'da yönlendirici ihlalleri temizleyemedi.
+Sıkışmanın bedeli tur sayısında ve kablo boyunda da görülüyor: toplam kablo %80'de 23,1 mm iken %90'da 36,2 mm'ye çıktı, çünkü yollar dolanmak zorunda kaldı.
 Aşağıdaki etkenler, yerleştirme sonunda ulaşılan doluluğun neden pratikte 1,0'a yaklaştırılamadığını açıklar, ama 0,70–0,75 değerini tek başına göstermez:
 
 - Satırlara düzenli aralıklarla **tap hücreleri** giriyor (`FP_TAPCELL_DIST` 13; dama düzeni nedeniyle iç satırlarda 26 µm'de bir, Bölüm 104.6) — bu alan mantığa kapalı.
@@ -141,6 +161,7 @@ ihlalleri için aynı iki yolu önerir ✔.
 Videoda `PL_TARGET_DENSITY` için 0,1–0,3 aralığı telaffuz ediliyor ○.
 Hedef yoğunluk çekirdeğin gerçek doluluğunun altına indirilemez; yerleştirici hata verir.
 `FP_SIZING` relative ve `FP_CORE_UTIL` 45 iken çekirdek yaklaşık %45 doludur; 0,1–0,3 aralığı bu durumda uygulanamaz.
+Kitap için 0,20 ile denendi: akış global yerleştirmede `GPL-0302` hatasıyla durdu ve yerleştirici 0,48 önerdi ✔.
 Aralık ancak gerçek doluluğu bu değerlerin altında kalan çok boş bir çekirdekte kullanılabilir.
 Tıkanıklığı gidermek için önce `FP_CORE_UTIL` düşürülür (`FP_SIZING` relative iken, ör. 45 → 40) ya da `DIE_AREA` büyütülür (absolute iken); `PL_TARGET_DENSITY` sonra yeni doluluğun üzerinde kalacak biçimde seçilir (40 için formül, hücre dolgusu sıfır varsayılırsa 0,50 verir) ◐.
 Bu çözümün bedeli alandır: çekirdek büyür.

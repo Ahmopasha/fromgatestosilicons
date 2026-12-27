@@ -16,6 +16,7 @@ alınmıştı; onların yerini bu tablo aldı.
 |---|---|---|
 | `counter.v` sentezi (N = 4) | 17 hücre, 220 µm² (`2022.07.14_01.36.48`: 19 hücre, 229 µm²) | 99.2–99.3 |
 | `picorv32` sentezi | 10.519 hücre, 1.841 flip-flop, 113.765 µm² | 99.3 |
+| `picorv32`, RTL'den GDSII'ye (600 × 600 µm die) | 22 dakika; yönlendirme on turda temizlendi; DRC ve LVS temiz, anten ihlali 64 pin | 99.4, 107.7 |
 | I2C çekirdeğindeki `<= #1` sayısı | 234 | 101.6 |
 | I2C linter uyarıları (`--no-timing` ile) | 673; bunların 236'sı tasarım dosyalarından, 437'si PDK'nin kara kutu modellerinden | 101.6–101.7 |
 | I2C flip-flop sayısı | 154 | 102.5, 106.2 |

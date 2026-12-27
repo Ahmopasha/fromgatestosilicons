@@ -1,0 +1,55 @@
+## r22
+== spm / deneme
+  sentez stratejisi, SYNTH_NO_FLAT  {AREA 0} / {0}
+  sentez: hücre                     317
+  sentez: hücre alanı (µm²)         3771.116800
+  sentez: flip-flop                 64
+  die (µm)                          102.58 × 113.31
+  çekirdek (µm)                     91.54 × 89.76
+  PDN VPITCH / HPITCH               {153.6} / {153.18}
+  DEF: tap hücresi                  105
+  DEF: met4 dikey strap parçası     2
+  DEF: met5 yatay strap parçası     0
+  CTS: yaprak / eklenen tampon      64 / 9
+  CTS: dal başına yaprak dağılımı   6:2, 7:1, 8:2, 9:1, 10:2
+  saat ağacında clkbuf_16           9
+  detaylı yönlendirme ihlal dizisi  130 → 16 → 9 → 0
+  toplam kablo (µm) / via           8887 / 2060
+  Magic DRC                         0
+  XOR farkı                         36
+  en uzun süren adımlar (s)         cts 25; detailed_routing - openroad 8; drc - magic 2
+  akış durumu / süre                flow completed / 0h1m2s0ms
+## r23
+== spm / deneme
+  sentez stratejisi, SYNTH_NO_FLAT  AREA 0 / 0
+  linter                            %Warning-UNUSEDSIGNAL 1
+  sentez: hücre                     301
+  sentez: hücre alanı (µm²)         3711.059200
+  sentez: flip-flop                 64
+  netlist: 'clk' geçen satır        67 / .CLK bağlantısı 64
+  sentez SDF: INTERCONNECT satırı   652 / sıfırdan farklı 130
+  die (µm)                          101.85 × 112.57
+  çekirdek (µm)                     90.62 × 89.76
+  PDN VPITCH / HPITCH               22.655 / 22.440
+  DEF: tap hücresi                  105
+  DEF: met4 dikey strap parçası     40
+  DEF: met5 yatay strap parçası     8
+  CTS: yaprak / eklenen tampon      64 / 9
+  CTS: dal başına yaprak dağılımı   6:3, 8:1, 9:3, 11:1
+  saat ağacında clkbuf_16           9
+  detaylı yönlendirme ihlal dizisi  159 → 19 → 20 → 0
+  toplam kablo (µm) / via           6707 / 2182
+  STA sentez                        setup payı 6.39 ns, hold payı 0.22 ns, skew 0.04 ns
+  STA yerleştirme                   setup payı 6.79 ns, hold payı 0.21 ns, skew 0.04 ns
+  STA CTS                           setup payı 6.79 ns, hold payı 0.21 ns, skew 0.04 ns
+  STA global yönlendirme            setup payı 6.90 ns, hold payı 0.31 ns, skew 0.04 ns
+  STA sign-off (min)                Fastest: setup 7.06, hold 0.13; Slowest: setup 5.56, hold 0.89; Typical: setup 6.71, hold 0.33
+  STA sign-off (nom)                Fastest: setup 7.04, hold 0.13; Slowest: setup 5.55, hold 0.89; Typical: setup 6.68, hold 0.33
+  STA sign-off (max)                Fastest: setup 7.03, hold 0.13; Slowest: setup 5.55, hold 0.90; Typical: setup 6.66, hold 0.33
+  Magic DRC                         0
+  XOR farkı                         0
+  LVS                               Design is LVS clean
+  anten: pin / net ihlali           0 / 0
+  IR düşümü (en kötü)               1.55e-04 V
+  en uzun süren adımlar (s)         cts - openroad 26; detailed_routing - openroad 16; openlane design prep 3
+  akış durumu / süre                flow completed / 0h1m21s0ms

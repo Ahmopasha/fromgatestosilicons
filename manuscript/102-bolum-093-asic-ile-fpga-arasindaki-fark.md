@@ -45,6 +45,7 @@ verildiğinde bunun tasarımın büyüklüğüne ve makineye bağlı olduğu
 unutulmamalı. Bir ölçek: kitap için çalıştırılan akışlarda (Bölüm 97.6) 739
 hücrelik I2C tasarımı 3–9 dakikada bitti ve sürenin yarısı kadarı, sıkışık
 denemelerde daha çoğu, yönlendirmede geçti ✔.
+Bunun on dört katı büyüklükteki picorv32 (10.519 hücre) 22 dakika sürdü; yarısından çoğu yine yönlendirmeydi ✔.
 
 Bunun pratik bir sonucu var ve ilerideki bölümlerde işe yarayacak:
 OpenLane 1'de akış `flow.tcl -interactive` ile adım adım çalıştırılabildiği

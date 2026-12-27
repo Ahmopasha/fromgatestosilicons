@@ -150,6 +150,8 @@ boşlukları (yanlarda 5,52 µm, altta ve üstte 10,88 µm; OpenLane
 Hocanın seçtiği 600 × 600 µm die picorv32 için rahattır: %45 doluluk
 hedeflenseydi aynı çekirdeğe, hücre alanı picorv32'nin yaklaşık 1,35 katı
 olan bir tasarım sığardı.
+Bu, akışın kendisiyle de sınandı ✔: hocanın dosyasıyla `2023.09.21`
+sürümünde çalıştırılan picorv32 GDSII'ye kadar geldi, DRC ve LVS temiz çıktı, zamanlama ihlali kalmadı; yalnızca 64 pinde anten kuralı aşıldı (Bölüm 108.6).
 Bu karşılaştırma, Bölüm 104'te floorplan
 parametreleri tartışılırken somut bir referans noktası sağlar.
 

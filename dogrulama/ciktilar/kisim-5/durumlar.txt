@@ -1,0 +1,21 @@
+r23 i2c_master_top hoca: tamamlandı
+r23 i2c_master_top goreli: tamamlandı
+r24 i2c_master_top hoca: tamamlandı
+r24 i2c_master_top goreli: tamamlandı
+r23 i2c_master_top irdusumu: tamamlandı
+r24 i2c_master_top cokkat: tamamlandı
+r24 i2c_master_top halka: durdu: Error: pdn_cfg.tcl, 123 invalid command name "throw"
+r24 i2c_master_top halka11: tamamlandı
+r23 i2c_master_top die250: tamamlandı
+r23 i2c_master_top die120: durdu: Error: gpl.tcl, 71 GPL-0302|Suggested target density: 0.92|[ERROR GPL-0302] Use a higher -density or re-floorplan with a larger core area.
+r23 i2c_master_top die120y: tamamlandı
+r23 i2c_master_top cek120: durdu: Error: gpl.tcl, 71 GPL-0302|Suggested target density: 0.68|[ERROR GPL-0302] Use a higher -density or re-floorplan with a larger core area.
+r23 i2c_master_top cek120y: tamamlandı
+r23 i2c_master_top yog02: durdu: Error: gpl.tcl, 71 GPL-0302|Suggested target density: 0.48|[ERROR GPL-0302] Use a higher -density or re-floorplan with a larger core area.
+r23 i2c_master_top u60: tamamlandı
+r23 i2c_master_top u70: tamamlandı
+r23 i2c_master_top u80: tamamlandı
+r23 i2c_master_top u90: durdu: [ERROR]: Total Number of violations is 211
+r23 counter varsayilan: durdu: Error: pdn_cfg.tcl, 92 PDN-0175|[ERROR PDN-0175] Pitch 5.1750 is too small for, must be atleast 6.6000
+r23 counter die60: tamamlandı
+r23 picorv32 hoca: tamamlandı

@@ -226,6 +226,7 @@ DRT_OPT_ITERS       = 64    detaylı yönlendirme eniyilemesi
 Bu sayılar tur üst sınırlarıdır; ihlal ya da taşma kalmayınca durulur.
 Detaylı yönlendirmede ilk turlardan sonra ağırlıklı olarak ihlalli bölgeler sökülüp yeniden yönlendirilir (107.5).
 Kitap için çalıştırılan akışlarda da en uzun adım detaylı yönlendirmeydi ✔: A çalıştırmasının 216 saniyesinin 99'u, B çalıştırmasının 251 saniyesinin 149'u bu adımda geçti (dört çekirdekli bir bulut makinesinde, dört akış aynı anda).
+10.519 hücrelik picorv32'de fark daha belirgindir: ihlaller on turda sıfırlandı (12.294 → 7.217 → 7.021 → 1.246 → 240 → 96 → 20 → 14 → 5 → 0) ve detaylı yönlendirme, 22 dakikalık akışın yaklaşık 12 dakikasını aldı.
 `ROUTING_CORES` detaylı yönlendirmeyi (TritonRoute) birden çok iş parçacığına böler; hoca bu değeri 4 yapmıştır.
 
 Bölüm 93.3'teki "enter'a basıp kahve içmeye gidin" uyarısı bu aşama için
