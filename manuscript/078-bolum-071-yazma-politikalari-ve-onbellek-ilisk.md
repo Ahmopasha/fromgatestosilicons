@@ -33,6 +33,38 @@ Slaydın iki çözümü:
   önbellek** (L1, L2, L3) kullanarak ortalama ıskalama cezasını
   düşürmek — Bölüm 69.3'te tanıtılmıştı.
 
+### Ortalama bellek erişim süresi
+
+Slaytlarda formülü verilmeyen bir ölçü, bu iki çözümü tek satırda
+birleştirir: **ortalama bellek erişim süresi (average memory access time,
+AMAT)**.
+
+```
+ortalama erişim süresi = isabet süresi + ıskalama oranı × ıskalama cezası
+```
+
+İsabet süresi her erişimde ödenir; ıskalama cezası, ıskalamada buna eklenen
+süredir. Temsilî sayılarla: isabet 1 çevrim, ceza Bölüm 68.1'deki gibi 100
+çevrim ve ıskalama oranı %5 ise
+
+```
+1 + 0,05 × 100 = 6 çevrim
+```
+
+Önbellek olmasaydı her erişim 100 çevrim sürecekti. Araya, isabet süresi 10
+çevrim olan ve kendisine gelen erişimlerin %20'sini ıskalayan bir L2
+konursa L1'in ıskalama cezası da aynı formülle bulunur:
+
+```
+L1'in ıskalama cezası  = 10 + 0,20 × 100 = 30 çevrim
+ortalama erişim süresi =  1 + 0,05 × 30  = 2,5 çevrim
+```
+
+Formül, önbellek tasarımındaki üç hedefi ayrı ayrı gösterir. Önbellek
+topolojisi ıskalama oranını, seviyeli önbellek ıskalama cezasını düşürür.
+İsabet süresi ise önbellek büyüdükçe ve yol sayısı arttıkça uzar (71.3); bu yüzden ıskalama oranını düşüren her değişiklik
+ortalamayı iyileştirmez.
+
 ## 71.2 Yazma politikaları
 
 Slaydın sorusu: İşlemci `store` buyruğu yürüttüğünde veri nasıl
@@ -129,10 +161,17 @@ Slayt karşı ucu tanıtıyor.
 
 Ana bellekteki bir veri, önbellekteki **herhangi bir bloğa**
 yazılabilir. Bu, direct-mapped'e göre çok daha esnek bir yerleşim sağlıyor —
-aynı index'e düşmekten doğan çakışmalar ortadan kalkıyor; ilk
-erişimlerdeki ve kapasite yetmediğindeki ıskalamalar ise kalıyor.
+aynı index'e düşmekten doğan çakışmalar (conflict miss) ortadan kalkıyor;
+ilk erişimlerdeki (compulsory miss) ve kapasite yetmediğindeki
+(**capacity miss**) ıskalamalar ise kalıyor.
 
-Ama bedeli arama maliyeti. Direct-mapped'te bir verinin önbellekte
+Bölüm 70.3'te adı geçen ilk iki türle birlikte ıskalamalar böylece üçe
+ayrılır. Capacity miss, programın o sırada kullandığı veri önbelleğe
+sığmadığı için oluşur; yerleşim kuralını değiştirmek onu gidermez, daha
+büyük bir önbellek ya da veriyi daha küçük parçalar hâlinde işleyen bir
+program gerekir.
+
+Fully-associative yerleşimin bedeli arama maliyetidir. Direct-mapped'te bir verinin önbellekte
 olup olmadığı **tek bir bloktaki** tag kontrol edilerek anlaşılıyordu.
 Fully-associative'de **bütün blokların** kontrol edilmesi gerekiyor.
 
@@ -320,4 +359,4 @@ iyi gösterir, çünkü daha uzun bir bloğun taşınması da daha uzun sürer
 (Bölüm 70.4). İsabet süresi de her ayarda bir çevrim alınmıştır; 71.3'te
 anlatılan, yol sayısı arttıkça uzayan isabet süresi bu tabloda görünmez.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 26. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture14.pdf ders notundandır. Depoda bu bölümün kodu yoktur. 71.5'teki önbellek ve ölçümler bu kitabın eklemesidir.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 26. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture14.pdf ders notundandır. Depoda bu bölümün kodu yoktur. 71.1'deki ortalama erişim süresi ve 71.3'teki capacity miss açıklaması, Onur Mutlu'nun "Digital Design and Computer Architecture" (Bahar 2026, Ders 22) slaytlarıyla karşılaştırılarak eklendi; 71.5'teki önbellek ve ölçümler bu kitabın eklemesidir.*

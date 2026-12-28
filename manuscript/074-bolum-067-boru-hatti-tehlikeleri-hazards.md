@@ -282,12 +282,25 @@ EXE aşamasında (3. çevrim) belli oluyor. Ama IF aşaması durmuyor —
 2. ve 3. çevrimde zaten iki buyruk çekilmiş oluyor.
 
 En basit çözüm yine **bubble**: `beq`'in sonucu belli olana kadar
-beklemek. Bedeli her dallanmada iki çevrim. Slayttaki çizim tek bubble
-gösterir; orada doğru buyruk, `beq`'in EXE çevrimiyle aynı çevrimde
-getirilir. Karar EXE'nin sonunda belli olup sonraki çevrimde
-kullanılırsa kayıp iki çevrimdir; aşağıdaki hesaplar bunu temel alır.
+beklemek. Bedeli, dallanmanın hangi aşamada karara bağlandığına göre
+değişir:
 
-Bölüm 61.6'ya göre dallanma buyrukları tamsayı programlarının
+- **EXE'de karar:** karşılaştırmayı ALU yapar. Sonuç EXE'nin sonunda belli
+  olur ve sonraki çevrimde kullanılır; kayıp **iki çevrimdir.** Bu kitabın
+  işlemcisi böyledir ve aşağıdaki hesaplar bunu temel alır.
+- **DEC'te karar:** yazmaç dosyasının çıkışına ayrı bir karşılaştırıcı
+  konur, hedef adres de bu aşamada hesaplanır; kayıp **bir çevrimdir.**
+  Slayttaki çizim tek bubble gösterir ve doğru buyruğu `beq`'in EXE
+  çevrimiyle aynı çevrimde getirir; bu zamanlama böyle bir tasarıma karşılık
+  gelir.
+
+Kararı öne almanın da bedeli var. Ek donanım gerekir ve DEC aşaması uzadığı
+için saat periyodu büyüyebilir. Veri tehlikesi de ağırlaşır: `beq`'in
+karşılaştıracağı değeri hemen önceki buyruk üretiyorsa iletme (forwarding)
+bile yetmez, `beq` DEC'te bir çevrim bekler; önceki buyruk `lw` ise iki
+çevrim bekler.
+
+Bölüm 61.6'daki tabloya göre dallanma buyrukları tamsayı programlarının
 **%34'ünü** oluşturuyor. Her dallanmada iki çevrim kaybedilirse:
 
 ```
@@ -295,7 +308,9 @@ CPI = 1 + 0,34 × 2 = 1,68
 ```
 
 Bu durumda Bölüm 66.2'deki 4,00× hızlanma tavanı yaklaşık 2,38×'e
-düşer.
+düşer. Bölüm 61.6'daki notta belirtildiği gibi başka kaynaklar dallanma
+payını bunun yarısı kadar veriyor; %17 ile CPI 1 + 0,17 × 2 = 1,34, tavan
+yaklaşık 2,99× olur.
 
 ### Tahmin etmek
 
@@ -314,7 +329,8 @@ buyruklardır (bu bölümün hesabında iki buyruk); `beq` ve ondan önceki
 buyruklar yoluna devam eder.
 
 Tahmin edilen hedef adresin buyruk getirme aşamasında hazır olduğu
-varsayılırsa ceza yalnızca **yanlış tahminde** ödenir:
+varsayılırsa (bunu sağlayan yapı bu alt bölümün sonunda anlatılıyor) ceza
+yalnızca **yanlış tahminde** ödenir:
 
 ```
 CPI = 1 + (dallanma oranı) × (yanılma oranı) × 2
@@ -324,15 +340,16 @@ Yanılma oranı = 1 − tahmin isabeti; 2 = yanlış tahmin cezası (çevrim).
 
 Tahmin isabetinin ne kadar belirleyici olduğu buradan görünüyor:
 
-| Dallanma oranı | Tahmin isabeti | CPI |
-|----------------|----------------|-----|
-| %34 | %0 (hep yanlış) | 1,68 |
-| %34 | %50 | 1,34 |
-| %34 | %90 | 1,07 |
-| %34 | %95 | 1,03 |
+| Tahmin isabeti | CPI (dallanma oranı %34) | CPI (dallanma oranı %17) |
+|----------------|--------------------------|--------------------------|
+| %0 (hep yanlış) | 1,68 | 1,34 |
+| %50 | 1,34 | 1,17 |
+| %90 | 1,07 | 1,03 |
+| %95 | 1,03 | 1,02 |
 
-İsabet %50'den %95'e çıktığında CPI 1,34'ten 1,03'e iniyor; yanlış
-tahmin cezası büyüdükçe bu fark da büyür. Slaydın ifadesi: *"Branch
+İsabet %50'den %95'e çıktığında CPI, %34'lük payla 1,34'ten 1,03'e, %17'lik
+payla 1,17'den 1,02'ye iniyor; yanlış tahmin cezası büyüdükçe bu fark da
+büyür. Slaydın ifadesi: *"Branch
 tahmin algoritmaları işlemci başarımında çok önemli bir rol
 oynamaktadır. Bu konuda çok detaylı araştırmalar yapılmıştır ve
 yapılmaya devam etmektedir."*
@@ -363,6 +380,13 @@ düşünün."*
 > birinde "not taken" olur, yalnızca döngüden çıkarken bir kez
 > "taken". Gövdesi N kez çalışan bir döngüde dallanma N+1 kez
 > yürütülür; isabet oranı `N/(N+1)`.
+>
+> Bu kalıbın dışında slaydın genellemesi tutmaz. Onur Mutlu'nun *Digital
+> Design and Computer Architecture* slaytlarına göre (Bahar 2026, Ders 17,
+> s. 17) koşullu dallanmalarda hep "not taken" demek yaklaşık %30–40, hep
+> "taken" demek yaklaşık %60–70 isabet sağlar. "Not taken" tahmininin
+> üstünlüğü isabette değil, kolaylıktadır: hedef adresi önceden bilmek
+> gerekmez.
 
 **Dinamik tahmin.** Dallanmaların geçmiş sonuçları (taken / not taken)
 küçük bir bellekte tutulur ve sonraki tahmin bu geçmişe göre yapılır. Slaydın
@@ -401,6 +425,28 @@ bitlik tahminci 39, iki bitlik tahminci 20 kez yanıldı.
 
 Bu, Bölüm 51.3'te kurulan Moore makinesinin işlemci tasarımındaki bir
 uygulamasıdır.
+
+### Hedef adres nereden geliyor?
+
+Dallanmanın yönünü tahmin etmek tek başına yetmez. "Taken" tahmin
+edildiğinde hedef adres, dallanma buyruğu daha getirilirken gerekir. Oysa o
+sırada getirilen buyruğun dallanma olup olmadığı bile belli değildir; hedef
+adres ancak buyruk çözüldükten sonra hesaplanır. Slaytlar bu soruyu
+işlemiyor.
+
+Yaygın çözüm **dallanma hedef tamponudur (branch target buffer, BTB)**: PC
+ile aranan küçük bir önbellek. Her satırında daha önce yürütülmüş bir
+dallanmanın adresi ve hedefi durur. Buyruk getirilirken PC burada da aranır:
+
+- PC tamponda varsa getirilen buyruk bir dallanmadır. Yön tahmini "taken"
+  ise bir sonraki buyruk, tamponda yazılı hedeften getirilir.
+- PC tamponda yoksa ya da tahmin "not taken" ise `PC + 4` ile devam edilir.
+
+`beq` gibi dallanmalarda hedef, buyruğun kendi adresine sabit bir ofset
+eklenerek bulunur ve her yürütmede aynıdır; bu yüzden bir kez kaydedilen
+hedef sonraki sefer de geçerlidir. Tamponda henüz bulunmayan bir dallanma
+alınırsa (örneğin ilk yürütülüşünde) yanlış tahmindeki gibi ceza ödenir.
+Yukarıdaki CPI tablosu bu kaybı saymaz.
 
 ## 67.5 Boru hatlı veriyolunda gözden kaçan bir ayrıntı
 
@@ -460,21 +506,22 @@ programda CPI, boru hattının dolduğu ilk 4 çevrim çıkarıldığında
 Bölüm 66.2'deki ideal hızlanma 4,00×'ti. Tehlikeler bunu ne kadar
 aşağı çekiyor?
 
-Bölüm 61.6'daki dallanma payıyla (%34) kaba bir tahmin; load'ların
+Bölüm 61.6'daki dallanma payıyla (tabloda %34, aynı bölümdeki nota göre
+%17) kaba bir tahmin; load'ların
 bütün buyrukların %21'i olduğu (veri transferlerinin toplam payı
 %35'tir) ve load'ların yarısında load-use hazard görüldüğü
 varsayılıyor:
 
 ```
-CPI = 1 + 0,34 × (yanılma oranı) × 2 + 0,21 × 0,5 × 1
+CPI = 1 + (dallanma payı) × (yanılma oranı) × 2 + 0,21 × 0,5 × 1
 hızlanma = 4,00 / CPI
 ```
 
-| Dallanma tahmin isabeti | Yaklaşık CPI | Tahmini hızlanma |
-|-------------------------|--------------|------------------|
-| %50 | 1,45 | 2,77× |
-| %90 | 1,17 | 3,41× |
-| %95 | 1,14 | 3,51× |
+| Dallanma tahmin isabeti | CPI (%34) | Hızlanma (%34) | CPI (%17) | Hızlanma (%17) |
+|-------------------------|-----------|----------------|-----------|----------------|
+| %50 | 1,45 | 2,77× | 1,28 | 3,14× |
+| %90 | 1,17 | 3,41× | 1,14 | 3,51× |
+| %95 | 1,14 | 3,51× | 1,12 | 3,57× |
 
 İdeal 4,00× ile bu tahmin arasındaki fark, tehlikelerin bedeli.
 Hızlanma, yuvarlanmamış CPI ile hesaplanmıştır.
@@ -487,8 +534,9 @@ Hızlanma, yuvarlanmamış CPI ile hesaplanmıştır.
 > yalnızca örnek niteliğindedir, ölçüme dayanmaz; bellek gecikmeleri
 > gibi başka kayıp kaynakları hesaba katılmamıştır.
 
-Yine de mesaj net: boru hattı tasarımının başarımı, **dallanma
-tahmininin isabetine** çok duyarlı.
+Yine de mesaj net: boru hattı tasarımının başarımı **dallanma
+tahmininin isabetine** duyarlı. Dallanma payı ne kadar büyükse bu
+duyarlılık da o kadar artar.
 
 Yöntem ve Kaynaklar bölümünde görüldüğü gibi superscalar ve out-of-order execution
 konuları dönem içinde syllabus'tan düşmüştü. Superscalar tasarım
@@ -557,4 +605,4 @@ hücrelerde değil bağlantılarda geçer. Çekirdeğin kendisi 408 flip-flop
 kullanır; yazmaç dosyası flip-flop'lara değil LUT belleğine (`RAM32M`)
 yerleşir. Tasarım kartta çalıştırılmadı.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 23. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture12.pdf ders notundandır. Depoda bu bölümün kodu yoktur. 67.7 bu kitabın eklemesidir; sınamalar github.com/riscv-software-src/riscv-tests deposundandır.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 23. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture12.pdf ders notundandır. Depoda bu bölümün kodu yoktur. 67.4'teki EXE/DEC karşılaştırması, statik tahmin isabetleri ve dallanma hedef tamponu, Oğuz Ergin'in "Bilgisayar Mimarisi" ve Onur Mutlu'nun "Digital Design and Computer Architecture" (Bahar 2026) ders slaytlarıyla karşılaştırılarak eklendi. 67.7 bu kitabın eklemesidir; sınamalar github.com/riscv-software-src/riscv-tests deposundandır.*

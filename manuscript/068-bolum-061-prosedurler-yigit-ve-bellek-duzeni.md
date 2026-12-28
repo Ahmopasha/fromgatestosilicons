@@ -299,10 +299,24 @@ Değerler kaynaktaki gibidir; sütun toplamları (tamsayı %99, kayan nokta
 %96), olasılıkla yuvarlama ve listelenmeyen sınıflar nedeniyle, %100
 etmez.
 
+> **Dallanma payı başka kaynaklarda yarısı kadardır.** Oğuz Ergin'in
+> *Bilgisayar Mimarisi* dersi, SPECint2006'da yürütülen buyrukların
+> %17'sinin dallanma olduğunu yazıyor ("Boru Hattı Sorunları" sunumu,
+> s. 24). Onur Mutlu'nun *Digital Design and Computer Architecture* dersi
+> (Bahar 2026, Ders 15b, s. 12) program akışını değiştiren buyrukların
+> hepsi için %15–25 veriyor. x86 işlemcide yapılan bir ölçümde de on iki
+> SPEC CPU2006 tamsayı programının ortalaması yaklaşık %18'dir
+> (Phansalkar, Joshi ve John, ISCA 2007, Tablo 1). Tablodaki %34'ün neden
+> bunların iki katı olduğu belirlenemedi. Tablo kaynağındaki gibi
+> bırakıldı, ama bu satır ihtiyatla okunmalıdır. Sonucu en çok değişen
+> hesaplar (Bölüm 67.4 ve 67.6) %17 ile de verilmiştir; tabloya dayanan
+> öteki hesaplar tablodaki değeri kullanır.
+
 Bu tablo kitabın geri kalanı için yön veriyor.
 
-**SPEC CPU2006 tamsayı programlarında yürütülen buyrukların %69'u veri
-transferi ve dallanma sınıfındandır.** Bu iki sınıf sık yürütüldüğü için, buyruk
+**Tabloya göre SPEC CPU2006 tamsayı programlarında yürütülen buyrukların
+%69'u veri transferi ve dallanma sınıfındandır.** Dallanma payı %17 alınır
+ve veri transferininki değişmezse bu toplam %52 olur. Bu iki sınıf sık yürütüldüğü için, buyruk
 başına maliyetleri yüksek olduğunda toplam süreyi güçlü biçimde etkiler;
 sıklık tek başına süreyi vermez, her sınıfın CPI değeri de gerekir.
 Bölüm 63'te tasarlanacak yedi buyruk, veri transferi (`lw`, `sw`),
@@ -330,4 +344,4 @@ RISC-V sisteminin geri kalanı ve özel buyruklar (s. 486). Ayrıca
 Harris & Harris'in *Digital Design and Computer Architecture: RISC-V
 Edition* kitabının 6. bölümü.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 16. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kod aynı deponun assembly/week8 klasöründendir.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 16. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kod aynı deponun assembly/week8 klasöründendir. 61.6'daki dallanma payı notu bu kitabın eklemesidir.*

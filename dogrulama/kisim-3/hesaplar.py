@@ -139,6 +139,13 @@ bak("67 isabete göre CPI", (1.68, 1.34, 1.07, 1.03), tuple(round(1 + .34 * (1 -
 c = [1 + .34 * (1 - i) * 2 + .21 * .5 for i in (.5, .9, .95)]
 bak("67.6 CPI (1,445 yukarı)", (1.45, 1.17, 1.14), tuple(math.floor(v * 100 + .5 + 1e-9) / 100 for v in c))
 bak("67.6 hızlanma", (2.77, 3.41, 3.51), tuple(round(4 / v, 2) for v in c))
+bak("67.4 dallanma CPI, tavan (%17)", (1.34, 2.99), (round(1 + .17 * 2, 2), round(4 / 1.34, 2)))
+bak("67.4 isabete göre CPI (%17)", (1.34, 1.17, 1.03, 1.02), tuple(round(1 + .17 * (1 - i) * 2, 2) for i in (0, .5, .9, .95)))
+c = [1 + .17 * (1 - i) * 2 + .21 * .5 for i in (.5, .9, .95)]
+bak("67.6 CPI (%17; 1,275 yukarı)", (1.28, 1.14, 1.12), tuple(math.floor(v * 100 + .5 + 1e-9) / 100 for v in c))
+bak("67.6 hızlanma (%17)", (3.14, 3.51, 3.57), tuple(round(4 / v, 2) for v in c))
+x86 = (20.96, 15.97, 21.96, 21.17, 19.51, 7.08, 21.38, 14.80, 7.24, 20.33, 15.57, 25.84)   # Phansalkar ve ark., ISCA 2007, Tablo 1
+bak("61.6 x86 dallanma ortalaması %", 18, sum(x86) / 12, 0.5)
 
 
 def donguler(ilk, gecis, alinan, sonuclar):
@@ -169,6 +176,7 @@ for a in izs:
 bak("70.3 iz", "miss miss hit hit miss miss hit miss hit", " ".join(sonuc))
 bak("70.3 hit oranı %", 44, 100 * sonuc.count("hit") / 9, 0.5)
 bak("70.3 zorunlu ıskalama", 5, len(set(izs)))
+bak("71.1 ortalama erişim: tek seviye, L1 cezası, iki seviye", (6, 30, 2.5), tuple(round(v, 6) for v in (1 + .05 * 100, 10 + .2 * 100, 1 + .05 * (10 + .2 * 100))))
 
 
 def boyut(veri_bayt, blok_bayt, yol, adres):
