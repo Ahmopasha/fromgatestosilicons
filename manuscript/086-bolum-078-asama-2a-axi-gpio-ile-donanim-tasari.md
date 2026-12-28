@@ -33,11 +33,26 @@ xilinx.com:ip:ila                  <- hata ayıklama için ek
 değişmiş (AXI GPIO yerine AXI-Stream FIFO). **Öğrenilecek şey tek bir
 IP değil, bu kalıp.**
 
+Kalıbın bedeli dersin implementation raporunda görülüyor ○: tasarım 415 LUT
+(60'ı LUTRAM), 625 flip-flop ve bir BUFG kullanıyor; BRAM kullanmıyor.
+
+| Blok | LUT |
+|---|---|
+| AXI Interconnect | 349 |
+| AXI GPIO | 49 |
+| Processor System Reset | 17 |
+| ZYNQ7 Processing System | 0 |
+| **Toplam** | **415** |
+
+LUT'ların %84'ü anahtarı ve LED'i süren IP'ye değil, onu işlemciye bağlayan
+ara bağlantıya gidiyor. PS sıfır görünüyor, çünkü programlanabilir mantıktan
+değil, çipteki sabit silikondan oluşuyor.
+
 ## 78.2 Board file gerçekten ne yapıyor?
 
-Hocanın en çok vurguladığı nokta, proje kurulurken kart olarak
+Hocanın sık sık döndüğü nokta, proje kurulurken kart olarak
 "ZedBoard" seçmenin sağladığı kolaylık: Zynq PS eklenip "Run Block
-Automation" dendiğinde Digilent'in ZedBoard board dosyasındaki hazır
+Automation" dendiğinde ZedBoard board dosyasındaki hazır
 değerler uygulanıyor: UART, Ethernet, USB, SD ve QSPI gibi çevre
 birimlerine giden 54 MIO pini yapılandırılıyor. Aynı adım, MIO'yu değil
 kendi ayrılmış pinlerini kullanan DDR'nin ayarlarını da kuruyor.
@@ -68,7 +83,7 @@ Bu satırlar board dosyasından gelen değerlerin yanı sıra tasarımcının
 seçimlerini ve IP'nin hesapladığı değerleri de içerir. Sayı, elle
 girilecek ayar sayısı değildir; PS yapılandırmasının ne kadar ayrıntılı
 olduğu hakkında fikir verir. Board dosyası bunun bir bölümünü hazır
-getirir; hocanın "nimet" nitelemesi bu açıdan anlaşılır.
+getirir; hocanın "board olunca daha kolay oluyor" sözü bu açıdan anlaşılır.
 
 Bu satırların ne kadar ince ayrıntı taşıdığını görmek için bir örnek —
 MIO pinlerinin gerilim standartları tek tek belirleniyor:
@@ -132,13 +147,15 @@ kaynak** — PS'den türetiliyor. Sonuç: bu tasarımda PL, PS
 yapılandırılmadan çalışamaz. İşlemciyi uyandırmamak artık bir seçenek
 değil.
 
-## 78.4 Bir sapma: APU 666 MHz mi, 650 MHz mi?
+## 78.4 İki tasarım, iki saat: APU 666 MHz ve 650 MHz
 
 Ders 3'te (Bölüm 77) hoca işlemcinin 33,333 MHz'i PLL ile 666 MHz'e
 çıkardığını söylemişti; Bölüm 77.5'te bu, 33,333 × 20 = 666,67 MHz olarak
-hesaplanmıştı (20 burada PLL çarpanı değil, toplam orandır).
+hesaplanmıştı (20 burada PLL çarpanı değil, toplam orandır). Ders 4'te aynı
+değeri PS'nin saat ayarları sayfasından okuyor ○: işlemci 666 MHz, DDR 533 MHz.
+Yani bu dersin tasarımı gerçekten 666 MHz'e ayarlıdır.
 
-Depodaki sonraki tasarımların yapılandırması başka bir değer gösteriyor:
+Depodaki sonraki tasarımların yapılandırması ise başka bir değer gösteriyor:
 
 ```
 CONFIG.PCW_APU_PERIPHERAL_FREQMHZ   {650}
@@ -148,15 +165,15 @@ CONFIG.PCW_CPU_PERIPHERAL_DIVISOR0  {2}
 **650 MHz.** Yani ARM PLL 1.300 MHz'de çalışıyor (33,333333 × 39 = 1.300) ve
 ikiye bölünüyor.
 
-İki sayı farklı şeyleri gösterir:
-
-- **666,67 MHz** — DS190'ın -1 hız sınıfı için verdiği 667 MHz üst
-  sınırına karşılık gelen değer.
-- **650 MHz** — Digilent'in ZedBoard board dosyasının kurduğu APU ayarı;
-  koda göre işlemcinin çalışması beklenen frekans.
+Farkın kaynağı büyük olasılıkla board dosyasıdır ◐. ZedBoard için iki dosya
+dolaşımdadır. Digilent'inki 650 MHz işlemci ve 525 MHz DDR değerlerini
+kendisi yazar; depodaki betikler bu dosyayı kullanır (78.2) ve aynı iki değeri
+taşır. Avnet'inki frekans yazmaz, Vivado'nun kendi "ZedBoard" ön ayarını
+çağırır. Hocanın ilk derslerde hangisini seçtiği videodan anlaşılmıyor. İki
+değer de DS190'ın -1 hız sınıfı için verdiği 667 MHz üst sınırının altındadır.
 
 Aradaki fark %2,5. Bir başarım hesabında (Bölüm 88–89'da yapılacak)
-işlemci çevrimi süreye çevrilirken 666,67 değil 650 MHz esas alınır; ölçüm
+depodaki tasarımların işlemci çevrimi süreye çevrilirken 666,67 değil 650 MHz esas alınır; ölçüm
 başka bir sayaçla yapılıyorsa o sayacın kendi saat frekansı kullanılır. Bu
 ayrım o bölümlerde yeniden gerekecek.
 
@@ -266,10 +283,10 @@ tasarımına ait değildir; buradaki AXI GPIO adresi videodan aktarılmıştır.
 ## 78.9 Sektörel not: `.xsa` bir iş bölümü sınırıdır
 
 Hocanın bu derste verdiği kariyer notu teknik değil ama serinin yapısını
-açıklıyor. Hocanın aktardığına göre büyük donanım şirketlerinde sayısal
-tasarım mühendisi işi Vivado'da buraya kadar getirir, `.xsa` dosyasını
-gömülü yazılım mühendisine iletir; yazılımcı Vivado'yu hiç açmadan
-yalnızca Vitis kullanarak o donanıma C kodu yazar.
+açıklıyor. Hocanın aktardığına göre birçok şirkette sayısal
+tasarım mühendisi işi Vivado'da buraya kadar getirir ve `.xsa` dosyasını
+gömülü yazılım mühendisine iletir; yazılımcı o donanıma Vitis'te C kodu
+yazar. Küçük firmalarda iki işi aynı kişi yapabilir.
 
 Bu, hocanın kişisel gözlemidir; araç zinciri de bu iş bölümüne
 elverişlidir: Vivado ve Vitis ayrı uygulamalardır ve gömülü yazılım
@@ -284,6 +301,7 @@ dersin klasörü yoktur, karşılaştırma
 github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14, ders15 ve
 ders16 klasörlerindeki betiklerle yapılmıştır. ◐ Betikten ve belgeden
 doğrulandı: parça ve board dosyası, PS saat zinciri, 650 MHz APU ayarı,
-GP0 adres penceresi, AXI GPIO yazmaç ofsetleri (PG144). ○ Videoya özgü:
-tasarımın IP listesi, AXI GPIO'nun adresi ve aralığı, çift kanal ayarı,
-sektörel gözlem.*
+GP0 adres penceresi, AXI GPIO yazmaç ofsetleri (PG144), iki board dosyasının
+saat ayarları (Xilinx Board Store). ○ Videoya özgü:
+tasarımın IP listesi ve kaynak kullanımı, 666 MHz değeri, AXI GPIO'nun adresi
+ve aralığı, çift kanal ayarı, sektörel gözlem.*

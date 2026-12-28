@@ -11,7 +11,7 @@ BİL 265/264/264L Final Sınavı, 16 Aralık 2022 — 135 dakika, 3 soru,
 kaynak Vivado'nun kendi "Language Templates" menüsü (Bölüm 19.3) —
 başka hiçbir not/kağıt yok. Bu kısıt, söz dizimini ezbere bilmekten
 çok şablonu alıp içine doğru mimariyi/matematiği kurabilmeyi öne
-çıkarır. Bölüm 18.1'deki değerlendirme yaklaşımı (yalnızca kodun çalışmasının değil, donanımın doğru hayal edilmesinin de önemli olduğu) bu sınavın yapısıyla da uyumludur: üç soru da tanımlı modül arayüzleriyle verilir, öğrencinin işi arayüzü değiştirmeden içini doldurmaktır.
+çıkarır. Üç soru da tanımlı modül arayüzleriyle verilir; öğrencinin işi arayüzü değiştirmeden içini doldurmaktır.
 
 **İki kodlama disiplini sınavda somutlaşıyor:** Bölüm 9.2/12.7'nin
 blocking/non-blocking kuralında ardışıl bloklarda `<=`, Soru 1'in

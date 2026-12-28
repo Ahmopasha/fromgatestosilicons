@@ -6,8 +6,9 @@ anlatılır.
 
 ## 107.1 `run_routing` sekiz adım ✔
 
-Videoda global ve detaylı yönlendirme diye iki aşama anlatılıyor. Doğru,
-ama `run_routing` bunlardan ibaret değil
+Hoca önce bu adımın altında çalışan işleri sayıyor (diyot ekleme, dolgu, anten
+denetimi gibi), sonra iki ana aşamayı anlatıyor: global ve detaylı yönlendirme.
+`run_routing` yordamının tamamı şöyledir
 (OpenLane 2023.09.21, `scripts/tcl_commands/routing.tcl`, satır 394):
 
 ```tcl
@@ -71,7 +72,8 @@ Hocanın değerleri `mbaykenar/apis_anatolia` deposundaki picorv32 yapılandırm
 `DRT_OPT_ITERS` sınırının 64'ten 20'ye çekilmesi yalnızca en kötü
 durumdaki süreyi sınırlar; karşılığında, ihlaller 20 turda bitmezse
 TritonRoute ihlallerle durur.
-Videoda dört turda sıfıra inildiği için ne picorv32 yapılandırmasındaki 20 ne de I2C yapılandırmasındaki 10 sınırına ulaşılmıştır.
+Hocanın düşük değer seçme gerekçesi de budur ○: ilk çalıştırmada sınır birkaç tura indirilir ve log'a bakılır. İhlaller belirgin biçimde azalıyorsa sınır 10'a ya da 20'ye çıkarılır; ilk birkaç turda azalmıyorsa beklemek yararsızdır, alan büyütülmeli ya da doluluk düşürülmelidir.
+Videodaki akış dört optimizasyon turunda sıfıra indi (107.5); ne picorv32 yapılandırmasındaki 20 ne de I2C yapılandırmasındaki 10 sınırına ulaşıldı.
 
 ## 107.3 Metal katman yönleri — birebir doğrulandı ✔
 
@@ -111,7 +113,7 @@ Bu katman bazlı değerler genel `GRT_ADJUSTMENT` değerinin yerine geçer; sky1
 
 ## 107.4 met5 kısıtı hocanın tercihi, PDK'nin değil ✔
 
-`RT_MAX_LAYER met4` ayarı PDK'den gelmez; hocanın picorv32 ve I2C yapılandırmalarındaki (107.2) tercihidir. PDK'nin
+Hoca son metal katmanın sinyal yönlendirmesinde kullanılmadığını, güce ayrıldığını söylüyor ○. Bunu sağlayan `RT_MAX_LAYER met4` ayarı PDK'den gelmez; hocanın picorv32 ve I2C yapılandırmalarındaki (107.2) tercihidir. PDK'nin
 varsayılanı şöyledir:
 
 ```tcl
@@ -152,7 +154,9 @@ set log [index_file $::env(routing_logs)/detailed.log]
 Yani `runs/<tag>/logs/routing/<n>-detailed.log` — Bölüm 98.6'daki sayı
 önekiyle.
 
-Videoda okunan ihlal dizisi ○: 25 → 45 → 18 → 0, dört turda temizlenmiş.
+Videoda okunan ihlal dizisi ○: ilk turda 300 dolayında, ardından dört optimizasyon
+turunda 25 → 45 → 18 → 0. İlk sayı otomatik altyazıda bozuk geçtiği için
+yaklaşıktır.
 Videodaki sayılar o çalıştırmaya özgüdür, ama **sayının turlar arasında geçici
 olarak artması** kitap için çalıştırılan akışlarda da görüldü ✔ (Bölüm 97.6):
 
@@ -165,9 +169,9 @@ olarak artması** kitap için çalıştırılan akışlarda da görüldü ✔ (B
 | 4 bitlik `counter`, `2023.09.21` | 6 → **14** → 7 → 0 |
 
 Hepsi sıfıra indi ve hiçbiri hocanın I2C dosyasındaki 10 turluk sınıra
-dayanmadı. I2C tasarımı ilk turda yüzlerce ihlalle başladığı hâlde videodaki
-dizinin 25'le başlaması, ya farklı bir araç sürümünü ya da okunan sayının
-turun sonu yerine ara satırlardan alındığını düşündürür ◐.
+dayanmadı. I2C tasarımı kitabın akışlarında da videodaki gibi ilk turda yüzlerce
+ihlalle başlıyor. Videoda daha hızlı azalmasının nedeni bilinmiyor; araç sürümü
+ve sentez ayarı farklı olabilir ◐.
 
 Artışın açıklaması şudur:
 OpenLane 2023.09.21'in sabitlediği OpenROAD sürümünde (`0a6d0fd`, `src/drt/src/dr/FlexDR.cpp`) TritonRoute ilk turlarda (0–2) tasarımın genelini yönlendirir; sonraki turlarda ağırlıklı olarak ihlalli bölgeleri söküp yeniden yönlendirir.
@@ -182,8 +186,10 @@ burada kesilir ve sign-off'a (Bölüm 108) geçilmez.
 ## 107.6 "Alan israfı" gözlemi — sayılarla kontrol ✔
 
 Videoda dikkat çeken bir gözlem: hoca GUI'yi açınca metal yolların alanın
-küçücük bir kısmını kapladığını görüp "aslında 250×250 mikron değil de
-120×120 mikrona da rahat sığarmış" diyor.
+küçücük bir kısmını kapladığını görüp tasarımın 250'ye 250 mikron yerine
+120'ye 120 mikrona da sığabileceğini söylüyor. 250 × 250 µm die boyutudur ○:
+hoca bu çalıştırmada `FP_SIZING`'i `absolute` yapıp değeri elle vermiş,
+çekirdeğin bunun 15–20 µm içinde kaldığını da söylüyor.
 
 Bu gözlem, hocanın I2C dosyasında yalnızca die boyutu değiştirilerek sınandı ✔
 (OpenLane `2023.09.21`, `PL_TARGET_DENSITY` 0,55; Bölüm 97.6).
@@ -206,8 +212,9 @@ OpenLane'in %45 hedefiyle kendi hesapladığı çekirdek ise 143,52 × 141,44 µ
 Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `FP_SIZING` absolute ve `DIE_AREA` 300 × 300 µm'dir; `FP_SIZING relative` satırı ise yoruma alınmıştır, yani etkin değildir.
 Boyut mutlak verildiğinde `FP_CORE_UTIL` çekirdek boyutunu belirlemez; bu yüzden aynı dosyadaki 45 değeri orada etkisizdir.
 
-Derste geçen üç boyut (Ders 9'da okunan ve Ders 8'deki 35,07 µm'lik strap aralığıyla uyuşan yaklaşık 140 µm, bu dersteki 250 µm ve depodaki 300 µm) tek bir çalışmaya ait olamaz: strap aralığı ancak küçük çekirdekte 35 µm'ye iner, 250 ve 300 µm'lik die'larda varsayılan 153,6 µm'de kalır ✔ (Bölüm 104.7).
-Hoca aynı tasarımı farklı ayarlarla birkaç kez çalıştırıyor; Ders 9'da bunu canlı olarak da yapıyor ○ (Bölüm 105.10).
+Derslerde geçen üç boyut farklı çalıştırmalara aittir: Ders 8 ve 9'da `relative` kipte çıkan yaklaşık 140 µm'lik çekirdek, bu derste elle verilen 250 µm'lik die, Ders 13'te ve depoda 300 µm'lik die.
+Strap aralığı da buna göre değişir ✔: küçük çekirdekte 35 µm'ye iner, 250 ve 300 µm'lik die'larda varsayılan 153,6 µm'de kalır (Bölüm 104.7).
+Hoca doluluk ve yoğunluğu da deniyor ○: 65/75 ile ilk turda yaklaşık 15.000 ihlal çıkmış ve azalmamış, 25/35 ile yönlendirme rahatlamış.
 
 ## 107.7 Routing neden uzun sürer ○ ◐
 
@@ -245,4 +252,4 @@ Kitap açısından bağlantısı: Bölüm 108'deki sign-off adımlarının sayı
 
 İhlal dizileri, süreler ve 107.6'daki sonuçlar kitap için çalıştırılan OpenLane akışlarından alınmıştır (Bölüm 97.6).
 Öteki bilgiler OpenLane ve OpenROAD kaynağına, PDK yapılandırmasına, teknoloji LEF dosyasına ve hocanın depolarındaki tasarım yapılandırmalarına dayanır.
-Videodaki ihlal dizisi (25 → 45 → 18 → 0), derste söylenen boyutlar (250 × 250 ve 120 × 120 µm) ve cetvelle ölçülen strap aralığı videodan aktarılmıştır; videodaki çalışmanın kendi çıktısı görülemediği için bunlar o çalışma için doğrulanmış sayılmaz.
+Videodaki ihlal dizisi (yaklaşık 300 → 25 → 45 → 18 → 0) ve derste söylenen boyutlar (250 × 250 ve 120 × 120 µm) dersin transkriptinden, cetvelle ölçülen strap aralığı Ders 8'den aktarılmıştır; videodaki çalışmanın kendi çıktısı görülemediği için bunlar o çalışma için doğrulanmış sayılmaz.

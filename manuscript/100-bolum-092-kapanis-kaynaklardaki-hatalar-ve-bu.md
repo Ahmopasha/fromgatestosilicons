@@ -25,15 +25,15 @@ Birinci satır en önemlisi. Eşlemeyi ters varsayan biri C kodunda LED verisini
 
 ## 92.2 Video ile araç yapılandırması arasındaki farklar
 
-Bunların çoğu "hata" değil; videoda söylenen ile depodaki yapılandırma ya da kod arasındaki farklar. Birinci satır ise ölçüm sonuçlarını etkiler.
+Bunlar "hata" değil; videoda söylenen ile depodaki yapılandırma ya da kod arasındaki farklar. İlk ikisi farklı zamanlarda kurulmuş tasarımlardan doğuyor, ama birincisi ölçüm sonuçlarını etkiler.
 
 | Bölüm | Konu | Videoda | Depoda / belgede |
 |---|---|---|---|
-| 78.4 | APU frekansı | 666 MHz (çipin -1 hız sınıfının 667 MHz'lik üst sınırına yakın) | **650 MHz** (`PCW_APU_PERIPHERAL_FREQMHZ`) |
-| 85.2 | Araç sürümü | 2020.1 | `.xsa` dosyası: **2021.1**, 15.01.2023 |
+| 78.4 | APU frekansı | Ders 3–4'ün tasarımında 666 MHz | Ders 14 ve sonrasında **650 MHz** (`PCW_APU_PERIPHERAL_FREQMHZ`) |
+| 85.2 | Araç sürümü | İlk derslerde 2020.1, Ders 14'ten itibaren 2021.1 | `.xsa` dosyası: **2021.1**, 15.01.2023 |
 | 89.2 | "Kesme kurulmalı" | Öneri olarak veriliyor | `XAxiCdma_IntrEnable` kodda **zaten var**; eksik olan, aktarım bitene kadar süren meşgul beklemenin (`while (!Done && !Error);`) kaldırılması |
 
-APU, Tcl'de 650 MHz'e ayarlıdır (Bölüm 78.4).
+Ders 14 ve 15'in tasarımlarında APU, Tcl'de 650 MHz'e ayarlıdır (Bölüm 78.4).
 Bölüm 88 ve 89'daki kod ise zamanlayıcı bölenini 666,67 MHz'e göre (`333333333.3`, yani 666,67/2) alır; bu nedenle süreler olduğundan kısa bildirilir (Bölüm 88.4).
 Gerçek süreler, bu bölenle hesaplanıp bildirilen sürelerden yaklaşık %2,6 uzundur (666,67 / 650 ≈ 1,026).
 
@@ -137,7 +137,7 @@ Bölümler ders sırasını izlese de bir bölümde görülen nokta çoğu zaman
 - **PS saati → ILA tuzağı.** Bölüm 90'daki tasarımda ILA'nın saati PS'nin ürettiği `FCLK_CLK0`'dır; PS yapılandırılmadan bu saat çalışmaz, ILA da görünmez (Bölüm 90.4). PS ve PL'nin ayrı osilatörleri (Bölüm 77.5) bunun arka planıdır.
 - **PS yapılandırması → `ps7_init.c`.** Tcl'deki PS ayarları, açılışta FSBL'nin uyguladığı yazmaç yazmaları olarak `ps7_init.c` dosyasına yansır. Bölüm 78.2'de PS yapılandırmasında yaklaşık 385 Tcl satırı sayıldı; Bölüm 85.3'te `ps7_init.c` içindeki, 3.0 silikon revizyonuna ait beş dizide 204 yazmaç yazması sayıldı. İki sayı birebir karşılık değildir.
 - **Linker script → ölçüm düzeneği.** Bölüm 86.4'te görülen `.mba_ocm_section` ve `.mba_bram_section` bölümleri, Bölüm 88.2'deki kodda hedef tamponlarını OCM'ye ve BRAM'a yerleştirmek için kullanılır; Bölüm 89.2'nin kodunda da tanımlıdır, ama aktarımlar sabit adreslere yapılır.
-- **650 MHz → %2,6'lık ölçüm sapması.** Bölüm 78.4'te not düşüldü,
+- **666 ve 650 MHz → %2,6'lık ölçüm sapması.** Bölüm 78.4'te not düşüldü,
   Bölüm 88.4'te karşılığı bulundu.
 - **`volatile` → `Done` bayrağı.** Bölüm 81.2'de kural yazıldı, Bölüm 88.4'te ihlali bulundu.
 - **32 bit × 100 MHz = 400 MB/s.** Bu tavan Bölüm 88.3'te M_AXI_GP0, Bölüm 89.3'te CDMA'nın master portu için geçerlidir. Bölüm 82.3'teki yaklaşık 133 MB/s, aynı değerin işlem başına 3 çevrime bölünmesidir.

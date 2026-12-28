@@ -92,15 +92,26 @@ verildiği için `FP_CORE_UTIL 45` satırının etkisi yoktur.
 `DIE_AREA` belirler. Bölüm 99.4'te hesaplandığı gibi picorv32 için bu
 die fazlasıyla geniş.
 
-Videodaki I2C tasarımında ise `FP_CORE_UTIL 45` ve `FP_ASPECT_RATIO 1`
+Videodaki I2C tasarımında ise `FP_SIZING relative`, `FP_CORE_UTIL 45` ve `FP_ASPECT_RATIO 1`
 kullanılıyor ○ — kareye yakın bir çekirdek, %45 doluluk hedefi. OpenLane
 varsayılanı 50; yani hoca varsayılandan biraz daha bol bırakmış.
+Slaytta doluluğun etkisi üç die boyutuyla gösteriliyor ○:
+
+| `FP_CORE_UTIL` | Die |
+|---|---|
+| 60 | 132 × 143 µm |
+| 45 | 151 × 162 µm |
+| 15 | 254 × 265 µm |
+
+`FP_ASPECT_RATIO` için hoca, emin olmadığını belirterek, 2 değerinin genişliği
+yüksekliğin iki katı yapacağını söylüyor. OpenLane belgesinde oran tersinedir ✔:
+yükseklik / genişlik, yani 2 değeri dik bir çekirdek verir.
+
 Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırması
 (`designs/i2c_master_top/config.tcl`, Ocak 2024) aynı iki değeri taşır,
 ama kipi `absolute`, `DIE_AREA`'sı 300 × 300 µm'dir; bir üstteki
-`relative` satırı yoruma alınmıştır ✔. Videodaki çalışmalar bu yoruma
-alınmış ayarla yapılmıştır: bir sonraki derste çekirdek boyutunun
-`FP_CORE_UTIL` ile değiştiği görülüyor ○ (Bölüm 105.10).
+`relative` satırı yoruma alınmıştır ✔. Bu derste ve bir sonrakinde
+kullanılan, bu yoruma alınmış ayardır (Bölüm 105.10).
 
 ## 104.4 "33 pin" — birebir doğrulandı ✔ ○
 
@@ -138,9 +149,9 @@ OpenLane'in varsayılanı pinleri rastgele dağıtmak:
 set ::env(FP_IO_MODE) 1; # 0 matching mode - 1 random equidistant mode
 ```
 
-Hocanın "tool'un rastgele atamasını kapatıyorum" demesinin karşılığı bu
-varsayılanı değiştirmek değil, `FP_PIN_ORDER_CFG` tanımlamaktır:
-tanımlandığında `place_io` yerine `place_io_ol` çalışır ve yukarıdaki
+Hocanın anlattığı gibi, kısıt verilmezse araç pinleri rastgele yerleştirir ○.
+Yerleri belirlemek için bu varsayılanı değiştirmek değil,
+`FP_PIN_ORDER_CFG` tanımlamak gerekir ✔: tanımlandığında `place_io` yerine `place_io_ol` çalışır ve yukarıdaki
 varsayılan kip kullanılmaz.
 
 Dosya biçimi `scripts/odbpy/io_place.py` içinde belgelenmiş. Aşağıdaki
@@ -158,9 +169,9 @@ pin2_regex
 
 1. **Yönler:** `#N` kuzey (üst), `#S` güney (alt), `#E` doğu (sağ),
    `#W` batı (sol).
-2. **Düzenli ifade destekleniyor.** Videodaki `wb_.*` ve `scl.*`
-   yazımları geçerli. Tek tek yazmak da mümkün — hocanın
-   deposundaki picorv32 dosyası öyle:
+2. **Düzenli ifade destekleniyor.** `wb_.*` gibi bir satır, adı `wb_` ile
+   başlayan bütün pinleri kapsar. Tek tek yazmak da mümkün — hoca
+   derste öyle yapıyor, deposundaki picorv32 dosyası da öyle:
 
    ```
    #N
@@ -179,19 +190,19 @@ pin2_regex
    sıra ters çevrilir; `$3` gibi bir satırla (`$` ve bir sayı) araya o
    sayıda sanal pin (boşluk) konabilir.
 
-Hocanın videodaki stratejisi ○: WISHBONE sinyalleri (`wb_.*`) güneye,
-I2C hattı (`scl.*`, `sda.*`) batıya. Kenar seçiminde genel ilke şudur:
+Hoca pinleri dört kenara eşit dağıtmaya çalıştığını, kenarları "öylesine"
+seçtiğini söylüyor ○: veri girişleri batıda, veri çıkışları doğuda, SCL ile
+ilgili sinyaller kuzeyde, saat ve ötekiler güneyde. Bu düzen
+`mbaykenar/openlane-designs` deposundaki I2C `pin_order.cfg` dosyasıyla
+aynıdır ✔: `scl_*`, WISHBONE denetim pinleri ve kesme çıkışı kuzeyde; saat,
+reset'ler (`arst_i` dahil), adres ve `sda_*` güneyde; `wb_dat_o` doğuda,
+`wb_dat_i` batıdadır.
+
+Gerçek bir tasarımda kenar seçiminin genel ilkesini de anlatıyor:
 modül bir SoC içine makro olarak gömülecekse her pin, modülün
 bağlanacağı yere bakan kenarına konur; başka bir blokla haberleşen
 pinler o bloğa bakan kenara, dış dünyaya çıkacak pinler çipin ilgili IO
-tarafına bakan kenara. Bu üç desen `arst_i` portunu kapsamaz; dosyada onun için ayrıca
-bir satır gerekir.
-
-Hocanın `mbaykenar/openlane-designs` deposundaki I2C `pin_order.cfg`
-dosyası farklı bir düzen kullanır ve pinleri tek tek sayar ✔: `scl_*`,
-WISHBONE denetim pinleri ve kesme çıkışı kuzeyde; saat, reset'ler
-(`arst_i` dahil), adres ve `sda_*` güneyde; `wb_dat_o` doğuda, `wb_dat_i`
-batıdadır.
+tarafına bakan kenara.
 
 ## 104.6 Tap ve decap hücreleri ✔
 
@@ -221,6 +232,11 @@ satırlarda 12,88 µm kaydırılmıştır. Ölçülerin 26 ve 13 µm'den biraz k
 olması, konumların 0,46 µm'lik site ızgarasına aşağı yuvarlanmasındandır
 (28 × 0,46 = 12,88).
 
+Videodaki küçük çekirdekte log 102 "kapasitör" ve 265 tap hücresi bildiriyor ○.
+102 sayısı endcap hücrelerinindir (`decap_3`, satır başına iki tane) ve 51 satıra
+karşılık gelir; 51 × 2,72 = 138,72 µm, aynı derste okunan 138 µm'lik çekirdek
+yüksekliğiyle uyuşur (104.7).
+
 Floorplan sırasında yalnızca `FP_WELLTAP_CELL` ve `FP_ENDCAP_CELL`
 hücreleri konur. `DECAP_CELL` ve `FILL_CELL` listelerindeki dolgu
 hücreleri yönlendirme aşamasındaki `ins_fill_cells` adımında eklenir
@@ -249,7 +265,7 @@ yani çekirdeğin sol ve sağ kenarını kapatmak için kullanılıyor.
 ## 104.7 "35,07 µm" nereden geliyor ✔ ○
 
 Strap, çekirdeği boydan boya geçen güç hattı; core ring, çekirdeği
-çevreleyen güç halkasıdır. Videoda cetvelle iki strap arasındaki mesafe
+çevreleyen güç halkasıdır. Videoda cetvelle iki `vccd1` strap'i arasındaki mesafe
 **35,07 µm** ölçülüyor ○. Bu değer sabit bir varsayılan değil,
 OpenLane'in çekirdek boyutundan hesapladığı bir değerdir.
 
@@ -307,7 +323,7 @@ ayara dokunulmadı:
 | | `2023.09.21` | `2024.01.12` | Video ○ |
 |---|---|---|---|
 | Sentez sonrası hücre alanı | 9.297,67 µm² | 9.114,99 µm² | — |
-| Çekirdek | 143,52 × 141,44 µm | 142,14 × 141,44 µm | "140'a 138" µm (Ders 9) |
+| Çekirdek | 143,52 × 141,44 µm | 142,14 × 141,44 µm | "140'a 138" µm |
 | `FP_PDN_VPITCH` | **35,875 µm** | **35,535 µm** | **35,07 µm** |
 | `FP_PDN_HPITCH` | 35,360 µm | 35,360 µm | — |
 
@@ -318,11 +334,10 @@ da verir. Videodaki 35,07 µm, geriye doğru gidildiğinde yaklaşık 140,3 µm'
 bir çekirdek genişliğine (305 site) ve yaklaşık 8.900 µm² hücre alanına
 karşılık gelir. Buradaki iki değerle fark %1–2'dir ve videodaki sentezin
 biraz daha az hücre üretmiş olmasıyla uyumludur (videoda 691 hücre, burada
-739 ve 726; Bölüm 102.6). Bu çıkarımı bir sonraki ders doğruluyor: Ders 9'da
-hoca `FP_CORE_UTIL` 45 iken floorplan'ın verdiği çekirdeği "140'a 138" µm
-olarak okuyor, değeri 25 yapınca kenar 188 µm'ye çıkıyor ○ (Bölüm 105.10).
-Demek ki videodaki ölçüm, `relative` kipte çalıştırılmış bir akışta ve aynı
-ağın iki dikey strap'i arasında yapılmıştır.
+739 ve 726; Bölüm 102.6). Bu hesabı dersin kendisi doğruluyor ○: hoca aynı
+çalıştırmanın log'unda çekirdeğin "140'a 138" µm olduğunu ve alanın güç ağı
+için küçük kaldığını bildiren uyarıyı okuyor. Ders 9'da da aynı boyutu
+görüyor, `FP_CORE_UTIL` 25 olunca kenar 188 µm'ye çıkıyor (Bölüm 105.10).
 
 Deponun `absolute` kipteki 300 × 300 µm'lik hali ise bu ölçümü vermez ✔: orada
 çekirdek 288,88 × 277,44 µm'dir, otomatik ayar devreye girmez ve strap
@@ -339,9 +354,10 @@ aralıkları varsayılan 153,6 ve 153,18 µm'de kalır (A çalıştırması).
 
 ## 104.8 SKY130'da beş metal katman ✔ ○
 
-Videoda PDK'nin 5 metal katmanı olduğu, ancak tasarımda üst sınırın
-`met4` yapıldığı söyleniyor ○. İlki PDK belgesinde doğrulandı; ikincisiyle
-aynı ayar hocanın depolarındaki picorv32 ve I2C yapılandırmalarında da var:
+Hoca PDK'nin 5 metal katmanı olduğunu Ders 6'da, son katmanın sinyal
+yönlendirmesinde kullanılmayıp güce ayrıldığını Ders 11'de söylüyor ○. İlki
+PDK belgesinde doğrulandı; ikincisinin karşılığı olan ayar hocanın
+depolarındaki picorv32 ve I2C yapılandırmalarında var:
 
 - Beş katman: PDK belgeleri süreç yığınını "5 levels of metal (`p` —
   penta)" diye tanımlıyor (Bölüm 95.2, `docs/rules/background.rst`).

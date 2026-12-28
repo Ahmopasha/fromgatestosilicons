@@ -114,7 +114,8 @@ ayrıca kısıt (ör. `set_max_delay`) tanımlanabilir.
 
 ## 77.3 Kaynak kullanımı
 
-Sentez raporunda hocanın gösterdiği rakamlar: 8 flip-flop, 17 I/O pini.
+Raporda hocanın gösterdiği rakamlar: 8 flip-flop, 17 I/O pini. Bunlara bir de
+saat tamponu (BUFG) ekleniyor.
 
 İkisi de aritmetikten doğrulanabiliyor:
 
@@ -129,7 +130,8 @@ Yosys 0.33, 7 serisi hücreleriyle) sentezlendiğinde de 8 flip-flop ve
 
 Ölçek için: Bölüm 75.2'deki tabloya göre XC7Z020'de **106.400**
 flip-flop var. Bu tasarım bunun **%0,0075**'ini kullanıyor — yüz binde
-7,5'i. Hocanın "çok küçük bir kısmı" vurgusu fazlasıyla yerinde.
+7,5'i. Hoca da toplamları (53.200 LUT, 106.400 flip-flop) gösterip bunun
+ciddi bir sayı olduğunu söylüyor.
 
 Bir not: kombinasyonel sürümde flip-flop sayısı 0'dır ve `clk` portu
 hiçbir yere bağlanmaz. Yosys bu port için yine de bir giriş tamponu
@@ -151,7 +153,9 @@ satırlar:
 
 Master XDC'deki adlar tasarımın port adlarıyla değiştirilir: `GCLK`
 yerine `clk`, `SW0`–`SW7` yerine `switch_i[0]`–`switch_i[7]`,
-`LD0`–`LD7` yerine `led_o[0]`–`led_o[7]`. Pin atamalarının yanında saat
+`LD0`–`LD7` yerine `led_o[0]`–`led_o[7]`. Hoca derste pinleri Vivado'nun
+arayüzünden tek tek atıyor, zamanlama kısıtı vermiyor ve bu tasarım için
+önemli olmadığını söylüyor ○. Normalde pin atamalarının yanında saat
 periyodu da kısıt dosyasında bildirilir:
 `create_clock -period 10.000 [get_ports clk]`. Bu kısıt olmadan Vivado
 saatin periyodunu bilemez ve yolları periyoda göre analiz etmez. Bu
@@ -168,7 +172,9 @@ jumper'ı 1,8 V (varsayılan) ile 2,5 V arasında seçim yapıyor; 3,3 V
 konumu bilinçli olarak boş bırakılmış, ayrıca lehimleme istiyor.
 
 Sonuç: anahtarların I/O standardı VADJ'nin gerçek değerine uymalıdır
-(varsayılan 1,8 V için `LVCMOS18`). LED'ler için `LVCMOS33` yazılıp
+(varsayılan 1,8 V için `LVCMOS18`). Hoca derste standardı elle `LVCMOS33`
+olarak yazıyor; bozuk altyazıdan, anahtarlar için de aynı değeri yazdığı
+anlaşılıyor, ama kesin değil ○. LED'ler için `LVCMOS33` yazılıp
 anahtarlar için de aynısı yazılırsa Vivado hata vermez, çünkü jumper'ın
 konumunu bilemez. Sorun kartta çıkar: Bank 34 ve 35 gerçekte 1,8 V ile
 beslenirken giriş eşikleri uyuşmaz ve anahtarlar yanlış okunabilir.
@@ -203,7 +209,7 @@ işlemci saati için verdiği 666 MHz rakamının hesabı şöyledir:
 ```
 
 Bu değer, DS190'ın -1 hız sınıfı (ZedBoard'daki çipin sınıfı) için
-verdiği 667 MHz işlemci saati üst sınırıyla uyumludur. ZedBoard board dosyasının kurduğu değer ise 650 MHz'dir
+verdiği 667 MHz işlemci saati üst sınırıyla uyumludur. Serinin depoda bulunan sonraki tasarımlarında ise değer 650 MHz'dir
 (33,333 × 39 / 2; Bölüm 78.4).
 
 **PL tarafı.** İşlemcili Zynq tasarımlarında PL saati çoğunlukla PS'den
@@ -272,9 +278,9 @@ alınmıyor.
 ## 77.7 Neden bu aşama önce geliyor
 
 Dersin sonunda hoca bir sonraki dersin fragmanını çekiyor: Vivado'da
-"Create Block Design" deyip ekrana ZYNQ7 Processing System ve AXI GPIO
-IP'lerini sürüklüyor ve aynı işin bu kez C koduyla yapılacağını
-söylüyor.
+"Create Block Design" deyip ekrana ZYNQ7 Processing System IP'sini
+sürüklüyor, yanına bir AXI GPIO ekleneceğini ve aynı işin bu kez C
+koduyla yapılacağını söylüyor.
 
 İki aşama arasındaki fark, Kısım IV'ün sonraki bölümlerini izlemek için
 önemlidir:
@@ -287,8 +293,8 @@ söylüyor.
 | Esneklik | Yeniden sentez gerekir | C kodu değiştirilir, yeniden derlenir |
 
 Aşama 2, esneklik dışındaki ölçülerde daha kötü görünüyor — daha yavaş,
-daha karmaşık, daha çok kaynak. Bu fark tesadüf değil; dersin
-vurgularından birini gösteriyor: **bu kadar basit bir iş için işlemci kullanmak gereksizdir.**
+daha karmaşık, daha çok kaynak (8 flip-flop yerine 415 LUT ve 625
+flip-flop; Bölüm 78.1). İki dersin sayılarından çıkan sonuç şudur: **bu kadar basit bir iş için işlemci kullanmak gereksizdir.**
 İşlemcinin değeri, işin karmaşıklaştığı yerde ortaya çıkar — karar
 verme, protokol yönetimi, ağ, dosya sistemi. Serinin ilerleyen
 derslerinde bu değer görünür hale gelecek.
@@ -303,5 +309,5 @@ tablosu, netlist, flip-flop ve I/O sayısı. ◐ Belgeden doğrulandı: pin ve b
 (ZedBoard master XDC; SW7'nin bankı için Xilinx xc7z020clg484 paket pin
 dosyası), osilatör frekansları ve VADJ seçenekleri
 (ZedBoard Hardware User's Guide), flip-flop sayısı ve hız sınırı
-(DS190), 650 MHz değeri (ZedBoard board dosyası). ○ Videoya özgü: modül arayüzü, sentez raporundaki rakamlar,
+(DS190), 650 MHz değeri (depodaki betikler). ○ Videoya özgü: modül arayüzü, sentez raporundaki rakamlar,
 666 MHz değeri ve sonraki derse ilişkin plan.*

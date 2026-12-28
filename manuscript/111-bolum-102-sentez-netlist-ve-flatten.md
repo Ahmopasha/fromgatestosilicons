@@ -3,8 +3,8 @@
 Bölüm 101'de kod temizlendi (0. aşama); bu bölümde (Ders 6) o kod standart hücrelere dönüşüyor (1. aşama).
 Netlist, tasarımın hücreler ve aralarındaki bağlantılar olarak yazılmış listesidir.
 Flatten (düzleştirme), alt modüllerin içeriğini üst modüle açarak modül sınırlarını kaldırma işlemidir.
-Videonun ilk on dakikası slayt, kalanı `-interactive`
-kipinde canlı sentez ve rapor okuma.
+Videonun ilk on beş dakikası slayttır; ardından dokuz sentez stratejisi canlı olarak denenir (102.4), son bölümde ise `-interactive`
+kipinde sentez yapılıp raporlar okunur (102.5).
 
 ## 102.1 ASIC sentezi ile FPGA sentezi arasındaki fark ○
 
@@ -100,26 +100,29 @@ retime(-M,5) → scleanup → choice2 → amap → retime → &dch → &nf → [
 Köşeli ayraçtaki son halka yapılandırmaya bağlı ince ayardır: `SYNTH_BUFFERING` 1 iken üç komut da, yalnızca `SYNTH_SIZING` 1 iken `upsize` ve `dnsize` çalışır, ikisi de 0 iken halka boştur; `2023.09.21` varsayılanında (sırasıyla 1 ve 0) üçü de yer alır.
 `amap` DELAY 3 zincirinde de geçer; stratejileri ayıran tek bir adım değil, adımların bütünü ve sırasıdır.
 
-Videodaki slaytta strateji listesi gösteriliyor, ancak ekranda değiştirilen değişken `SYNTH_STRATEGY` değil, `SYNTH_NO_FLAT`.
 Dokuz stratejinin
 karşılaştırması OpenLane'de ayrı bir kip: `SYNTH_EXPLORE` açıldığında
 hepsi tek tek çalıştırılıp `reports/synthesis/0-exploration_analysis.html`
-üretiliyor (Bölüm 99.1). Kitap için I2C tasarımında denendi ✔ (Bölüm 97.6;
+üretiliyor (Bölüm 99.1). Hoca bu kipi derste canlı çalıştırıp raporu okuyor ○:
+en küçük alan `AREA 1`'de, en kısa gecikme `AREA 3`'te çıkmış, ama `AREA 3` aynı zamanda en çok alanı kaplamış.
+Bu yüzden ikisinin arasında kalan `DELAY 3`'ü seçip `config.tcl`'e yazıyor.
+Aynı deney kitap için de yapıldı ve aynı sıralamayı verdi ✔ (Bölüm 97.6;
 rapordaki hücre sayıları flip-flop'ları içermez):
 
 | Strateji | Kombinasyonel hücre | Alan | Gecikme |
 |---|---|---|---|
 | `AREA 1` (en az hücre, en küçük alan) | 485 | 4.070 µm² | 3.872 ps |
 | `AREA 0` (varsayılan) | 514 | 4.257 µm² | 3.889 ps |
-| `DELAY 3` (hocanın dosyası) | 583 | 5.299 µm² | 2.241 ps |
+| `DELAY 3` (hocanın seçimi) | 583 | 5.299 µm² | 2.241 ps |
 | `AREA 3` (en hızlı) | 832 | 6.401 µm² | 1.534 ps |
 
-Adlar yanıltıcı olabilir: bu tasarımda en hızlı sonucu `DELAY` ailesi değil
-`AREA 3` verdi, ama en büyük alanla. Strateji adına değil rapora bakılmalıdır.
+Adlar yanıltıcı olabilir. Hocanın da dikkat çektiği gibi, bu tasarımda en hızlı sonucu gecikme için yazılmış `DELAY` ailesi değil
+`AREA 3` verdi. Strateji adına değil rapora bakılmalıdır.
 
 ## 102.5 Flatten deneyi ✔
 
 Videoda flatten'in hücre sayısını düşürdüğü söyleniyor: `SYNTH_NO_FLAT = 1` iken 774, `0` iken 691 hücre.
+Slaytta ise daha önce alınmış başka bir çift duruyor: 712 ve 674.
 Bu, videonun ölçülebilir iddialarından biridir; kitap için OpenLane'in kendi sentez adımı çalıştırılarak sınandı.
 
 **Kurulum:** Bölüm 101'de doğrulanan tasarımın hocanın `mbaykenar/openlane-designs` deposundaki hali ve aynı depodaki `config.tcl`; OpenLane `2023.09.21` imajı (Yosys 0.30+48) ve o sürümün PDK'si (Bölüm 97.6).
@@ -144,9 +147,10 @@ Bu oranlar üç kaynak dosyada toplam 1.220 satırlık bir çevre biriminde öl�
 
 ## 102.6 Sayılar neden birebir tutmuyor ◐
 
-Yön aynı, büyüklük mertebesi aynı, ama sayılar birebir değil: videoda 691 ve 774, hocanın sonradan yayımladığı dosyayla burada 739 ve 790.
-Videodaki iki sayı denenen bileşimlerin (dokuz strateji, iki OpenLane sürümü; ayrıca tampon ekleme, boyutlandırma ve toplayıcı ayarları) hiçbirinde çıkmadı.
-Videodaki çalışmanın sürümü ve ayarları bilinmediği için farkın nedeni kesinleştirilemez; ama aşağıdaki aralık, bu büyüklükte bir farkın yalnızca ayarlardan doğabileceğini gösterir:
+Yön aynı, büyüklük mertebesi aynı, ama sayılar birebir değil: canlı çalıştırmada 691 ve 774, hocanın sonradan yayımladığı dosyayla burada 739 ve 790.
+Slayttaki çift (674 ve 712) ise buradaki `AREA 0` sonucuna (670 ve 705) çok yakındır; o çalıştırmanın varsayılan stratejiyle yapılmış olması beklenir, ama videoda söylenmiyor.
+Canlı çalıştırmadaki iki sayı denenen bileşimlerin (dokuz strateji, iki OpenLane sürümü; ayrıca tampon ekleme, boyutlandırma ve toplayıcı ayarları) hiçbirinde çıkmadı.
+Hoca o çalıştırmadan önce stratejiyi `DELAY 3` yapıyor; kullandığı sürüm ve öteki ayarlar bilinmediği için farkın nedeni kesinleştirilemez; ama aşağıdaki aralık, bu büyüklükte bir farkın yalnızca ayarlardan doğabileceğini gösterir:
 
 | OpenLane `2023.09.21`, `SYNTH_NO_FLAT = 0` | Hücre | Hücre alanı |
 |---|---|---|
@@ -218,7 +222,10 @@ Düz netlist'in `stat` raporunda, dolayısıyla OpenLane'in nihai `.stat.rpt` do
 
 ## 102.8 Ne zaman hiyerarşi korunur ○ ✔
 
-Videoda flatten'in üstünlüğü vurgulanıyor. Yine de `SYNTH_NO_FLAT = 1` bir durumda yararlıdır: alanın hangi modüle gittiğini görmek (102.7'deki tablo).
+Hoca küçük tasarımlarda düzleştirmeyi öneriyor, ama hiyerarşiyi korumanın gerekçelerini de sayıyor ○: alt modüller ayrı ayrı izlenebilir, denetim ve doğrulama kolaylaşır.
+OpenLane belgesinden de bir öneri okuyor; belge gerçekten öyle diyor ✔ (`hardening_macros.md`, `2023.09.21`): makro çok büyükse (200.000 hücre ve üzeri) `SYNTH_NO_FLAT` 1 yapılarak düzleştirme sentezin sonuna bırakılabilir.
+
+Kitaptaki ölçümler bir yarar daha gösteriyor: alanın hangi modüle gittiği görülür (102.7'deki tablo).
 Modül başına alan dökümü, `.hierarchy.nl.v` dosyası Yosys'te okunup `stat -liberty <lib>` çalıştırılarak alınır.
 Bu döküm hiyerarşik sentezin sonucudur; düz sentezde (`SYNTH_NO_FLAT = 0`) mantık modül sınırlarını aşarak sadeleştirildiği için oranlar değişebilir.
 
@@ -236,7 +243,7 @@ Buradaki ikinci değişkene dikkat, ayrı bir şey:
 
 ## 102.9 PVT köşeleri — Bölüm 103'e ön bakış ○ ✔
 
-Videonun sonunda hoca çok köşeli STA'ya değiniyor: çip yalnızca tipik koşulda değil, yavaş ve hızlı köşelerde de çalışmalıdır. Yavaş köşe (yavaş transistörler, düşük gerilim, yüksek sıcaklık) genellikle setup süresi, hızlı köşe (hızlı transistörler, yüksek gerilim, düşük sıcaklık) genellikle hold süresi için belirleyicidir.
+Videonun başlarında, slaytlarda hoca çok köşeli STA'ya değiniyor: çip yalnızca tipik koşulda değil, yavaş ve hızlı köşelerde de çalışmalıdır. Yavaş köşe (yavaş transistörler, düşük gerilim, yüksek sıcaklık) genellikle setup süresi, hızlı köşe (hızlı transistörler, yüksek gerilim, düşük sıcaklık) genellikle hold süresi için belirleyicidir.
 PVT; süreç (process), gerilim (voltage) ve sıcaklık (temperature) sözcüklerinin kısaltmasıdır; köşe adlarındaki `ss`, `tt` ve `ff` ön ekleri süreç köşesini (yavaş, tipik, hızlı) gösterir.
 
 PDK'de 16 zamanlama köşesi bulunur (Bölüm 95.6); OpenLane `2023.09.21` sürümünde `sky130_fd_sc_hd` için çok köşeli STA varsayılan olarak bunlardan üçünü kullanır: `tt_025C_1v80`, `ff_n40C_1v95` ve `ss_100C_1v60`.

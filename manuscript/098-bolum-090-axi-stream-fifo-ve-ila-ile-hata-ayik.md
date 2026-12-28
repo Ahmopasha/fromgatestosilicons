@@ -83,7 +83,7 @@ asgari küme değil, `ders17`'deki IP'nin kullandığı kümedir.
 `C_SLOT_0_AXI_PROTOCOL {AXI4S}` ayarının pratik değeri şu: ILA sinyalleri
 tek tek isimsiz probe olarak değil, **protokolü bilerek** kaydeder.
 Dalga formunda `tdata`, `tvalid`, `tready`, `tlast` adlarıyla görünür ve
-tetikleyici bu sinyaller üzerinden kurulabilir (90.5'teki `tvalid == 1`
+tetikleyici bu sinyaller üzerinden kurulabilir (90.5'teki `tvalid` kenarı
 gibi).
 
 ## 90.3 Yazılım: ne gönderiliyor?
@@ -210,8 +210,9 @@ istendiğinde bu ayrım önem kazanır; saati PS'den gelen bir ILA o anda
 
 ## 90.5 Dalga formunda görülen
 
-ILA'da `tvalid == 1` koşuluna tetikleyici kuruluyor, Vitis'te kesme
-noktasından devam ediliyor ve yakalanan dalga formu inceleniyor. Videoda
+ILA'da `tvalid`'in yükselen kenarına tetikleyici kuruluyor (yakalama derinliği
+1.024 örnek), Vitis'te kesme noktasından devam ediliyor ve yakalanan dalga
+formu inceleniyor. Videoda
 raporlanan gözlemler:
 
 | Gözlem | Anlamı |
@@ -254,10 +255,12 @@ tekrarlanabilirliği verir, ama gerçek kartın davranışını göstermez.
 
 ## 90.7 Sıradaki: özel bir stream IP'si
 
-Hoca bir sonraki derste (Bölüm 91) hazır FIFO yerine **kendi AXI-Stream
-IP'lerini** yazacaklarını söylüyor.
+Hoca dersin sonunda bir AXI-Stream örneği daha yapacağını, bu kez DMA'nın da
+işin içine gireceğini söylüyor: veri DDR'a yazılacak, sonra işlemci onu
+okuyup işleyecek ○. Yayımlanan bir sonraki ders (Bölüm 91) ise hazır FIFO yerine
+**özel bir AXI-Stream IP'si** yazıyor.
 
-Depoda karşılığı hazır: `ders17/axis_coprocessor_v1_0.vhd` (236 satır)
+Bu IP'nin kaynağı depoda hazır: `ders17/axis_coprocessor_v1_0.vhd` (236 satır)
 ve `ders17/axis_coprocessor_v1_0_S00_AXI.vhd` (395 satır). Bölüm 82.7'de
 bu IP'nin üç arayüzü sayılmıştı — bir AXI4-Lite kontrol portu, bir
 stream girişi, bir stream çıkışı. Kontrol portundan beslenen bir

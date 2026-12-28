@@ -223,27 +223,29 @@ yerleştirme ve yönlendirme (implementation) sonrası zamanlama raporu gerekir.
 
 ### Üçüncü seçenek: işi sentez aracına bırakmak
 
-Ders 10'da hoca bu karşılaştırmaya Verilog'un `+` operatörüyle yazılmış **üçüncü bir gerçeklenmeyi** de ekliyor ve üçünü yan yana koyuyor:
+Ders 10'da hoca bu karşılaştırmaya Verilog'un `+` ve `-` operatörleriyle yazılmış **üçüncü bir gerçeklenmeyi** de ekliyor: `add_sub` modülünün `ADD_SUB_OPERATOR` gövdesini (53.4) derste yazıp sentezliyor ve üçünü yan yana koyuyor:
 
 | Gerçeklenme | Slice LUT | Kritik yol | 1/T |
 |-------------|-----------|-----------|-------|
 | Ripple-carry | **32** (en az) | 28,045 ns (en yavaş) | 35,7 MHz |
 | Carry-lookahead | 61 | 14,894 ns | 67,1 MHz |
-| `+` operatörü (videoda gösterilen, doğrulanamayan; eşdeğerliği belirsiz) | 81 | 14,6 ns | 68,5 MHz |
+| `add_sub`, `+` ve `-` operatörleriyle (videoda) | 81 | yaklaşık 14,6 ns | 68,5 MHz |
 
-İlk iki satır yalnızca toplayıcı modüllere aittir. Üçüncü satırda yalın
-bir toplayıcının mı, yoksa `add_sub`'ın çıkarmayı da içeren
-`ADD_SUB_OPERATOR` gövdesinin mi sentezlendiği bilinmiyor; ikincisiyse
-devreler eşdeğer değildir.
+Satırlar aynı devreye ait değildir: ilk ikisi yalnızca toplar, üçüncüsü `op_i`
+girişine göre toplar ya da çıkarır.
 Bu yüzden üçüncü satırın ne LUT sayısı ne de gecikmesi ilk iki satırla doğrudan karşılaştırılabilir; 14,6 ns ile 14,894 ns arasındaki yaklaşık %2'lik fark, tamponları ve pin yönlendirmesini de içeren bu yollarda tek başına bir üstünlük göstermez.
 
-Videoda gösterilen 14,6 ns değeri, CLA'nın 14,894 ns'lik rapor değerine yakındır; devrelerin eşdeğerliği bilinmediği için bundan denklik ya da üstünlük sonucu çıkarılamaz.
+81 LUT'un olası bir dökümü de buradan çıkar: 32 bitlik toplama için 32, ayrı
+kurulan çıkarma için 32, 33 bitlik sonucu ikisi arasından seçen 2'ye 1
+çoklayıcılar için 17 LUT (bir LUT'a iki çoklayıcı sığar). Toplamı 81 eder; ama
+bu bir çıkarımdır, Vivado raporuyla doğrulanmamıştır.
+
 Hoca, sözlü yorumunda bu üç sonuç arasında CLA'yı gecikme/alan dengesi açısından en makul seçenek olarak değerlendiriyor.
 FPGA'da yaygın uygulama ise `+` yazıp taşıma zincirinin çıkarımını araca
 bırakmaktır.
 
 **Peki tek satırlık `+`, elle kurulmuş CLA'ya yakın bir gecikmeyi nasıl verebilir?**
-Hocanın sözlü açıklamasına göre yanıt donanım katmanındadır (14,6 ns'nin nedeni olarak doğrulanmamıştır).
+Hocanın açıklamasına göre yanıt donanım katmanındadır: araç, eldeyi hızlı taşıyan hazır bloklar kullanır.
 Artix-7'nin de içinde olduğu Xilinx 7 serisi FPGA'larda, LUT'ların hemen bitişiğinde **CARRY4** adı verilen özel, donanımsal hızlı taşıma blokları bulunur (başka ailelerde benzer blokların adı farklıdır).
 Bunlar genel amaçlı mantık
 değil, tam da toplama işlemi için tasarlanmış sabit devrelerdir.
@@ -251,17 +253,18 @@ Verilog'da `+` yazıldığında sentez aracı bu hazır donanımı tanıyıp
 kullanır; elle yazılmış CLA hiyerarşisinde ise aracın niyeti anlaması
 ve aynı bloklara eşlemesi her zaman garanti değildir. 7 serisinde yalın
 bir `+` işlemi tipik olarak bit başına yaklaşık bir LUT ve CARRY4
-zinciriyle gerçeklenir; 81 LUT'un bunu neden aştığı bilinmiyor.
+zinciriyle gerçeklenir.
 Kitap için yapılan denemede Yosys 0.33, 7 serisi hedefiyle yalın 32 bitlik
 `+` için 32 LUT ve 9 CARRY4, `add_sub`'ın `ADD_SUB_OPERATOR` gövdesi için
 33 LUT ve 18 CARRY4 kullandı. Farklı bir araç olduğundan sayılar Vivado
-raporuyla doğrudan karşılaştırılamaz; yine de 81 LUT'u açıklayan bir
-sonuç çıkmadı.
+raporuyla doğrudan karşılaştırılamaz.
+Hoca CLA'nın da CARRY4 kullandığı için hızlı olabileceğini tahmin ediyor;
+aşağıdaki ölçümde ise `cla32` hiç CARRY4 kullanmadı.
 
 ### Dört gerçeklenme, aynı koşullarda
 
-Yukarıdaki belirsizlik, dört devreyi aynı araçla ve aynı koşulda ölçerek
-giderilebilir. Dersteki aygıt (`xc7a100tcsg324-1`) için Bölüm 17.5'teki açık
+Yalın bir `+`'nın yerini görmek için dört devre aynı araçla ve aynı koşulda
+ölçüldü. Dersteki aygıt (`xc7a100tcsg324-1`) için Bölüm 17.5'teki açık
 kaynak akış kullanıldı. Her toplayıcı iki yazmaç katı arasına kondu; ölçülen
 süre pinden pine değil yazmaçtan yazmacadır, bu yüzden yukarıdaki Vivado
 değerlerinden kısadır:
@@ -281,8 +284,8 @@ raporunda 1,88 kat) ve daha çok LUT ister. Son satır asıl soruyu cevaplar:
 yönlendirme ağına çıkmaz. CLA'nın kazandırdığı kademe sayısı, FPGA'da
 kabloların maliyetinin altında kalır.
 
-Videodaki 81 LUT'luk satırın hangi devre olduğu yine bilinmiyor; ama yalın bir
-`+` için ne 81 LUT ne de CLA'ya eşit bir süre beklenmelidir.
+Yani videodaki 81 LUT ve CLA'ya eşit süre, toplama ile çıkarmayı birlikte yapan
+modüle aittir; yalın bir `+` için ikisi de beklenmemelidir.
 
 Bu, hedef teknolojiyi bilmenin neden gerektiğine bir örnektir. Aynı
 üç kod bir ASIC akışında sentezlenseydi sıralama farklı çıkabilirdi.

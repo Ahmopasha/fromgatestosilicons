@@ -22,12 +22,12 @@ büyük bölümü açık kaynak araçlarla çalıştırıldı; Vivado ve kart
 gerektiren adımlar çalıştırılmadı ve bu, nedenleriyle birlikte kitapta
 yazıyor. Bilgisayar Mimarisi, Zynq ve Çip Tasarımı kısımlarında
 bilgilerin hangi düzeyde doğrulandığı ayrıca işaretlendi. Kaynak
-materyalde bulunan 41 hata ve tutarsızlık gizlenmedi, ayrı bir ekte
+materyalde bulunan 37 hata ve tutarsızlık gizlenmedi, ayrı bir ekte
 kataloglandı.
 
 Metnin yazımı ve kaynaklarla karşılaştırılması Claude ile birlikte
 yürütüldü; videoların içeriği, Google Gemini'nin çıkardığı özetler
-üzerinden işlendi; on dersin YouTube transkripti de kitapla
+üzerinden işlendi; yirmi bir dersin YouTube transkripti de kitapla
 karşılaştırıldı. Bu sürüm itibarıyla kitabı baştan sona bir uzman
 denetlemedi. Ayrıntısı kitabın önsözünde.
 

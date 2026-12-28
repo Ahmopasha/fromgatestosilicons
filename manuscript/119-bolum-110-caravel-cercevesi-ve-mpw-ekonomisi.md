@@ -5,13 +5,12 @@ ve kitabın Bölüm 96'da bıraktığı Open MPW konusunu tamamlıyor.
 
 ## 110.1 Neden GDS tek başına yetmez ○
 
-Derste verilen gerekçe şudur: Bölüm 109.4'te anlatılan `results/signoff/<tasarım>.gds` yalnızca çekirdeği içerir. Fabrikaya gidebilmesi
-için etrafında olması gerekenler:
+Derste verilen gerekçe şudur: Bölüm 109.4'te anlatılan `results/signoff/<tasarım>.gds` yalnızca çekirdeği içerir. Hoca iki eksik sayıyor:
 
-- **I/O pad'leri** — dış dünyaya bağlantı, tel bağlama (bonding) alanları
-- **ESD koruma devreleri** — elektrostatik boşalmaya karşı
-- **Güç pad'leri ve besleme yapıları**
-- **Paketleme için gereken çerçeve**
+- **I/O pad'leri** — dış dünyaya bağlantıyı sağlayan giriş/çıkış makroları
+- **Besleme bağlantıları** — hem çekirdeğin hem pad'lerin gücü
+
+Bunlara genel olarak iki şey daha eklenir: pad'lerdeki elektrostatik boşalma (ESD) koruması ve paketleme için gereken çerçeve.
 
 Bu yapılar standart hücre kütüphanesinde bulunmaz; özel I/O hücreleri ve ayrı bir yerleşim çalışması gerektirir. Caravel bu çerçeveyi hazır veriyor.
 
@@ -66,7 +65,7 @@ Adlardaki in/out kullanıcı tasarımına göredir; `io_oeb` etkin-düşük çı
 
 19 + 19 = 38; GPIO'lar iki gruba (user1 ve user2) eşit bölünmüş.
 
-Videoda sayı verilmeden geçilen Logic Analyzer probları **128 adet** — tasarımcının RTL'de LA hatlarına (`la_data_in` / `la_data_out`) bağladığı sinyalleri yönetim işlemcisinin yazılımından okumaya veya sürmeye yarıyor; hangi sinyallerin bağlanacağı üretimden önce belirlenir. Üretilmiş çipte iç düğümlere osiloskopla doğrudan erişilemediği için, GPIO ve Wishbone üzerinden yapılan gözlemin yanında LA hatları da önemli bir hata ayıklama aracıdır.
+Logic Analyzer probları, hocanın da söylediği gibi, **128 adet** — tasarımcının RTL'de LA hatlarına (`la_data_in` / `la_data_out`) bağladığı sinyalleri yönetim işlemcisinin yazılımından okumaya veya sürmeye yarıyor; hangi sinyallerin bağlanacağı üretimden önce belirlenir. Üretilmiş çipte iç düğümlere osiloskopla doğrudan erişilemediği için, GPIO ve Wishbone üzerinden yapılan gözlemin yanında LA hatları da önemli bir hata ayıklama aracıdır.
 
 ## 110.4 Management SoC ✔ ○
 
@@ -75,7 +74,7 @@ Yönetim SoC'unun gerçeklemesi ayrı bir depodadır (`efabless/caravel_mgmt_soc
 | İddia | Durum |
 |---|---|
 | RISC-V tabanlı yönetim işlemcisi | ✔ README: "RISC-V based SoC ... timers, uart, gpio"; çekirdek VexRiscv (`caravel_mgmt_soc_litex`) |
-| ~2 KB RAM | ✔ `mgmt_core.v`: 1 KB + 512 bayt DFFRAM, toplam 1,5 KB; videoda ~2 KB deniyor ○ |
+| 1–2 KB RAM | ✔ `mgmt_core.v`: 1 KB + 512 bayt DFFRAM, toplam 1,5 KB; hoca Ders 14'te "1 KB ya da 2 KB", Ders 15'te dosyaya bakarak 1 KB + 512 bayt diyor ○ |
 | ROM yok, SPI Flash'tan boot | ○ videoda anlatılıyor |
 | UART, SPI, Wishbone | ◐ UART: yukarıdaki README alıntısı; Wishbone: 110.3'teki `wbs_*` portları; SPI: videoya göre |
 
@@ -86,7 +85,7 @@ Yönetim SoC'unun gerçeklemesi ayrı bir depodadır (`efabless/caravel_mgmt_soc
 `define USE_CUSTOM_DFFRAM
 ```
 
-`caravel` deposundaki `defines.v`, OpenRAM seçeneğini yorum satırına alıp **DFFRAM** seçeneğini, yani SRAM bit hücresi yerine standart hücrelerden (flip-flop ya da latch) kurulan belleği etkinleştiriyor. Tek portlu 6T SRAM bit hücresi, yalnızca saklama hücreleri karşılaştırıldığında bir flip-flop hücresinden yaklaşık on kat küçük olduğu halde (Bölüm 95.7) `defines.v` standart hücre tabanlı belleği seçiyor. Depoda bu seçimin gerekçesi belirtilmiyor; olası bir neden, küçük kapasitede OpenRAM makrosunun çevre devre payının yüksek olmasıdır (bkz. Bölüm 95.7'deki %89–92'lik pay).
+`caravel` deposundaki `defines.v`, OpenRAM seçeneğini yorum satırına alıp **DFFRAM** seçeneğini, yani SRAM bit hücresi yerine standart hücrelerden (flip-flop ya da latch) kurulan belleği etkinleştiriyor. Tek portlu 6T SRAM bit hücresi, yalnızca saklama hücreleri karşılaştırıldığında bir flip-flop hücresinden yaklaşık on kat küçük olduğu halde (Bölüm 95.7) `defines.v` standart hücre tabanlı belleği seçiyor. Hoca Ders 15'te önceden OpenRAM kullanıldığını, sorun çıktığı için bırakıldığını söylüyor ○. Depoda bu seçimin gerekçesi belirtilmiyor; olası bir neden de küçük kapasitede OpenRAM makrosunun çevre devre payının yüksek olmasıdır (bkz. Bölüm 95.7'deki %89–92'lik pay).
 
 ## 110.5 MPW ekonomisi ◐ ○
 
@@ -95,8 +94,8 @@ chipIgnite, efabless'in ücretli MPW programıydı; Open MPW ise Bölüm 96'da a
 | Değer | Video |
 |---|---|
 | chipIgnite maliyeti | 9.750 USD ○ |
-| Teslim edilen çip | ~50 adet + geliştirme kartı ○ |
-| Wafer başına proje | ~40 ○ |
+| Teslim edilen çip | "sanırım 50 adet" (Ders 14), 100 adet (Ders 15, 16) + geliştirme kartı ○ (Bölüm 111.7) |
+| Ücretsiz bir Open MPW turundaki proje yeri | ~40 (Ders 6) ○ |
 | Açık kaynak Open MPW | 0 USD ○ |
 
 Tablodaki bütün değerler videoya ve videonun çekildiği döneme aittir (○); efabless'in kapanması nedeniyle (bkz. 110.6) güncel fiyat ya da seçenek olarak okunmamalıdır. ChipFoundry sitesine göre Aralık 2026 itibarıyla ücret tapeout başına 14.950 USD'dir; karşılığında 100 QFN (bir çip paketi türü) örnek ve bir değerlendirme kartı verilir. Güncel bilgi için chipfoundry.io'ya bakılmalıdır.

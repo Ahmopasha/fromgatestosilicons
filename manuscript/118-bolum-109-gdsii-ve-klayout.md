@@ -16,7 +16,7 @@ routing → parasitics_sta → irdrop → gds_magic → gds_klayout →
 lvs → drc → antenna_check
 ```
 
-**On üç üst düzey adım.** Videoda "40'a yakın adım" deniyor ○; bu da doğru.
+**On üç üst düzey adım.** Hoca "sanırım 40 stepte" diyor ○; bu da doğru.
 OpenLane ekrana üst düzey adımları değil, alt adımları numaralar: hocanın I2C tasarımı kitap için çalıştırıldığında son satırlar `[STEP 39]` (`2023.09.21`) ve `[STEP 40]` (`2024.01.12`) oldu ✔ (Bölüm 97.6).
 
 Akışın sonunda `run_timing_check_step` çalışır ve yalnızca zamanlama bayraklarına (`QUIT_ON_TIMING_VIOLATIONS`, `QUIT_ON_SETUP_VIOLATIONS`, `QUIT_ON_HOLD_VIOLATIONS`) bakar; Bölüm 108.2'deki öteki `QUIT_ON_*` denetimleri kendi adımlarında akışı durdurur.
@@ -24,8 +24,9 @@ Sonda görülen `Flow complete.` iletisi, o çalıştırmada etkin olan denetiml
 
 ## 109.2 `DESIGN_IS_CORE` → `FP_PDN_MULTILAYER` yeniden adlandırması ✔
 
-Videoda `DESIGN_IS_CORE` değişkeninin artık kullanılmadığı fark ediliyor
-ve yerine `FP_PDN_MULTILAYER` yazılıyor.
+Hoca belgeye bakınca `DESIGN_IS_CORE` değişkeninin artık kullanılmadığını,
+yerini `FP_PDN_MULTILAYER`'ın aldığını görüyor ○; kendi `config.tcl`'inde yeni
+ad zaten 0 değeriyle yazılıdır.
 
 **Tespit özünde doğru:** ad değişmiştir, eski ad ise bir uyarıyla hâlâ kabul edilir. Yeniden adlandırma OpenLane 1'e
 **25 Aralık 2023** tarihli `dbcc8252` commit'iyle (PR #2066,
@@ -108,10 +109,10 @@ Değişkenin henüz bulunmadığı `2023.09.21` sürümü ise dosyadaki `FP_PDN_
 
 met1 rayları, `FP_PDN_ENABLE_RAILS` 1 iken `FP_PDN_MULTILAYER`'ın iki değerinde de çizilir ve dikey katmana bağlanır; tablodaki fark met5 strap'leri ile core ring'dedir.
 
-Videoda `config.tcl`'deki `FP_PDN_MULTILAYER` ayarı değiştirilip akış iki kez çalıştırılıyor ○.
-Beklenen ve yukarıdaki sınamada görülen sonuç şu ✔: `FP_PDN_MULTILAYER 0` yapmak core ring'i kullanılamaz kılar ve met5'teki yatay strap'leri kaldırır; met4 dikey strap'ler ve met1 rayları kalır.
+Videoda akış iki kez çalıştırılıyor ○: önce `FP_PDN_MULTILAYER` ve `FP_PDN_CORE_RING` 0, sonra ikisi de 1. İkinci çıktıda met5'teki yatay strap'ler ve çekirdeğin çevresindeki halka görülüyor; bunlar tablonun üçüncü ve ikinci satırlarıdır.
+Beklenen ve yukarıdaki sınamada görülen sonuç da budur ✔: `FP_PDN_MULTILAYER 0` yapmak core ring'i kullanılamaz kılar ve met5'teki yatay strap'leri kaldırır; met4 dikey strap'ler ve met1 rayları kalır.
 `1`'e döndürüldüğünde met5 strap'leri geri gelir.
-Videoda KLayout'ta üst metal katmanlarda görülen altın renkli yapılar güç ızgarasının strap'leridir ○.
+Hoca KLayout'ta altın renkli görünen katmanın met5 olduğunu, bu katmanın yalnızca yatay güç hatlarında kullanıldığını söylüyor ○.
 
 Adlandırmanın mantığı şu:
 Bir tasarım çipin çekirdeği değil de içine gömülecek bir makro ise en üst katmanı (sky130'da met5) üst düzey çipin güç dağıtımına bırakır; kendi güç ağında met4'e kadar olan katmanları kullanır.
@@ -164,27 +165,28 @@ Videoda geçen rakamlar:
 
 | Değer | Video | Kitaptaki karşılığı |
 |---|---|---|
-| Hücre sayısı | 600–700 ○ | Ders 6'da (Bölüm 102) 691 ○; kitap için çalıştırılan akışta 739 (`2023.09.21`) ve 726 (`2024.01.12`) ✔ (Bölüm 102.5) |
+| Hücre sayısı | "600–700" ve 1.000 ○ | Ders 6'da (Bölüm 102) 691 ○; kitap için çalıştırılan akışta 739 (`2023.09.21`) ve 726 (`2024.01.12`) ✔ (Bölüm 102.5) |
 | Die alanı | 300 × 300 µm ○ | Depodaki I2C yapılandırmasıyla aynı ✔ (`mbaykenar/openlane-designs`) |
 | Setup/hold ihlali | 0 ○ | 0 ✔ (iki sürümde, dokuz köşe bileşiminin hepsinde; Bölüm 108.9) |
 | `CLOCK_PERIOD` | 100 ns ○ | I2C yapılandırmasında da 100 ✔; SDC dosyası ise 10 ns tanımlar (Bölüm 103) |
-| Max fanout | "8 veya 16" ○ | Kaynağı doğrulanamadı ○; sınır `MAX_FANOUT_CONSTRAINT`'ten gelir |
+| Max fanout | "8 miydi, 16 mıydı" ○ | 10 ✔ (`MAX_FANOUT_CONSTRAINT`, PDK'den; Ek J) |
 
-600–700 aralığı Ders 6'daki (Bölüm 102) 691 ile örtüşüyor.
+600–700, hocanın akış başlarken hatırladığı sayıdır ve Ders 6'daki (Bölüm 102) 691 ile örtüşüyor.
+1.000 ise sonradan sentez raporundan okuduğu sayıdır; açtığı dosya, adından anlaşıldığı kadarıyla, ABC eşlemesinden önce yazılan ara rapordur (`-synthesis_dff.stat`, Bölüm 102.3) ◐. Öyleyse nihai hücre sayısı değildir.
 Kitap için alınan 739 ve 726 değerleri bu aralığın biraz üzerindedir; yalnızca strateji değişikliği bile bu tasarımda hücre sayısını 641 ile 988 arasında oynatır (Bölüm 102.6).
 
-`set_max_fanout` sınırı `MAX_FANOUT_CONSTRAINT` değişkeninden gelir.
-Adında fanout geçen `CLOCK_BUFFER_FANOUT` değişkeni bu değerin kaynağı olarak gösterilemez: `2023.09.21` belgesinde "Removed: Unused" diye işaretlidir. Videodaki "8 veya 16" değerinin kaynağı doğrulanamadı ○.
+`set_max_fanout` sınırı `MAX_FANOUT_CONSTRAINT` değişkeninden gelir; hoca sayıyı hatırlamaya çalışıyor, rapordan okumuyor.
+Adında fanout geçen `CLOCK_BUFFER_FANOUT` değişkeninin bu sınırla ilgisi yoktur: `2023.09.21` belgesinde "Removed: Unused" diye işaretlidir.
 
-Üç derste üç farklı boyut geçiyor: Ders 9 ve 10'da okunan (Bölüm 105.10), kenarı yaklaşık 140 µm olan çekirdek ○, Ders 11'de (Bölüm 107) türü belirtilmeyen 250 × 250 µm ○, bu derste 300 × 300 µm die ✔.
-İlk değer çekirdeğe aittir, die boyutu değildir; bu nedenle ötekilerle doğrudan karşılaştırılamaz.
-Bu değerler tek bir çalışmaya ait değildir: hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `relative` satırı yoruma alınmış, yerine 300 × 300 µm'lik mutlak boyut yazılmıştır.
+Üç derste üç farklı boyut geçiyor: Ders 8–10'da okunan, kenarı yaklaşık 140 µm olan çekirdek ○ (Bölüm 104.7, 105.10), Ders 11'de elle verilen 250 × 250 µm die ○ (Bölüm 107.6), bu derste 300 × 300 µm die ✔.
+Bunlar bir tutarsızlık değil, farklı ayarlarla yapılmış ayrı çalıştırmalardır; ilk değer ayrıca çekirdeğe aittir, die boyutu değildir.
+Hocanın `mbaykenar/openlane-designs` deposundaki I2C yapılandırmasında `relative` satırı yoruma alınmış, yerine 300 × 300 µm'lik mutlak boyut yazılmıştır.
 Kitap için iki ayar da çalıştırıldı ✔: `relative` ayarı 143,52 × 141,44 µm çekirdek ve 35,875 µm strap aralığı, mutlak boyut ise 153,6 µm strap aralığı verdi (Bölüm 104.7, 107.6). Yani 35,07 µm'lik ölçüm `relative` ayarıyla yapılmış bir çalışmadan gelir.
-Bu nedenle serideki alan rakamları birbiriyle doğrudan karşılaştırılmamalıdır.
+Serideki alan rakamları karşılaştırılırken hangi ayarla alındıklarına bakılmalıdır.
 
 ## 109.6 Donanım gereksinimi ○
 
-Hocanın tecrübesi: 1.000 hücrenin altındaki tasarımlar için 16 GB RAM'lı bir dizüstü yeterli; 50.000–100.000 hücrelik tasarımlarda akış 6–7 saat veya daha uzun sürüyor ve iş istasyonu sınıfı donanım gerekiyor.
+Hocanın tecrübesi: 1.000 hücre dolayındaki tasarımlar için 16 GB RAM'lı bir dizüstü yeterli (kendi dizüstünde 32 GB var), 5.000–10.000 hücrede bilgisayar zorlanmaya başlıyor, 50.000–100.000 kapılık tasarımlarda ise 32 GB'nin yetmeyeceğini düşünüyor. Ders 6'da sunucu için en az 32 GB, tercihen 64 ya da 128 GB öneriyor. Büyük tasarımlarda akış, özellikle LVS ve DRC yüzünden 4–7 saat sürebiliyor.
 
 Küçük tasarım için söylenen kitap için sınandı ✔: 739 hücrelik I2C tasarımı, 4 çekirdekli ve 15 GB bellekli bir bulut makinesinde RTL'den GDSII'ye yaklaşık 3–9 dakikada geldi; bu sırada aynı makinede birkaç akış birden çalışıyordu.
 10.519 hücrelik picorv32 ise aynı makinede 22 dakika sürdü; detaylı yönlendirmenin bellek kullanımı yaklaşık 1,7 GB'ye çıktı ✔.

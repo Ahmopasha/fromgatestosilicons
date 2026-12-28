@@ -5,14 +5,16 @@ ara sınavın değerlendirilmesi (ara sınav sorularının kitaptaki
 karşılıkları ve aynı becerileri kullanan bir tasarım örneği) ve yepyeni
 bir konunun (bellek hiyerarşisi) başlangıcı.
 
-## 18.1 Değerlendirme Felsefesi: Kod Çalışması Yetmez
+## 18.1 Hocanın Sınav Değerlendirmesi
 
-Dersin hocasının ara sınava ilişkin değerlendirmesi, bu kitabın baştan beri sürdürdüğü yaklaşımla örtüşüyor.
-Video özetine göre hoca, önemli olanın kodun çalışması değil donanımın doğru hayal edilmesi olduğunu; K-Map'te X'lerin sadeleştirmede uygun kullanılmamasının donanım maliyetini gereksiz yere artırdığını (onun vurgusuyla iki katına çıkardığını) ve bundan puan kırdığını belirtiyor.
-Buradaki "iki kat" hocanın vurgusudur; gerçek artış fonksiyona göre değişir, ancak X'lerin uygun seçilmemesi sadeleştirme fırsatını kaçırabilir ve gereksiz terim/kapı getirebilir.
-Bölüm 4.4'ün
-don't-care kuralı burada bir not verme kriterine dönüşüyor — soyut bir
-"iyi pratik" değil, gerçekten puan kaybettiren bir hata.
+Hoca dersin ilk yarısında sınav sorularını tek tek çözüyor ve neyi ölçmek istediğini anlatıyor.
+İlk dört soru, yani 60 puanlık bölüm, derste çözülen örneklerin sayıları değiştirilmiş hâlidir; hoca derse çalışmış bir öğrencinin buradan 60'ta 60 almasını beklediğini söylüyor.
+Beşinci soru ise düşünmeye yöneliktir. Birçok öğrenci onu farklı anlamış; hoca, kendi içinde mantıklı olan başka çözümleri de değerlendireceğini belirtiyor.
+100 puanın üstüne eklenen altıncı soru ek puandır ve zamanlama analizinin gerçek hayattaki önemini vurgulamak için konmuştur.
+
+K-Map sorusundaki öğüdü Bölüm 4.4'ün kuralıyla aynıdır: her 1, X'ler de kullanılarak alınabilecek **en büyük** grupla alınmalıdır.
+Üçüncü fonksiyonda iki 1'i tek başına gruplamak `wxz` terimini verir; iki yanındaki X'ler de katılınca terim `wx`'e iner, yani AND kapısının bir girişi eksilir.
+Hoca çözümlerini kimseye denetletmediğini söyleyip yanlış görenlerden bildirmelerini de istiyor; anlatırken K-Map yanıtında kendi yaptığı bir yazım yanlışını (`w'z` yerine başka bir terim) fark edip düzeltiyor.
 
 ## 18.2 Sınav Soruları: Kitapla Buluşma Noktaları
 
@@ -158,6 +160,6 @@ Yaygın SRAM tabanlı FPGA'larda Distributed RAM ve Block RAM, SRAM hücrelerine
 Teorinin donanıma
 nasıl döküldüğü bir sonraki bölümde incelenecek.
 
-*Bu bölüm Mantıksal Devre Tasarımı, Ders 19'a ve ders deposundaki ara sınav
+*Bu bölüm Mantıksal Devre Tasarımı, Ders 19'a (18.1 dersin transkriptine) ve ders deposundaki ara sınav
 metni ile çözümüne dayanır. 18.3'teki kasa kontrolcüsü bu kitap için
 yazılmıştır.*

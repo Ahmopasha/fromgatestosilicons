@@ -298,20 +298,21 @@ işlemlerden söz edilmiş olduğunu belirterek kapatıyor.
 ## 54.6 Canlı Vivado oturumu
 
 Bu kısım slaytlarda yer almaz; hocanın derste canlı olarak gösterdiği
-konudur. Ders, canlı kodlamanın öne çıktığı bir derstir: hoca Vivado'yu açıp `add_sub`
-modülünü sıfırdan yeniden yazıyor: önce `defines.vh` başlık dosyasını
-oluşturuyor, sonra bu dosyayı `` `include `` ile kaynak dosyaya dahil
-edip `` `ifdef ``, `` `elsif `` ve `` `else `` dallarını satır satır
-kuruyor.
+konudur. Dersin başında `add_sub` modülünün hazır iki dalını (ripple-carry ve CLA),
+`defines.vh` başlık dosyasını ve bu dosyanın `` `include `` ile nasıl
+alındığını açıklıyor. Dersin sonuna doğru modüle canlı olarak üçüncü bir dal
+ekliyor: `` `elsif `` ile seçilen, `+` ve `-` operatörlü gövde.
 
 İki şey slaytlarda yok ve kaydetmeye değer.
 
 **Birincisi, derleyici direktiflerinin sektördeki değeri.** Hocanın
 vurgusu: aynı kodun içine `` `define ``/`` `ifdef `` direktifleri koymak,
-ASIC ve FPGA projelerinde tasarımcının modülün gövdesine ya da
+tasarımcının modülün gövdesine ya da
 örneklendiği yerlere hiç dokunmadan, yalnızca başlık dosyasındaki bir
-satırı değiştirerek hedef teknolojiye uygun mimariyi seçmesini sağlar
-— 130 nm ASIC için bir gövde, Xilinx FPGA için başka bir gövde.
+satırı değiştirerek hedefe uygun mimariyi seçmesini sağlar. Örneği aynı
+üreticinin iki mikrodenetleyicisidir: küçük olanında ripple-carry, daha
+gelişmiş bir teknolojide üretilen hızlı olanında CLA kullanılır; kod aynı
+kalır, bir kez doğrulanır.
 
 Bölüm 53.3'teki CARRY4 açıklaması bu yaklaşımın FPGA tarafındaki
 gerekçesine bir örnektir: `+` operatörü FPGA'da hazır CARRY4

@@ -174,7 +174,7 @@ istek gelmeden veri gönderemez. Haber verme ayrı bir hatla, kesmeyle
 yapılır. AXI GPIO'nun kesme çıkışı bu tasarımda açılmadığı için işlemci
 anahtarları sorarak izler.
 
-Savurganlığın ölçeği: APU 650 MHz'de çalışır (Bölüm 78.4). Döngünün bir
+Savurganlığın ölçeği: APU bu tasarımda 666 MHz'de çalışır (Bölüm 78.4). Döngünün bir
 turu bir AXI okuma ve bir AXI yazma içerir; süresi kaba bir tahminle
 birkaç yüz nanosaniyedir (ölçüm değildir). Bu tahmine göre işlemci
 anahtarları saniyede milyonlarca kez sorabilir — konumu saatte belki

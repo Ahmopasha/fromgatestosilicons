@@ -73,7 +73,8 @@ Videoda merkezdeki tamponun `clkbuf_16` olduğu görülüyor ("16'lı bir
 clock buffer") ve çıkışının 16 yere gittiği sayılıyor; alt kademedeki
 `clkbuf_8`'lerin ise 8–13 flip-flop sürdüğü gözleniyor. Hoca "8'li" bir
 tamponun 12 flip-flop sürmesini, çıkışlarının birden fazla kez kullanılmış
-olmasıyla açıklıyor; yani addaki sayı fan-out gibi okunuyor. ○
+olmasıyla açıklıyor; yani addaki sayı fan-out gibi okunuyor. ○ Aynı okuma
+Ders 13'te yineleniyor: `clkbuf_16` için "16 tane çıkış veren" diyor. ○
 
 **Sonek fan-out değil, sürücü gücüdür.** Bölüm 95.5'te anlatılan
 `_1/_2/_4/_8` ekinin aynısı. `sky130_fd_sc_hd` kütüphanesindeki `clkbuf`

@@ -69,22 +69,23 @@ değerleri Tcl betiklerinden bir programla okundu.
 - **Kaynaklarda yeni hatalar bulundu.** Bir kısmı yalnızca kod
   çalıştırılınca görünüyordu: bir çevrim erken okunan bellek, hiç artmayan bir
   LED sayacı, alıcı duraklayınca veri kaybeden bir IP. Ek C'deki kayıt sayısı
-  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 41'e indi.
+  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 37'ye indi.
 - **Videodaki sayıların bir bölümü doğrulandı.** 673 linter uyarısı ve 157
   `wb_clk_i` satırı birebir elde edildi (Bölüm 101.7 ve 106.2).
 
 ## Video transkriptleriyle karşılaştırma
 
 Kitabın yalnızca videoya dayanan bilgileri Gemini özetlerinden gelmişti. Bu
-bilgilerin en çok yer tuttuğu on dersin YouTube transkripti Aralık 2026'da
-kitapla karşılaştırıldı:
+bilgilerin en çok yer tuttuğu yirmi bir dersin YouTube transkripti Aralık
+2026'da kitapla karşılaştırıldı:
 
 | Ders | Bölüm |
 |---|---|
+| Mantıksal Devre Tasarımı, Ders 19 | 18 |
 | VHDL ile FPGA Programlama, Ders 6 ve 48 | 27.1, 40.5 |
-| Bilgisayar Mimarisi, Ders 20 | 64 |
-| Zynq SoC, Ders 14 ve 15 | 88, 89 |
-| Çip Tasarımı, Ders 2, 9, 10, 12 ve 16 | 95, 105, 106, 108, 112 |
+| Bilgisayar Mimarisi, Ders 10 ve 20 | 53, 54, 64 |
+| Zynq SoC, Ders 3, 4, 14, 15 ve 16 | 77, 78, 88, 89, 90 |
+| Çip Tasarımı, Ders 2, 6 ve 8–16 | 95, 102, 104–112 |
 
 Özetler ders akışını ve sayıların çoğunu doğru aktarmıştı, ama bazı sözleri
 hocaya yanlış yüklemişti. Kitap bunların bir bölümünü "hocanın hatası" diye
@@ -96,10 +97,18 @@ düzeltiyordu; düzeltilecek bir hata yoktu. Örnekler:
 - Bölüm 108.4: DRC için "1 mikron" örneği derste geçmiyor.
 - Bölüm 89.3: 64 bitlik CDMA için söylenen 40 µs bir öngörü değil, hocanın
   kendi denemesinin sonucu.
+- Bölüm 18.1: ara sınav için aktarılan "kodun çalışması değil, donanımın doğru
+  hayal edilmesi" sözü ve puan kırma ölçütü derste geçmiyor.
+- Bölüm 102.4: hoca dokuz sentez stratejisini derste canlı deniyor; kitap
+  yalnızca slaytta gösterildiğini yazmıştı.
+- Bölüm 104.5: hocanın anlattığı pin düzeni deposundaki dosyayla aynı; kitap
+  farklı olduğunu yazmıştı.
+- Bölüm 111.7: dersler arasındaki çip adedi farkı bir tutarsızlık değil; hoca
+  ilk derste sayıyı "sanırım" diyerek tahmin ediyor.
 
 Karşılaştırmanın iki sınırı var. Transkriptler YouTube'un otomatik
 altyazısıdır; terimler ve sayılar yer yer bozuktur (en çok Çip Tasarımı Ders
-2'de ve iki VHDL dersinde) ve ekranda görünen sayılar metinde yer almaz. Öteki
+2'de, iki VHDL dersinde ve Zynq Ders 3 ile 4'te) ve ekranda görünen sayılar metinde yer almaz. Öteki
 derslerin transkriptleri henüz karşılaştırılmadı; o derslere dayanan ○
 işaretli bilgilerde aynı türden aktarım yanlışları bulunabilir.
 

@@ -20,10 +20,9 @@ doğrulandı" sayfasındadır.
 
 Buluttan video açılamıyor; YouTube'daki "Transkripti göster" metnini derleyen elle kopyalıyor.
 
-- Yapıldı (Aralık 2026): VHDL 6 ve 48, Bilgisayar Mimarisi 20, Zynq 14 ve 15, Çip Tasarımı 2, 9, 10, 12 ve 16.
-  On kayıt Ek C'den çıktı, bir kayıt eklendi; ayrıntısı "Nasıl doğrulandı" sayfasında.
+- Yapıldı (Aralık 2026): Mantıksal Devre 19, VHDL 6 ve 48, Bilgisayar Mimarisi 10 ve 20, Zynq 3, 4, 14, 15 ve 16,
+  Çip Tasarımı 2, 6 ve 8–16. On dört kayıt Ek C'den çıktı, bir kayıt eklendi; ayrıntısı "Nasıl doğrulandı" sayfasında.
 - Sırada: `○` işaretli bilgi içeren öteki dersler.
-- Dinlenerek bakılacak tek yer: Çip Tasarımı 16'da `user_project_wrapper` için söylenen yükseklik (Bölüm 112.2).
 
 Bulutta yapılamaz: Vivado/Vitis ekranları ve raporları, kart üzerinde ölçüm, MATLAB, silikon ölçümü.
 

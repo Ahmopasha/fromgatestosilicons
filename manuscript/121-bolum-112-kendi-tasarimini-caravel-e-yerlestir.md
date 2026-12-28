@@ -24,7 +24,7 @@ Caravel şablonu JSON'ı tercih etmiş.
 
 ## 112.2 Sarmalayıcının gerçek boyutu ✔ ○
 
-Videoda `user_project_wrapper` alanının boyutu yaklaşık olarak söyleniyor; genişlik 2.900 µm dolayındadır ○ (yükseklik transkriptte okunamıyor). Depodaki kesin değer
+Hoca `user_project_wrapper` alanını "2900'e 3500'lük bir alan" diye yaklaşık olarak veriyor ○. Depodaki kesin değer
 (`openlane/user_project_wrapper/config.json`):
 
 ```json

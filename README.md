@@ -77,14 +77,14 @@ sayfasında yazılıdır. Kısım III, IV ve V'te bilgilerin hangi düzeyde doğ
 `○` işaretleriyle gösterilir; anlamları kitabın "Yöntem ve Kaynaklar" bölümünde.
 
 **Yapay zekâ kullanımı.** Metnin yazımı ve kaynaklarla karşılaştırılması Claude ile birlikte
-yürütüldü. Videoların içeriği, Google Gemini'nin çıkardığı özetler üzerinden işlendi; on dersin
-YouTube transkripti de kitapla karşılaştırıldı. Bütün
+yürütüldü. Videoların içeriği, Google Gemini'nin çıkardığı özetler üzerinden işlendi; yirmi bir
+dersin YouTube transkripti de kitapla karşılaştırıldı. Bütün
 bölümler ve ekler birden çok yapay zekâ modeline inceletildi; önerilerin çoğunda hangisinin
 uygulanacağına Claude karar verdi. Kitabın geneline ilişkin kararlar ve yayımlama kararı
 çalışmanın sahibine aittir. Bu sürüm itibarıyla kitabı baştan sona bir uzman denetlemedi.
 Ayrıntısı önsözde.
 
-**Bulunan hatalar.** Kaynak materyalde bulunan 41 hata ve tutarsızlık gizlenmedi,
+**Bulunan hatalar.** Kaynak materyalde bulunan 37 hata ve tutarsızlık gizlenmedi,
 kaynağı ve doğrusuyla birlikte **Ek C**'de listelendi.
 
 **Terimler.** Kavramın yerleşik Türkçesi varsa Türkçe (yazmaç, buyruk, boru hattı),

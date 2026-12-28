@@ -152,9 +152,10 @@ float et_us_dma_ddr = ((float)((float)et_dma_ddr) / 333333333.3) * 1000000;
 
 333.333.333,3 Hz = 333,33 MHz. Zynq-7000'de Cortex-A9'un global sayacı
 **APU frekansının yarısında** çalışır, yani bu bölen APU'nun 666,67 MHz
-olduğunu varsayıyor.
+olduğunu varsayıyor. Serinin ilk tasarımında APU gerçekten 666 MHz'e
+ayarlıydı (Bölüm 78.4); sayı oradan kalmış olabilir ◐.
 
-Bölüm 78.4'te depodaki Tcl'den doğrulanan değer başkaydı:
+Bu tasarımın Tcl'indeki değer ise başkadır (Bölüm 78.4):
 
 ```
 CONFIG.PCW_APU_PERIPHERAL_FREQMHZ {650}

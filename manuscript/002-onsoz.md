@@ -23,7 +23,7 @@ Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Vivado ve kart gerektiren adımlar çalıştırılmadı; nelerin neden yapılamadığı kitabın sonunda, "Bu kitabın bilinen boşlukları" sayfasında yazıyor. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
-**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 41 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
+**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 37 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
 listelendi.
 Bu bir eleştiri listesi değil; materyali kullanacak bir sonraki kişi için var.
 
@@ -57,7 +57,7 @@ Düzeltmeler memnuniyetle karşılanır; bunları GitHub deposunun Issues sayfas
 
 Bu kitabın metni Claude ile birlikte yazıldı. Yapay zekânın hangi işte kullanıldığı aşağıdadır:
 
-- **Videolar:** Derslerin sözlü içeriği kitaba, Google Gemini'nin videolardan çıkardığı özetler üzerinden girdi. Kitapta "videoya özgü" denen ya da `○` ile işaretlenen bilgiler bu özetlere dayanır. On dersin YouTube transkripti Aralık 2026'da kitapla karşılaştırıldı ve hocaya yanlış yüklenen sözler düzeltildi; öteki derslerin özetleri videolarla karşılaştırılmadı.
+- **Videolar:** Derslerin sözlü içeriği kitaba, Google Gemini'nin videolardan çıkardığı özetler üzerinden girdi. Kitapta "videoya özgü" denen ya da `○` ile işaretlenen bilgiler bu özetlere dayanır. Yirmi bir dersin YouTube transkripti Aralık 2026'da kitapla karşılaştırıldı ve hocaya yanlış yüklenen sözler düzeltildi; öteki derslerin özetleri videolarla karşılaştırılmadı.
 - **Metin ve karşılaştırma:** Depoların ve belgelerin okunması, kodların çalıştırılması, sonuçların hesaplanması ve metnin yazımı Claude ile yürütüldü.
 - **Gözden geçirme:** Aralık 2026'da bütün bölümler ve ekler birden çok yapay zekâ modeline (Claude, GPT, Gemini ve başkaları) inceletildi. Önerilerin çoğunda hangisinin uygulanacağına Claude karar verdi.
 - **Derleyenin payı:** Kaynak serilerin seçimi, hocayla yazışma, kitabın geneline ilişkin kararlar ve yayımlama kararı bana aittir.

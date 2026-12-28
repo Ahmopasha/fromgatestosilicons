@@ -79,10 +79,11 @@ system_wrapper;UserID=0XFFFFFFFF;Version=2021.1
 2023/01/15
 ```
 
-> **Bir sürüm notu.** Videolarda Vivado/Vitis **2020.1** kullanılıyor.
+> **Bir sürüm notu.** İlk derslerde Vivado/Vitis **2020.1** kullanılıyor.
 > Depodaki bu `.xsa` ise **2021.1** ile üretilmiş ve 15 Ocak 2023
-> tarihli. Depodaki dosyalar başka bir Vivado sürümünde açılacaksa bu
-> fark göz önünde bulundurulmalıdır.
+> tarihli; hoca da Ders 14'te 2021.1 kurduğunu söylüyor. Aynı derste, başka bir
+> sürümde açılan betiklerdeki IP sürümlerinin elle değiştirilmesi
+> gerekebileceği konusunda uyarıyor ○.
 
 ## 85.3 `ps7_init.c`: FSBL aslında ne yapıyor
 

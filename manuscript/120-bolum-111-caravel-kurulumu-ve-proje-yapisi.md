@@ -153,10 +153,11 @@ Dokuz hedef zincirleniyor:
 | `setup-cocotb` | Cocotb doğrulama ortamını kurar |
 | `precheck` | Tape-out ön kontrol aracını kurar |
 
-Hocanın "`make setup` sırasında bağımlılık hatası almak neredeyse
-kesin" uyarısı videoda geçiyor ○; olası nedeni şu: tek komut dokuz hedefi
+Hoca bu adımda hata alınabileceğini, o durumda programın Slack kanalına
+sorulmasını söylüyor ○. Olası nedeni şu: tek komut dokuz hedefi
 art arda çalıştırıyor; bunların çoğu ayrı bir indirme ya da kurulum yaptığı için
-hata çıkabilecek nokta sayısı artıyor.
+hata çıkabilecek nokta sayısı artıyor. (Efabless kapandığı için o kanal artık
+geçerli bir başvuru yeri sayılmamalıdır; Bölüm 110.6.)
 
 ## 111.5 Sürüm ve yol sabitleri ✔
 
@@ -219,27 +220,16 @@ shuttle (Nisan, Haziran, Eylül, Kasım), sky130B için iki (Nisan, Eylül)
 vardı. Bu takvim artık geçerli değil: Bölüm 110.6'da anlatıldığı gibi
 efabless kapandı.
 
-## 111.7 Çip adedi: dersler arası tutarsızlık ○
+## 111.7 Kaç çip geliyor? ◐ ○
 
-Derslerde chipIgnite için aynı ücret, farklı çip adetleriyle anılıyor
-(bkz. Bölüm 110.5):
-
-| Ders | Maliyet | Çip adedi |
-|---|---|---|
-| Ders 14 (Bölüm 110) | 9.750 USD | ~50 |
-| Ders 15 (Bölüm 111) | 9.750 USD | **100** |
-| Ders 16 (Bölüm 112) | 9.750 USD | **100** |
-
-Ders 14'ten sonra adet iki katına çıkıyor; Ders 16'daki 100 sayısı dersin
-transkriptinden doğrulandı. Hangisinin doğru olduğu
-belirlenemedi; efabless kapandığı için resmî sayfadan da teyit
-edilemiyor. Bu nedenle iki sayı da derslerde geçtiği biçimiyle, ○
-işaretiyle aktarılmıştır.
+Derslerde chipIgnite'ın 9.750 USD'lik ücreti için iki çip adedi geçiyor ○.
+Hoca Ders 14'te "sanırım 50 adet" diyor, Ders 15 ve 16'da ise 100. İlki
+hatırlamaya dayalı bir tahmin; doğrusu 100'dür: efabless'in programı duyuran
+Mayıs 2021 tarihli basın bülteni, 9.750 USD karşılığında 100 QFN ya da 300 WCSP
+paketli çip ve beş değerlendirme kartı verileceğini yazıyor ◐.
 
 Bu rakamlar efabless dönemine aittir ve tarihsel kayıt olarak
-verilmiştir. ChipFoundry (bkz. Bölüm 110.6) Aralık 2026 itibarıyla
-sitesinde 100 QFN örnek bildiriyor; bu, derslerdeki sayılardan hangisinin
-doğru olduğunu göstermez.
+verilmiştir. ChipFoundry'nin Aralık 2026'daki koşulları Bölüm 110.6'dadır.
 
 ## 111.8 SSH anahtarı ○
 
@@ -255,7 +245,7 @@ Ardından `~/.ssh/id_ed25519.pub` dosyasındaki açık anahtar GitHub
 hesabının SSH anahtarları ayarına eklenir; bağlantı
 `ssh -T git@github.com` ile denenebilir.
 
-Videoda HTTPS yerine SSH öneriliyor. `make setup` içindeki depolar
+Hoca HTTPS ile bir iki kez sorun yaşadığı için SSH'yi yeğliyor. `make setup` içindeki depolar
 herkese açıktır; Makefile onları HTTPS adresleriyle, kimlik doğrulama
 istemeden klonlar ve SSH anahtarı bu adımı etkilemez ✔. Anahtar, kişinin
 kendi deposuna `git push` yaparken kolaylık sağlar; bunun için deponun
@@ -269,7 +259,8 @@ sürümler (OpenLane, PDK, şablon ve ön kontrol aracı) kitap için Docker'sı
 indirildi ve sarmalayıcı onlarla üretildi (Bölüm 112.8). Bu bölümdeki ✔ işaretli bilgiler
 `caravel_user_project`, `caravel`, `open_pdks` ve `OpenLane` depolarının
 kaynak dosyalarına, ○ işaretli olanlar ders videolarına dayanıyor;
-111.7'deki ChipFoundry bilgisi ise şirketin sitesinden alınmıştır. Bu yüzden
+111.7'deki 100 çiplik paket ise efabless'in basın bülteninden (Business Wire,
+20 Mayıs 2021) alınmıştır. Bu yüzden
 `make setup`'ın kurulum log'u ve `dependencies/` altındaki nihai dizin
 yapısı yer almıyor. efabless kapandıktan sonra da `make setup`'ın
 klonladığı depolar Aralık 2026 itibarıyla GitHub'da erişilebilir
