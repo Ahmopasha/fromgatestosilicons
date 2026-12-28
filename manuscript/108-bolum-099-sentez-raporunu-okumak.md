@@ -1,12 +1,14 @@
 # Bölüm 99 — Sentez raporunu okumak
 
 Ders 3'te hoca arka planda çalışan bir akışın
-`runs/<tag>/reports/synthesis/` dizinine girip raporu açıyor ve
-içindeki hücre sayılarını yüksek sesle okuyor ("1.233 tane cell
-kullanmış", "20 bin" gibi). Hangi tasarım olduğu videoda vurgulanmıyor,
-dolayısıyla o sayılar bu kitapta doğrulanamaz ○. Ama raporun biçimi ve
-nasıl okunacağı gösterilebilir; bu bölümde hocanın deposundaki iki
-tasarım için aynı biçimde bir rapor üretilip okunuyor.
+`runs/<tag>/reports/synthesis/` dizinine girip raporu açıyor ve toplam
+hücre sayısını okuyor. Çalışan tasarım, OpenLane ile gelen örneklerden AES
+şifreleme çekirdeğidir (`aes`) ◐. Okunan tam sayı altyazıda bozuk çıkıyor;
+ardından gelen "20 bin" ise OpenLane'in kendi ölçümüyle uyuşuyor:
+`2022.07.14_01.36.48` etiketindeki
+`regression_results/benchmark_results/SW_HD.csv` dosyasında `aes` için
+20.699 hücre yazar ✔. Raporun biçimi ve nasıl okunacağı, bu bölümde hocanın
+deposundaki iki tasarım için üretilen raporlarla gösteriliyor.
 
 ## 99.1 Sentez hangi dosyaları üretir ✔
 
@@ -34,13 +36,12 @@ Latch çıkarımı `.chk.rpt` dosyasında bildirilmez; sentez günlüğünde gö
 
 Hocanın okuduğu "cell sayıları" büyük olasılıkla nihai `.stat.rpt` dosyasından geliyor ◐.
 Ayrıca dikkat: bu dosya `-liberty` ile üretildiği için **alan bilgisi de
-içerir**; videoda o satır atlanmış görünüyor ama ilerideki bölümlerin en
-çok kullanacağı sayı odur.
+içerir**; ilerideki bölümlerin en çok kullanacağı sayı odur.
 
 ## 99.2 Gerçek bir rapor: hocanın kendi `counter.v`'si ✔
 
-Videodaki tasarım bilinmiyor; bunun yerine hocanın deposundaki
-`counter.v`, OpenLane'in kendisiyle sentezlendi. Aşağıdaki rapor
+Okumayı öğrenmek için küçük bir tasarım daha elverişlidir. Hocanın
+deposundaki `counter.v`, OpenLane'in kendisiyle sentezlendi. Aşağıdaki rapor
 2022.07.14_01.36.48 imajından alınmıştır (Bölüm 97.6; Yosys 0.12+45,
 strateji `AREA 0`) ve kısaltılmıştır; `public wires`, `memories` ve
 `processes` satırları gösterilmemiştir.
@@ -88,7 +89,7 @@ Raporun nasıl okunacağı:
 
 ## 99.3 Ölçek duygusu: picorv32 ✔
 
-19 hücre ile "1.233 hücre" arasındaki mesafeyi görmek için hocanın
+19 hücrenin yanında gerçek bir çekirdeğin büyüklüğünü görmek için hocanın
 deposundaki asıl tasarım da aynı yolla, hocanın kendi `config.tcl`'iyle
 sentezlendi:
 
@@ -113,12 +114,8 @@ sky130_fd_sc_hd__nand2_2      377
 hücresi üretiyor: flip-flop'lar koddan gelir, kalan mantığın hücrelere
 nasıl bölüneceğine sentez aracı karar verir.
 
-Bu tablo videoda okunan sayılar için bir ölçek verir: 1.233 hücrelik
-tasarım, hücre sayısı bakımından `counter` ile `picorv32` arasındadır.
-Hangi tasarım olduğu bilinmiyor ○; OpenLane 2022.07.14_01.36.48 ile
-gelen örnek tasarımlardan sentezlenen on ikisi içinde büyüklükçe en
-yakını `zipdiv`'dir (1.256 hücre) ◐. "20 bin" ise `picorv32`'nin yaklaşık
-iki katıdır.
+Bu tablo Ders 3'te okunan sayı için de bir ölçek verir: yaklaşık 20 bin
+hücrelik `aes`, `picorv32`'nin iki katına yakındır.
 
 ## 99.4 Hocanın `DIE_AREA` seçimi tutarlı mı? ◐
 
@@ -165,10 +162,12 @@ parametreleri tartışılırken somut bir referans noktası sağlar.
 
 ## 99.5 Başkalarının `config.tcl`'ini okumak ○
 
-Ders 3'ün en pratik tavsiyesi: `config.tcl`'deki değerleri deneme
-yanılma ile bulmak yerine, daha önce MPW-5 ve MPW-6 turlarına gönderilmiş projelerin
-GitHub'daki `config.tcl` dosyalarını açıp `FP_CORE_UTIL`,
-`PL_TARGET_DENSITY` gibi parametrelere ne verdiklerine bakmak.
+Ders 3'ün en pratik tavsiyesi: `config.tcl`'deki değerleri yalnızca deneme
+yanılma ile aramak yerine, önceki MPW turlarına gönderilmiş projelerin
+GitHub'daki `config.tcl` dosyalarını açıp `FP_CORE_UTIL` gibi parametrelere
+ne verdiklerine bakmak, anlaşılmayan yerde proje sahibine sormak. Hoca, turlar arasında
+araç ve yapılandırma değiştiği için yeni turdaki projelere bakmanın daha
+mantıklı olduğunu ekliyor.
 
 Bölüm 99.4'teki karşılaştırma bunun tamamlayıcısıdır: bir
 `config.tcl`'deki değerin, tasarımın ölçülen büyüklüğüne uyup uymadığı
@@ -178,8 +177,9 @@ ayarına bakılmalıdır; `absolute` ise alanı `DIE_AREA` belirler (Bölüm 99.
 
 ## 99.6 Ön koşullar: Git ve Docker ○
 
-Hocanın uyarısı: ASIC akışına girmeden önce Git ve Docker'a hâkim olmak
-gerekiyor. Bu kitap açısından bunun somut karşılığı Bölüm 97.3'teki
+Hoca, özellikle öğrencilere, bu akışa girmeden önce Git üzerine birkaç video
+izleyip çalışmalarını ve Docker'ın ne işe yaradığını öğrenmelerini öneriyor.
+Bu kitap açısından bunun somut karşılığı Bölüm 97.3'teki
 tablodur: oradaki Makefile hedefleri akışı Docker kapsayıcısında
 çalıştırır; tasarımlar da çoğunlukla Git depolarıyla paylaşılır.
 

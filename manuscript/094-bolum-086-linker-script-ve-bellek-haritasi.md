@@ -109,17 +109,22 @@ flash aygıtındaki adres bankı değiştirilerek erişiliyor.
 ## 86.3 Testin asıl fikri: kodu test edilen bellekten çıkarmak
 
 Hocanın bu dersteki en önemli mimari vurgusu: DDR'yi test ederken test
-kodunun **DDR üzerinde çalışması mantıksızdır.** Kendi ayağının altındaki
-zemini yıkmaya benzer.
+kodu **DDR üzerinde çalışamaz.** Bellek bozuksa kod da çalışmaz ve
+bozukluğu bildirecek kimse kalmaz.
 
-Xilinx'in çözümü linker script'te: videoda gösterilen Memory Tests
-şablonunda `.text`, `.data` ve `.bss` bölümleri DDR'ye değil **OCM'ye**
+Xilinx'in çözümü linker script'te: hocanın çalıştırdığı "Zynq DRAM tests"
+şablonunun bölümleri DDR'ye değil **OCM'ye**, 192 KB'lık `ps7_ram_0`'a
 yönlendiriliyor. Böylece 512 MB'lık dış bellek serbest kalıyor ve test,
-kendi kodunu bozmadan DDR'ye yazabiliyor. Hazır şablon öntanımlı ayarıyla
-her bölgenin yalnızca ilk 4 KB'lık kısmını sınar; `PASSED` sonucu 512
-MB'ın tamamının doğrulandığı anlamına gelmez.
+kendi kodunu bozmadan DDR'ye yazabiliyor. Program seri terminaldeki bir
+menüden yönetiliyor: sınanacak alan 1 MB'tan başlayıp kartın bütün
+belleğine kadar seçilebiliyor. Hoca 1, 32 ve 64 MB'lık alanları sınıyor;
+üçünde de hata sayısı sıfır çıkıyor. 512 MB'ı, uzun süreceği için
+denemiyor.
 
-Bu şablon, kart olmadan da çalıştırılabildi: Xilinx'in açık kaynak
+Xilinx'in "Memory Tests" adlı ayrı bir şablonu daha vardır. O da OCM'den
+çalışacak biçimde bağlanabilir, ama öntanımlı ayarıyla her bölgenin yalnızca
+ilk 4 KB'lık kısmını sınar; oradaki `PASSED` sonucu 512 MB'ın tamamının
+doğrulandığı anlamına gelmez. Bu şablon, kart olmadan da çalıştırılabildi: Xilinx'in açık kaynak
 `embeddedsw` deposundaki (2021.1) kaynak kod ARM GCC ile derlenip OCM'ye
 yerleştirildi ve ZedBoard'daki gibi 512 MB bellek tanımlanan QEMU'nun Zynq
 modelinde çalıştırıldı. DDR ve yüksek OCM için altı sınamanın altısı da
@@ -133,13 +138,13 @@ sınanacak** olmasından. İki farklı gerekçe, aynı çözüm: DDR'nin hazır
 olmadığı ya da sınandığı bu iki durumda kod 256 KB'lık çip içi belleğe
 yerleştiriliyor.
 
-Sektörel bağlam da var. Hocaya göre yeni bir PCB tasarlandığında üretim
-bandından gelen ilk kartta DDR'nin çalışıp çalışmadığını sınamak kritik
-bir "bring-up" aşamasıdır; Xilinx'in hazır test uygulaması bu aşamada
-saniyeler içinde bir ilk yoklama sağlar. Öntanımlı ayarıyla her bölgenin
-yalnızca ilk 4 KB'ını sınadığı için kapsamlı bir DDR doğrulamasının yerini
-tutmaz. Hocanın değerlendirmesine göre sıfırdan bir DDR
-denetleyicisi geliştirmek ise on binlerce dolarlık bir AR-GE işidir.
+Sektörel bağlam da var. Hocaya göre yeni tasarlanmış bir kart üretimden
+geldiğinde ilk sorulardan biri RAM'ın düzgün çalışıp çalışmadığıdır; DDR
+hatları yüksek hızlı bağlantılardır ve sınanmaları gerekir. Xilinx'in hazır
+uygulaması bunun için iyi bir ilk yoklamadır. Hoca DDR denetleyicisinin
+değerine de dikkat çekiyor: ayrı bir IP olarak satın alınsa on binlerce,
+belki yüz binlerce dolar tutabilecek bu birim Zynq'in PS'inde hazır gelir;
+PL tarafı için de Vivado'nun ücretsiz bellek arayüzü üreteci vardır.
 
 ## 86.4 Depodaki linker script'in kendi yerleşimi
 
@@ -206,7 +211,8 @@ bunu engelliyor; tamponun bellekteki yeri korunuyor.
 Masaüstünde `printf` ekrana yazar, `scanf` klavyeden okur. Bare-metal bir
 sistemde ise bu çağrıları kendiliğinden bir ekrana ya da klavyeye bağlayan
 bir işletim sistemi yoktur; girdi ve çıktının hangi donanım birimine
-gideceği ayrıca belirtilmelidir. Vitis bunu BSP ayarlarında çözüyor:
+gideceği ayrıca belirtilmelidir. Vitis (ve hocanın bu derste kullandığı SDK
+2019.1) bunu BSP ayarlarında çözüyor:
 işletim sistemi seçenekleri arasında listelenen, gerçekte bare-metal
 çalışma için ince bir destek katmanı olan `standalone`'un ayarlarında
 `stdin` ve `stdout` bir donanım birimine yönlendiriliyor. Bu seride
@@ -235,16 +241,22 @@ UART ancak başka bir PL pini (ör. Pmod) ve ayrı bir USB-UART çevirici
 tasarımının sonucu: köprü MIO 48–49'a bağlı ve bu pinlere eşlenen PS
 UART'ı UART1'dir (Bölüm 78.2).
 
-## 86.6 İki hazır test
+## 86.6 Hazır testler
 
-- **Memory Tests** — donanım tanımındaki bellek bölgelerine (bu derste asıl
-  ilgi DDR'de) desenler yazıp geri okuyor; 32, 16 ve 8 bitlik erişimleri
+- **Zynq DRAM tests**: videoda çalıştırılan bellek testi. DDR'ye desenler
+  yazıp geri okuyor ve hata sayısını basıyor; ayrıca okuma ve yazma göz
+  (eye) ölçümü yapıyor. Hoca göz ölçümlerini de çalıştırıyor, ama çıkan
+  sayıların iyi mi kötü mü olduğunun ayrıca araştırılması gerektiğini
+  söylüyor. Program açılışta çip içi sıcaklığı da yazıyor (videoda 39 °C).
+- **Peripheral Tests**: zamanlayıcı, kesme denetleyicisi, DMA ve Ethernet
+  gibi PS birimlerini otomatik sınıyor. Hoca bunu öntanımlı linker
+  script'le, yani DDR'den çalıştırıyor ve sınamaların hepsi geçiyor.
+- **Memory Tests**: videoda kullanılmıyor. Donanım tanımındaki bellek
+  bölgelerine desenler yazıp geri okuyor; 32, 16 ve 8 bitlik erişimleri
   ayrı ayrı sınıyor ve başarılı olan her sınama için terminale `PASSED`
   basıyor.
-- **Peripheral Tests** — zamanlayıcı, kesme denetleyicisi, DMA gibi PS
-  birimlerini otomatik sınıyor.
 
-Üç farklı genişlikte test yapılması gelişigüzel değil: Bölüm 80.3'te
+Memory Tests'in üç farklı genişlikte sınaması gelişigüzel değil: Bölüm 80.3'te
 görülen `WSTRB` mekanizmasının bellek tarafındaki karşılığı burada
 sınanıyor. Veri hatlarındaki bir kopukluk ya da kısa devre 32 bitlik
 testte de görünür; bayt seçme hatlarındaki bir arıza ise bütün baytların
@@ -259,7 +271,9 @@ Bölüm 89'da ise AXI CDMA kullanılıyor.
 `ders14` ve `ders15`'in linker script'lerindeki `.mba_ocm_section` ve
 `.mba_bram_section` bölümleri ilerideki konuyu şimdiden gösteriyor: **DDR,
 OCM ve BRAM arasında veri aktarım başarımı karşılaştırması**. Bu
-karşılaştırma Bölüm 88 ve 89'da ele alınıyor.
+karşılaştırma Bölüm 88 ve 89'da ele alınıyor. Hoca bu derste benzer bir
+denemeden söz ediyor: aynı uygulamayı bir OCM'den, bir DDR'den çalıştırıp
+süreleri karşılaştırmak.
 
 Bölüm 76.5'teki notu burada tekrarlamak gerekiyor: o ölçümler
 `Xil_DCacheDisable()` çağrısıyla, yani veri önbelleği kapalıyken
@@ -273,6 +287,5 @@ klasörleri. ✔ Kodla doğrulandı: `MEMORY` bloğu, bölüm–bölge eşlemesi
 tampon bildirimleri. ✔ Çalıştırılarak doğrulandı: tamponların linker
 çıktısındaki adresleri (ARM GCC 13.2) ve Memory Tests şablonu (QEMU). ◐ Betikten ya da belgeden doğrulandı: UART1'in MIO
 48–49 eşlemesi, CPU1 bekleme kodunun adres aralığı (UG585) ve bellek
-testinin kapsamı (Xilinx embeddedsw kaynağı). ○ Videoya özgü: Memory Tests
-ve Peripheral Tests'in davranışı, bellek testinin OCM'den çalışması,
+testinin kapsamı (Xilinx embeddedsw kaynağı). ○ Videoya özgü: Zynq DRAM tests ve Peripheral Tests'in davranışı, bellek testinin OCM'den çalışması,
 `ps7_uart_1` ayarı ve hocanın sektör değerlendirmesi.*

@@ -6,9 +6,8 @@ yarısı sentez sonrası SDF dosyasının metin editöründe okunması.
 
 ## 103.1 STA ile simülasyon arasındaki fark ○
 
-Hocanın ayrımı: dinamik simülasyon devrenin **ne yaptığını** kontrol
-eder, STA **ne kadar sürede yaptığını.** STA fonksiyonaliteye
-bakmaz; gecikmeleri devrenin zamanlama grafı boyunca toplayarak her
+Hocanın ayrımı: simülasyon ve test bench devrenin **ne yaptığını** kontrol
+eder; STA fonksiyonaliteye bakmaz, yalnızca **zamanlamaya** bakar. STA gecikmeleri devrenin zamanlama grafı boyunca toplayarak her
 noktadaki en erken ve en geç varış zamanını hesaplar; en
 uzun yolların saat periyoduna sığıp sığmadığına (setup süresi), en kısa
 yolların da hold süresini ihlal edip etmediğine bakar. Bu yüzden vektör
@@ -41,7 +40,8 @@ kullanılan Tcl tabanlı biçim) varsayım girmek gerekiyor — Bölüm 103.3'te
 Bu bölümdeki OpenLane dosya atıfları 2023.09.21 sürümüne göredir.
 
 Videoda SDC komutları sayılıyor: `create_clock`, `set_input_delay`,
-`set_output_delay`, `set_max_delay`, `set_min_delay`, `set_false_path`.
+`set_output_delay`, `set_max_delay`, `set_min_delay`, `set_false_path`,
+`set_multicycle_path`, `set_clock_groups` ve `set_disable_timing`.
 Bunlar SDC biçiminin genel komutları. OpenLane 2023.09.21 sürümünde
 varsayılan olarak kullanılan dosya ise `scripts/base.sdc`; içeriği
 (kısaltılmış olarak) şöyle:
@@ -83,8 +83,11 @@ Videodaki listeyle karşılaştırma:
 | `set_max_delay` | ✘ yok | Gerekirse elle eklenir |
 | `set_min_delay` | ✘ yok | Gerekirse elle eklenir |
 | `set_false_path` | ✘ yok | Gerekirse elle eklenir |
+| `set_multicycle_path` | ✘ yok | Gerekirse elle eklenir |
+| `set_clock_groups` | ✘ yok | Birden çok saat varsa elle eklenir |
+| `set_disable_timing` | ✘ yok | Gerekirse elle eklenir |
 
-Son üçünü isteyen `BASE_SDC_FILE` değişkeniyle kendi dosyasını
+Varsayılan dosyada bulunmayanları isteyen `BASE_SDC_FILE` değişkeniyle kendi dosyasını
 gösterebilir. Bu dosya varsayılan `base.sdc`'nin yerine geçer, ona
 eklenmez; varsayılan kısıtlar korunacaksa `create_clock` ve öteki
 komutlar da yeni dosyada bulunmalıdır. Hocanın `config.tcl` dosyası da
@@ -94,7 +97,7 @@ aynı değişkeni kullanıyor:
 set ::env(BASE_SDC_FILE) [glob $::env(DESIGN_DIR)/src/*.sdc]
 ```
 
-Gösterdiği `picorv32.sdc` ise bu üç komutu içermiyor; iki satırdan ibaret:
+Gösterdiği `picorv32.sdc` ise yalnızca iki satırdan ibaret:
 
 ```tcl
 set_units -time ns
@@ -103,14 +106,19 @@ create_clock [get_ports clk] -name core_clock -period 100
 
 Bu SDC kullanıldığında giriş/çıkış yolları kısıtsız kalır; sürücü hücre,
 çıkış yükü, saat belirsizliği, saat geçiş süresi ve derate (gecikme payı
-katsayısı) tanımlanmaz, fanout ve geçiş sınırları da SDC'den gelmez. Bu
-bilinçli bir sadeleştirme olabilir, ama etkisi büyük: STA yalnızca
+katsayısı) tanımlanmaz, fanout ve geçiş sınırları da SDC'den gelmez. Etkisi
+büyüktür: STA yalnızca
 register-to-register yollarını denetler; giriş ve çıkışlardaki olası
-ihlaller raporda görünmez.
+ihlaller raporda görünmez. Hoca Ders 7'de, aynı iki satırla çalışan I2C
+tasarımında, gecikmesi tanımlanmamış 18 giriş ve 16 çıkış için verilen
+uyarıyı gösteriyor; bunların normalde tanımlanması gerektiğini, konuyu
+uzatmamak için girmediğini söylüyor ○. Yani bu, bilinçli bir
+sadeleştirmedir.
 
 Videoda kullanılan I2C tasarımının `mbaykenar/openlane-designs`
 deposundaki SDC dosyası da aynı iki satırdan oluşur, ama periyodu 10
-ns'dir; aynı tasarımın `config.tcl` dosyasında `CLOCK_PERIOD` ise 100
+ns'dir (hoca derste 100 ns ile başlıyor, ihlal göstermek için 2 ns'yi de
+deniyor ○); aynı tasarımın `config.tcl` dosyasında `CLOCK_PERIOD` ise 100
 ns'dir. `BASE_SDC_FILE` tanımlı olduğundan STA 100 ns'yi değil, SDC'deki
 10 ns'yi kullanır (Bölüm 100.6). İki değer birlikte güncellenmelidir;
 yoksa sentez ile STA farklı hedeflere göre çalışır.
@@ -127,8 +135,9 @@ yoksa sentez ile STA farklı hedeflere göre çalışır.
 
 ## 103.4 PVT köşeleri ◐
 
-Hocanın açıklaması genel olarak doğru: sıcaklık artınca taşıyıcı
-hareketliliği düşer, gerilim düşünce sürme gücü azalır — her ikisi de
+Hoca, gerilim yükselince ve sıcaklık düşünce sinyalin hızlandığını söylüyor ○;
+bu genel olarak doğrudur. Sıcaklık artınca taşıyıcı
+hareketliliği düşer, gerilim düşünce sürme gücü azalır; her ikisi de
 devreyi yavaşlatır. Sıcaklığın bu etkisi yüksek besleme geriliminde
 geçerlidir; düşük beslemede eşik geriliminin sıcaklıkla düşmesi baskın
 çıkabilir ve devre soğukta daha yavaş olabilir (sıcaklık terslenmesi).
@@ -242,8 +251,14 @@ sentezdeki tahminden yalnızca 0,08 ns aşağıdadır. Ara aşamalarda payın
 artması, resizer'ın sürücüleri büyütmesinden ve tampon eklemesinden gelir
 (Bölüm 105.2). Asıl büyük fark kablodan değil köşeden doğuyor: yavaş
 köşede setup payı 2,5 ns daha küçüktür, hold payı ise hızlı köşede en
-küçüktür. Bu, Bölüm 103.4'te anlatılan "setup yavaş köşede, hold hızlı
-köşede denetlenir" kuralının sayılarla görünüşüdür.
+küçüktür. Setup'ın yavaş, hold'un hızlı köşede denetlenmesinin nedeni
+budur.
+
+Ders 7'de okunan sayılar da bu tabloyla aynı mertebededir ○. Hoca 100 ns
+periyotta yaklaşık 97 ns setup payı ve 0,4 ns dolayında hold payı okuyor;
+periyodu 2 ns'ye indirince setup payı −0,82 ns'ye düşüyor. Demek ki en uzun
+yol yaklaşık 2,8 ns istiyor; kitabın çalıştırmasında bu, sentez sonrasında
+2,5 ns'dir (10 − 7,50).
 
 ## 103.7 SDF'deki `nor3` gecikmeleri — liberty ile karşılaştırma ◐
 
@@ -251,30 +266,29 @@ Videoda `nor3` hücresi için A girişinden Y çıkışına iki değer okunuyor:
 **0,234** (0→1) ve **0,073** (1→0). Hoca bunları 234 ps ve 73 ps olarak
 telaffuz ediyor.
 
-Bu sayılar `sky130_fd_sc_hd__nor3_1` hücresinin tipik köşe
-(`tt_025C_1v80`) liberty tablolarıyla karşılaştırıldı; videodaki hücrenin
-sürücü gücü kesin bilinmiyor. A girişinden Y çıkışına giden zamanlama
+Hocanın okuduğu hücre adı "nor3_2"dir. Sayılar
+`sky130_fd_sc_hd__nor3_2` hücresinin tipik köşe
+(`tt_025C_1v80`) liberty tablolarıyla karşılaştırıldı. A girişinden Y
+çıkışına giden zamanlama
 arkı (timing arc) için tablolardan şu değerler çıkarıldı:
 
 | Tablo | En küçük | En büyük |
 |---|---|---|
-| `cell_rise` (Y: 0→1) | 0,1167 ns | 1,5922 ns |
-| `cell_fall` (Y: 1→0) | 0,0224 ns | 0,6226 ns |
+| `cell_rise` (Y: 0→1) | 0,1193 ns | 1,6080 ns |
+| `cell_fall` (Y: 1→0) | 0,0180 ns | 0,5634 ns |
 
 Tablolar 7×7: satırlar giriş eğimi (girişin geçiş süresi, slew;
 0,01–1,5 ns), sütunlar çıkış yükü (çıkışa bağlı kapasitans;
-0,0005–0,0522 pF). Videodaki iki değer de tablonun aynı bölgesine düşer:
-giriş eğimi ~0,05–0,12 ns, yük ~0,005 pF. Örneğin 0,0051 pF yükte, eğim
-0,0531 ns iken yükselme 0,2245 ns ve düşme 0,0566 ns; eğim 0,1225 ns iken
-0,2492 ns ve 0,0820 ns'dir. Okunan değerler liberty tablosuyla uyumludur;
-hangi eğim ve yük için hesaplandıkları bilinmemektedir ◐.
+0,0005–0,0925 pF). Videodaki iki değer tabloda tek bir noktada buluşur:
+giriş eğimi 0,148 ns ve çıkış yükü 0,0061 pF alınınca ara değer hesabı
+0,2341 ns yükselme ve 0,0729 ns düşme verir ✔. Yani okunan çift bu hücrenin
+tablosuyla uyumludur; videodaki gerçek eğim ve yük ekranda görünmediği için
+bu nokta bir geri hesaptır ◐.
 
 Kitap için üretilen SDF'deki `nor3` hücreleri de aynı mertebededir ✔:
 `sky130_fd_sc_hd__nor3_2` hücresinin 12 örneğinde A→Y yükselmesi
 0,17–0,34 ns, düşmesi 0,05–0,10 ns arasındadır (A çalıştırması, sentez
-sonrası, tipik köşe). Videodakine en yakın çift 0,224 ns ve 0,071 ns'dir. OpenLane'in kırptığı kütüphanede (Bölüm
-102.6) `nor3_1` bulunmadığı için sentez `nor3_2` seçmiştir; videodaki
-hücre de büyük olasılıkla `nor3_2`'dir ◐.
+sonrası, tipik köşe). Videodakine en yakın çift 0,224 ns ve 0,071 ns'dir.
 
 **Asıl ilginç olan oran.** Yükselme gecikmesi düşme gecikmesinin
 3,2 katı. Bu farkın temel nedeni NOR kapısının topolojisidir; büyüklüğü
@@ -287,7 +301,7 @@ transistör boyutlarına, giriş eğimine ve yüke göre değişir:
   NMOS iletime geçse yeter — hızlıdır.
 
 Tablonun en küçük giriş eğimi ve en küçük çıkış yükü noktasında oran daha
-da belirgin: 0,1167 / 0,0224 = **5,2 kat**.
+da belirgin: 0,1193 / 0,0180 = **6,6 kat**.
 
 Bunun kitap açısından değeri şu: SDF'de belirgin biçimde yavaş yükselme,
 seri PMOS içeren NOR türü bir yapıyla uyumludur, ama tek başına hücreyi
@@ -298,10 +312,13 @@ anlatılan standart hücreye eşlemede seçilen her hücre, yükselme ve düşme
 gecikmelerini kendi liberty tablosunda taşır; hangi hücrenin seçildiği bu
 yüzden yolun gecikmesini de etkiler.
 
-> **Not** ○
-> Videoda başka bir pin için 0,573 değeri de okunuyor; hangi hücrenin
-> hangi zamanlama arkına ait olduğu videodan belirlenemediği için karşılaştırma
-> yapılmadı.
+> **Girişler eşit hızda değildir** ○ ✔
+> Hoca aynı dosyada başka bir üç girişli NOR örneğine de bakıyor ve C
+> girişinden çıkışa gecikmenin daha küçük olduğunu gösterip bunu C'nin
+> konumuna bağlıyor. Liberty tablosu bunu doğruluyor: `nor3_2`'de en küçük
+> yükselme gecikmesi A'dan 0,119 ns, B'den 0,101 ns, C'den 0,059 ns'dir. Seri
+> PMOS yığınında çıkışa yakın transistörün açılması yetiyorsa çıkış daha
+> çabuk yükselir.
 
 ## 103.8 Netlist'i SDF gecikmeleriyle simüle etmek ✔
 
@@ -351,5 +368,6 @@ modül yapıyor (`dogrulama/kisim-5/netlist/`).
 103.6'daki zamanlama değerleri ve SDF satırları, kitap için çalıştırılan
 OpenLane `2023.09.21` akışından (OpenSTA) alınmıştır (Bölüm 97.6). Öteki
 doğrulamalar liberty dosyasına ve OpenLane kaynak koduna dayanır. Videoda
-okunan tek tek gecikme değerleri (0,234, 0,073 ve 0,573) videonun kendi
-SDF dosyasına aittir ve birebir yeniden üretilememiştir ○.
+okunan tek tek gecikme değerleri (0,234 ve 0,073) videonun kendi
+SDF dosyasına aittir; liberty tablosuyla uyumludur, ama birebir yeniden
+üretilememiştir ○.

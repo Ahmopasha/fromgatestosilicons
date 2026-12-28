@@ -1,9 +1,14 @@
 # Bölüm 97 — Kurulum ve dizin yapısı
 
-Ders 1'de kurulum adımları ekranda tek tek yazılmıyor; hocanın gösterdiği
-şey önceden başlatılmış bir akışın sonu ve ürettiği dosyalar. Ders 3
-("Teknofest Çip Tasarım Yarışması için Openlane Kurulumu ve İncelemesi")
-depo dizinlerini tanıtıyor. Bu bölüm ikisini birleştiriyor. Depo
+Ders 1'de hoca kurulumu Caravel şablonu üzerinden, kayıt sırasında yapıyor ○:
+GitHub'da `caravel_user_project` şablonundan yeni bir depo açıyor, `make
+setup` ile OpenLane'i ve PDK'yi kuruyor, sonra şablonla gelen örnek projeyi
+derliyor. Yolda Docker yetkisi ve eksik Python paketleri yüzünden çıkan
+hataları tek tek çözüyor; kurulumun bile başlı başına bir iş olduğunu, bunun
+için saatler harcamak gerekebileceğini söylüyor. Ders 3 ("Teknofest Çip
+Tasarım Yarışması için Openlane Kurulumu ve İncelemesi") ise OpenLane
+deposunun kendisini kuruyor ve dizinlerini tanıtıyor. Bu bölüm ikinci yolu
+izliyor; Caravel şablonu Bölüm 112'dedir. Depo
 alıntıları, Ders 3'ün yayın günüyle (14 Temmuz 2022) aynı tarihli
 `2022.07.14_01.36.48` etiketindendir; Makefile hedefleri, PDK
 değişkenleri ve `TEST_DESIGN` satırı `2022.06.11_01.51.35` etiketinde de
@@ -224,11 +229,11 @@ test:
    dosyasını bu sürümde `results/signoff/` altında arar; sonuç dizinleri
    Bölüm 98.4'te ele alınıyor.
 
-> **Ders 1'deki "örnek proje" büyük ihtimalle `spm`** ◐
-> Videonun başlığı "Örnek Proje Derlenmesi"dir; tasarımın adı kesin
-> olarak belirlenememiştir. Makefile'daki hazır doğrulama hedefi olan
-> `make test` varsayılan olarak `spm` tasarımını çalıştırdığı için örnek
-> projenin `spm` olması olasıdır; bu bir çıkarımdır.
+> **Ders 1'deki "örnek proje" `spm` değil** ○
+> Videonun başlığındaki "Örnek Proje", Caravel şablonuyla gelen
+> `user_proj_example` tasarımıdır; hoca onu basit bir sayaç diye tanıtıyor.
+> `make test`'in çalıştırdığı `spm` ise Ders 3'te geçiyor: test başarılı
+> biterse OpenLane'in düzgün kurulduğu anlaşılır.
 
 ## 97.6 Kitap için çalıştırılan akışlar ✔
 

@@ -25,9 +25,9 @@ yönlendirme, sign-off üretim öncesi son denetimler, GDS ise üreticiye
 gönderilen nihai yerleşim (layout) dosyasının üretilmesidir. Bölüm 101–109
 (Ders 5–13) bu dokuz aşamayı sırayla ele alır.
 
-## 93.2 Hatanın maliyeti asimetriktir ○
+## 93.2 Hatanın maliyeti asimetriktir
 
-Hocanın vurgusu: yazılımda hatalı sürüm geri alınır, FPGA yeniden
+Yazılımda hatalı sürüm geri alınır, FPGA yeniden
 programlanır; üretilmiş bir ASIC ise değiştirilemez. Üretimden sonra bulunan
 bir hata çoğu zaman yeni maske ve yeni bir üretim turu, yani yüksek maliyet
 ve uzun gecikme demektir. Bu yüzden akışın sonlarındaki sign-off aşaması (Bölüm

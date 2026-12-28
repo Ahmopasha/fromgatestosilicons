@@ -6,7 +6,7 @@ sürücü yok.
 
 ## 81.1 Hazır fonksiyon yok
 
-Hocanın bu dersteki temel vurgusu bir yokluk üzerine. Bölüm 79'da Xilinx'in
+Bu dersi Bölüm 79'dan ayıran şey bir yokluktur. Bölüm 79'da Xilinx'in
 AXI GPIO IP'si kullanılırken `XGpio_DiscreteRead` gibi yüksek seviyeli
 fonksiyonlar hazır geliyordu; çünkü o IP'yi Xilinx yazmıştı, sürücüsünü
 de o yazmıştı.
@@ -118,8 +118,9 @@ Bu yüzden `Xil_In8` erişiminde IP 32 bitin tamamını döndürür; istenen bay
 
 ## 81.4 Kaynak kullanımı: 146 flip-flop tam olarak nereden geliyor?
 
-Hoca sentez raporunda IP'nin **49 LUT, 146 flip-flop** harcadığını
-gösteriyor.
+Hoca, gerçeklenmiş tasarımın kaynak raporunda IP'nin **49 LUT, 146
+flip-flop** harcadığını gösteriyor (tasarımın tamamı 379 LUT ve 575
+flip-flop).
 Flip-flop sayısı için RTL'den bir üst sınır hesaplanabilir.
 Depodaki kaynakta saatli process'lerde sürülen sinyaller sayıldığında şu tablo çıkar:
 
@@ -166,7 +167,7 @@ Harita belgelenmezse yanlış ofset sessiz bir hataya dönüşür.
 
 ## 81.6 Debug: kesme noktası ile canlı doğrulama
 
-Hoca kodu "Run" yerine "Debug as" ile yüklüyor, `data_read` satırına bir
+Hoca, Bölüm 79.5'te olduğu gibi kodu "Run" yerine "Debug as" ile yüklüyor, `data_read` satırına bir
 kesme noktası (breakpoint) koyup anahtarları elle oynatarak değişkenin
 doğru okunup okunmadığını izliyor.
 
@@ -183,7 +184,8 @@ işlemciyi durdurmak, kaynak geri basınçla (`tready`) bekletilemiyorsa
 veri kaybına yol açabilir.
 O tür tasarımları gözlemek için kesme noktası yerine PL tarafında çalışan **ILA** (Bölüm 90) daha uygundur.
 
-Hoca canlı test öncesinde tasarımın çalışmayabileceğini de belirtiyor.
+Tasarım ilk denemede çalışınca hoca, kayıt sırasında çalışmayabileceğini
+de ekliyor.
 Donanım üzerindeki ilk deneme, simülasyondan geçmiş bir tasarım için bile risk taşır: davranışsal simülasyon gerçek gecikmeleri, pin gerilimlerini ve karttaki jumper konumunu kapsamaz.
 
 ## 81.7 Eksik kısıt tamamlandı

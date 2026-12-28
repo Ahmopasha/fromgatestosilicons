@@ -28,7 +28,5 @@
 ✔ 112.6 clkbuf_12 var mı: kitapta False, kaynakta False
 ✔ 112.6 buf_12 var mı: kitapta True, kaynakta True
 ✔ 105.8 tap, decap_3, fill_1 genişliği: kitapta (0.46, 1.38, 0.46), kaynakta (0.46, 1.38, 0.46)
-✔ 103.7 nor3_1 A→Y cell_rise en küçük/en büyük (ns): kitapta (0.1167, 1.5922), kaynakta (0.1167, 1.5922)
-✔ 103.7 nor3_1 A→Y cell_fall en küçük/en büyük (ns): kitapta (0.0224, 0.6226), kaynakta (0.0224, 0.6226)
   110.2 chip_dimensions.txt: 0 0 3588 5188
 uyuşmayan: 0

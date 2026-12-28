@@ -3,12 +3,13 @@
 Teorik bir ders; ekranda TRM ve blok şemalar var, kod yok. Ama anlattığı
 şey, kitabın Bölüm 79.4'ten beri biriken bir sorunun adını koyuyor.
 
-> **Seri hakkında bir not.** Seriye bu dersten önce ara verilmiş, araç sürümü 2020.1'den 2021.1'e geçmiştir (Bölüm 85.2).
+> **Seri hakkında bir not.** Seriye bu dersten önce yaklaşık bir yıl ara verilmiştir. Hoca nedenini iş değişikliğine, çip tasarımı videolarına ve o dönem verdiği üniversite dersine bağlıyor. Sonraki derslerde araç sürümü 2021.1'dir (Bölüm 85.2).
 
 ## 87.1 Sorun: bin iterasyonluk `for` döngüsü
 
-Hocanın kurduğu senaryo: RAM'dan 1.000 veri alıp bir çevre birimine
-yazmak. C'de bunu yazmanın doğal yolu bir döngüdür:
+Hocanın verdiği örnek, RAM'daki bir veri bloğunu bir çevre biriminin
+FIFO'suna yazmaktır. Blok 1.000 sözcükse C'de bunu yazmanın doğal yolu bir
+döngüdür:
 
 ```c
 for (int i = 0; i < 1000; i++)
@@ -36,25 +37,28 @@ DMA (Direct Memory Access, doğrudan bellek erişimi), verinin işlemci tek tek 
 
 DMA işi bitirince işlemciye kesme gönderebilir. Kesmenin yolu DMA'nın yerine bağlıdır: PS'deki DMA denetleyicisinin (PS DMAC, Bölüm 87.5) kesmesi PS içinde doğrudan kesme denetleyicisine (GIC) gider; PL'deki bir DMA IP'sinin, örneğin Bölüm 89'daki AXI CDMA'nın, kesmesi ise `IRQ_F2P` portu üzerinden gelir.
 
-Yani Bölüm 79.4'te "profesyonel projelerde kesme kullanılmalı" diye
-bırakılan konu ile bu ders aynı yere çıkıyor: işlemciyi meşgul etmemek.
+Yani Bölüm 79.4'te kesme önerisiyle bırakılan konu ile bu ders aynı yere
+çıkıyor: işlemciyi meşgul etmemek.
 
-## 87.3 Zynq'te dört yol
+## 87.3 Zynq'te beş yol
 
-Hoca, Zynq'te PS, PL ve bellek arasında veri aktarmanın dört yöntemini sıralıyor:
+Hoca, dersin sonunda bir slayttan Zynq'te PS, PL ve bellek arasında veri aktarmanın beş yöntemini sıralıyor. Aynı karşılaştırma, Zynq-7000 başvuru kılavuzunda da (UG585, "Data Movement Method Comparison Summary") yer alır:
 
-| Yöntem | Nerede | Kullanım alanı |
-|---|---|---|
-| **CPU programmed I/O** (AXI4-Lite) | İşlemcinin kendisi | Ayar ve kontrol |
-| **PS DMAC** | PS içinde, sert blok | Orta ölçekli aktarım |
-| **AXI CDMA** (Central DMA) | PL içinde, IP olarak | Bellekten belleğe |
-| **AXI HP portu + AXI DMA / VDMA** (Video DMA) | PL içinden doğrudan DDR'ye | Video, Ethernet, yüksek hız |
+| Yöntem | Güçlü yanı | Zayıf yanı | Uygun olduğu iş |
+|---|---|---|---|
+| **CPU programmed I/O** | Yazılımı basit, PL kaynağı az | En düşük hız | Ayar ve kontrol |
+| **PS DMAC** (PS içinde, sert blok) | Orta hız, çok kanal, PL kaynağı az | DMA programlaması biraz daha karmaşık | PL kaynağının kısıtlı olduğu tasarımlar |
+| **PL'de DMA, AXI HP portu** | En yüksek hız, birden çok port, kendi FIFO'ları | Yalnızca DDR ve OCM'ye erişir; PL tasarımı karmaşık | Video ve ağ gibi büyük veri akışları |
+| **PL'de DMA, AXI ACP portu** | Yüksek hız, isteğe bağlı önbellek tutarlılığı | İşlemcinin ara bağlantısını paylaşır; PL tasarımı karmaşık | Küçük ve tutarlılık isteyen veri kümeleri |
+| **PL'de DMA, AXI GP portu** | Orta hız, PS çevre birimlerine de erişir | PL tasarımı karmaşık | PS'nin G/Ç birimlerine PL'den erişim |
 
-Bu yöntemlerin bir kısmı önceki bölümlerde geçti. Birincisi Bölüm 79 ve 81'de kullanıldı. İkincisi Bölüm 76.2'de sayılan sekiz kanallı DMA denetleyicisidir. Üçüncüsü, AXI CDMA, Bölüm 89'da ele alınacak. Dördüncüsü Bölüm 76.4'teki HP portlarına dayanır; depoda `S_AXI_HP0` yalnızca Bölüm 89'un tasarımında kullanılır. Orada HP portuna bağlanan IP, dördüncü satırdaki AXI DMA/VDMA değil, AXI CDMA'dır. İkisini ayıran HP portu değildir: AXI CDMA bellek eşlemeli iki adres arasında, AXI DMA ve VDMA ise bellek ile AXI4-Stream arayüzlü bir IP arasında veri taşır.
+Bu yöntemlerin bir kısmı önceki bölümlerde geçti. Birincisi Bölüm 79 ve 81'de kullanıldı. İkincisi Bölüm 76.2'de sayılan sekiz kanallı DMA denetleyicisidir ve Bölüm 88'de ölçülür. Üçüncüsü Bölüm 76.4'teki HP portlarına dayanır; depoda `S_AXI_HP0` yalnızca Bölüm 89'un tasarımında kullanılır.
+
+PL'deki DMA tek bir IP değildir. Bölüm 89'da HP portuna bağlanan IP, AXI CDMA'dır (Central DMA); video ve akış verisi için AXI DMA ve AXI VDMA (Video DMA) da vardır. Aralarındaki fark HP portu değildir: AXI CDMA bellek eşlemeli iki adres arasında, AXI DMA ve VDMA ise bellek ile AXI4-Stream arayüzlü bir IP arasında veri taşır.
 
 ## 87.4 Rakamların büyüklük mertebesi
 
-Video, birinci yöntem için Xilinx belgelerine dayanan kaba bir tahmin olarak **25 MB/s** veriyor. Bu tek sayı bağlamsız kaldığında pek bir şey söylemiyor; karşılaştırma için öbür basamaklar aşağıda hesaplanmış ya da belgelerden aktarılmıştır.
+Hocanın slaydı birinci yöntem için kaba bir tahmin olarak **25 MB/s** veriyor. Bu tek sayı bağlamsız kaldığında pek bir şey söylemiyor; karşılaştırma için öbür basamaklar aşağıda hesaplanmış ya da belgelerden aktarılmıştır.
 
 **Üst basamak — DDR'nin kendisi.** ZedBoard'un DDR yapılandırması, depodaki `ders14` klasörünün Tcl betiğinde duruyor:
 
@@ -105,7 +109,7 @@ PL'deki bir IP, PS DMAC'den aktarımı, denetleyicinin PL'ye açılan dört çev
 
 ## 87.6 Scatter-gather
 
-Videoda geçen kavram. Basit bir DMA aktarımı tek bir bitişik blok taşır:
+DMA belgelerinde sık geçen bir kavramdır. Basit bir DMA aktarımı tek bir bitişik blok taşır:
 "şuradan şuraya, bu kadar bayt". Gerçek sistemlerde veri her zaman bitişik değildir; bellekte dağınık parçalar halinde durabilir.
 
 Scatter-gather, DMA'ya tek bir aktarım yerine bir **tanımlayıcı
@@ -116,7 +120,7 @@ Scatter-gather, DMA'ya tek bir aktarım yerine bir **tanımlayıcı
 
 ## 87.7 Hocanın sektörel uyarısı
 
-Hoca, "millî işlemci" söyleminin yalnızca CPU'ya odaklanmasını eleştirir: bellek ve G/Ç olmadan işlemci tek başına işe yaramaz. Bellek pazarının yarı iletken cirosundaki büyük payına da dikkat çekerek donanım mühendisinin bellek ve veriyolu mimarilerine de hâkim olması gerektiğini savunur.
+Hoca, "millî işlemci" söyleminin yalnızca CPU'ya odaklanmasını eleştirir: bellek ve G/Ç olmadan işlemci tek başına işe yaramaz. Bellek satışlarının dünya yarı iletken cirosunun yaklaşık %20–25'ini oluşturduğunu söyleyerek yalnızca işlemciye odaklanılmaması gerektiğini savunur. Ona göre gömülü sistem mühendisi, veri yollarını, bellekleri ve çevre birimlerini birlikte düşünüp sistemi kurgulayabilen kişidir; yapay zekâ kod yazmada ilerlese de mimariyi bilmek değerini korur.
 
 Bölüm 87.4'teki tablo bu görüşle uyumludur: yalnızca işlemciyi hızlandırmak, veriyolu ve bellek kaynaklı sınırları tek başına ortadan kaldırmaya genellikle yetmez; veriyolu ve bellek mimarisi de belirleyicidir.
 
@@ -124,10 +128,10 @@ Yöntem seçiminin sonucu etkilediği bu kitapta daha önce de görülmüştü: 
 
 ## 87.8 Sıradaki: ölçüm
 
-Hoca sonraki derslerde bu yöntemlerin Vivado'da uygulanıp **hız ölçümü** yapılacağını söylüyor; Bölüm 88 PS DMAC'yi, Bölüm 89 AXI CDMA'yı ele alır.
+Hoca bu yöntemlerin her biriyle ilgili örnekler çekmeyi planladığını söylüyor. Sonraki iki ders bunu **hız ölçümü** ile yapıyor: Bölüm 88 PS DMAC'yi, Bölüm 89 AXI CDMA'yı ele alır.
 
 Ölçüm düzeneği Bölüm 86.4'te tanıtılmıştı: özel bir linker bölümü (section) belirtilmeyen tampon varsayılan olarak DDR'de durur; linker script'teki `.mba_ocm_section` ve `.mba_bram_section` adlı section'larla OCM'ye ya da BRAM'a da yerleştirilebilir. Böylece aynı tampon üç farklı bellekte denenebilir. Bu section'lar Bölüm 88'in tasarımında kullanılır; Bölüm 89'un kodu OCM ve BRAM için sabit adresler kullanır. Depoda `ders14` (PS DMA, Bölüm 88) ve `ders15` (AXI CDMA, Bölüm 89) klasörleri hazır bekliyor.
 
 Bölüm 76.5'teki uyarı burada da geçerlidir: ölçümler `Xil_DCacheDisable()` ile, veri önbelleği kapalıyken alınır. Bu ölçümler yöntemleri yalnızca bu koşulda karşılaştırır; önbellek açıkken hem mutlak değerler hem de yöntemler arasındaki oranlar değişebilir.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 13. dersine dayanır. ◐ Belgeden ya da betikten doğrulandı: PS DMA denetleyicisinin kimliği (UG585) ve kanal yapısı (DS190), ZedBoard DDR saat ayarı (depodaki `ders14` klasörünün betiği) ve veri yolu genişliği (ZedBoard Hardware User's Guide), ZC702 bant genişliği değerleri (Xilinx Embedded Design Tutorials). ○ Videoya özgü: dört yöntem listesi, 25 MB/s tahmini (videoda Xilinx belgelerine dayandırılır), sektöre ilişkin değerlendirme.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 13. dersine dayanır. ◐ Belgeden ya da betikten doğrulandı: PS DMA denetleyicisinin kimliği (UG585) ve kanal yapısı (DS190), ZedBoard DDR saat ayarı (depodaki `ders14` klasörünün betiği) ve veri yolu genişliği (ZedBoard Hardware User's Guide), ZC702 bant genişliği değerleri (Xilinx Embedded Design Tutorials). ○ Videoya özgü: beş yöntem slaydı ve oradaki 25 MB/s tahmini, sektöre ilişkin değerlendirme.*

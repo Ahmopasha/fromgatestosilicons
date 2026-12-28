@@ -38,7 +38,8 @@ klasörlenir, adıma göre adlandırılır ve adım numarası öneki alır; ör.
 `logs/synthesis/1-synthesis.log` yolundadır.
 
 Ders 1 videosunun yayın tarihine (14 Haziran 2022) en yakın OpenLane sürüm
-etiketi `2022.06.11_01.51.35`. O etikette `dependencies/tool_metadata.yml`
+etiketi `2022.06.11_01.51.35`; derste kurulan sürüm biraz daha eskidir
+(94.3). Bu etikette `dependencies/tool_metadata.yml`
 dosyasının sabitlediği başlıca araçlar ve PDK depoları şunlar (dosyada
 ayrıca `git` de listelidir):
 
@@ -69,16 +70,20 @@ dönüştürmeyle oluşur. Bölüm 95'te PDK konusu işlenirken ham PDK ile onun
 
 ## 94.3 Videoda söylenmeyen ama çıkarılabilen: PDK sürümü ◐
 
-Videoda PDK sürümü belirtilmiyor. Yayın tarihine en yakın OpenLane etiketi
-ise PDK'yi 94.2 tablosundaki `open_pdks` ve `sky130` commit'lerine
-sabitliyor. Bu etikette `make pdk` hedefi, önceden derlenmiş PDK sürümlerini
-indirip etkinleştiren Volare aracını kurup `volare enable` çalıştırır;
-Volare gereken sürümü `tool_metadata.yml` dosyasındaki `open_pdks`
-commit'inden bulur (Bölüm 97.4). Derste bu etiket kullanılıp PDK `make pdk`
-ile kurulduysa, indirilen hazır paket `efabless/open_pdks` deposunun
-`41c0908b4713` commit'ine karşılık gelir. Derste kullanılan OpenLane
-sürümünün bu etiket olduğu bilinmiyor; etiket yalnızca yayın tarihine en
-yakın olanıdır. `google/skywater-pdk` için sabitlenen `f70d8ca46961`
-commit'i ise kaynaktan derleme yolunda kullanılır; bu yolun adımları ayrı
+Hoca Ders 1'de PDK sürümünü ayrıca söylemiyor, ama kurulumu
+`caravel_user_project` deposunun `mpw-6c` etiketiyle yapıyor ○. Sürümler bu
+etiketin Makefile'ından okunabiliyor ✔: OpenLane `2022.02.23_02.50.41`'e,
+`open_pdks` `7519dfb04400` commit'ine, `skywater-pdk` ise `c094b6e83a4f`
+commit'ine sabitlenmiştir; `make setup` hazır PDK paketini Volare ile
+indirir. Yani derste kurulan OpenLane, 94.2 tablosundaki etiketten yaklaşık
+üç buçuk ay eskidir. İki etikette Yosys, Netgen ve KLayout aynı
+commit'lerdedir; OpenROAD, Magic ve PDK farklıdır.
+
+OpenLane tek başına kurulduğunda da mantık aynıdır. Tablodaki etikette
+`make pdk` hedefi, önceden derlenmiş PDK sürümlerini indirip etkinleştiren
+Volare aracını kurup `volare enable` çalıştırır; Volare gereken sürümü
+`tool_metadata.yml` dosyasındaki `open_pdks` commit'inden bulur (Bölüm
+97.4). `google/skywater-pdk` için sabitlenen
+commit ise kaynaktan derleme yolunda kullanılır; bu yolun adımları ayrı
 bir dosyada, `dependencies/pdk.mk` içinde tanımlıdır ve iki commit orada
 `SKYWATER_COMMIT` ve `OPEN_PDKS_COMMIT` adlarıyla geçer.

@@ -32,8 +32,7 @@ belgede süreç 8. nesil SONOS (bir kalıcı bellek teknolojisi) teknoloji
 nodu (130nm) olarak anılır ve 5 metal seviyesi bulunduğu belirtilir.
 
 Kaynak: `docs/rules/background.rst`, `google/skywater-pdk` deposu,
-commit `f70d8ca46961` (Bölüm 94.2'de belirlenen, Ders 1–2 dönemindeki
-sürüm).
+commit `f70d8ca46961` (Bölüm 94.2'deki tabloda yer alan sürüm).
 
 Peki 150nm nereden geliyor? Tasarım kuralları belgesindeki
 (`periphery-rules.rst`) DRC kuralları tablosundan:

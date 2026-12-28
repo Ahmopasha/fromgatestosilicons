@@ -15,10 +15,11 @@ sorunu 83.6 ve 83.7'de ele alınır.
 
 ## 83.1 Neden bu ders var: bir boşluk doldurma iddiası
 
-Hocanın açıkça belirttiği gerekçe: internette AXI4-Lite hakkında bol
-öğretici var, ama AXI4-Full arayüz tasarımı ve simülasyonu hakkında
-kaynak bulmak çok zor. Bu yüzden kendi tasarımını ve "dual-port RAM
-hilesini" açık kaynak olarak paylaşmayı değerli buluyor.
+Hocanın belirttiği gerekçe: internette AXI4-Lite ile ilgili epey örnek
+var, ama AXI4-Full için, en azından tasarımı yaptığı dönemde, örnek
+bulamamış. Bu yüzden iskeleti kendisi değiştirmiş; kodu GitHub'da, yazılı
+anlatımını da kişisel sitesinde paylaşmış. AXI4-Lite tarafında yararlandığı
+kaynak olarak Adam Taylor'ın *MicroZed Chronicles* yazılarını öneriyor.
 
 Bu, hocanın kendi gözlemidir.
 
@@ -42,7 +43,7 @@ işlemci --veri-->  [AXI4-Full] --> IP içi bellek
 işlemci --komut--> [AXI4-Lite] --> uart_tx --> tx_o (seri hat)
 ```
 
-**Dual-port RAM hilesi** tam olarak bu: iskeletin kendi belleği zaten
+Tasarımın özü **iki portlu bellek**tir (dual-port RAM): iskeletin kendi belleği zaten
 AXI tarafından yazılıyor; hoca o belleğe **ikinci bir okuma yolu**
 ekleyip UART modülünü oradan besliyor. Bu okuma yolu kodda tek satırdır:
 
@@ -129,13 +130,19 @@ UART1, MIO 48–49'da. MIO pinleri PS'ye aittir ve PL'den sürülemez
 (Bölüm 76.6). ZedBoard'un kullanım kılavuzundaki çevre birimi listesinde
 de PL tarafına bağlı bir seri port yok.
 
-Çıkış yolu vardı aslında: TX sinyalini bir Pmod başlığından dışarı alıp
-3,3 V mantık düzeyinde çalışan harici bir USB-seri çevirici kullanmak
+Çıkış yolunu hoca da söylüyor: TX sinyalini bir Pmod başlığından dışarı
+alıp 3,3 V mantık düzeyinde çalışan harici bir USB-seri çevirici kullanmak
 (ZedBoard'daki beş Pmod'dan JA–JD PL tarafına bağlıdır; JE ise PS'nin MIO
-pinlerindedir ve bu iş için kullanılamaz — Bölüm 75.4). Ama bu ek donanım
-ister. Hocanın öğüdü daha genel ve daha değerli: **tasarıma başlamadan
-önce kartın şeması okunmalı.** Bu tür kısıtlar sentezde görünmez;
-belgeler baştan okunmazsa geç bir aşamada fark edilir.
+pinlerindedir ve bu iş için kullanılamaz, Bölüm 75.4). Elinde böyle bir
+çevirici olmadığı için satın almak yerine simülasyonla yetiniyor. Buradan
+çıkan genel ders şudur: tasarıma başlamadan önce kartın şeması okunmalıdır.
+Bu tür kısıtlar sentezde görünmez; belgeler baştan okunmazsa geç bir aşamada
+fark edilir.
+
+Hocanın bu noktadaki öğüdü ise kart sahibi olmayanlaradır: FPGA kartları
+pahalı, simülasyon ücretsizdir. Kart alınana kadar doğrulama öğrenilmelidir;
+hocaya göre doğrulama kodu yazmak tasarım yapmaktan daha zor ve daha
+öğreticidir.
 
 ## 83.6 Testbench'i çalıştırma: başlangıç değeri sorunu
 
@@ -303,9 +310,9 @@ ilgili projedeki değer kullanılmalıdır.
 
 ## 83.9 Sıradaki: boot
 
-Hoca bu dersle custom IP tasarımı konusunu kapattığını, sıradaki derste
-donanımdan çıkıp Zynq'in yazılım tarafına — **boot aşamalarına, BootROM
-ve FSBL'ye** — geçileceğini söylüyor.
+Custom IP tasarımı konusu bu dersle kapanıyor. Sıradaki ders donanımdan
+çıkıp Zynq'in yazılım tarafına, **boot aşamalarına, BootROM ve FSBL'ye**
+geçiyor.
 
 Bölüm 76.7'de bu zincir DS190'dan özetlenmişti: mod pinleri okunur,
 BootROM çalışır, FSBL OCM'ye kopyalanır, PL'yi yazılım yapılandırır.

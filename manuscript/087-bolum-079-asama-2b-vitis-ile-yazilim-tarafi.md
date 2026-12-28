@@ -33,17 +33,19 @@ C kodu, bu platformun üzerinde ayrıca oluşturulan uygulama projesine
 (Application Project) yazılır. Program çalıştırılmadan önce bitstream
 PL'ye yüklenmelidir; AXI GPIO ancak bundan sonra adresinde yanıt verir.
 
-**Bir sürüm notu.** Hoca 2016–2019 arasında bu işi Xilinx SDK ile
-yaptığını, 2020 sürümüyle adın Vitis'e döndüğünü ve Workspace/Platform
-kavramlarının değiştiğini hatırlatıyor. Xilinx'in sürüm geçmişine göre
-ise SDK'nin yerini Vitis, 2019.2 sürümüyle almıştır. Eski öğreticileri takip ederken karşılaşılacak somut bir fark: SDK'de "Board Support Package" ayrı bir
+**Bir sürüm notu.** Hoca, 2016'lı sürümlerde bu aracın adının SDK
+olduğunu, sonradan Vitis'e dönüştüğünü ve kendisinin de Vitis'e yeni
+alıştığını söylüyor. Xilinx'in sürüm geçmişine göre SDK'nin yerini Vitis,
+2019.2 sürümüyle almıştır. Eski öğreticileri takip ederken karşılaşılacak somut bir fark: SDK'de "Board Support Package" ayrı bir
 proje türüydü, Vitis'in klasik arayüzünde Platform Project'in içinde.
 2023.2 ile gelen Vitis Unified IDE'de proje türleri *platform component*
 ve *application component* adını alır.
 
 ## 79.2 `xparameters.h`: adresin yazılıma geçtiği yer
 
-Hocanın bu dersteki en önemli kavramsal vurgusu bu. Yazılımcı,
+Hoca, `xparameters.h`'nin önemli bir dosya olduğunu birkaç kez
+söylüyor ve IP'nin taban adresinin burada bir makro olarak hazır geldiğini
+gösteriyor. Yazılımcı,
 donanımcının Address Editor'de hangi IP'ye hangi adresi verdiğini ezbere
 bilemez — bilmek zorunda da değildir. Vitis, `.xsa` içindeki adres
 haritasını okuyup otomatik olarak `xparameters.h` üretir ve yazılımcı
@@ -83,7 +85,8 @@ kötü bir alışkanlıktır.
 ## 79.3 Sürücü ne yapıyor?
 
 Kod Xilinx'in hazır AXI GPIO sürücüsünü (`xgpio.h` / `xgpio.c`)
-kullanıyor. Dört fonksiyon, kısaltılmış biçimiyle
+kullanıyor; hoca çağrıları, sürücüyle gelen örnek programdan ("Import
+Examples") uyarlıyor. Dört fonksiyon, kısaltılmış biçimiyle
 (`#include "xparameters.h"`, `#include "xgpio.h"` ve `XGpio Gpio;`
 bildirimi gösterilmemiştir):
 
@@ -144,6 +147,7 @@ XGpio_WriteReg(InstancePtr->BaseAddress,
         DirectionMask);
 ```
 
+Hoca da videoda sürücü işlevlerinin içine girip bu hesabı gösteriyor.
 `XGPIO_CHAN_OFFSET` 8'dir. Yani Kanal 2'nin yazmaçları, Kanal 1'in
 yazmaçlarından tam 8 bayt ileridedir. Dört yazmaç, aynı düzende
 iki blok oluşturur: her kanalın bir DATA ve bir TRI yazmacı vardır,
@@ -163,12 +167,12 @@ güçtür.
 
 ## 79.4 Polling: çalışan ama savurgan çözüm
 
-Hocanın açıkça uyardığı nokta: `while(1)` döngüsü anahtarları **sürekli
-sorar**. Bu yönteme yoklama (polling) denir. Bu döngü beklemeden döndüğü
-için çalıştığı çekirdeği sürekli meşgul eder. Hocanın önerisi, bu tür
-seyrek olaylar için kesme (interrupt) mimarisinin yeğlenmesidir.
+`while(1)` döngüsü anahtarları **sürekli sorar**. Bu yönteme yoklama
+(polling) denir. Bu döngü beklemeden döndüğü için çalıştığı çekirdeği
+sürekli meşgul eder. Videoda bunun üzerinde durulmaz; ama bu tür seyrek
+olaylar için kesme (interrupt) çoğu zaman daha uygundur.
 
-Uyarı, Bölüm 78.5'teki master/slave ilişkisiyle örtüşüyor. AXI'de
+Yoklamanın nedeni, Bölüm 78.5'teki master/slave ilişkisidir. AXI'de
 işlemi yalnızca master başlatır; slave olan AXI GPIO, kendisine bir
 istek gelmeden veri gönderemez. Haber verme ayrı bir hatla, kesmeyle
 yapılır. AXI GPIO'nun kesme çıkışı bu tasarımda açılmadığı için işlemci
@@ -189,9 +193,11 @@ bağlıdır.
 
 ## 79.5 UART ve `xil_printf`
 
-Videodaki kodda seri terminale ileti yazdırılarak programın akışı
-izleniyor. Bu, en temel hata ayıklama yöntemlerinden biridir ve gömülü
-yazılımda sık kullanılır.
+Hoca bu derste programı hata ayıklayıcıyla izliyor: okuma ve yazma
+satırlarına birer kesme noktası (breakpoint) koyuyor, anahtarları
+değiştirip okunan değeri değişken penceresinde, sonucu LED'lerde görüyor.
+Öbür temel yöntem, seri terminale ileti yazdırmaktır; gömülü yazılımda sık
+kullanılır ve serinin sonraki derslerinde görülür.
 
 Çıktının fiziksel yolu Bölüm 78.2'de doğrulanmıştı:
 `PCW_UART1_UART1_IO {MIO 48 .. 49}`. Yani çıktı UART1'e, oradan
@@ -210,7 +216,9 @@ dosyalarında yazdırma için `printf` değil **`xil_printf`** görülür;
 xil_printf("--- Entering main() ---\n\r");
 ```
 
-Aradaki fark önemsiz değil. `xil_printf` standart `printf`'in hafif bir
+Hoca nedenini Hello World şablonunu gösterirken söylüyor: `printf` çok
+bellek harcar, Xilinx bu yüzden kendi işlevini tanımlamıştır. `xil_printf`
+standart `printf`'in hafif bir
 alternatifidir: kayan nokta biçimlendirmesini desteklemez, buna karşılık
 çok daha küçük kod üretir. Bare-metal
 bir uygulamada standart `printf` bağlamak ikili dosyayı belirgin biçimde
@@ -287,4 +295,4 @@ AXI4-Lite slave arayüzü mantığının boyutu hakkında bir fikir verir.
 Arayüz dosyasının büyük bölümü Vivado'nun AXI4-Lite şablonundan gelir;
 kullanıcı mantığı bunun içine eklenir.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 5. dersine dayanır. ◐ Belgeden doğrulandı: AXI GPIO yazmaç ofsetleri ve sürücüdeki kanal aritmetiği (PG144, Xilinx sürücü kaynağı); ✔ Çalıştırılarak doğrulandı: erişim dökümü (sürücünün 2020.1, 2021.1 ve Kasım 2026 sürümleri, Ek I'deki sahte yazmaç bloğuyla) ve `XGpio_Initialize`'ın iki akıştaki kimliği. ○ Videoya özgü: Vitis platform ayarları, SDK–Vitis geçişi, yoklama uyarısı ve sonraki ders duyurusu. Gecikme ve süre değerleri kaba tahmindir, ölçüm değildir.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 5. dersine dayanır. ◐ Belgeden doğrulandı: AXI GPIO yazmaç ofsetleri ve sürücüdeki kanal aritmetiği (PG144, Xilinx sürücü kaynağı); ✔ Çalıştırılarak doğrulandı: erişim dökümü (sürücünün 2020.1, 2021.1 ve Kasım 2026 sürümleri, Ek I'deki sahte yazmaç bloğuyla) ve `XGpio_Initialize`'ın iki akıştaki kimliği. ○ Videoya özgü: Vitis platform ayarları, SDK–Vitis geçişi, hata ayıklama oturumu ve sonraki ders duyurusu. Gecikme ve süre değerleri kaba tahmindir, ölçüm değildir.*

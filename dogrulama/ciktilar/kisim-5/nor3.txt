@@ -1,0 +1,14 @@
+A→Y cell_rise: en küçük 0.1193 ns, en büyük 1.6080 ns
+A→Y cell_fall: en küçük 0.0180 ns, en büyük 0.5634 ns
+B→Y cell_rise: en küçük 0.1012 ns, en büyük 1.6609 ns
+B→Y cell_fall: en küçük 0.0198 ns, en büyük 0.5616 ns
+C→Y cell_rise: en küçük 0.0585 ns, en büyük 1.6242 ns
+C→Y cell_fall: en küçük -0.0004 ns, en büyük 0.5672 ns
+A→Y eğim 0.0100 ns, yük 0.0068 pF: yükselme 0.1916, düşme 0.0309
+A→Y eğim 0.0231 ns, yük 0.0068 pF: yükselme 0.1958, düşme 0.0358
+A→Y eğim 0.0531 ns, yük 0.0068 pF: yükselme 0.2073, düşme 0.0478
+A→Y eğim 0.1225 ns, yük 0.0068 pF: yükselme 0.2331, düşme 0.0703
+A→Y eğim 0.2823 ns, yük 0.0068 pF: yükselme 0.2879, düşme 0.0995
+A→Y eğim 0.6507 ns, yük 0.0068 pF: yükselme 0.3890, düşme 0.1290
+A→Y eğim 1.5000 ns, yük 0.0068 pF: yükselme 0.5572, düşme 0.1430
+videodaki çifte en yakın nokta: eğim 0.148 ns, yük 0.0061 pF → 0.2341 / 0.0729 ns

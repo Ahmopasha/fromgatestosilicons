@@ -44,8 +44,7 @@ belgelenmişti. Bölüm 76.3'te de HP0 segmentinin `HP0_DDR_LOWOCM` adıyla 512 
 olarak atandığı Tcl'den okunmuştu. Şimdi fiilen kullanılıyor.
 
 **İki BRAM denetleyicisi var.** Blok bellek çift portlu; bir portu
-CDMA'ya, diğeri işlemciye bağlı. Bu, Bölüm 83.2'deki "dual-port RAM
-hilesi"nin aynısı — orada AXI bir porttan yazarken UART diğerinden
+CDMA'ya, diğeri işlemciye bağlı. Bu, Bölüm 83.2'deki iki portlu belleğin aynısı: orada AXI bir porttan yazarken UART diğerinden
 okuyordu, burada CDMA bir porttan yazıyor, aktarım bittikten sonra
 işlemci diğer porttan okuyarak sonucu doğruluyor. Bu yüzden aynı 32
 KB'lık bellek iki ayrı adreste görünür: CDMA'nın adres uzayında

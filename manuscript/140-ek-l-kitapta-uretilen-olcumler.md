@@ -51,8 +51,8 @@ Hücre adları `sky130_fd_sc_hd` kütüphanesindendir.
 | D flip-flop (`dfxtp_1`) alanı | 20,019 µm² | 95.7 |
 | İki hücrenin alan oranı | 10,6 | 95.7 |
 | OpenRAM 2 kbyte makrosunda dizi verimliliği | en az %10,9 | 95.7 |
-| `nor3_1` yükselme gecikmesi aralığı (A→Y, `sky130_fd_sc_hd__tt_025C_1v80`, 7×7 `cell_rise` tablosunun en küçük ve en büyük değeri) | 0,1167–1,5922 ns | 103.7 |
-| `nor3_1` düşme gecikmesi aralığı (A→Y, `sky130_fd_sc_hd__tt_025C_1v80`, 7×7 `cell_fall` tablosunun en küçük ve en büyük değeri) | 0,0224–0,6226 ns | 103.7 |
+| `nor3_2` yükselme gecikmesi aralığı (A→Y, `sky130_fd_sc_hd__tt_025C_1v80`, 7×7 `cell_rise` tablosunun en küçük ve en büyük değeri) | 0,1193–1,6080 ns | 103.7 |
+| `nor3_2` düşme gecikmesi aralığı (A→Y, `sky130_fd_sc_hd__tt_025C_1v80`, 7×7 `cell_fall` tablosunun en küçük ve en büyük değeri) | 0,0180–0,5634 ns | 103.7 |
 | I2C çekirdeğinin sinyal pini (bit bit sayılınca) | 33 | 104.4 |
 | `clkbuf_16` alanı | 25,02 µm² | 106.3 |
 | Caravel çipi | 18,61 mm² | 110.2 |

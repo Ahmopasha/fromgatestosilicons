@@ -79,7 +79,8 @@ system_wrapper;UserID=0XFFFFFFFF;Version=2021.1
 2023/01/15
 ```
 
-> **Bir sürüm notu.** İlk derslerde Vivado/Vitis **2020.1** kullanılıyor.
+> **Bir sürüm notu.** İlk derslerde Vivado/Vitis **2020.1**, Ders 12'de
+> ise SDK 2019.1 kullanılıyor.
 > Depodaki bu `.xsa` ise **2021.1** ile üretilmiş ve 15 Ocak 2023
 > tarihli; hoca da Ders 14'te 2021.1 kurduğunu söylüyor. Aynı derste, başka bir
 > sürümde açılan betiklerdeki IP sürümlerinin elle değiştirilmesi
@@ -260,10 +261,11 @@ yazılım da çalışmaz.
 
 ## 85.8 Bir sürüm tuzağı: FSBL şablonu
 
-Hocanın canlı yayında karşılaştığı ve paylaştığı sorun: eski SDK
-sürümlerinde (2016–2018) FSBL projesi elle oluşturuluyordu —
-`File → New → Application Project`, şablon olarak "Zynq FSBL". Hoca
-Vitis 2020'de bu yolu denediğinde hata aldı. Vitis'te FSBL uygulama şablonu da bulunur; ancak Platform
+Hocanın kayıt sırasında karşılaştığı sorun: SDK 2016.1'de FSBL projesi
+elle oluşturuluyordu (`File → New → Application Project`, şablon olarak
+"Zynq FSBL"). Hoca Vitis 2020'de bu yolu denediğinde, seçili platformda
+`xilffs` kitaplığı bulunmadığı için hata aldı; sonra FSBL'nin platform
+projesinde hazır durduğunu gördü. Vitis'te FSBL uygulama şablonu da bulunur; ancak Platform
 projesi oluşturulurken "Generate boot components" seçeneği işaretliyse
 `zynq_fsbl` klasörü **Platform projesinin içinde otomatik olarak** üretildiği için ayrıca oluşturmaya gerek kalmaz.
 
@@ -299,8 +301,8 @@ bölümde fiilen yazılan, Aşama 2'nin tasarımıdır.
 
 ## 85.10 Sıradaki: bellek
 
-Hoca boot konusunun kapandığını, sıradaki derste (Bölüm 86) **linker
-script** ve DDR3 bellek testine geçileceğini söylüyor.
+Boot konusu burada kapanıyor. Sıradaki ders (Bölüm 86) DDR3 bellek testini
+ve **linker script**'i ele alıyor.
 
 Bu, Bölüm 85.3'teki `ps7_ddr_init` dizisinin (80 yazmaç işlemi) ne işe
 yaradığının görüleceği yer. Ayrıca Bölüm 76.3'teki bellek haritası ve

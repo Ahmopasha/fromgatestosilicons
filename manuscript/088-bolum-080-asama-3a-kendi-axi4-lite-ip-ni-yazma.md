@@ -61,8 +61,8 @@ istisna, 80.6'da anlatılan `slv_reg0` atamalarıdır.
 
 ## 80.2 Neden Lite?
 
-Hoca AXI4'ün "Lite" türünü seçiyor; gerekçesi, anahtar–LED uygulaması
-için fazlasıyla yeterli ve çok daha basit olması. AXI4-Lite **burst**
+Hoca AXI4'ün "Lite" türünü seçiyor; gerekçesi, bu uygulamada yalnızca iki
+yazmaca gereksinim duyulmasıdır (sihirbaz en az dört yazmaca izin verir). AXI4-Lite **burst**
 (ardışık toplu aktarım) desteklemez; her işlem tek bir aktarımdır (burst
 uzunluğu 1) ve erişimler veriyolu genişliğindedir. Belirtim 32 ya da 64
 bit veri genişliğine izin verir; bu IP'de 32 bittir. AXI4-Lite, AXI4'ün

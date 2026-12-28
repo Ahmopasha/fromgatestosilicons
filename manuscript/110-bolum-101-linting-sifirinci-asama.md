@@ -6,10 +6,11 @@ Linting akışta sentezden önce çalışır; başlıktaki "sıfırıncı aşama
 anlatır.
 
 > **Neden ara verilip devam edilmiş** ○
-> Hocanın gerekçesi Teknofest Çip Tasarım Yarışması. Hakemlik yaparken
-> katılımcıların en çok OpenLane akışında — özellikle HDL'yi üretilebilir
-> layout'a döndürme aşamasında — takıldığını görmüş ve aşamaları tek tek
-> anlatmaya karar vermiş.
+> Arayı hocanın üniversitede verdiği iki dönemlik ders ve Zynq serisi
+> doldurmuş. Seriye dönüşün gerekçesi Teknofest Çip Tasarım Yarışması:
+> hakemlik yaparken, tasarımını FPGA'da çalıştırabilen katılımcıların onu
+> OpenLane ile çipe dökerken zorlandığını görmüş ve aşamaları tek tek, örnek
+> üzerinden anlatmaya karar vermiş.
 
 ## 101.1 Linting sonradan eklendi — ne zaman ✔
 
@@ -106,8 +107,8 @@ set ::env(QUIT_ON_LINTER_ERRORS) 1
 ```
 
 Depodaki bu dosya picorv32 projesine aittir ve 2 Ocak 2024 tarihlidir;
-`QUIT_ON_LINTER_ERRORS` burada 1'dir. Videoda 0 yapılan ayar I2C
-projesine aittir. O projenin hocanın sonradan açtığı iki depodaki
+`QUIT_ON_LINTER_ERRORS` burada 1'dir. Ders 5'te kullanılan I2C projesinin
+hocanın sonradan açtığı iki depodaki
 yapılandırmaları farklıdır: `mbaykenar/caravel-test` içindekinde
 (`openlane/i2c_master_top/config.json`) değer 0,
 `mbaykenar/openlane-designs` içindekinde
@@ -130,7 +131,7 @@ yerleştirilmiş.
 ## 101.5 Hata ve uyarı nasıl sayılıyor ✔
 
 Bu kısım, videodaki "673 uyarı" gibi rakamların nasıl sayıldığını
-açıklıyor; bu sayının neyden oluşabileceği Bölüm 101.7'de ele alınıyor.
+açıklıyor; bu sayının neyden oluştuğu Bölüm 101.7'dedir.
 OpenLane `2023.09.21` sayımı düz `grep` ile yapıyor:
 
 ```tcl
@@ -160,9 +161,8 @@ if { $timing_errors ne "" } {
 }
 ```
 
-**OpenLane'in kendi hata mesajı, hocanın verdiği tavsiyeyi de
-içeriyor:** zamanlama yapılarını kaldırın ya da bir önişlemci koruması
-(`` `ifdef ``) içine alın.
+Yani OpenLane'in kendi hata mesajı çözümü de söylüyor: zamanlama yapılarını
+kaldırın ya da bir önişlemci koruması (`` `ifdef ``) içine alın.
 
 > **Dikkat** ✔
 > `QUIT_ON_LINTER_ERRORS 0` hataları uyarıya çevirmez. Değişken yalnızca
@@ -222,8 +222,8 @@ söylenmediğini bildirir.
 Aşağıdaki dağılım, aynı komuta `--no-timing` eklenerek ve yalnızca
 tasarım dosyalarıyla alınmıştır. `--no-timing`, Verilator'a gecikmeleri
 yok saymasını söyler; bu durumda `<= #1` atamaları hata yerine
-`ASSIGNDLY` uyarısı üretir. OpenLane bu anahtarı geçirmez; kendi
-`linter.log` dosyasındaki dağılım farklıdır (Bölüm 101.7).
+`ASSIGNDLY` uyarısı üretir. OpenLane bu anahtarı kendiliğinden geçirmez;
+değiştirilmemiş akışın `linter.log` dosyasındaki dağılım farklıdır (Bölüm 101.7).
 
 | Uyarı türü | Adet | Ne demek |
 |---|---|---|
@@ -273,8 +273,10 @@ kaybolmaz. Uyarı burada zararsızdır.
 
 ## 101.7 "673 uyarı" nereden geliyor? ✔
 
-Videoda `QUIT_ON_LINTER_ERRORS 0` yapıldıktan sonra 673 uyarı
-görüldüğü söyleniyor. Yalnızca tasarım dosyalarıyla ölçülen sayı
+Hoca akışı iki kez çalıştırıyor ○. İlkinde linter gecikmeleri hata sayıyor ve
+akış duruyor. Hata iletisindeki öneriye uyarak OpenLane'in Verilator'ı
+çağıran betiğine `--no-timing` seçeneğini ekliyor ve akışı yeniden
+başlatıyor; bu kez hatalar uyarıya dönüşüyor ve 673 uyarı görülüyor. Yalnızca tasarım dosyalarıyla ölçülen sayı
 **236**'dır. Aradaki farkı `LINTER_INCLUDE_PDK_MODELS` değişkeni
 açıklar. Varsayılanı 1'dir (Bölüm 101.3) ve OpenLane bu durumda PDK'nin
 standart hücre modellerini de kara kutu (yalnızca giriş-çıkış uçları
@@ -301,19 +303,18 @@ seçenekle alınan sayım:
 236 + 437                                         = 673
 ```
 
-Videodaki sayı böylece birebir elde edildi: 673 uyarının 437'si tasarımla
-ilgisizdir, 234'ü gecikme işaretlemesidir, geriye incelenecek iki uyarı
-kalır.
+Videodaki sayı böylece, videodaki seçenekle birebir elde edildi: 673
+uyarının 437'si tasarımla ilgisizdir, 234'ü gecikme işaretlemesidir, geriye
+incelenecek iki uyarı kalır. Hoca da listenin çoğunun Sky130 kütüphanesiyle
+ilgili olduğunu söyleyip geçiyor ○.
 
-Açık kalan tek nokta sürümdür ◐. `2023.09.21` sürümünün kendi komutu
-gecikmeleri uyarı değil hata saydığı için 673 değil, 438 uyarı ve 51 hata
-verir (Verilator 50 hatadan sonra durur; 51'inci satır kapanış satırıdır). 673
-sayısı, gecikmeleri uyarı olarak raporlayan bir Verilator'la alınmıştır;
-bu, videodaki ortamın `2023.09.21` imajından farklı olduğunu gösterir.
+Seçenek eklenmeden çalışan komut gecikmeleri uyarı değil hata sayar: 438
+uyarı ve 51 hata verir (Verilator 50 hatadan sonra durur; 51'inci satır
+kapanış satırıdır). Videodaki ilk çalıştırmanın durması bu yüzdendir.
 
-## 101.8 Doğru çözüm ile pratik çözüm ○ ✔
+## 101.8 Doğru çözüm ile pratik çözümler ○ ✔
 
-Videoda iki yol karşılaştırılıyor:
+Videoda üç yol anılıyor.
 
 **Doğru çözüm** — simülasyona özgü yapıları önişlemci koruması içine
 almak:
@@ -330,18 +331,21 @@ almak:
 komutunda tanımlanır (ör. Icarus Verilog'da `-DSIMULATION`), linter ve
 sentez için tanımlanmaz.
 
-Hocanın "sektör kuralı" diye anlattığı bu; OpenLane'in kendi hata mesajı
+Hoca, bu gecikmelerin yalnızca simülasyon için yazıldığını, RTL yazanların
+bunu pek kullanmadığını ve böyle bir korumanın içine alınmaları gerektiğini
+söylüyor. OpenLane'in kendi hata mesajı
 da bu yolu, gecikmeleri koddan kaldırmanın yanında ikinci seçenek olarak
 öneriyor (Bölüm 101.5).
 
-**Pratik çözüm** — hocanın kendi tabiriyle "gıcıkça" olan yol:
+**Birinci pratik çözüm** — hocanın daha mantıklı bulduğu, ama bu derste
+kullanmadığı yol:
 
 ```tcl
 set ::env(QUIT_ON_LINTER_ERRORS) 0
 ```
 
-234 yere `` `ifdef `` yazmamak için akışın durmasını engellemek.
-Çalışıyor, ama ne yaptığını bilmek şartıyla: bu ayar linter'ı susturmuyor,
+Amaç, 234 yere `` `ifdef `` yazmadan akışın durmasını engellemektir.
+İşe yarar, ama ne yaptığını bilmek şartıyla: bu ayar linter'ı susturmuyor,
 yalnızca **onu dinlemeyi bırakıyor.** `<= #1` atamalarındaki `#1`
 gecikmesini Yosys yok sayar; dolayısıyla bu gecikme işaretlemeleri
 üretilen netlist'i etkilemez. Ama aynı ayar, gecikmelerle ilgisi olmayan
@@ -350,7 +354,15 @@ gibi uyarılar ise varsayılan ayarda (`QUIT_ON_LINTER_WARNINGS` 0,
 `2023.09.21`) zaten akışı durdurmaz; bunlar ancak `linter.log` okunarak
 görülür.
 
-Kitabın tavsiyesi: `QUIT_ON_LINTER_ERRORS 0` yapıldığında
+**İkinci pratik çözüm** — hocanın "gıcık bir insan olarak" denediği yol:
+OpenLane'in betiğindeki Verilator komutuna `--no-timing` eklemek. Bu, linter'ın
+öbür denetimlerini tamamlamasını sağlar; 230. satırdaki eksik `default` da bu
+sayede görünür. Ama değiştirilen tasarımın değil aracın dosyasıdır: hoca da
+betikleri değiştirmenin genelde mantıklı olmadığını söylüyor. Değişiklik o
+kurulumdaki bütün tasarımları etkiler ve OpenLane'in yeni sürümüne
+geçildiğinde yinelenmesi gerekir.
+
+Kitabın tavsiyesi: iki pratik çözümün hangisi seçilirse seçilsin
 `linter.log` mutlaka elle okunmalı. Sayıya bakmak yetmez: kitap
 hazırlanırken `--no-timing` eklenerek alınan ölçümde 236 uyarının 234'ü
 gecikme işaretlemesidir; OpenLane'in komutunda bu atamalar uyarı değil
@@ -359,16 +371,16 @@ gecikme işaretlemesidir; OpenLane'in komutunda bu atamalar uyarı değil
 Kalan ikisinden `WIDTHTRUNC` incelendiğinde zararsız çıkar,
 `CASEINCOMPLETE` ise `full_case` yorumu nedeniyle gözden geçirilmelidir.
 Bu ayrım sayıya bakılarak değil, ancak mesajlar tek tek okunarak
-yapılabilir. OpenLane'in kendi `linter.log` dosyasında bunlardan yalnızca `WIDTHTRUNC`
+yapılabilir. Değiştirilmemiş OpenLane'in `linter.log` dosyasında bunlardan yalnızca `WIDTHTRUNC`
 görülür; `CASEINCOMPLETE` yoktur, çünkü Verilator hata sınırına ulaşıp o
 denetime gelmeden durmuştur ✔. Hata içeren bir log'da bir uyarının
 bulunmaması, tasarımın o denetimden temiz geçtiği anlamına gelmez.
 
 ## 101.9 Akışı bilerek durdurmak ○ ✔
 
-Videoda hoca `./flow.tcl -design <tasarım>` ile akışı başlatıp, sentez
-başlamadan `Ctrl+C` ile durduruyor — amacı yalnızca linter loglarına
-bakmak.
+Videoda hoca `./flow.tcl -design <tasarım>` ile akışı başlatıyor, linting
+bitip sentez başlayınca `Ctrl+C` ile durduruyor; amacı yalnızca linter
+loglarına bakmak.
 
 Daha temiz bir alternatif OpenLane'in `-interactive` kipidir: akış bu
 kipte tek tek komutlarla yürütülür ve istenen aşamadan sonra durulabilir.

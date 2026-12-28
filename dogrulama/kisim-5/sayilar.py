@@ -62,14 +62,6 @@ bak("112.6 clkbuf_12 var mı", False, "clkbuf_12" in boy)
 bak("112.6 buf_12 var mı", True, "buf_12" in boy)
 bak("105.8 tap, decap_3, fill_1 genişliği", (.46, 1.38, .46), tuple(boy[x][0] for x in ("tapvpwrvgnd_1", "decap_3", "fill_1")))
 
-lib = (ref / "lib/sky130_fd_sc_hd__tt_025C_1v80.lib").read_text()
-i = lib.index('cell ("sky130_fd_sc_hd__nor3_1")')
-h3 = lib[i:lib.index("\n    cell (", i + 10)]
-ark = next(t for t in re.split(r"timing \(\)", h3)[1:] if re.search(r'related_pin : "A"', t))
-for ad, bek in (("cell_rise", (.1167, 1.5922)), ("cell_fall", (.0224, .6226))):
-    d = [float(x) for x in re.findall(r"[-\d.]+", re.search(ad + r" \(.*?values\((.*?)\);", ark, re.S)[1])]
-    bak(f"103.7 nor3_1 A→Y {ad} en küçük/en büyük (ns)", bek, (round(min(d), 4), round(max(d), 4)))
-
 cip = git("caravel", "show", "HEAD:openlane/chip_dimensions.txt")
 print("  110.2 chip_dimensions.txt:", " ".join(cip.split())[:120])
 print("uyuşmayan:", hata)

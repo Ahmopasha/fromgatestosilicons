@@ -12,9 +12,12 @@ sonuçlar, dosyalar değiştirilmeden GHDL ile çalıştırılarak alınmıştı
 
 ## 91.1 Fikir: yardımcı işlemci
 
-Hocanın çerçevesi: ARM Cortex-A9, görüntü işleme ya da telekomünikasyon
-gibi yoğun matematik gerektiren işlerde verimsiz kalabilir; önerilen yol,
-matematiği yapan özel donanımı PL'ye koyup AXI-Stream ile beslemektir.
+Hocanın çerçevesi: işlemcinin zaten yapacak çok işi olabilir (işletim
+sistemi, bir İHA'nın kontrol algoritması, telekomünikasyon hesapları).
+Sıralı hesaplar genellikle işlemcide kalır; ama bazı ağır işlemler onun
+vaktinin çoğunu alır. Önerilen yol, bu işlemleri yapan özel donanımı PL'ye
+koyup AXI-Stream ile beslemektir. Hoca, her aktarımda tek bir toplama, çıkarma ya da çarpma yapan bu örneğin
+gerçekçi olmadığını da ekliyor.
 PL tek yol değildir: Cortex-A9'da vektör işlemleri için NEON birimi de
 vardır (DS190).
 
@@ -232,9 +235,13 @@ sürece toplama ve çıkarma işaretli okunabilir, çarpma ise işaretsizdir.
 Küçük pozitif sayılarla fark görünmez; negatif işlenenli bir çarpmada
 görünür.
 
-Bu bir "hata" mı? Videoda işlenenlerin işaretli olduğuna dair bir iddia
-yok, dolayısıyla spesifikasyona aykırılık denemez. Ama IP'yi kullanacak
-biri için bilinmesi gereken, koddan görülen bir davranıştır.
+Bu bir "hata" mı? Hoca videoda toplama ve çıkarmanın sonucunun negatif
+olabileceğini, işaret genişletmesini bu yüzden eklediğini söylüyor. Çarpma
+için ise sentezleyicinin zaten iki kat genişlikte sonuç verdiğini, böyle bir
+şeye gerek olmadığını belirtiyor; işlenenlerin negatif olduğu durumdan söz
+etmiyor. Demek ki işaretli kullanım düşünülmüş, ama çarpma kolu bunun
+dışında kalmıştır. IP'yi negatif sayılarla kullanacak birinin çarpmada
+`signed` türüne geçmesi gerekir.
 
 ## 91.7 Araç notu: GHDL için ek bayraklar
 
@@ -308,8 +315,9 @@ numaralandırması da 17'de bitiyor. On sekizinci bir video yok.
 Ama depoda `ders18/` klasörü **var**:
 `tb_coprocessor_axistream_v1_0.vhd`, 253 satır, UVVM tabanlı bir
 AXI-Stream testbench'i. Hoca videonun sonunda bir sonraki derste bu
-IP'nin ModelSim ve UVVM ile doğrulanacağını söylüyor — yani dosya,
-oynatma listesinde yer almayan bir dersin hazırlığı gibi görünüyor.
+IP'nin ModelSim ve UVVM ile doğrulanacağını, bir sonrakinde de ZedBoard'da
+çalıştırılacağını söylüyor. Yani dosya, oynatma listesinde yer almayan bir
+dersin hazırlığı gibi görünüyor.
 
 Kaynak okunduğunda bu testbench'in tamamlanmamış olduğu görülür:
 

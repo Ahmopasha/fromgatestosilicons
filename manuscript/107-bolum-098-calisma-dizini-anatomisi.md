@@ -1,6 +1,6 @@
 # Bölüm 98 — Çalışma dizini anatomisi
 
-Ders 1'in bu kısmında hoca `runs/` klasörünü gezip `logs`, `reports` ve
+Ders 1'in sonunda hoca `runs/` klasörünü gezip `logs`, `reports` ve
 `results` dizinlerini açar. Bu dizin yapısı sonraki bölümlerde, özellikle
 Bölüm 102–109'da (Ders 6–13) sürekli kullanılır; bu derslerde anlatım "şu
 aşamayı çalıştır, sonra şu rapor dosyasını aç" biçiminde ilerler.
@@ -26,7 +26,9 @@ designs/<tasarım>/runs/<tag>/
 Bu yapı çalışmanın başında kurulur; akış tamamlandığında `results/`
 altında ayrıca `final/` klasörü oluşturulur (`save_final_views`). Ağaç
 yalnızca bu kodun kurduğu klasörleri ve `config.tcl`'i gösterir; çalışma
-dizininin kökünde akışın yazdığı başka dosyalar da bulunabilir.
+dizininin kökünde akışın yazdığı başka dosyalar da bulunabilir. Ders 1'de
+kurulan daha eski sürümde (`2022.02.23_02.50.41`, Bölüm 94.3) son klasörün
+adı `signoff` değil `finishing`'dir.
 
 İlgili kodun bir bölümü:
 
@@ -98,7 +100,8 @@ yolunda oluşacak.
 
 **Ama bu etikette böyle bir dizin oluşturulmuyordu.** `results/magic/` alt klasörü
 23 Kasım 2021 tarihli `3bc6fcd` numaralı "Artifact Reorganization"
-commit'iyle (PR #723) kaldırılmış, yerine `signoff` gelmişti. README'deki
+commit'iyle (PR #723) kaldırılmış, yerine önce `finishing`, Nisan 2022'de de
+`signoff` gelmişti. README'deki
 satır ise 12 Eylül 2022'deki "Documentation Restructure" commit'ine
 (`cbb9e6b`, PR #1337) kadar düzeltilmedi.
 

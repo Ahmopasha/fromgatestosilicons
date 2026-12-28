@@ -1,19 +1,19 @@
 # Bölüm 100 — OpenLane'e kendi tasarımını eklemek
 
-Ders 4, serideki ilk pratik ders: dışarıdan alınan bir IP'yi (OpenCores
-FPU) OpenLane'e tanıtmak. Videonun büyük bölümü `config.tcl` yazımına
-ayrılıyor; sentez sonuçlarındaki sayılar incelenmiyor. Bu yüzden
-bölümün ağırlığı da yapılandırma anatomisinde.
+Ders 4'ün konusu, dışarıdan alınan bir IP'yi (OpenCores FPU) OpenLane'e
+tanıtmak. Videonun ilk yarısı `config.tcl` yazımına, ikinci yarısı akışın
+sonunda kalan hold ihlaline ve sonuçlara bakmaya ayrılıyor. Bölümün ağırlığı
+yapılandırma anatomisindedir; hold ihlali 100.7'de ele alınıyor.
 
 Aksi belirtilmedikçe OpenLane'e ait kod alıntıları, komut ve betik
 davranışları, varsayılan değerler ve değişken sayısı 2022.07.14_01.36.48
 sürümündendir.
 
 > **Neden FPU seçilmiş** ○
-> Hocanın gerekçesi pedagojik: C tarafında `float`/`double` diye bilinen
-> şeyin donanımdaki karşılığının ayrı ve karmaşık bir aritmetik birim
-> olduğunu göstermek, ve daha önemlisi **internetten hazır alınan açık
-> kaynak bir IP'nin akışa nasıl sokulacağını** göstermek. Videonun
+> Hoca, C'de `float` ve `double` diye bilinen kayan noktalı sayılarla işlem
+> yapan birimi çip olarak tasarlamak istediğini söyleyerek başlıyor. Asıl
+> amaç **internetten hazır alınan açık kaynak bir IP'nin akışa nasıl
+> ekleneceğini** göstermek. Videonun
 > açıklamasında kaynak olarak OpenCores FPU projesi veriliyor ◐.
 
 ## 100.1 Tasarım dizininin anatomisi ✔
@@ -41,9 +41,8 @@ farklı olmaları **normaldir**, çünkü ayrı şeyleri adlandırıyorlar:
 | Klasör adı (`mba_fpu`) | Diskteki dizin | `./flow.tcl -design mba_fpu` |
 | `DESIGN_NAME` (`fpu`) | Verilog'daki en üst modül | `config.tcl` içinde |
 
-Hocanın "tasarım adı ile top modül adı uyuşmazsa akış çöker" uyarısı ○
-**klasör adıyla ilgili değil**: `DESIGN_NAME`, Verilog'daki üst modülün
-adı olmalıdır (`module <ad>` satırı); kaynaklarda bu adda bir modül yoksa
+Hoca da `DESIGN_NAME`'in en üst modülün adını alması gerektiğini söylüyor ○:
+bu, Verilog'daki `module <ad>` satırındaki addır. Kaynaklarda bu adda bir modül yoksa
 sentez hata verir; yanlışlıkla bir alt modülün adı yazılırsa hata çıkmaz,
 yalnızca o modül ve altındakiler sentezlenir. Klasör adı serbestçe
 seçilebilir.
@@ -110,14 +109,14 @@ kullanılır. `-last_run` ise en son çalışmayı yeniden açar.
 | `CLOCK_PORT` | STA'da kullanılacak saat portunun adı |
 | `CLOCK_NET` | CTS'de kök saat tamponuna giren netin adı |
 
-Videoda dördü ayarlanıyor; `CLOCK_NET` geçmiyor. Akış yine de çalışır,
-çünkü `CLOCK_NET` tanımlı değilse OpenLane ona `CLOCK_PORT` değerini atar
-(`synthesis.tcl`, `cts.tcl`). `CLOCK_PERIOD` videoda ayarlanıyor;
-verilmeseydi `configuration/general.tcl`'deki `10.0` varsayılanı geçerli
-olurdu. README'nin zorunlu saydığı beş değişkenden bu ikisi için kodda
+Hoca listeyi bu README'den okuyup beşine de değiniyor ○. `CLOCK_NET`
+verilmese de akış çalışır, çünkü tanımlı değilse OpenLane ona `CLOCK_PORT`
+değerini atar (`synthesis.tcl`, `cts.tcl`). `CLOCK_PERIOD` verilmezse
+`configuration/general.tcl`'deki `10.0` varsayılanı geçerli
+olur. README'nin zorunlu saydığı beş değişkenden bu ikisi için kodda
 geri dönüş değeri vardır.
 
-Videodaki yazım:
+Videodaki değerlerle yazım şöyledir:
 
 ```tcl
 set ::env(DESIGN_NAME)   "fpu"
@@ -146,8 +145,8 @@ açılıp açılmayacağı onu okuyan betiğe bağlıdır.
 
 ## 100.5 Saat periyodu: ns ile MHz karışıklığı ✔
 
-`CLOCK_PERIOD` **nanosaniye** cinsindendir, frekans değil. Videoda 50,0
-ns veriliyor ve "20 MHz, 50 MHz gibi değiştirebilirsiniz" deniyor ○.
+`CLOCK_PERIOD` **nanosaniye** cinsindendir, frekans değil. Videoda 50 ns
+veriliyor, bunun 20 MHz olduğu ve değiştirilebileceği söyleniyor ○.
 Dönüşüm: frekans (MHz) = 1.000 / periyot (ns). Örneğin 50 MHz
 hedefleniyorsa değişkene 50 değil 20 yazılır; 50 yazılırsa hedef 20 MHz
 olur.
@@ -163,8 +162,9 @@ Bazı `CLOCK_PERIOD` değerlerinin frekans karşılıkları:
 
 50 ns (20 MHz), 130 nm'de birçok tasarım için gevşek bir hedeftir; yeterli
 olup olmadığını tasarımın kritik yolu belirler ve STA sonucuyla anlaşılır.
-Büyük olasılıkla ilk denemede zamanlama ihlaliyle uğraşmamak için
-seçilmiştir ◐. Bölüm 103'te STA işlenirken bu değer sıkılaştığında
+Büyük olasılıkla ilk denemede setup ihlaliyle uğraşmamak için
+seçilmiştir ◐; akışın sonunda kalan ihlal ise periyottan bağımsız olan hold
+ihlalidir (100.7). Bölüm 103'te STA işlenirken bu değer sıkılaştığında
 neler olduğu görülecek.
 
 ## 100.6 Sessizce etkisiz kalan ayar: saat belirsizliği ✔
@@ -229,34 +229,48 @@ Bunun bir dersi var: `set ::env(...)` bilinmeyen ya da hiçbir betiğin
 okumadığı bir ad için hata vermez, ayar sessizce yok sayılır. Bir ayarın
 etkili olduğunu anlamak için değişken adının kullanılan sürümün
 `configuration/` ve `scripts/` klasörlerinde geçip geçmediğine ve hangi
-SDC dosyasının okunduğuna bakılır. Hocanın "parametreleri ezberlemeyin,
-daima OpenLane'in dokümanına bakın" tavsiyesi ○ iyi bir başlangıçtır; bir
-ayarın gerçekten etkili olduğunu görmek için ayrıca betiklere ve
-kullanılan SDC dosyasına bakmak gerekir.
+SDC dosyasının okunduğuna bakılır. Hoca da Ders 4'te aynı yolu gösteriyor ○:
+`FP_SIZING` değişkenini önce `configuration/README.md` dosyasında buluyor,
+açıklama yetmeyince OpenLane'in Tcl betiklerini açıp değişkenin nerede
+okunduğunu ve neyi değiştirdiğini arıyor.
 
 > **Not**
 > Aynı değişken üst üste iki kez atanmıştır (0,25, sonra 0,15); ikinci
 > atama birincisini geçersiz kılar. İkinci satır büyük olasılıkla
 > `SYNTH_CLOCK_TRANSITION` olacaktı (OpenLane'deki varsayılanı 0,15'tir) ◐.
 
-## 100.7 OpenROAD GUI çökmesi ○
+## 100.7 Akışın sonu: hold ihlali ve açılmayan OpenROAD GUI ○
 
-Dersin sonunda hoca `openroad -gui` ile sonuçlara bakmak istiyor ama
-Ubuntu üzerinde araç çöküyor. GitHub'da kendi açtığı hata bildirimini
-göstererek sorunun Ubuntu'da görüldüğünü ve videonun çekildiği sırada
-henüz çözülmediğini söylüyor; ardından KLayout/Magic'e geçiyor.
+Hoca akışı sonuna kadar çalıştırıyor. GDSII üretiliyor, ama raporda ihlaller
+kalıyor: geçiş süresi (slew), fan-out ve kapasitans sınırlarını aşan yerler
+ve asıl önemlisi **hold ihlali**. Hocanın vurgusu şu: setup ihlali saat
+yavaşlatılarak giderilebilir, hold ihlali giderilemez (nedeni Bölüm 36'da).
+GDSII'nin üretilmiş olması da bir şey değiştirmez; hold ihlali olan bir çip
+büyük olasılıkla doğru çalışmaz. Hoca bunun FPGA'da pek karşılaşılmayan bir
+durum olduğunu ekliyor. ASIC'te saat ağı tasarıma özel kurulduğundan (Bölüm
+106) hold denetimi akışın olağan bir parçasıdır.
+
+Çözüm ararken izlenen yol da dersin konusu: hoca OpenLane deposunun
+`issue`'larında, kapatılmış olanlar dahil, "hold violation" araması yapıyor,
+Slack kanalına yazıyor ve önerilen yapılandırma değişkenlerini deniyor.
+İhlal ders içinde giderilemiyor. Hold payını artıran
+`PL_RESIZER_HOLD_SLACK_MARGIN` değişkeni Bölüm 105.2'dedir ✔.
+
+Sonuca KLayout ile bakılıyor. Hoca, bağlantıları daha açık gösteren OpenROAD
+GUI'sini ise kendi Ubuntu'sunda açamadığını söylüyor; GitHub'da aynı sorunu
+bildiren kayda kendisi de yazmış, video çekildiğinde çözüm yoktu.
 
 Bu kitap açısından pratik sonucu şu: **layout'a bakmak için OpenROAD
 GUI'si zorunlu değildir.** Akışın ürettiği nihai GDS dosyası tasarım
 dizinindeki `runs/<çalıştırma klasörü>/results/signoff/` altında durur
 (Bölüm 98.3) ve KLayout ile açılabilir. Bölüm 109 tamamen bu yola ayrılmış.
 
-Hocanın topluluk tavsiyesi ○: garip hatalar için OpenLane'in Slack
-kanalı ve deponun açık `issue`'ları taranmalı.
 
-## 100.8 `config.tcl` gerçekten "akışın kalbi" mi? ✔
 
-Hoca `config.tcl` için "akışın kalbi" diyor ○. Bu niteleme şu anlamda
+## 100.8 `config.tcl` neyi belirler? ✔
+
+Hoca, yeni bir tasarım eklerken asıl önemli kısmın `config.tcl` olduğunu
+söylüyor ○. Bu şu anlamda
 yerindedir: tasarıma özgü ayarların toplandığı asıl yer tasarımın yapılandırma dosyasıdır (`config.tcl` ya da
 `config.json`); PDK ve standart hücre kütüphanesinin yapılandırma
 dosyaları da bazı varsayılanları değiştirir. Bölüm 97.2'de sayıldığı gibi
