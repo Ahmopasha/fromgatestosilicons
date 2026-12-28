@@ -69,23 +69,23 @@ değerleri Tcl betiklerinden bir programla okundu.
 - **Kaynaklarda yeni hatalar bulundu.** Bir kısmı yalnızca kod
   çalıştırılınca görünüyordu: bir çevrim erken okunan bellek, hiç artmayan bir
   LED sayacı, alıcı duraklayınca veri kaybeden bir IP. Ek C'deki kayıt sayısı
-  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 37'ye indi.
+  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 36'ya indi.
 - **Videodaki sayıların bir bölümü doğrulandı.** 673 linter uyarısı ve 157
   `wb_clk_i` satırı birebir elde edildi (Bölüm 101.7 ve 106.2).
 
 ## Video transkriptleriyle karşılaştırma
 
 Kitabın yalnızca videoya dayanan bilgileri Gemini özetlerinden gelmişti. Bu
-bilgilerin en çok yer tuttuğu yirmi bir dersin YouTube transkripti Aralık
+bilgilerin en çok yer tuttuğu kırk beş dersin YouTube transkripti Aralık
 2026'da kitapla karşılaştırıldı:
 
 | Ders | Bölüm |
 |---|---|
-| Mantıksal Devre Tasarımı, Ders 19 | 18 |
-| VHDL ile FPGA Programlama, Ders 6 ve 48 | 27.1, 40.5 |
-| Bilgisayar Mimarisi, Ders 10 ve 20 | 53, 54, 64 |
-| Zynq SoC, Ders 3, 4, 14, 15 ve 16 | 77, 78, 88, 89, 90 |
-| Çip Tasarımı, Ders 2, 6 ve 8–16 | 95, 102, 104–112 |
+| Mantıksal Devre Tasarımı, Ders 14 ve 19 | 13, 18 |
+| VHDL ile FPGA Programlama, Ders 2, 6, 32, 33, 40, 48 ve 49 | 25, 27.1, 37.1, 37.2, 39, 40.5, 41 |
+| Bilgisayar Mimarisi, Ders 1–3, 10, 18, 20 ve 26 | 42–45, 53, 54, 63, 64, 71, 72 |
+| Zynq SoC, Ders 3–7, 9 ve 11–17 | 77–81, 83, 85–91 |
+| Çip Tasarımı, Ders 1–16 | 93–112 |
 
 Özetler ders akışını ve sayıların çoğunu doğru aktarmıştı, ama bazı sözleri
 hocaya yanlış yüklemişti. Kitap bunların bir bölümünü "hocanın hatası" diye
@@ -103,14 +103,20 @@ düzeltiyordu; düzeltilecek bir hata yoktu. Örnekler:
   yalnızca slaytta gösterildiğini yazmıştı.
 - Bölüm 104.5: hocanın anlattığı pin düzeni deposundaki dosyayla aynı; kitap
   farklı olduğunu yazmıştı.
+- Bölüm 13.1 ve 13.2: yeni başlayanlara yöneltildiği yazılan uyarı ve üç
+  bloklu şablon tavsiyesi derste geçmiyor; dersin kendi kodları iki bloklu.
+- Bölüm 97.1: hoca PDK'nin `pdks/` dizinine kurulumla yüklendiğini söylüyor;
+  kitap bunu söylemediğini yazmıştı.
+- Bölüm 99: Ders 3'te sentezlenen tasarım `aes`; kitap hangi tasarım olduğunun
+  bilinmediğini yazmış, özetteki bozuk bir sayıdan `zipdiv`'i tahmin etmişti.
 - Bölüm 111.7: dersler arasındaki çip adedi farkı bir tutarsızlık değil; hoca
   ilk derste sayıyı "sanırım" diyerek tahmin ediyor.
 
 Karşılaştırmanın iki sınırı var. Transkriptler YouTube'un otomatik
 altyazısıdır; terimler ve sayılar yer yer bozuktur (en çok Çip Tasarımı Ders
-2'de, iki VHDL dersinde ve Zynq Ders 3 ile 4'te) ve ekranda görünen sayılar metinde yer almaz. Öteki
-derslerin transkriptleri henüz karşılaştırılmadı; o derslere dayanan ○
-işaretli bilgilerde aynı türden aktarım yanlışları bulunabilir.
+2'de, VHDL Ders 6 ile 48'de ve Zynq Ders 3 ile 4'te) ve ekranda görünen sayılar metinde yer almaz. Geri
+kalan 87 dersin transkripti karşılaştırılmadı; o derslerden aktarılan sözlü
+anlatımda aynı türden aktarım yanlışları bulunabilir.
 
 ## İşaretler
 

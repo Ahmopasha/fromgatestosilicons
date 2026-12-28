@@ -24,7 +24,8 @@ aynıdır.
 ## 97.1 Deponun dizinleri ✔
 
 Ders 3'te hoca üç dizini tanıtıyor: `designs/`, `pdks/`, `configuration/`.
-Burada önemli bir ayrım var: üçünden yalnızca ikisi depoda bulunur.
+`pdks/` için, PDK'nin buraya kurulum sırasında yüklendiğini söylüyor;
+gerçekten de üçünden yalnızca ikisi depoda hazır bulunur.
 
 `2022.07.14_01.36.48` etiketine geçildikten sonra deponun kök dizinindeki
 başlıca dosya ve dizinler:

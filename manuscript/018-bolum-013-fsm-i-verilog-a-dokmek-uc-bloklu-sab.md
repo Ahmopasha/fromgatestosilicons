@@ -2,20 +2,22 @@
 
 ## 13.1 Altın Kural: Tasarım Kâğıtta Biter, Kod Sadece Tercümedir
 
-Hocanın en sert vurgusu bu: yeni başlayanların en büyük hatası doğrudan
-koda atlamak. Hocaya göre tasarım, kod yazılmaya başlandığı anda
-bitmiştir; asıl tasarım, müşteri isteklerinden durum diyagramının kâğıt
-üzerinde çıkarıldığı andır. Diyagram doğruysa hoca kodlamayı tasarımın
-mekanik, çeviri niteliğindeki kısmı olarak niteler. Bölüm 12'de elde edilen durum tablosu, bu kâğıt
-aşamasının ürettiği türden bir belgedir; şimdi böyle bir belgenin koda
-nasıl tercüme edildiği gösterilecek.
+Derste en çok öne çıkarılan beceri budur: sözle ya da yazıyla verilen bir
+isteği durum diyagramına dönüştürebilmek. Hoca bunu iki katlı bir binanın
+asansörüyle örnekliyor ve gerçek işte de tasarımcının önüne böyle sözlü
+şartname maddelerinin geldiğini söylüyor. Ona göre durum diyagramı
+çıkarıldığında tasarım bitmiştir; kalan kodlamayı yeni mezun bir mühendis
+de rahatlıkla yapabilir. Bir dilin sözdizimini öğrenmek, sözlü bir istekten
+mimari çıkarabilmekten daha kolaydır. Bölüm 12'de elde edilen durum
+tablosu, bu kâğıt aşamasının ürettiği türden bir belgedir; şimdi böyle bir
+belgenin koda nasıl tercüme edildiği gösterilecek.
 
 ## 13.2 Üç Bloklu Şablon: Neden Ayrı `always`?
 
 Standart bir Moore FSM üç işlevden oluşur: durum yazmacı, sonraki durum
-mantığı ve Moore çıkış mantığı. Dersin önerdiği şablon, bu üç işlevi üç
-ayrı `always` bloğuyla yazmaktır; hoca bu ayrımı pedagojik olarak
-özellikle vurguluyor:
+mantığı ve Moore çıkış mantığı. Yaygın bir şablon, bu üç işlevi üç
+ayrı `always` bloğuyla yazmaktır; bu kitabın örnekleri de böyledir. (Dersin
+kendi örnekleri iki bloklu yazılmıştır; bkz. 13.6.)
 
 1. **Ardışıl blok** (`always @(posedge clk)`) — sadece durumu tutar:
    `state <= next_state;` Pratikte bu bloğa bir reset de eklenir: 13.3 ve
@@ -40,7 +42,7 @@ varsayılan değer atamak da bunu sağlar.
 
 Şablonu tanıdık bir devre üzerinde göstermek için Bölüm 12'de analiz
 edilen A/B durum makinesi (`A_next=Ax+Bx`, `B_next=A'x`, `y=A+B`)
-**bu dersin öğrettiği şablonla** yeniden yazılıp çalıştırıldı; dersin
+**üç bloklu şablonla** yeniden yazılıp çalıştırıldı; dersin
 trafik lambası örneği 13.6'da ele alınıyor. Kod aşağıdadır:
 
 ```verilog
@@ -98,10 +100,13 @@ S01'de x=0 geçişleri zincirde yoktur).
   bağlıdır. FPGA'da flip-flop bol olduğundan fazladan flip-flop'ların
   maliyeti düşüktür; one-hot'un FPGA'da sık tercih edilmesi bu takasa
   dayanır. Çıkış tek bir durum bitinden alınabildiğinde, durum çözme
-  mantığından kaynaklanan glitch (bkz. Bölüm 11.6) de azalır. Derste aktarıldığına göre Vivado, siz
-  binary yazsanız bile sentez ayarlarına bağlı olarak durum kodlamasını
+  mantığından kaynaklanan glitch (bkz. Bölüm 11.6) de azalır. Vivado, kod
+  binary yazılsa bile sentez ayarlarına bağlı olarak durum kodlamasını
   kendisi seçebilir (one-hot dahil); seçilen kodlama sentez raporunda
   görülür.
+
+Derste üçüncü bir seçenek olarak Gray kodlama da anılıyor; o yöntem
+Bölüm 15.5'te bir örnek üzerinde ele alınıyor.
 
 Aynı FSM one-hot kodlamayla da yazıldı. Kodlama yalnızca durumlara
 verilen ikili adları değiştirir; başlangıç durumu, geçişler ve çıkış
@@ -117,27 +122,31 @@ rastgele girdi dizisinde iki tasarım her saat vuruşunda aynı çıkışı verd
 
 Ders, öğrencilerin K-Map ödevlerindeki iki sık hatayı düzelterek
 açılıyor — Bölüm 4.3'ün kuralının pratikte nasıl çiğnendiğine iyi bir
-örnek: (1) 3'lü/5'li gibi 2'nin kuvveti olmayan gruplamalar, (2) bir
-X (don't-care) büyük bir gruplamaya yaramıyorsa yine de 1 kabul edip
-gereksiz kapı israfına yol açmak — kural net: **1'leri gruplarken bir X,
-gerekli 1'leri örten grubu büyütmüyorsa gruba katılmaz (yani 0 sayılmış
-olur).**
+örnek: (1) bütün 1'leri zaten örtülmüş bir bölge için fazladan bir grup
+daha almak; sonuç doğru kalır, ama en sade biçim olmaz, (2) X'lerin
+(don't-care) yardımıyla kurulabilecek daha büyük bir grubu görmeyip küçük
+grupla yetinmek; hocanın örneği, dört köşenin tek bir 4'lü grup
+oluşturmasıdır. Derste yinelenen kural kısadır: **bütün 1'ler örtülür ve
+gruplar olabildiğince büyük alınır; bir X, grubu büyütüyorsa 1,
+büyütmüyorsa 0 sayılır.**
 
-Ayrıca derste aktarıldığı kadarıyla hoca, trafik lambası kodunu canlı
-anlatırken kendi yazdığı `if(TA==0)` satırının (TA: A yönündeki trafik
-sensörü, 1 = araç var) aslında `if(TA==1)` olması gerektiğini fark edip
-düzeltiyor. 13.6'daki S0 geçişinde `ta_i=1` iken beklenir, `ta_i=0` olunca
+Hoca ayrıca trafik lambası kodunu anlatırken, kendi yazdığı S0
+satırındaki `ta` sınamasının (`ta`: A yolundaki sensör, 1 = yolda öğrenci
+var) 0 değil 1 ile yapılması gerektiğini fark edip slaytta düzeltiyor. 13.6'daki S0 geçişinde `ta_i=1` iken beklenir, `ta_i=0` olunca
 ilerlenir; koşulun tersine yazılması bu iki davranışı yer değiştirir. Hoca
-bu olayı bir ders malzemesine çeviriyor: en tecrübeli
-mühendis bile dalgınlıkla mantık hatası yapabilir, bu yüzden simülasyon
-ve code review (kod gözden geçirme) atlanamaz bir güvenlik ağı.
+bu olayı code review'un (kod gözden geçirme) önemine örnek gösteriyor.
+Aynı hatayı simülasyon da yakalardı: `ta_i=1` tutulduğunda makine S0'da
+kalmak yerine S1'e geçerdi. Ders deposundaki dosyada satır doğrudur.
 
 ## 13.6 Ek: Ders Deposundaki Trafik Lambası Kodu
 
 Dersin trafik lambası örneği, ders deposundaki `verilog/week7/fsm_ornek4.v`
-dosyasındadır: 4 durumlu bir FSM. `ta_i`/`tb_i` girişleri A ve B
-yönlerinin trafik sensörleridir (1 = araç var), `la_o`/`lb_o` çıkışları
-ise iki yönün lambalarını sürer. Bu örnek 13.3'teki şablon uygulamasını
+dosyasındadır: 4 durumlu bir FSM. Örnek, dersin kaynak kitaplarından
+Harris & Harris'ten alınmıştır: bir kampüste kesişen iki yaya yolunda
+çarpışan öğrenciler için kurulan bir trafik lambası. `ta_i`/`tb_i`
+girişleri A ve B yollarındaki sensörlerdir (1 = yolda öğrenci var),
+`la_o`/`lb_o` çıkışları ise iki yolun lambalarını sürer. Saatin periyodu
+5 saniyedir; bir saat vuruşu süren sarı ışık da böylece 5 saniye yanar. Bu örnek 13.3'teki şablon uygulamasını
 tamamlar:
 
 ```verilog
@@ -148,9 +157,9 @@ localparam green=2'b00, yellow=2'b01, red=2'b10;
 always @(posedge clk, negedge rst_n) begin
     if (!rst_n) state <= S0;
     else case (state)
-        S0: state <= ta_i ? S0 : S1;   // A yönü doluyken bekle
+        S0: state <= ta_i ? S0 : S1;   // A yolu doluyken bekle
         S1: state <= S2;                // sarı - tek saat vuruşu
-        S2: state <= tb_i ? S2 : S3;    // B yönü doluyken bekle
+        S2: state <= tb_i ? S2 : S3;    // B yolu doluyken bekle
         S3: state <= S0;                // sarı - tek saat vuruşu
         default: state <= S0;
     endcase
@@ -176,13 +185,13 @@ assign lb_o = lb;
 sırayla A sarı → A kırmızı/B yeşil'e geçiyor, `tb_i=1` tutulduğu sürece
 B yeşilde bekliyor. Gözlenen dizi beklenen davranışla örtüşüyor.
 
-**Bir gözlem:** bu dosya, 13.2'nin öğrettiği "üç ayrı `always`" şablonunu
-harfiyen uygulamıyor — sonraki durum hesaplaması ardışıl bloğun
+**Bir gözlem:** bu dosya, 13.2'deki "üç ayrı `always`" şablonunu
+uygulamıyor — sonraki durum hesaplaması ardışıl bloğun
 *içinde* (`case`, `always @(posedge clk, negedge rst_n)` bloğunun `else`
 dalında), çıkış ayrı bir kombinasyonel blokta. Bu, yaygın kullanılan
 geçerli bir iki bloklu varyant (durum yazmacı ve sonraki durum mantığı
-birlikte, çıkış ayrı) — yanlış değil, sadece dersin vurguladığı "üçe ayır"
-idealinden biraz farklı bir pratik. Doğru yazıldıklarında ikisi de işlevce
+birlikte, çıkış ayrı); dersin `week7` klasöründeki dört FSM örneğinin
+dördü de böyle yazılmıştır. Doğru yazıldıklarında ikisi de işlevce
 eşdeğer donanıma sentezlenir; fark okunurluk ve hata riski açısındandır
 (bkz. 13.2).
 

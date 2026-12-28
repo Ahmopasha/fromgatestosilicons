@@ -187,9 +187,8 @@ Apple'ın kendi çipini tasarlaması anlatılmıştı. Dönemin başında
 
 Hocanın **edge computing** üzerine sözlü olarak eklediği gerekçe
 listeye anlam katıyor: her sensör verisini buluta gönderip cevap
-beklemek, otonom araçların fren kararı ya da güvenlik kameralarının
-anlık analizi gibi kritik sistemlerde kabul edilemez gecikmelere yol
-açabilir. Çözüm, veriyi üretildiği yere yakın bir noktada, çoğu zaman
+beklemek, otomobiller ya da hemen tepki vermesi gereken güvenlik
+kameraları gibi sistemlerde kabul edilemez gecikmelere yol açabilir. Çözüm, veriyi üretildiği yere yakın bir noktada, çoğu zaman
 cihazın kendisinde işlemek.
 
 Bu argüman, kitabın başından beri süren bir temanın son hâli:

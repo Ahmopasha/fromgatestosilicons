@@ -184,9 +184,10 @@ Slaydın kırmızıyla yazdığı not bu kararın kazancını gösteriyor:
 > RISC yerine CISC ISA kullanılsaydı, PC her zaman 4 artmayacaktı,
 > çünkü CISC'te buyruklar farklı uzunlukta olabiliyor.
 
-Hocanın sözlü genişletmesi daha da somut: Intel gibi bir CISC işlemci
-tasarlansaydı buyrukların bazısı 1 bayt, bazısı 15 bayt olurdu.
-PC'nin kaç artacağını hesaplamak için buyruk uzunluğunu çözen, belirgin biçimde daha karmaşık bir mantık kurmak gerekirdi.
+Hoca bunu şöyle açıyor: buyrukların biri tek bayt, bir başkası onlarca
+bayt olsaydı bellekten kaç bayt çekileceği bile baştan bilinemezdi. Gerçek
+bir örnek x86'dır; orada buyruk uzunluğu 1 ile 15 bayt arasında değişir.
+Böyle bir işlemcide PC'nin kaç artacağını hesaplamak için buyruk uzunluğunu çözen, belirgin biçimde daha karmaşık bir mantık kurmak gerekirdi.
 RV32I temel kümesinde her buyruk sabit 4 bayt olduğu için donanım
 tasarımcısının işi çok kolaylaşıyor.
 
@@ -258,7 +259,7 @@ yazmaçtan oluşacak ve 32 yazmaç olduğu için adresler **5 bit** ile
 ifade edilecek.
 `x0` bunların içinde özel bir durumdur: her zaman sıfır okunur, ona yapılan yazma yok sayılır (Bölüm 60.2).
 
-Hocanın sözlü vurgusu bunu bir zorunluluk olarak koyuyor: RV32I'da 32 yazmaç bulunduğu için donanımda bir yazmacı seçmek için mecburen `log₂(32) = 5` bitlik bir adrese ihtiyaç var.
+Bu bir zorunluluktur: RV32I'da 32 yazmaç bulunduğu için donanımda bir yazmacı seçmek için mecburen `log₂(32) = 5` bitlik bir adrese ihtiyaç var.
 Aynı zorunluluk buyruk kodlaması için de geçerli: Bölüm 58.1'deki `rs1`, `rs2`, `rd` alanları da bu yüzden tam olarak 5 bit.
 
 Yani ISA'nın 32 yazmaç tanımlaması hem buyruktaki 5 bitlik alanları hem de yazmaç dosyasının 5 bitlik adres girişlerini belirliyor.
@@ -397,10 +398,12 @@ Bu uyarı kapsam açısından önemli: Bölüm 63–67'deki işlemci tasarımı,
 
 **Bellek pazarı ve jeopolitik.** İşlemci-bellek ilişkisine girerken
 hoca, dersin verildiği 2022-2023 dönemine ait sektörel bir arka plan veriyor.
-DRAM (ör. DDR5) ile flash (ör. SSD) pazarlarında milyarlarca dolarlık ciro döndüğünü söylüyor; andığı üreticiler Samsung, Micron ve flash üreticisi Kioxia (eski Toshiba bellek birimi).
-ABD'nin Çin menşeli bellek çiplerine getirdiği kısıtlamaları da yarı
-iletken sektöründe o dönemin bir ticaret savaşı örneği olarak
-aktarıyor.
+DRAM (ör. DDR5) ile flash (ör. SSD) pazarlarında milyarlarca euroluk ciro döndüğünü söylüyor; andığı üreticiler arasında Samsung ve flash üreticisi Kioxia (eski Toshiba bellek birimi) var.
+Pazarın Güney Kore, Japonya ve ABD şirketlerinin elinde olduğunu, Çinli
+bir üreticinin belleklerinin ise iPhone'da kullanılacakken ABD yasağı
+yüzünden elendiğini de anlatıyor. Bu üretici büyük olasılıkla YMTC'dir:
+Apple'ın, ABD'nin ihracat kısıtlamalarından sonra YMTC belleklerini
+kullanma planını dondurduğu Ekim 2022'de basında yer almıştı.
 
 Yarı iletken sektörünün yapısına Bölüm 42.5'te dikey entegrasyon anlatılırken de değinilmişti.
 

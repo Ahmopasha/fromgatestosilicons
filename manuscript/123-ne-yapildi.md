@@ -18,5 +18,5 @@ uzanan çip akışı anlatılır.
 | Ek | 12 |
 | Kaynak video | 132 |
 | Video eşlemesi kayıtlı bölüm | 110 / 112 |
-| Bulunan hata ve tutarsızlık | 37 kayıt (Ek C; ayrıca 12 alt bölümlük dizin) |
+| Bulunan hata ve tutarsızlık | 36 kayıt (Ek C; ayrıca 12 alt bölümlük dizin) |
 | Çalıştırılan sınama | Kısım I–IV ve eklerde 87 çıktı dosyası; Kısım V'te 23 OpenLane akışı |

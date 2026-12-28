@@ -22,9 +22,9 @@ Bu değer bir süre sonra rastgele bir tarafa düşer, ama o süre boyunca ona b
 
 ### ⚠ En büyük tuzak: RTL simülasyonunda görünmez
 
-Derste önemli bir uyarı vurgulanır: metastability RTL simülasyonunda görünmez, çünkü bu simülasyon devreyi yalnızca dijital düzeyde modeller.
+Hoca uyarısını başından geçenlerle anlatır: tasarım simülasyonda doğru çalışır, kartta da çoğu zaman doğru çalışır, sonra bir anda donar ve nedeni bilinmiyorsa bulunması çok zordur.
 
-RTL simülasyonu analog voltaj düzeylerini ve gerçek gecikme pencerelerini modellemez, bu yüzden metastability burada görünmez. `std_logic` değerlerinin hiçbiri ara voltajı modellemez; "1,5 volt" diye bir kavram yoktur. Zamanlamalı kapı düzeyi simülasyonu ise bir setup süresi / hold süresi ihlalini çıkışta `'X'` olarak gösterebilir. Metastability, RTL simülasyonunun göremediği en önemli konulardan biridir.
+RTL simülasyonu devreyi yalnızca dijital düzeyde modeller. Analog voltaj düzeylerini ve gerçek gecikme pencerelerini modellemez, bu yüzden metastability burada görünmez. `std_logic` değerlerinin hiçbiri ara voltajı modellemez; "1,5 volt" diye bir kavram yoktur. Zamanlamalı kapı düzeyi simülasyonu ise bir setup süresi / hold süresi ihlalini çıkışta `'X'` olarak gösterebilir. Metastability, RTL simülasyonunun göremediği en önemli konulardan biridir.
 
 Pratik sonucu: **donanımda rastgele ve tekrarlanması güç donmaların en sık rastlanan nedenlerinden biri senkronize edilmemiş asenkron girişlerdir.** Simülasyonda hata bulunamadığı halde kart çöküyorsa ilk bakılacak yerlerden biri burasıdır.
 
@@ -32,14 +32,21 @@ Simülasyonun neyi *göremediğini* bilmek, gördüklerine ne kadar güvenilebil
 
 ### MTBF hesabı
 
-Hoca senkronizatör kullanmamanın maliyetini derste bir örnekle veriyor. Aşağıdaki sayılar genel bir olgu değil, dersteki örneğin varsayımlarıyla elde edilen büyüklük mertebeleridir:
+Hoca senkronizatör kullanmamanın maliyetini derste, Pong P. Chu'nun *RTL Hardware Design Using VHDL* kitabından aldığı bir örnekle veriyor. Sayılar genel bir olgu değildir; 50 MHz'lik saat ve örnekteki flip-flop varsayımları için geçerlidir:
 
-- Senkronize edilmemiş **tek** bir asenkron giriş → sistem ortalama **40 mikrosaniyede bir** çöker
-- Peş peşe 2-3 flip-flop eklenirse → çökme aralığı **milyar yıl** mertebesine çıkar
+| Yapı | İki hata arasındaki ortalama süre |
+|---|---|
+| Senkronizatör yok | 40 mikrosaniye |
+| Bir flip-flop, ardında 1 ns'lik kombinasyonel mantık | 272 yıl |
+| Bir flip-flop, ardında 12,5 ns'lik kombinasyonel mantık | 0,88 saniye |
+| İki flip-flop | binlerce yıl |
+| Üç flip-flop | milyarlarca yılın çok üstü |
+
+Hesap `MTBF = e^(Tr/τ) / (w · f_clk · f_d)` bağıntısıyla yapılır. `Tr` toparlanmaya kalan süre, `τ` ve `w` flip-flop'un parametreleri, `f_clk` saat frekansı, `f_d` girişin değişme sıklığıdır. Tablonun ilk üç satırı `τ` = 0,5 ns, `w` = 0,1 ns, `f_d` = 5 MHz ve 2,5 ns setup süresi alınarak kitap için yeniden hesaplandı ve aynı sonuçlar çıktı. İkinci ve üçüncü satır arasındaki fark, tek flip-flop'un neden yetmediğini gösterir: ardındaki mantık uzadıkça toparlanmaya süre kalmaz. Frekans artınca da aynı şey olur; hoca, frekans yükseltildiğinde iki flip-flop'lu örneğin 3,33 güne indiğini okuyor ve bu yüzden üç flip-flop kullanıyor.
 
 MTBF saat frekansına, veri değişim hızına, flip-flop'un teknolojiye bağlı parametrelerine ve metastability'nin toparlanması için tanınan süreye bağlıdır; bu süre başlıca zincirdeki flip-flop sayısına ve saat periyoduna bağlıdır, flip-flop'lar arasındaki yönlendirme gecikmesi ve setup süresi bu süreden düşer. MTBF bu süreye üstel olarak bağlı olduğu için birkaç flip-flop eklemek onu çok büyük oranda artırır.
 
-İki üç flip-flop'luk bir yatırımın getirisi bu. MTBF (Mean Time Between Failures) mülakatlarda sorulan bir kavramdır.
+İki üç flip-flop'luk bir yatırımın getirisi budur; bedeli iki üç çevrimlik gecikmedir. MTBF (Mean Time Between Failures) mülakatlarda sorulan bir kavramdır.
 
 ### Kod
 
@@ -61,7 +68,7 @@ data_o <= sync_ff(sync_ff'left);
 
 Tek satırlık bir kaydırmalı yazmaç. `c_ff_number` = 3 için asenkron sinyal ilk saat kenarında `sync_ff(0)`'a girer ve üçüncü saat kenarında `sync_ff(2)`'ye (`data_o`) ulaşır; buradan büyük olasılıkla kararlı çıkar.
 
-**Neden işe yarıyor:** ilk flip-flop metastable olabilir, ama bir çevrim içinde genelde toparlar. İkinci flip-flop toparlanmış değeri örnekler. Üçüncü, ikincinin de metastable olma ihtimaline karşı. Her ek flip-flop hata olasılığını üstel olarak düşürüyor — dersteki örnekte MTBF'nin 40 mikrosaniyeden milyar yıl mertebesine çıkmasının sebebi bu.
+**Neden işe yarıyor:** ilk flip-flop metastable olabilir, ama bir çevrim içinde genelde toparlar. İkinci flip-flop toparlanmış değeri örnekler. Üçüncü, ikincinin de metastable olma ihtimaline karşı. Her ek flip-flop hata olasılığını üstel olarak düşürüyor — örnekte MTBF'nin 40 mikrosaniyeden milyarlarca yıla çıkmasının sebebi budur.
 
 **`attribute ASYNC_REG`** sentez aracına "bu flip-flop'lar bir senkronizatör, birbirlerinden ayırma, çipte olabildiğince yakın yerleştir" diyor. Aralarındaki kablo uzarsa gecikme artar ve toparlanma süresi yetmeyebilir. Bölüm 33'teki (Ders 20) `attribute ram_style` ile aynı mekanizma. GHDL yok sayar, Vivado ciddiye alır.
 
@@ -71,6 +78,8 @@ Tek satırlık bir kaydırmalı yazmaç. `c_ff_number` = 3 için asenkron sinyal
 
 Asenkron gelen tek bitlik sinyaller: butonlar, switch'ler, `uart_rx`'in `rx_i` girişi, harici sensör hatları. Çok bitli bir değer bu yapıdan bit bit geçirilirse bitler farklı çevrimlerde yakalanabilir ve tutarsız bir değer oluşabilir; böyle veriler için başka yöntemler gerekir. Bölüm 31'de (Ders 18) UART alıcısının senkronizatörü olmadığı belirtilmişti; `ders32/top.vhd` bu eksiği ele alıyor: `uart_rx` orada iki kez örneklenir; biri `rx_i`'yi doğrudan, öteki üç katlı bir senkronizatörün çıkışını alır, böylece iki yol karşılaştırılabilir (depodaki dosya ve entity adı yazım hatasıyla `synchonizer`'dır). Yalnız LED sayacına güvenilmemelidir: `leds` yalnızca iki alıcının `rx_done_tick_o` darbeleri *aynı* çevrimde geldiğinde değişir, oysa senkronizatörlü yolun darbesi üç çevrim sonra gelir. Simülasyonda beş bayt gönderildikten sonra `leds_o` hâlâ 0'dı.
 
+Hoca senkronizatörsüz hâli kartta da deniyor: bilgisayardan kesintisiz UART verisi gönderirken butona sürekli basarak sistemi dondurmaya çalışıyor. Daha önceki denemelerinde tasarım 10–15 saniyede donmuş, ama kayıt sırasında donmuyor. Bu, sorunun olmadığını göstermez; metastability olasılıksaldır ve tam da bu yüzden sınamayla güvence altına alınamaz.
+
 ---
 
 ## 37.2 Mülakat soruları
@@ -79,9 +88,9 @@ Asenkron gelen tek bitlik sinyaller: butonlar, switch'ler, `uart_rx`'in `rx_i` g
 
 **Dosya:** `VHDL_ile_FPGA_PROGRAMLAMA/ders33/` — `FPGA_Digital_Design_Interview_QA.docx`
 
-Kod yok, teknik anlatım yok. Bir kendini sınama molası.
+Kod yok. Hoca hazırladığı soruları tek tek okuyup kısaca yanıtlıyor; yanıtlarında yanılmış olabileceğini, soruların ayrıca araştırılması gerektiğini söylüyor.
 
-Belgede beş kategoride **41 soru** var (FPGA Timing Closure, FPGA Communication Interface, Avionics & Space, System-on-Chip (SoC), VHDL – Digital Design – Misc) ama **36'sının cevabı boş.** Soruların bir kısmı derste sözlü olarak cevaplanıyor. Belge soru bankası olarak kullanılabilir.
+Belgede beş kategoride **41 soru** var (FPGA Timing Closure, FPGA Communication Interface, Avionics & Space, System-on-Chip (SoC), VHDL – Digital Design – Misc) ama **36'sının cevabı boş**; çoğunun kısa yanıtı yalnızca videodadır. Belge soru bankası olarak kullanılabilir.
 
 ### Üç tuzak sorusu
 
@@ -91,7 +100,7 @@ Belgede beş kategoride **41 soru** var (FPGA Timing Closure, FPGA Communication
 
 **"SEU nedir, nasıl önlenir?"** — Single Event Upset: radyasyonun (en çok uzayda; havacılık irtifasında ve daha düşük oranda yer seviyesinde de) çipteki bir biti çevirmesi. En bilinen önlem TMR (Triple Modular Redundancy): aynı devre üç kez kurulur, çıkışlar oylanır; scrubbing ve ECC de kullanılır. Belgede cevabı dolu olan beş sorudan biri.
 
-Bir de sektör notu: havacılık elektroniğinde (RTCA DO-254) **izlenebilirlik** ve dokümantasyon süreçleri kod yazmak kadar önemlidir.
+Bir de sektör notu: havacılık elektroniğinde (RTCA DO-254) **izlenebilirlik** ve dokümantasyon süreçleri kod yazmak kadar önemlidir. Hocanın kabaca tahmini, aynı tasarımın DO-254'e uygun yapılmasının üç dört kat süre tuttuğudur.
 
 **Kendini sınama:** belge açılır ve Timing Closure kategorisindeki ilk beş soru cevaplanmaya çalışılır. Setup süresi / hold süresi, clock skew, senkron tasarım, metastability ve CDC — beşi de bu kitapta yazılı. Cevaplanamayan soru varsa ilgili bölüme dönülür.
 

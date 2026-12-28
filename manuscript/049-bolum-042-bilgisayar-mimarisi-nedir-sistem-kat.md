@@ -207,11 +207,12 @@ işlenirken yeniden ele alınacaktır.
 tasarlayan şirket" olgusuna ayrılmış. Tesla slaytı iki yonga gösteriyor:
 araçlarda Full Self-Driving yazılımını çalıştıran çıkarım (inference)
 yongası FSD Chip ve Dojo sisteminin yapay zekâ eğitimi yongası Dojo
-Chip. Hocanın derste sözlü olarak vurguladığı örnek ise Apple ve sürecin
-kademeli oluşu. Apple uzun süre Mac'lerde Intel işlemcileri kullandı; bu
-sırada iPhone ve iPad için kendi yongalarını tasarlayarak birikim
-edindi, sonra M1 ile Mac'te de kendi tasarımına geçti; yongaların
-üretimini TSMC yapar. Yani dikey entegrasyon bir günde alınan bir karar
+Chip. Hoca, Apple örneğinde bilgi birikimini öne çıkarıyor: işlemci
+tasarlamak ciddi bir *know-how* istediği için Apple bu işi önceleri Intel'e
+bırakmıştı, artık kendi donanım ekibiyle yapıyor. Geçiş kademeli
+oldu: Apple Mac'lerde Intel işlemcileri kullandığı yıllarda iPhone ve iPad
+için kendi yongalarını tasarlayarak birikim edindi, sonra M1 ile Mac'te de
+kendi tasarımına geçti; yongaların üretimini TSMC yapar. Yani dikey entegrasyon bir günde alınan bir karar
 değil, birikmiş bilginin sonucu.
 
 ## 42.6 Türkiye bağlamı: TEKNOFEST Çip Tasarım Yarışması
@@ -221,10 +222,10 @@ KASIRGA (TOBB ETÜ öğrenci takımı) anılıyor. Yarışmanın destekçileri
 Türkiye Teknoloji Takımı, T.C. Sanayi ve Teknoloji Bakanlığı, TÜBİTAK
 BİLGEM ve YongaTek.
 
-Hocanın buradaki tavsiyesi doğrudan: donanım sektörüne girmek isteyen
-öğrenciler bu yarışmalara **öğrencilik yıllarında** katılmalı. Yarışma
-işlemci tasarımı, sayısal görüntü işleme ve analog gibi ayrı
-kategorilerde yapılıyor.
+Hoca, o yılın yarışması için geç kalındığını ama öğrencilerin bir sonraki
+yıl **katılabileceklerini** söylüyor. Yarışma işlemci tasarımı, sayısal
+görüntü işleme ve analog gibi ayrı kategorilerde yapılıyor; işlemci
+tasarımı kategorisi, bu derste yapılmaya çalışılan işin ta kendisidir.
 
 Dersin verildiği dönemde hoca, 2022'den beri yarışmanın destekçileri
 arasında yer alan YongaTek Microelectronics'te çalışmaktaydı.
@@ -233,9 +234,9 @@ arasında yer alan YongaTek Microelectronics'te çalışmaktaydı.
 
 Hoca derse 6 Şubat 2023 depremini anarak başlıyor. Öğrencilere
 söylediği şey, teknik bir konu değil ama dersin tonunu belirliyor:
-mühendis adayları sorumlulukları yokmuş gibi davranamaz; elektronik,
-savunma, altyapı ve ekonomi alanlarında ülkenin geleceğini bizzat
-onlar inşa edecek.
+mühendis adayları sorumlulukları yokmuş gibi davranamaz; geleceği
+başkalarından beklemeden kendileri kuracaklar. Doğal afetler, ekonomi ve
+savunma sanayisi, bu sorumluluğun alanları olarak anılıyor.
 
 Dersin 2022-2023 Bahar döneminde, depremden haftalar sonra başladığı
 düşünülürse bağlam anlaşılır oluyor.
