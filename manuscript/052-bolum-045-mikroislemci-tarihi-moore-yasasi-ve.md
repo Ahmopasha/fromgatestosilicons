@@ -87,6 +87,27 @@ Tablodan üç sonuç çıkar:
 - Tabloda 2004'teki 103 W'lık tepeden sonraki örneklerin gücü 84-95 W
   aralığında kaldı.
 
+İlk sonuç bir soru doğurur: saat hızı 288 kat artarken güç neden yalnızca
+31 kat arttı? Yanıt gerilimdedir. Transistörlerin açılıp kapanmasından
+doğan güç (dinamik güç) yaklaşık olarak şu çarpımla orantılıdır:
+
+```
+Dinamik güç ∝ Sığa × Gerilim² × Frekans
+```
+
+Sığa (capacitance), her çevrimde doldurulup boşaltılan transistör ve
+bağlantıların toplam yük kapasitesidir. Gerilim çarpıma karesiyle girdiği
+için, gücü azaltmanın en etkili yolu onu düşürmektir. Bu dönemde yapılan da
+buydu: bir ders notundaki tabloya göre 1985'in 386'sı 5 V, 2001'in
+Pentium 4'ü 1,7 V ile çalışır. Yalnızca bu düşüş, gerilim terimini
+yaklaşık 8,7 kat küçültür.
+
+2000'lerin ortasında bu yol daraldı. Gerilimi düşürürken hızı korumak
+için transistörün eşik gerilimini de düşürmek gerekir; bu ise transistör
+kapalıyken bile akan sızıntı (leakage) akımını hızla artırır. Gerilim
+eskisi gibi düşürülemeyince, frekanstaki her artış güce doğrudan yansımaya
+başladı.
+
 Derste anlatıldığı üzere, 2004 civarında Pentium 4 serisinde frekans
 3-4 GHz'e itilmeye çalışılırken güç tüketimi 100 W düzeyine ulaştı; bu
 ısıyı makul maliyetle uzaklaştırmak giderek zorlaştı — "Power Wall"a
@@ -136,4 +157,9 @@ tasarım bilgisi ve fikrî mülkiyet kendi bünyesinde birikir.
 *Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin
 3. dersinin ikinci kısmına dayanır; slaytlar
 github.com/mbaykenar/computer-architecture deposunun lecture_notes/
-klasöründeki lecture02.pdf ders notundandır. Bu derste kod yoktur.*
+klasöründeki lecture02.pdf ders notundandır. Bu derste kod yoktur.
+45.3'teki güç bağıntısı bu kitabın eklemesidir; bağıntı Oğuz Ergin'in
+Bilgisayar Mimarisi dersinin "Başarım" sunumunda (s. 25) da vardır. Gerilim
+değerleri ve sızıntı açıklaması Pennsylvania Üniversitesi'nin CIS 371 dersinin
+güç sunumundandır (Bahar 2013,
+acg.cis.upenn.edu/milom/cis371-Spring13/lectures/13_power.pdf).*

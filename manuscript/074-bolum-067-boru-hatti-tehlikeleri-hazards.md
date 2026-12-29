@@ -65,8 +65,8 @@ gidiliyor.
   Instruction Memory ve Data Memory'nin ayrı bloklar olmasıdır.
 
 Ayrı buyruk ve veri belleği, hocanın sözlü olarak vurguladığı
-**Harvard mimarisi** kararıdır; aynı tehlike çift portlu tek bir
-bellekle de giderilebilir.
+**Harvard mimarisi** kararıdır (tanımı Bölüm 57.2'de); aynı tehlike çift
+portlu tek bir bellekle de giderilebilir.
 
 Burada Bölüm 65.2'deki kazanç geri veriliyor. Orada çok çevrimli
 tasarım iki belleği tek belleğe indirmişti. Boru hattında ise örtüşme

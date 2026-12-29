@@ -10,4 +10,5 @@ Bölüm 59: deponun week8 dosyaları
   slayttaki slri: p.s:1: Error: unrecognized opcode `slri x20,x20,3'
   while döngüsü: s0=128 s1=7 (33 buyruk)
   for döngüsü: s0=10 s1=45 (45 buyruk)
+  bayt sırası: 0x100-0x103 = CD AB 34 12 | x6=0xffffffcd (-51)  x7=0x000000cd (205)  x28=0xffffabcd (-21555)  x29=0x0000abcd (43981)  x30=0x00000012 (18) | kitaptaki yorumlarla aynı: True
   buyruk sayımı: {'I': 25, 'R': 10, 'B': 6, 'S': 3, 'U': 2, 'J': 1} toplam 47 | listedeki ad sayısı tutuyor: True

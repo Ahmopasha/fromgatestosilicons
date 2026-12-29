@@ -94,6 +94,12 @@ def b59():
     for ad, metin in (("while", "addi t0, zero, 128"), ("for", "bge  s0, t0, done")):
         c, n = kos(cevir(blok("066", metin) + "\nnop"))
         print(f"  {ad} döngüsü: s0={c.x[8]} s1={c.x[9]} ({n} buyruk)")
+    k = blok("066", "lbu  x7, 0(x22)")
+    c, _ = kos(cevir("li x22, 0x100\n" + k + "\necall"))
+    beklenen = [(int(r), int(h, 16), int(v)) for r, h, v in re.findall(r"# x(\d+)\s*= 0x([0-9A-F]{8}) = (-?\d+)", k)]
+    print("  bayt sırası: 0x100-0x103 =", " ".join(f"{b:02X}" for b in c.mem[0x100:0x104]),
+          "|", "  ".join(f"x{r}={c.x[r]:#010x} ({rv.sx(c.x[r], 32)})" for r, _, _ in beklenen),
+          "| kitaptaki yorumlarla aynı:", len(beklenen) == 5 and all(c.x[r] == h and rv.sx(h, 32) == v for r, h, v in beklenen))
     m = bolum("066")
     s = re.findall(r"^\| ([A-Z]) — [^|]*\| (\d+) \| (.*) \|$", m, re.M)
     print("  buyruk sayımı:", {t: sum(int(n) for h, n, _ in s if h == t) for t in "IRBSUJ"}, "toplam", sum(int(n) for _, n, _ in s),

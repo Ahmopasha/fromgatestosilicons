@@ -15,6 +15,7 @@
    44 -6+(-13) 8 bit: kitap 237, hesap 237
    45 saat 1982-2004 (kat): kitap 288, hesap 288.0
    45 güç 1982-2004 (kat): kitap 31, hesap 31.212121
+   45.3 gerilim terimi 5 V -> 1,7 V (kat): kitap 8.7, hesap 8.7
    46 %25 ikiye katlanma: kitap 3.1, hesap 3.106284
    46 %52 ikiye katlanma: kitap 1.7, hesap 1.655434
    46 %23 ikiye katlanma: kitap 3.3, hesap 3.348308

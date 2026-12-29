@@ -68,7 +68,10 @@ yığıtta yer ayırdığında geçerlidir.
 
 ## 61.3 `leaf_example`: yığıtın adım adım kullanımı
 
-Slayttaki örnek, Bölüm 59.4'teki `add.asm`'in prosedür hâli:
+Slayttaki örnek, Bölüm 59.4'teki `add.asm`'in prosedür hâli. Aslı Patterson ve
+Hennessy'nin *Computer Organization and Design RISC-V Edition* kitabındadır
+(2.8); slayt onu 64 bitlik yazmaçlardan 32 bitliklere uyarlamış, ama kaynağını
+yazmamıştır:
 
 ```c
 int leaf_example (int g, int h, int i, int j)
@@ -150,7 +153,8 @@ yazmacı da saklayarak sözleşmenin gerektirdiğinden fazlasını yapıyor.
 Sözleşmeye göre yalnızca `x20` (`s4`) saklanmak zorundadır; `x5` ve
 `x6` (`t0`, `t1`) geçicidir, saklanmaları gerekmez ve çağıran bunların
 korunduğunu varsayamaz. Örnek, yığıt kullanımını göstermek için üçünü
-de saklıyor.
+de saklıyor. Örneğin alındığı kitap da aynı düzeltmeyi yapar: `x5` ve `x6` için
+yazılan iki saklama ve iki yükleme buyruğu koddan çıkarılabilir.
 
 Sözleşme olmasaydı çağıran, çağrıdan sonra gereksindiği **bütün**
 yazmaçları kendisi saklamak zorunda kalırdı. `t`/`s` ayrımı, bu yükü
@@ -344,4 +348,4 @@ RISC-V sisteminin geri kalanı ve özel buyruklar (s. 486). Ayrıca
 Harris & Harris'in *Digital Design and Computer Architecture: RISC-V
 Edition* kitabının 6. bölümü.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 16. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kod aynı deponun assembly/week8 klasöründendir. 61.6'daki dallanma payı notu bu kitabın eklemesidir.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 16. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kod aynı deponun assembly/week8 klasöründendir. 61.6'daki dallanma payı notu ve 61.3'teki kaynak bilgisi bu kitabın eklemesidir.*

@@ -152,6 +152,51 @@ Bölüm 63'te tasarlanacak yedi buyrukluk işlemci, bu 37'nin beşte
 birinden azını kapsayacak; Bölüm 63'teki slaytın da belirttiği gibi
 kalan buyruklar aşama aşama eklenir.
 
+### Yükleme ve saklama buyrukları neden sekiz tane?
+
+Bellekte her baytın kendi adresi vardır; yazmaç ise 32 bit, yani dört
+bayttır. Sekiz yükleme ve saklama buyruğu, ikisi arasında kaç bayt
+taşınacağını ve yazmaçta boş kalan bitlerin nasıl doldurulacağını belirler:
+
+| Buyruk | Taşınan | Yazmacın üst bitleri |
+|--------|---------|----------------------|
+| `lw` | 4 bayt | boş bit kalmaz |
+| `lh` | 2 bayt | işaret bitiyle doldurulur |
+| `lhu` | 2 bayt | sıfırla doldurulur |
+| `lb` | 1 bayt | işaret bitiyle doldurulur |
+| `lbu` | 1 bayt | sıfırla doldurulur |
+| `sw`, `sh`, `sb` | 4, 2, 1 bayt | yazmacın alt bitleri belleğe yazılır |
+
+**Bayt sırası.** Dört baytlık bir değerin hangi baytı en küçük adrese yazılır?
+En düşük anlamlı bayt en küçük adresteyse düzen **little-endian**, en yüksek
+anlamlı bayt oradaysa **big-endian** diye anılır. RISC-V'te yaygın olan
+little-endian'dır; belirtim veri için big-endian sistemlere de izin verir,
+buyruklar ise bellekte her zaman little-endian parçalar hâlinde durur. Şu
+örnek iki konuyu birlikte gösterir (`x22 = 0x100`):
+
+```asm
+li   x5, 0x1234ABCD
+sw   x5, 0(x22)      # 0x100: CD   0x101: AB   0x102: 34   0x103: 12
+lb   x6, 0(x22)      # x6  = 0xFFFFFFCD = -51
+lbu  x7, 0(x22)      # x7  = 0x000000CD = 205
+lh   x28, 0(x22)     # x28 = 0xFFFFABCD = -21555
+lhu  x29, 0(x22)     # x29 = 0x0000ABCD = 43981
+lbu  x30, 3(x22)     # x30 = 0x00000012 = 18
+```
+
+Yorumlardaki değerler Ek G.2'deki yorumlayıcıda ve QEMU'da yürütülerek alındı.
+Aynı bayt (`0xCD`) `lb` ile −51, `lbu` ile 205 olarak okunuyor. Derleyici
+hangisini seçeceğini değişkenin türünden bilir: `signed char` için `lb`,
+`unsigned char` için `lbu`. Bayt sırası tek bir işlemcinin içinde fark
+edilmez; iki sistem çok baytlı veriyi bayt bayt paylaştığında önem kazanır.
+
+**Hizalama.** Adres, taşınan bayt sayısına tam bölünüyorsa erişim hizalıdır:
+`lw` için 4'ün, `lh` için 2'nin katı. RISC-V belirtimi hizalı erişimin
+hizalama hatası vermeyeceğini güvence altına alır. Hizasız erişimde ne
+olacağını ise yürütme ortamına bırakır: erişim tamamlanabilir ya da bir kural
+dışı durum doğurabilir. Derleyiciler bu yüzden değişkenleri olağan durumda
+hizalı adreslere yerleştirir.
+
 ### Neden `not` ve `nand` yok?
 
 Hocanın sözlü olarak açtığı bu soru, RISC felsefesinin somut bir
@@ -393,7 +438,10 @@ gerekmez.
 ### Döngüler — slaytta var, depoda yok
 
 Slaytlar iki döngü örneği daha veriyor; bunların depoda karşılığı
-yok.
+yok. İkisinin de aslı Harris ve Harris'in *Digital Design and Computer
+Architecture* kitabındadır (6. bölüm); slaytta kaynak yazmıyor. `while` döngüsü
+kitaptakiyle aynıdır, `for` döngüsünde ise `i != 10` koşulu `i < 10` yapılmış,
+buna uygun olarak `beq` yerine `bge` kullanılmıştır.
 
 **`while` döngüsü** — `2ˣ = 128` olacak `x`'i bulan program:
 
@@ -535,4 +583,4 @@ SystemVerilog'un doğrulama tarafında endüstri standardı olduğu
 söylenmişti; burada doğrulamanın neden bu kadar önemli olduğu
 anlatılıyor.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 15. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kodlar aynı deponun assembly/week8 klasöründendir.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 15. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture08.pdf ders notundan, kodlar aynı deponun assembly/week8 klasöründendir. 59.3'teki yükleme ve saklama açıklaması bu kitabın eklemesidir; bayt sırası ve hizalama kuralları RISC-V belirtiminden (github.com/riscv/riscv-isa-manual) alınmıştır. Döngü örneklerinin aslı, Harris ve Harris'in kitabı için yayımladığı 6. bölüm slaytlarıyla karşılaştırılmıştır (s. 60 ve 62).*

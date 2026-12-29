@@ -108,6 +108,30 @@ opcode ve funct alanlarına ayrılır; `dst_sel`, `wr_reg`, `wr_mem` ve
 `op` gibi sinyalleri donanımdaki kod çözücü bu alanlardan üretir.
 Kodlamanın tam yapısı Bölüm 58'de ele alınır.
 
+### Buyruklar da bellekte durur
+
+Çeviricinin ürettiği 32 bitlik buyruk da bir sayıdır ve veri gibi bellekte
+saklanır. Bu düzene **saklı program (stored program)** ya da **von Neumann
+modeli** denir. İki özelliği vardır:
+
+- **Buyruklar ve veriler aynı bellekte durur.** Okunan bir sözcüğün buyruk mu
+  veri mi olduğu içeriğinden değil, ne için okunduğundan anlaşılır: sıradaki
+  buyruğu getirmek için okunan sözcük buyruk, `lw` ile okunan sözcük veridir.
+- **Buyruklar sırayla yürütülür.** Yürütülecek buyruğun adresini **program
+  sayacı (program counter, PC)** tutar. PC, dallanma ve atlama buyrukları
+  dışında hep bir sonraki buyruğa ilerler.
+
+Bilgisayarı genel amaçlı yapan da budur: donanım değişmeden, belleğe başka bir
+program yüklenerek başka bir iş yaptırılır. RISC-V, ARM ve x86 dahil bugünün
+yaygın ISA'ları programcıya bu modeli sunar.
+
+Buyruk ve verinin ayrı belleklerde durduğu, ayrı yollardan okunduğu düzene ise
+**Harvard mimarisi** denir; kazancı, aynı anda hem buyruk hem veri
+okunabilmesidir. Bugünün genel amaçlı işlemcileri çoğunlukla ikisini
+birleştirir: yazılım tek bir bellek görür, işlemciye en yakın önbellek ise
+buyruk ve veri için ayrıdır. Bu ayrımın boru hattında neden gerektiği Bölüm
+67.2'de görülecek.
+
 ## 57.3 ISA'nın tanımı ve kimin işine yaradığı
 
 Slaydın formel tanımı:
@@ -187,6 +211,19 @@ Bu dört madde, izleyen kodlama ve işlemci tasarımı bölümlerinin teknik
 gerekçesidir. Üçüncü madde Bölüm 58'de kodlama tablolarına, dördüncü madde Bölüm 63–67'deki
 veri yolu tasarımına doğrudan dönüşecek.
 
+**Bedeli.** Slayt yalnızca kazancı anlatıyor, ama sadeliğin bir karşılığı
+vardır. Karmaşık bir buyruğun yaptığı iş birkaç basit buyruğa bölünür: x86'da
+bellekteki bir sayıyı yazmaca ekleyen tek buyruk, RISC-V'te `lw` ve `add` olmak
+üzere iki buyruktur. Bu yüzden aynı program RISC'te genellikle daha çok buyruk
+içerir ve bellekte daha çok yer kaplar; birinci maddede anılan C uzantısı bu
+farkı azaltmak içindir. Buyrukları iyi seçip sıralama işi de donanımdan
+derleyiciye geçer.
+
+Bölüm 47.7'deki denklemle söylenirse RISC, buyruk sayısının artmasını göze
+alır, karşılığında CPI'yı ve saat periyodunu düşürmeyi hedefler. Hangi
+tarafın kazandığını üç çarpanın çarpımı belirler; yalnızca buyruk sayısına
+bakmak, Bölüm 47.4'te çürütülen hipoteze dönmek olurdu.
+
 Bugün en yaygın RISC ISA, ARM firmasının ARM mimarisidir (ARMv7,
 ARMv8, ARMv9). RISC-V ise hızla yaygınlaşıyor. Bölüm 42.4'teki MCU üretici
 tablosu bu iki tespitin pazar tarafındaki karşılığıydı.
@@ -251,6 +288,20 @@ ama her yeni nesil 8086 ile geriye dönük uyumlu kaldı.
 Bu öykü, RISC-V'in çekiciliğinin nedenlerinden birini gösterir: geçmişe
 uyumluluk yükü taşımayan, sıfırdan tasarlanmış ve açık bir ISA.
 
+### Eski buyruk kümesi, yeni işlemci
+
+Geçmişe uyumluluk yükü, x86 işlemcilerin yavaş olduğu anlamına gelmez. Intel'in 1997 tarihli
+optimizasyon kılavuzu, Pentium Pro'nun x86 buyruklarını çözerken içeride
+**mikro-işlem (micro-operation, µop)** denen daha basit işlemlere ayırdığını
+yazar; bugünün Intel ve AMD işlemcileri de aynı yolu izler. Yazılım eski
+buyrukları görmeye devam eder, boru hattı ise RISC buyruklarına benzeyen basit
+işlemlerle çalışır. Bölüm 42.2'deki ayrımın iyi bir örneğidir: ISA aynı kalırken
+mikromimari baştan değişebilir.
+
+Bedel kod çözücüde ödenir. Uzunluğu değişen buyrukların sınırlarını bulmak ve
+onları mikro-işlemlere ayırmak, RISC-V'in sabit uzunluklu buyruklarında
+gerekmeyen ek donanım ister.
+
 ## 57.7 Derste sözlü olarak eklenenler
 
 **Bilgisayar mimarı kimdir?** Hoca tanımı bir inşaat mimarı
@@ -283,4 +334,4 @@ vizyonuna geçtiğini ekliyor.
 
 Bu değerlendirme, Bölüm 42.6'daki TEKNOFEST anlatısının devamıdır.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 13. dersine (57.5'teki CISC/RISC anlatımı için 14. dersine) dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture07.pdf ders notundandır. Bu derste kod yoktur.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 13. dersine (57.5'teki CISC/RISC anlatımı için 14. dersine) dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture07.pdf ders notundandır. Bu derste kod yoktur. 57.2'deki von Neumann ve Harvard açıklaması, 57.5'teki "Bedeli" paragrafları ve 57.6'daki mikro-işlem açıklaması bu kitabın eklemesidir. Karşılaştırma için Oğuz Ergin'in Bilgisayar Mimarisi dersinin "Buyruk Kümesi Mimarisi" sunumlarına (1. sunum s. 7 ve 10, 2. sunum s. 5–6) ve Onur Mutlu'nun Digital Design and Computer Architecture dersine (Bahar 2026, Ders 8, s. 34, 92, 104 ve 120) bakıldı; Pentium Pro bilgisi Intel Architecture Optimization Manual'dandır (1997, 242816-003, 2.2).*
