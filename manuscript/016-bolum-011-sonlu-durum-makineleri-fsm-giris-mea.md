@@ -17,6 +17,7 @@ ulaşır — bu da saat frekansını sınırlar: veri, bir sonraki etkin saat ke
 ## 11.3 Senkron Ardışıl Devre = Kombinasyonel + Durum Yazmacı
 
 Senkron ardışıl (sequential) bir devre iki bloktan oluşur:
+
 - **Kombinasyonel blok:** girişler değiştiğinde saati beklemeden, yalnızca kapıların yayılım gecikmesi kadar sonra yeni değerine oturur.
 - **Durum yazmacı (ardışıl blok):** saat sinyaliyle senkronize, genellikle flip-flop'lardan
   kurulu, devrenin **o anki durumunu (state)** tutan blok.

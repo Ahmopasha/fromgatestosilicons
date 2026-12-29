@@ -86,6 +86,7 @@ S01'de x=0 geçişleri zincirde yoktur).
 ## 13.4 Durum Kodlama: Binary vs One-Hot
 
 4 durum için iki yaygın kodlama:
+
 - **Binary:** 2 bit yeter (`00,01,10,11`) — az flip-flop gerekir; buna
   karşılık her durumu tanımak için iki bitin birlikte çözülmesi gerekir,
   bu da sonraki durum ve çıkış mantığını derinleştirebilir.

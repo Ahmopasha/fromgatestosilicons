@@ -242,6 +242,7 @@ Boru hattı en uzun yolu 2,4 kat kısaltır. 37.3'te üç toplayıcı katmanın�
 Raporun gösterdiği şey **en kötü slack'e sahip yol (çoğunlukla en uzun yol)** — sinyalin bir flip-flop'tan çıkıp LUT'lardan geçip öteki flip-flop'a varana kadar geçen toplam süre. Devrenin hızını bu tek yol belirliyor.
 
 Süre iki parçadan oluşuyor:
+
 - **Logic delay** — flip-flop çıkış gecikmesi, LUT'lar ve carry zinciri gibi mantık elemanlarının gecikmesi
 - **Routing delay** — aradaki kabloların gecikmesi
 

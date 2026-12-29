@@ -26,6 +26,7 @@ diyagramı kullanılır. ASM diyagramı yine bir FSM'yi tanımlar; veri işlemle
 
 Bölüm 11.5–11.6'nın Moore/Mealy ayrımı, ASM diyagramında görsel bir
 karşılığa oturuyor:
+
 - **Dikdörtgen (State) kutusu:** içine yazılan çıkışlar her zaman
   **Moore** tipi — sadece o duruma bağlı.
 - **Eşkenar dörtgen (Decision) kutusu:** bir giriş ya da veri yolu koşulunu (ör. bir sayaç değerini) sınar ve sonuca göre dallardan birini seçer; kendisi çıkış üretmez. Oval kutu her zaman bir karar kutusunun dalında yer alır.
@@ -90,6 +91,7 @@ Depodaki kodda, `S_UCUS`'a girişte ayrıca görülen ikinci bir gecikme vardır
 ## 14.6 Mimari: Datapath + Control Unit + Top Module
 
 Bu tür bir tasarım mimari olarak üç parçaya ayrılır:
+
 - **Datapath:** sayısal işlemler (toplama, kaydırma, karşılaştırma) —
   hem kombinasyonel hem (sayaç gibi) ardışıl parçalar içerebilir;
   karşılaştırma ve sayaç sonuçlarını (hedef irtifaya ulaşıldı, sensör
