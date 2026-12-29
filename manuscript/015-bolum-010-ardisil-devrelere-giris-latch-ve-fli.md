@@ -104,6 +104,41 @@ D'yi örnekler, sonraki kenara kadar değeri korur). Kod yazarken saatli
 tasarımda yerleşik bir kodlama kuralıdır — Bölüm 11'de bunun neden önemli
 olduğu ele alınacak.
 
+**Flip-flop'un içi: iki latch.** Saatli bir devredeki saklama elemanından iki
+şey beklenir: değerini çevrim boyunca korumak ve yeni değeri yalnızca kenarda
+almak. Tek bir latch bunu sağlayamaz. CLK=1 olduğu sürece girişini çıkışına
+geçirdiği için, art arda bağlı iki latch'te veri aynı yüksek seviye içinde
+ikisinden birden geçer. Flip-flop, ters seviyelerde açılan iki latch'in art
+arda bağlanmasıyla kurulabilir:
+
+```verilog
+// d_ff_2latch.v
+module d_ff_2latch (input clk, input d_i, output q_o);
+wire ara;
+d_latch birinci (.clk(~clk), .d_i(d_i), .q_o(ara));   // CLK=0 iken açık
+d_latch ikinci  (.clk(clk),  .d_i(ara), .q_o(q_o));   // CLK=1 iken açık
+endmodule
+```
+
+CLK=0 iken birinci latch D'yi izler, ikincisi eski değeri tutar. Yükselen
+kenarda birinci latch kapanıp D'nin o andaki değerini dondurur, ikincisi
+açılıp bu değeri çıkışa verir. CLK=1 kaldığı sürece birinci latch kapalı
+olduğundan D'deki değişim çıkışa ulaşamaz. İki yapıdan ikişer tane art arda
+bağlanıp girişe 1 verildiğinde fark şöyle görünür:
+
+```
+                       iki latch    iki flip-flop
+                         q1 q2          q1 q2
+saat darbesinden önce     0  0           0  0
+1. darbe yüksekken        1  1           1  0
+2. darbe yüksekken        1  1           1  1
+```
+
+Latch zincirinde veri tek darbede iki elemandan birden geçti; flip-flop'larda
+her darbede bir adım ilerledi. SKY130'un `dfxtp_1` flip-flop hücresi de böyle
+kurulmuştur: netlist'inde art arda iki latch ve saatin tersini üreten
+eviriciler bulunur, toplam 24 transistör.
+
 ## 10.5 Reset: Asenkron mu Senkron mu?
 
 Reset active-high ya da active-low tasarlanabilir; aşağıdaki `d_ff_rst.v` örneği active-low (`rst_n`; sinyal 0 iken reset etkindir) asenkron reset kullanır.
@@ -140,7 +175,10 @@ arasında bulunması gereken en kısa süreler: recovery kenardan önce,
 removal kenardan sonra) ihlal edilir ve flip-flop metastable (çıkışın bir
 süre ne 0 ne 1 olan kararsız bir düzeyde kaldığı) duruma düşebilir. Bu nedenle resetin bırakılması saate eşzamanlanır; saatle
 eşzamanlı olmayan bir kaynaktan gelen reset, senkron reset kullanılsa da
-önce eşzamanlanmalıdır. AMD/Xilinx FPGA'larında **senkron reset**
+önce eşzamanlanmalıdır. Asenkron reset hattı kısa darbelere de duyarlıdır:
+reset bir kapı çıkışından üretiliyorsa, oradaki bir glitch (Bölüm 3.4) saat
+kenarı beklemeden flip-flop'u sıfırlayabilir; senkron reset aynı darbeyi ancak
+bir saat kenarına denk gelirse görür. AMD/Xilinx FPGA'larında **senkron reset**
 genellikle önerilir.
 
 ## 10.6 Ne Zaman Reset Gerekli, Ne Zaman Gereksiz?
@@ -191,4 +229,4 @@ anlatıldığı gibi istenmeyen bir hafıza öğesi doğar. Kod şekli aynı,
 tasarımcının niyeti farklı — Vivado ikisini ayırt edemez, sadece "burada
 bir latch var" der; hangisinin doğru olduğuna siz karar verirsiniz.
 
-*Bölüm 10 kaynağı: Mantıksal Devre Tasarımı serisinin Ders 11'i ve github.com/mbaykenar/digital-logic-design deposunun `verilog/week5/` klasöründeki `d_latch.v`, `d_ff.v`, `d_ff_rst.v` dosyaları; reset gerekçesi için AMD/Xilinx UG949. Örneklerdeki latch, flip-flop ve reset davranışları Icarus Verilog ile işlevsel olarak simüle edildi.*
+*Bölüm 10 kaynağı: Mantıksal Devre Tasarımı serisinin Ders 11'i ve github.com/mbaykenar/digital-logic-design deposunun `verilog/week5/` klasöründeki `d_latch.v`, `d_ff.v`, `d_ff_rst.v` dosyaları; reset gerekçesi için AMD/Xilinx UG949. Örneklerdeki latch, flip-flop ve reset davranışları Icarus Verilog ile işlevsel olarak simüle edildi. 10.4'teki iki latch'li flip-flop ve 10.5'teki glitch uyarısı bu kitabın eklemesidir; ikisi de Onur Mutlu'nun Digital Design and Computer Architecture dersinin (Bahar 2026) slaytlarında da vardır (Ders 4, s. 27–33; Ders 5, s. 97). `dfxtp_1`'in yapısı github.com/google/skywater-pdk-libs-sky130_fd_sc_hd deposundaki SPICE netlist'indendir.*

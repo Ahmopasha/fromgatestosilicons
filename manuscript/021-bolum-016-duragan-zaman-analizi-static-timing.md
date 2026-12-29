@@ -69,6 +69,19 @@ Tcq,min ≥ Thold
 ```
 Bu formülde **saat periyodu hiç yer almıyor**. İki FF aynı saatin aynı etkin kenarıyla çalıştığında hold denetiminde gönderen ve alıcı FF aynı saat kenarını görür: gönderen FF'un bu kenarda yola çıkardığı yeni veri, alıcı FF'un aynı kenarda yakaladığı önceki veriyi hold süresi (Thold) dolmadan değiştirmemelidir. İki olay da aynı kenara bağlı olduğundan saat periyodu eşitsizliğe girmez ve frekansı değiştirmek bu yarışı etkilemez; saat çarpıklığı hesaba katıldığında eşitsizliğe bir çarpıklık terimi eklenir (saat kenarı alıcı FF'a daha geç ulaşırsa hold payı azalır; bkz. 16.3'teki not), ama periyot yine yer almaz. Tipik düzeltme veri yolunun en küçük gecikmesini artırmaktır (tampon ya da daha uzun yönlendirme); FPGA akışında bunu çoğu zaman yerleşim-yönlendirme aracı yapar. Üretilmiş bir çipte setup ihlali saat frekansı düşürülerek (başarım pahasına) giderilebilir; hold ihlali için bu yol yoktur ve sorun tasarım aşamasında (ör. yola gecikme eklenerek) çözülmelidir. Setup ihlalinin "ucuz", hold ihlalinin "pahalı" sayılması bu farktan gelir: üretilmiş bir çipte hold ihlalini gidermek tasarımın değiştirilmesini, dolayısıyla yeniden üretimi gerektirebilir. Niteleme yalnızca üretilmiş çip bağlamında geçerlidir.
 
+**Sayısal örnek.** İki FF arasında biri dört, öteki tek kapılı iki yol olsun. Kapı gecikmesi en az 0,10 ns, en çok 0,20 ns; `Tcq` en az 0,20 ns, en çok 0,30 ns; `Tsetup` 0,20 ns, `Thold` 0,35 ns alınır:
+
+```
+Setup (uzun yol)  : 0,30 + 4 × 0,20 + 0,20 = 1,30 ns  → fmax ≈ 769 MHz
+Hold  (kısa yol)  : 0,20 + 1 × 0,10 − 0,35 = −0,05 ns → ihlal
+
+Kısa yola bir tampon eklenince (gecikmesi kapınınkiyle aynı):
+Hold  (kısa yol)  : 0,20 + 2 × 0,10 − 0,35 = +0,05 ns → sağlandı
+Setup (kısa yol)  : 0,30 + 2 × 0,20 + 0,20 = 0,90 ns  → kritik yol hâlâ uzun yol
+```
+
+Tampon yalnızca kısa yola girdiği için fmax değişmez. Aynı tampon iki yolun ortak parçasına konsaydı uzun yol 1,50 ns'ye çıkar, fmax yaklaşık 667 MHz'e inerdi. İngilizce kaynaklarda bir yolun en küçük gecikmesine **contamination delay**, en büyüğüne **propagation delay** denir; hold denetimi ilkini, setup denetimi ikincisini kullanır.
+
 ## 16.5 Metastabilite ve Hata Yayılımı
 
 Veri setup/hold penceresi içinde değişirse flip-flop'un iç durumu ve çıkışı beklenen sürede kararlı bir lojik değere oturamayabilir; bu **metastabil** (metastable) durumdur. Setup/hold ihlali bu olasılığı doğurur, ancak her ihlalde gerçekleşmez; FF geçerli ama yanlış bir değer de yakalayabilir. Metastabil durumda çıkışın bir süre geçerli lojik 0 ve lojik 1 düzeyleri arasında, tanımsız bir ara gerilimde kaldığı gözlenebilir. Durum kalıcı değildir; önceden bilinemeyen bir sürede 0 ya da 1'e çözülür. Çözülmeden sonraki FF tarafından örneklenirse yanlış değer ya da tutarsız durum olarak yayılabilir. Ders serisinde bir tasarım deneyimi olarak aktarılan bir örnekte, bu tür bir hata bir FF'tan diğerine yayılarak tüm çipi kilitlemiştir.
@@ -88,4 +101,4 @@ create_clock -period 5.000  -waveform {0.000 2.500} [get_ports clk]
 ```
 İlki %50 görev çevrimli 100 MHz, ikincisi aynı oranda 200 MHz.
 
-*Kaynak: Mantıksal Devre Tasarımı serisinin Ders 17'si ve hafta 9 slaytları.*
+*Kaynak: Mantıksal Devre Tasarımı serisinin Ders 17'si ve hafta 9 slaytları. 16.4'teki sayısal örnek bu kitabın eklemesidir; benzer bir örnek Onur Mutlu'nun Digital Design and Computer Architecture dersindedir (Bahar 2026, Ders 6, s. 74–85).*

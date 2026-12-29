@@ -274,6 +274,8 @@ severity error;
 
 `beklenen_deger` 9 bitlik toplamdır ve 8 bitlik dilimler genişletilmeden toplanırsa elde kaybolur; vektör karşılaştırmasındaki belirsizlik riskinden kaçınmak için karşılaştırma tamsayıyla yapılabilir: süreçte `variable c : integer;` bildirilir, `if BTNL = '1' then c := 1; else c := 0; end if;` ile eldenin değeri alınır ve girişler değiştikten sonra `wait for` ile yerleşmeleri beklenip `assert conv_integer(LED) = conv_integer(SW(7 downto 0)) + conv_integer(SW(15 downto 8)) + c` yazılır (`conv_integer`, `STD_LOGIC_UNSIGNED` paketindendir). Bu denetim testbench'e eklenip çalıştırıldı: 514 girdinin hepsi geçti. `nbit_adder` ayrıca N = 8 için bütün girişlerle (131.072 birleşim) sınandı, hata çıkmadı.
 
+Bütün girişleri denemek genişlik arttıkça olanaksızlaşır. N = 32 olduğunda iki sayı ile elde girişi 2⁶⁵ birleşim oluşturur; saniyede bir milyar birleşim denense bile bu yaklaşık 1.170 yıl sürer. Büyük tasarımlarda bu yüzden köşe durumları ile rastgele girdiler seçilir ve çıkış, aynı işi daha yalın biçimde yapan bir **referans modelle** (golden model) karşılaştırılır; yukarıdaki `assert` satırındaki toplama böyle bir modeldir. Seçilen girdilerle yapılan sınama hatasızlığı kanıtlamaz. Kanıt istenen bloklarda biçimsel denklik denetimi kullanılabilir (Bölüm 53.2).
+
 `severity error` GHDL'nin varsayılan ayarında simülasyonu durdurmaz, yalnızca hata mesajı basar; böylece test sürer ve tüm hatalar görülür. Durma düzeyi simülatör ayarıyla değiştirilebilir (GHDL'de `--assert-level`). Bu testbench'e bir self-check eklemek, alıştırma olarak denenebilir.
 
 ### Kodda görünmeyen iki tavsiye
@@ -310,4 +312,4 @@ ghdl:error: simulation failed
 
 GTKWave'de `SW`, `BTNL`, `LED` sinyalleri dalga penceresine eklenir. Birkaç noktada 9 bitlik `LED(8 downto 0)` değerinin `SW(7 downto 0) + SW(15 downto 8) + BTNL` toplamına eşit olduğu elle denetlenir. Örneğin döngüde `SW = x"9274"`, `BTNL = '1'` iken toplam 263'tür; `LED(8) = '1'` ve `LED(7 downto 0) = x"07"` görülür.
 
-*Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 6 ve Ders 7'sine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders6/ ve ders7/ klasörlerindedir.*
+*Bu bölüm, VHDL ile FPGA Programlama Dersleri serisinin Ders 6 ve Ders 7'sine dayanır. Kodlar github.com/mbaykenar/apis_anatolia deposunun VHDL_ile_FPGA_PROGRAMLAMA/ders6/ ve ders7/ klasörlerindedir. Bütün girişleri denemenin sınırı ve referans model açıklaması bu kitabın eklemesidir; konu Onur Mutlu'nun Digital Design and Computer Architecture dersinin (Bahar 2026) 6. ders slaytlarında da (s. 120–125) vardır.*

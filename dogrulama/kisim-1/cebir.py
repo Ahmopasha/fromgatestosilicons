@@ -48,6 +48,11 @@ bak("3.3 G' = (x+y'+z)(x+y+z')", tum(lambda x, y, z: not ((not x and y and not z
 bak("3.4 F2 sade hâli x'z+xy'", tum(lambda x, y, z: (not x and not y and z) or (not x and y and z) or (x and not y), lambda x, y, z: (not x and z) or (x and not y), 3))
 bak("3.4 konsensüs ve ikilisi", tum(lambda x, y, z: x and y or (not x and z) or (y and z), lambda x, y, z: x and y or (not x and z), 3)
     and tum(lambda x, y, z: (x or y) and (not x or z) and (y or z), lambda x, y, z: (x or y) and (not x or z), 3))
+bak("3.3 x+x'y = x+y ve ikilisi", tum(lambda x, y: x or (not x and y), lambda x, y: x or y, 2) and tum(lambda x, y: x and (not x or y), lambda x, y: x and y, 2))
+nand = lambda p, q: not (p and q)
+bak("3.6 NOT, AND, OR ve ab+cd yalnız NAND ile", tum(lambda x, y: nand(x, x), lambda x, y: not x, 2)
+    and tum(lambda x, y: nand(nand(x, y), nand(x, y)), lambda x, y: x and y, 2) and tum(lambda x, y: nand(nand(x, x), nand(y, y)), lambda x, y: x or y, 2)
+    and tum(lambda p, q, r, s: nand(nand(p, q), nand(r, s)), lambda p, q, r, s: (p and q) or (r and s), 4))
 bak("3.5 H = A+BC+AC = m3..m7", [i for i, (a, b_, c) in enumerate(product((0, 1), repeat=3)) if a or (b_ and c) or (a and c)] == [3, 4, 5, 6, 7])
 # Bölüm 4
 bak("4.2 F4 = y'z'+yz' = z'", tum(lambda x, y, z: (not y and not z) or (y and not z), lambda x, y, z: not z, 3))
@@ -68,4 +73,9 @@ d = sum(F(x, 2 ** (i + 1)) for i, x in enumerate(b))
 bak(f"18.2 soru 2: 0,{''.join(map(str, b))} (2) = {float(d)}, kayıp {float(F('0.623') - d)}", d == F("0.62109375") and F("0.623") - d == F("0.00190625"))
 p = 5 * F(1, 2) + 4 * 1 + F(3, 10) + F(2, 10)
 bak(f"18.2 soru 6: en küçük periyot {float(p)} ns, en yüksek frekans {float(1000 / p):.3f} MHz", p == 7)
+# Bölüm 16.4 (gecikmeler 0,01 ns biriminde) ve 27.2
+kmin, kmax, cmin, cmax, su, ho = 10, 20, 20, 30, 20, 35
+bak("16.4 1,30 ns 769 MHz; hold -0,05 -> +0,05; kısa yol 0,90; ortak tamponla 1,50 ns 667 MHz",
+    (cmax + 4 * kmax + su, round(1e5 / 130), cmin + kmin - ho, cmin + 2 * kmin - ho, cmax + 2 * kmax + su, cmax + 5 * kmax + su, round(1e5 / 150)) == (130, 769, -5, 5, 90, 150, 667))
+bak(f"27.2 2^65 birleşim, saniyede 10^9: {2 ** 65 / 1e9 / 86400 / 365.25:.0f} yıl", round(2 ** 65 / 1e9 / 86400 / 365.25, -1) == 1170)
 print(n, "denetim")

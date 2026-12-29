@@ -39,6 +39,15 @@ değişse bile, durum değişmediği sürece çıkış sabit kalır. Çıkış a
 Çıkış sinyalleri hem **o anki duruma** hem **o anki girişe** bağlıdır.
 Giriş değiştiğinde çıkış, bir sonraki saat kenarını beklemeden, yalnızca kombinasyonel yayılım gecikmesi sonunda değişebilir; bu sayede Mealy makinesi girişe aynı saat çevrimi içinde yanıt verebilir. Bunun bedeli, çıkışın girişe doğrudan kombinasyonel yolla bağlı olmasıdır: girişteki geçici değişimler çıkışa yansıyabilir ve çıkışta **glitch**, yani kısa süreli, istenmeyen bir darbe görülebilir; böyle bir darbe girişten taşınabileceği gibi çıkış mantığındaki farklı yol gecikmelerinden de doğabilir. Moore makinesinde de çıkış mantığı kombinasyonelse, durum geçişi sırasında durum bitlerinin farklı anlarda değişmesi ya da çıkış mantığındaki farklı yol gecikmeleri nedeniyle çıkışta kısa darbeler görülebilir.
 
+**Durum sayısı.** Çıkış girişe de bağlı olduğu için Mealy makinesi aynı işi çoğu zaman daha az durumla yapar. Örnek, girişten gelen son üç bit `101` olduğunda haber veren bir algılayıcıdır (örtüşen diziler de sayılır):
+
+| Makine | Durumlar | Çıkış ne zaman 1 olur? |
+|---|---|---|
+| Mealy | başlangıç, `1` görüldü, `10` görüldü | `10` görüldü durumundayken giriş 1 olduğunda, aynı çevrimde |
+| Moore | başlangıç, `1` görüldü, `10` görüldü, `101` görüldü | `101` görüldü durumuna geçildikten sonra, bir çevrim sonra |
+
+Moore makinesinin çıkışı yalnızca durumdan üretildiği için "dizi tamamlandı" bilgisi kendi durumunu ister. 1.000 rastgele bitlik bir simülasyonda iki makine de dizinin geçtiği 106 yeri buldu; Moore çıkışı her seferinde bir çevrim sonra geldi. Daha az durum her zaman daha az flip-flop demek değildir: ikili kodlamada üç durum da dört durum da 2 flip-flop ister.
+
 ## 11.7 Kısa Tarihçe
 
 | | Moore | Mealy |
@@ -50,4 +59,4 @@ Giriş değiştiğinde çıkış, bir sonraki saat kenarını beklemeden, yalnı
 
 İki model de 1950'lerin ortasında Bell Labs'te çalışan araştırmacılar tarafından yayımlandı (Mealy 1955, Moore 1956).
 
-*Bu bölüm, Mantıksal Devre Tasarımı serisinin Ders 12'sine ve hafta 6 slaytlarının FSM giriş kısmına dayanır.*
+*Bu bölüm, Mantıksal Devre Tasarımı serisinin Ders 12'sine ve hafta 6 slaytlarının FSM giriş kısmına dayanır. 11.6'daki durum sayısı karşılaştırması ve `101` örneği bu kitabın eklemesidir; Onur Mutlu'nun Digital Design and Computer Architecture dersi (Bahar 2026, Ders 4, s. 85–89) aynı karşılaştırmayı `1101` dizisiyle yapar.*

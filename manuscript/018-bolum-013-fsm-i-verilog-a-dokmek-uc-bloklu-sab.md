@@ -118,6 +118,17 @@ aynı durum diyagramını gerçeklediği için çıkışların aynı olması bek
 simülasyon bunu denenen girdiler için gösterdi: 2.000 çevrimlik
 rastgele girdi dizisinde iki tasarım her saat vuruşunda aynı çıkışı verdi.
 
+Bir başka seçenek **çıkış kodlamasıdır** (output encoding): durum kodu,
+çıkışların kendisi olacak biçimde seçilir. Çıkış mantığına gerek kalmaz;
+çıkışlar doğrudan flip-flop'lardan geldiği için glitch de içermez. 13.6'daki
+trafik lambasında dört durumun `{la, lb}` çıkışları birbirinden farklıdır
+(`0010`, `0110`, `1000`, `1001`), bu yüzden dört bitlik çıkış aynı zamanda
+durum kodu olabilir. Bedeli, 2 yerine 4 flip-flop'tur. Aynı çıkışı veren
+durumlar varsa (13.3'teki makinede üç durumun çıkışı da 1'dir) onları ayırmak
+için ek bit gerekir. Yöntem çıkışı yalnızca duruma bağlı olan Moore
+makinelerinde kullanılabilir. Trafik lambası böyle kodlandığında 2.000
+çevrimlik rastgele girdide depodaki sürümle aynı çıkışları verdi.
+
 ## 13.5 K-Map Ödev Hataları ve Bir Canlı Hata Yakalama
 
 Ders, öğrencilerin K-Map ödevlerindeki iki sık hatayı düzelterek
@@ -195,4 +206,4 @@ dördü de böyle yazılmıştır. Doğru yazıldıklarında ikisi de işlevce
 eşdeğer donanıma sentezlenir; fark okunurluk ve hata riski açısındandır
 (bkz. 13.2).
 
-*Bu bölüm Mantıksal Devre Tasarımı, Ders 14'e dayanır; trafik lambası örneği github.com/mbaykenar/digital-logic-design deposunda, verilog/week7/fsm_ornek4.v dosyasındadır. 13.3'teki örnek kod bu kitap için yazılmıştır.*
+*Bu bölüm Mantıksal Devre Tasarımı, Ders 14'e dayanır; trafik lambası örneği github.com/mbaykenar/digital-logic-design deposunda, verilog/week7/fsm_ornek4.v dosyasındadır. 13.3'teki örnek kod bu kitap için yazılmıştır. 13.4'teki çıkış kodlaması bu kitabın eklemesidir; Onur Mutlu'nun Digital Design and Computer Architecture dersinde (Bahar 2026, Ders 4, s. 81–84) üçüncü kodlama olarak yer alır.*

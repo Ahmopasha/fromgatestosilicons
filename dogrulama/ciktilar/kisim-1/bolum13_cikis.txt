@@ -1,0 +1,1 @@
+2.000 cevrim: cikis kodlu lamba ile depodaki fsm_ornek4 arasinda fark = 0

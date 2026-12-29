@@ -192,6 +192,12 @@ Arka arkaya bağlı iki flip-flop'ta (`T_comb = 0`) `T_cq ≥ T_hold`
 sağlansa bile, `T_skew` aradaki payı (`T_cq − T_hold`) aşarsa hold
 ihlali doğar.
 
+Kayma ters yönde olduğunda setup zorlanır. Hedef flip-flop saati
+kaynaktan `T_skew` kadar **önce** alırsa kullanılabilir süre o kadar
+kısalır ve 52.3'teki koşul `T_period ≥ T_cq + T_comb(max) + T_setup +
+T_skew` hâlini alır; `f_max` düşer. İki yön Bölüm 36.2'de ayrıntısıyla
+ele alınıyor.
+
 Hold ihlali çoğunlukla çok kısa veri yolları ile saat kaymasının (clock
 skew) birleşmesinden doğar; bu yüzden RTL'ye bakarak değil, yerleştirme
 ve saat dağıtımı sonrasındaki zamanlama analiziyle görülür. Bu da RTL
@@ -222,4 +228,4 @@ benimsenen bir tasarım alışkanlığıdır. Ders deposundaki `dff.v`,
 `counter.v`, `shreg.v`, `register.v`, `fsm_moore.v` ve `fsm_mealy.v`
 dosyalarının hepsinde `rstn` bulunması da bu alışkanlığı yansıtır.
 
-*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 8. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture04.pdf ders notundandır. Bu derste kod yoktur.*
+*Bu bölüm, Bilgisayar Mimarisi Dersleri (Computer Architecture) serisinin 8. dersine dayanır; slaytlar github.com/mbaykenar/computer-architecture deposunun lecture_notes/ klasöründeki lecture04.pdf ders notundandır. 52.4'teki setup yönündeki kayma açıklaması bu kitabın eklemesidir; Onur Mutlu'nun Digital Design and Computer Architecture dersinin (Bahar 2026) 6. ders slaytlarında da (s. 88) vardır. Bu derste kod yoktur.*

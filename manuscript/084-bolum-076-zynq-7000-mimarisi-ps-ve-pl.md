@@ -160,6 +160,26 @@ haklı olarak.
 Zynq'in iki çekirdeği arasında bu sorunu, SMP yapılandırmasında ve
 paylaşımlı (shareable) olarak işaretlenmiş bellek için SCU donanımla çözer; L2 zaten ortaktır.
 
+SCU'nun adındaki "snoop" (gözetleme) yöntemin de adıdır: bir çekirdeğin bellek
+işlemleri öteki önbelleklerin içeriğiyle karşılaştırılır. ARM'ın uygulama
+notuna göre Cortex-A9 MPCore bunun için **MESI** protokolünü destekler.
+Önbellekteki her satır dört durumdan birindedir:
+
+| Durum | Anlamı |
+|---|---|
+| **M**odified | Satır yalnızca bu önbellekte var ve bellektekinden yeni |
+| **E**xclusive | Satır yalnızca bu önbellekte var, bellektekiyle aynı |
+| **S**hared | Satır başka bir önbellekte de var, bellektekiyle aynı |
+| **I**nvalid | Satır geçersiz |
+
+Yukarıdaki senaryoda birinci çekirdek satırı güncellediğinde onun kopyası M
+olur, ikinci çekirdekteki kopya varsa I'ya düşer. İkinci çekirdek aynı adresi
+okuduğunda SCU, çekirdeklerin L1 etiketlerinden tuttuğu kopyaya bakıp güncel
+satırı bellekten değil öteki önbellekten getirir. Çekirdek sayısı arttıkça her
+işlemi bütün önbelleklere duyurmak pahalılaşır; büyük sistemlerde bu yüzden
+hangi satırın hangi önbellekte olduğunu tutan bir **dizin** (directory)
+kullanılır.
+
 Aynı problem PL için de geçerlidir, hatta daha sinsi biçimde: PL'deki bir
 hızlandırıcı DDR'ye yazar, işlemci o adresi okur, ama önbellekteki bayat
 kopyayı görür. Ya da tersi.
@@ -283,4 +303,4 @@ Yani AXI önce teorik bir ders olarak değil, üçüncü aşamada karşılaşıl
 ihtiyaç olarak geliyor; teorisi bunun ardından ele alınıyor. AXI'yi anlatan Bölüm 82'nin (Ders 8, "AXI Bus
 Nedir?") neden Bölüm 80–81'den **sonra** geldiği de böylece anlaşılıyor.
 
-*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 2. dersine dayanır; adres, port ve önbellek örnekleri github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14, ders15 ve ders16 klasörlerindendir. ✔ Kodla doğrulandı: ders14 ve ders15 kodlarındaki `Xil_DCacheDisable()` çağrısı ve ders14 kodundaki `Xil_SetTlbAttributes` çağrısı. ◐ Belgeden ya da betikten doğrulandı: APU özellikleri, bellek haritası, PS–PL portları, MIO/EMIO, boot sırası ve aile üyeleri (DS190, DS891, ZedBoard Hardware User's Guide); adres atamaları ve port kullanımı (blok tasarımı betikleri). ○ Videoya özgü: önbellek tutarlılığı uyarısı, tek çekirdekli sürümlerin çıkış öyküsü, yeni nesle ilişkin değerlendirme ve serinin öğretim planı.*
+*Bu bölüm, ZYNQ SoC HW/SW Tasarımı serisinin 2. dersine dayanır; adres, port ve önbellek örnekleri github.com/mbaykenar/zynq-soc-hw-sw-design deposunun ders14, ders15 ve ders16 klasörlerindendir. ✔ Kodla doğrulandı: ders14 ve ders15 kodlarındaki `Xil_DCacheDisable()` çağrısı ve ders14 kodundaki `Xil_SetTlbAttributes` çağrısı. ◐ Belgeden ya da betikten doğrulandı: APU özellikleri, bellek haritası, PS–PL portları, MIO/EMIO, boot sırası ve aile üyeleri (DS190, DS891, ZedBoard Hardware User's Guide); adres atamaları ve port kullanımı (blok tasarımı betikleri); MESI ve SCU'nun etiket kopyası (ARM Application Note 228, DAI 0228A, 2.1). MESI ve dizin açıklaması bu kitabın eklemesidir; konu Oğuz Ergin'in Bilgisayar Mimarisi dersinin "Önbellek Tutarlılığı" sunumunda (s. 3–13) ve Onur Mutlu'nun Digital Design and Computer Architecture dersinde (Bahar 2026, Ders 23, s. 114–124) işlenir. ○ Videoya özgü: önbellek tutarlılığı uyarısı, tek çekirdekli sürümlerin çıkış öyküsü, yeni nesle ilişkin değerlendirme ve serinin öğretim planı.*

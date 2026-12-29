@@ -87,6 +87,8 @@ Postülatlardan genel türetme: `x+(x·y) = (x·1)+(x·y) = x·(1+y) = x·1 = x`
 
 **Birleştirme (combining):** `(x·y)+(x·y') = (x+y)·(x+y') = x`
 
+**Tümleyenli yutma:** `x+(x'·y) = x+y`, `x·(x'+y) = x·y` — ilki dağılma ile tek adımda çıkar: `x+(x'·y) = (x+x')·(x+y) = x+y`.
+
 **De Morgan:** `(x·y)' = x'+y'`, `(x+y)' = x'·y'` — genelleşir:
 `(x·y·z)' = x'+y'+z'`, `(x+y+z)' = x'·y'·z'`
 
@@ -143,6 +145,22 @@ Bu öngörülemezlik tam olarak bir sonraki bölümün (Karnaugh Haritası) var
 olma sebebi: aynı sadeleştirmeyi görsel, adım adım takip edilebilir bir
 yönteme çeviriyor.
 
+**Elenen terimin zamandaki etkisi.** Konsensüs terimi mantık değerini
+değiştirmez, ama çıkışın değerine nasıl ulaştığını değiştirebilir.
+`F = xy + x'z` fonksiyonunda `y = z = 1` iken `F`, `x` ne olursa olsun 1'dir.
+`x` 1'den 0'a indiğinde `xy` terimi 0 olur; `x'z` terimi ise ancak `x'`
+üretildikten sonra, yani bir evirici gecikmesi kadar geç 1 olur. İki terim bu
+arada birlikte 0 kaldığı için çıkışta **glitch**, yani kısa süreli, istenmeyen
+bir darbe görülür. Her kapıya 1 ns gecikme verilen bir simülasyonda `x`
+20. ns'de indirildiğinde çıkış 22. ns'de 0'a düştü ve 23. ns'de 1'e döndü;
+`yz` terimi eklenince çıkış hiç değişmedi.
+
+Saatli devrelerde bu terim yine de çoğunlukla elenir: çıkışı bir flip-flop,
+bütün yollar oturduktan sonra örneklediği için aradaki darbe sonucu etkilemez
+(Bölüm 11.1). Çıkışın doğrudan kullanıldığı yerlerde durum farklıdır; saat ya
+da asenkron reset hattındaki bir darbe flip-flop'u kendi başına tetikleyebilir
+(Bölüm 10.5).
+
 ## 3.5 Minterm, Maxterm ve Canonical Form
 
 Bir fonksiyonu, her terimde **tüm değişkenlerin** (düz ya da tümlü olarak)
@@ -194,4 +212,35 @@ Doğruluk tablosuyla doğrulama:
 H=1 olan satırlar (011,100,101,110,111) = m3,m4,m5,m6,m7 — hesapla
 birebir örtüşüyor.
 
-*Kaynak notu: Bu bölüm Ders 4–5 videolarına ve hafta 2 slaytlarına dayanır. Postülatlar, teoremler, canonical form örneği ve tarihler slayttan doğrulanmıştır. Tampon kapısı, gerilim seviyeleri ve metastabilite videoda anlatılan konulardır; gerilim eşikleri JEDEC JESD8C (3,3V LVTTL) değerleriyle verilmiş, tampon ve metastabilite açıklamaları teknik doğruluk için yeniden yazılmıştır.*
+## 3.6 Kapının İçi: Transistörler ve NAND
+
+Kapı simgesinin altında transistörler vardır. **CMOS** (complementary MOS) kapılarda iki tür transistör birlikte kullanılır ve sayısal devrede ikisi de birer anahtar gibi düşünülebilir: **nMOS** girişi 1 iken, **pMOS** girişi 0 iken iletir. pMOS'lar çıkışı besleme gerilimine, nMOS'lar toprağa bağlar. Kapı, girişler oturduğunda bu iki ağdan yalnızca biri iletecek biçimde kurulur:
+
+- **Evirici (NOT):** bir pMOS ve bir nMOS. Giriş 0 iken pMOS çıkışı 1'e, giriş 1 iken nMOS çıkışı 0'a çeker.
+- **NAND:** paralel iki pMOS ve seri iki nMOS. Çıkış ancak iki giriş de 1 olduğunda, yani seri nMOS'ların ikisi de ilettiğinde 0'a çekilir.
+- **NOR:** seri iki pMOS ve paralel iki nMOS. Girişlerden birinin 1 olması çıkışı 0'a çekmeye yeter.
+
+Girişin 1 olması nMOS'u iletime geçirip çıkışı 0'a çektiği için bu yapıdaki tek katlı bir kapı hep tersleyicidir. AND ile OR bu yüzden NAND ile NOR'un ardına bir evirici eklenerek kurulur ve daha çok yer kaplar. SKY130 kütüphanesinin en düşük sürme güçlü (`_1`) hücrelerinde fark görülebilir:
+
+| Hücre | İşlev | Transistör sayısı | Alan (µm²) |
+|---|---|---|---|
+| `inv_1` | NOT | 2 | 3,75 |
+| `nand2_1` | NAND | 4 | 3,75 |
+| `nor2_1` | NOR | 4 | 3,75 |
+| `and2_1` | AND | 6 | 6,26 |
+| `or2_1` | OR | 6 | 6,26 |
+| `xor2_1` | XOR | 10 | 8,76 |
+
+AND hücresi, NAND hücresinin yaklaşık 1,7 katı yer kaplar. İlk üç hücrenin alanının aynı olması rastlantı değildir: hücre genişlikleri 0,46 µm'lik bir adımın katıdır (Bölüm 95.4) ve üçü de üç adım genişliğindedir.
+
+**NAND tek başına yeter.** NOT, AND ve OR yalnızca NAND ile kurulabilir:
+
+```
+x'    = x NAND x
+x·y   = (x NAND y) NAND (x NAND y)
+x+y   = (x NAND x) NAND (y NAND y)      [De Morgan]
+```
+
+Her Bool fonksiyonu 3.5'teki gibi NOT, AND ve OR ile yazılabildiğine göre, her Bool fonksiyonu yalnızca NAND kapılarıyla da gerçeklenebilir; dualite gereği aynı şey NOR için de doğrudur. Bu iki kapıya bu nedenle **evrensel kapı** (universal gate) denir. Çarpımların toplamı biçimindeki bir ifade NAND'e doğrudan çevrilir: `ab + cd = (a NAND b) NAND (c NAND d)`. Kapılar anahtar düzeyinde, yani tek tek transistörlerle modellenip simüle edildiğinde yukarıdaki yapıların hepsi bütün girişlerde doğruluk tablosunu verdi.
+
+*Kaynak notu: Bu bölüm Ders 4–5 videolarına ve hafta 2 slaytlarına dayanır. Postülatlar, teoremler, canonical form örneği ve tarihler slayttan doğrulanmıştır. Tampon kapısı, gerilim seviyeleri ve metastabilite videoda anlatılan konulardır; gerilim eşikleri JEDEC JESD8C (3,3V LVTTL) değerleriyle verilmiş, tampon ve metastabilite açıklamaları teknik doğruluk için yeniden yazılmıştır. 3.3'teki tümleyenli yutma, 3.4'teki glitch açıklaması ve 3.6 bu kitabın eklemesidir; aynı konular Onur Mutlu'nun Digital Design and Computer Architecture dersinin (Bahar 2026) 1., 2. ve 6. ders slaytlarında da vardır. Transistör sayıları ve alanlar github.com/google/skywater-pdk-libs-sky130_fd_sc_hd deposundaki SPICE ve Liberty verisindendir.*

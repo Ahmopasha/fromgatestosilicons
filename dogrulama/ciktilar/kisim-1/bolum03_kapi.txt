@@ -1,0 +1,6 @@
+a b | NOT NAND NOR AND | yalniz NAND ile: NOT AND OR XOR
+0 0 |  1    1   1   0  |                    1   0   0   0
+0 1 |  1    1   0   0  |                    1   0   1   1
+1 0 |  0    1   0   0  |                    0   0   1   1
+1 1 |  0    0   0   1  |                    0   1   1   0
+hata sayisi = 0

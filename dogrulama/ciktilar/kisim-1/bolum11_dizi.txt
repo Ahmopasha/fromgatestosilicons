@@ -1,0 +1,1 @@
+1.000 rastgele bitte 101 sayisi 106; Mealy (3 durum) 106, Moore (4 durum, bir cevrim gec) 106; hata 0

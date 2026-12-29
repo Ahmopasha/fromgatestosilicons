@@ -1,0 +1,4 @@
+darbeden once        | latch 0 0 | flip-flop 0 0
+1. darbe yuksekken   | latch 1 1 | flip-flop 1 0
+2. darbe yuksekken   | latch 1 1 | flip-flop 1 1
+2.000 cevrim, d her iki seviyede de degisiyor: d_ff'ten farkli ya da kenar disi degisim = 0

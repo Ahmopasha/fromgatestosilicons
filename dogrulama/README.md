@@ -41,6 +41,9 @@ dogrulama/kisim-2/calistir.sh apis_anatolia /tmp/cikti            # bütün sın
 dogrulama/kisim-2/calistir.sh apis_anatolia /tmp/cikti bolum31_tx # tek sınama
 ```
 
+`kisim-1/hucreler.py`, Bölüm 3.6 ile 10.4'teki SKY130 hücre sayılarını PDK'nin
+açık deposundan indirip denetler; `calistir.sh`'ten ayrı çalıştırılır.
+
 Her betiğin aldığı argümanlar ilk satırlarında yazar. Çıktılarda komutlar
 `$ ` ile başlar. Süre satırları ve geçici klasör adları dışında, aynı araç
 sürümleri aynı çıktıyı vermelidir.

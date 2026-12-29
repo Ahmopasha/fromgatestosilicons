@@ -138,6 +138,8 @@ sıralamadan gelir.
 Kapasitör elektrik yükü sızdırdığı için DRAM hücrelerine periyodik olarak tazeleme (refresh) uygulanmalıdır; bu bir miktar ek yük getirir ve tazeleme sırasında erişim kısa süre bekleyebilir.
 DRAM'ın SRAM'a göre yavaş olmasının asıl nedeni ise erişim mekanizmasıdır: hücredeki çok küçük elektrik yükü bit hattında algılama yükselteciyle okunur, okuma hücredeki yükü bozduğu için (yıkıcı okuma) veri geri yazılır ve erişim satır etkinleştirme ile bit hatlarını erişime hazırlama (ön şarj) adımlarını içerir.
 
+Bu adımların her erişimde yinelenmesi gerekmez. Etkinleştirilen satırın tamamı algılama yükselteçlerinde tutulur; bu yapıya **satır tamponu** (row buffer) denir. Sonraki erişim aynı satıra gelirse yalnızca sütun seçilir. Başka bir satıra gelirse önce açık satır ön şarjla kapatılır, sonra yeni satır etkinleştirilir. DRAM'da art arda gelen adreslere erişmek bu yüzden dağınık adreslere erişmekten daha hızlıdır; "rastgele erişimli" adı, her adrese doğrudan gidilebildiğini söyler, her erişimin eşit sürdüğünü değil.
+
 ## 18.6 HDD vs SSD: Hareketli Parça Riski
 
 **HDD (Hard Disk Drive):** dönen manyetik disk (platter) + okuma/yazma
@@ -162,4 +164,8 @@ nasıl döküldüğü bir sonraki bölümde incelenecek.
 
 *Bu bölüm Mantıksal Devre Tasarımı, Ders 19'a (18.1 dersin transkriptine) ve ders deposundaki ara sınav
 metni ile çözümüne dayanır. 18.3'teki kasa kontrolcüsü bu kitap için
-yazılmıştır.*
+yazılmıştır. 18.5'teki satır tamponu açıklaması bu kitabın eklemesidir;
+konu Oğuz Ergin'in Bilgisayar Mimarisi dersinin "ODD'ler, Bellek
+Teknolojileri, Yerellik" sunumunda (s. 19) ve Onur Mutlu'nun Digital Design
+and Computer Architecture dersinde (Bahar 2026, Ders 21, s. 111–112 ve 128)
+da işlenir.*

@@ -1,0 +1,9 @@
+tamam inv_1: 2 transistör, 3.7536 µm², 3.00 adım
+tamam nand2_1: 4 transistör, 3.7536 µm², 3.00 adım
+tamam nor2_1: 4 transistör, 3.7536 µm², 3.00 adım
+tamam and2_1: 6 transistör, 6.256 µm², 5.00 adım
+tamam or2_1: 6 transistör, 6.256 µm², 5.00 adım
+tamam xor2_1: 10 transistör, 8.7584 µm², 7.00 adım
+tamam dfxtp_1: 24 transistör, 20.0192 µm², 16.00 adım
+and2_1 / nand2_1 alan oranı 1.67
+uyuşmayan: 0

@@ -1,0 +1,5 @@
+t=20 ns x 1'den 0'a iner (y=z=1)  F=1 G=1
+t=22 ns F degisti: 0
+t=23 ns F degisti: 1
+t=40 ns x 0'dan 1'e cikar            F=1 G=1
+degisim sayisi: konsensus terimsiz 2, terimle 0
