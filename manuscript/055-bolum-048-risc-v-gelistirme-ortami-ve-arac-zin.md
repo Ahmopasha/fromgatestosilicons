@@ -79,9 +79,9 @@ olmamasına bağlanabilir.
 
 Slayt üç yol sayıyor:
 
-1. **Elle yazılır.** Bölüm 57–61'in konusu; dersin deposundaki
-   (`github.com/mbaykenar/computer-architecture`) `assembly/week8`
-   klasörü bunun örnekleridir.
+1. **Elle yazılır.** Bölüm 57–61'in konusudur. Örnekler dersin deposunda,
+   `assembly/week8` klasöründedir
+   (`github.com/mbaykenar/computer-architecture`).
 2. **Başkalarının yazdığı kodlar kullanılır.**
 3. **Derlenen bir dille (C/C++) yazılır**, RISC-V toolchain ile
    derlenir, oluşan binary disassemble edilir.

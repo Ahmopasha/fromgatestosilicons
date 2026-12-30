@@ -12,7 +12,7 @@ olacak biçimde, Leanpub'ın kullandığı düzende tutulur; PDF bu dosyalardan 
 Her sürümün PDF'i ayrıca bu deponun [Releases](https://github.com/Ahmopasha/fromgatestosilicons/releases)
 sayfasında bulunur.
 
-112 bölüm, 12 ek, yaklaşık 640 sayfa.
+112 bölüm, 12 ek, yaklaşık 670 sayfa.
 
 <br clear="right">
 
@@ -45,7 +45,7 @@ Derleyen: Ahmet Kandemir Pehlivanlı
 
 ## Kaynak
 
-Kitabın teknik içeriğinin tamamı Mehmet Burak Aykenar'ın emeğine dayanır. Beş seri,
+Kitabın teknik içeriğinin temeli Mehmet Burak Aykenar'ın emeğine dayanır. Beş seri,
 toplam 132 video:
 
 | Kısım | Bölümler | Ders serisi | Video |
@@ -77,13 +77,13 @@ sayfasında yazılıdır. Kısım III, IV ve V'te bilgilerin hangi düzeyde doğ
 `○` işaretleriyle gösterilir; anlamları kitabın "Yöntem ve Kaynaklar" bölümünde.
 
 **Yapay zekâ kullanımı.** Metnin yazımı ve kaynaklarla karşılaştırılması Claude ile birlikte
-yürütüldü. Videoların içeriği, Google Gemini'nin çıkardığı özetler üzerinden işlendi; kırk beş dersin YouTube transkripti de kitapla karşılaştırıldı. Bütün
-bölümler ve ekler birden çok yapay zekâ modeline inceletildi; önerilerin çoğunda hangisinin
+yürütüldü. Videoların içeriği, Google Gemini'nin çıkardığı özetler üzerinden işlendi; kırk
+beş dersin YouTube transkripti de kitapla karşılaştırıldı. Bütün bölümler ve ekler birden çok yapay zekâ modeline inceletildi; önerilerin çoğunda hangisinin
 uygulanacağına Claude karar verdi. Kitabın geneline ilişkin kararlar ve yayımlama kararı
 çalışmanın sahibine aittir. Bu sürüm itibarıyla kitabı baştan sona bir uzman denetlemedi.
 Ayrıntısı önsözde.
 
-**Bulunan hatalar.** Kaynak materyalde bulunan 36 hata ve tutarsızlık gizlenmedi,
+**Bulunan hatalar.** Kaynak materyalde bulunan 37 hata ve tutarsızlık gizlenmedi,
 kaynağı ve doğrusuyla birlikte **Ek C**'de listelendi.
 
 **Terimler.** Kavramın yerleşik Türkçesi varsa Türkçe (yazmaç, buyruk, boru hattı),

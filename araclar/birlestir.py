@@ -20,6 +20,7 @@ BASLIK_TEX = KOK / "araclar" / "pdf" / "baslik.tex"
 DUZEN_LUA = KOK / "araclar" / "pdf" / "duzen.lua"
 
 # PDF'in kapak sayfası
+SURUM = "1.2"
 KUNYE = {
     "title": "Kapıdan Silikona",
     "subtitle": "Mantıksal devre tasarımından çip üretimine, beş derslik bir yol",
@@ -105,7 +106,7 @@ def pdf(kaynak):
         "--lua-filter", str(DUZEN_LUA),
     ]
     bugun = datetime.date.today()
-    for alan, deger in {**KUNYE, "date": f"{AYLAR[bugun.month - 1]} {bugun.year}"}.items():
+    for alan, deger in {**KUNYE, "date": f"Sürüm {SURUM}, {AYLAR[bugun.month - 1]} {bugun.year}"}.items():
         komut += ["-M", f"{alan}={deger}"]
     subprocess.run(komut, check=True)
     print(f"PDF: {hedef.relative_to(KOK)}")

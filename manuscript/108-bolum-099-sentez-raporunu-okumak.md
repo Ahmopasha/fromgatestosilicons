@@ -19,7 +19,7 @@ adına boşluğuyla yazılır (`1-synthesis.AREA 0.stat.rpt`); terminalde açark
 ad tırnak içine alınmalıdır. `2023.09.21` sürümünde boşluğun yerini alt çizgi
 almıştır (`1-synthesis.AREA_0.stat.rpt`) ✔.
 
-Dosya adlarının ortak öneki `synth_report_prefix` değişkeninden gelir:
+`synth_report_prefix` değişkeni dosya adlarının ortak önekini tutar:
 `reports/synthesis/<n>-synthesis`. Buradaki `<n>`, adımın akıştaki sıra
 numarasıdır.
 

@@ -34,7 +34,7 @@ bölünmeleri yok; onlara yapılan atıflar bölüm aralığına çevrildi.
 - 386 Türkçe ekin tamamı doğru (Bölüm N'de/da/te/ta)
 - 124 iç bağlantı çalışıyor, kırık yok
 - PDF'te sıfır eksik karakter
-- Ek C: 36 kayıt; video özetlerindeki hatalar ve kitabın kendi eski hataları çıkarıldı
+- Ek C: 37 kayıt; video özetlerindeki hatalar ve kitabın kendi eski hataları çıkarıldı
   (25 Aralık 2026; kırk beş dersin transkriptiyle yeniden, 28 Aralık 2026)
 - Olgusal düzeltmeler: Kilby 1958, DRAM tazeleme, RV32I sürüm ayrımı,
   C veri tipleri, MicroBlaze, FPGA sabit donanım
@@ -52,7 +52,7 @@ bölünmeleri yok; onlara yapılan atıflar bölüm aralığına çevrildi.
 
 - Biçimlendirme `araclar/pdf/baslik.tex` ve `araclar/pdf/duzen.lua` dosyalarında; `araclar/birlestir.py --pdf` ikisini de kullanır.
 - Leanpub düzeninde bölüm "# ", alt bölüm "## " ile yazılır; betik birleştirirken bunları bir düzey indirir. İndirmezse
-  her alt bölüm yeni sayfada açılır ve PDF 2.000 sayfayı geçer. Beklenen uzunluk yaklaşık 660 sayfadır.
+  her alt bölüm yeni sayfada açılır ve PDF 2.000 sayfayı geçer. Beklenen uzunluk yaklaşık 670 sayfadır.
 - Kapak sayfasındaki alt başlık ve "ders serilerinden, kendisinin izniyle derlenmiştir" satırı `birlestir.py` içindeki
   `KUNYE`'den gelir; bu satır hocaya verilen söz gereği PDF'te kalmalıdır.
 - Leanpub kaynağında emoji metne çevrilmiştir (📺→**Video:**, 🖥→**Ekran:**, 📁→**Dosya:**); yeni metinde de bu biçim kullanılır.

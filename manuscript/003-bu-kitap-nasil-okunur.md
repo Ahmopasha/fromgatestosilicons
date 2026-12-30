@@ -1,6 +1,6 @@
 # Bu kitap nasıl okunur
 
-152 bin kelimeyi baştan sona okumak zorunda değilsin. Kitap altı farklı
+Yaklaşık 210 bin kelimeyi baştan sona okumak zorunda değilsin. Kitap altı farklı
 yoldan girilecek şekilde düzenlendi.
 
 **Sıfırdan başlıyorsan — tam yol.** Kısım I → II → III → IV → V. Kapıdan

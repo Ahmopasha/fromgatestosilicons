@@ -209,10 +209,12 @@ Depodaki iki IP, protokollerin nasıl birlikte kullanıldığını gösteriyor.
 Bu, Zynq tasarımlarında sık görülen bir kalıptır:
 
 **`ders9/uart_axifull_v1_0.vhd`** — iki AXI portu:
+
 - `s00_axi` → AXI4-Lite (21 sinyal): kontrol yazmaçları
 - `s01_axi` → AXI4-Full (46 sinyal): toplu veri
 
 **`ders17/axis_coprocessor_v1_0.vhd`** — üç port:
+
 - `s00_axi` → AXI4-Lite: hangi işlemin yapılacağını seçen kontrol
   (`operation` portu buradan besleniyor)
 - `s00_axis` → AXI4-Stream slave: gelen veri akışı

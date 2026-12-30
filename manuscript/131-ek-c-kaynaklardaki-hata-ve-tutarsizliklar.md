@@ -17,6 +17,8 @@ transkripti kitapla karşılaştırıldı. Listeden on beş kayıt çıkarıldı
 ortada düzeltilecek bir hata yoktu: video özeti hocanın söylemediği bir sözü
 ona yüklemiş, sözünü eksik aktarmış ya da ayrı çalıştırmalardan gelen sayıları
 çelişki gibi göstermişti. Buna karşılık bir kayıt eklendi (anten etkisi).
+Bir kayıt da kitabın başka iki dersin slaytlarıyla karşılaştırılmasından
+geldi (Bölüm 67.4, dallanma tahmini).
 
 Kayıtlar yalnızca bu kitapta karşılaştırılan kaynaklara dayanır; bir
 hatanın burada bulunmaması, kaynağın o noktada denetlendiği anlamına
@@ -26,10 +28,10 @@ dersinin tümü transkriptiyle karşılaştırılmıştır.
 | Kısım | Konu | Kayıt |
 |---|---|---|
 | II | VHDL ve FPGA | 5 |
-| III | Bilgisayar Mimarisi | 12 |
+| III | Bilgisayar Mimarisi | 13 |
 | IV | Zynq SoC | 6 |
 | V | Çip Tasarımı | 13 |
-| — | **Toplam** | **36** |
+| — | **Toplam** | **37** |
 
 Ayrıca, bir hatayı ya da tutarsızlığı ayrıntılı anlatan 12 alt bölüm
 Bölüm C.2'de dizinlenmiştir. Bunların 5'i C.1'deki kayıtların ayrıntı
@@ -59,25 +61,26 @@ sütunda gösterilir.
 | K15 (III) | Vize çözüm anahtarı, soru 4 | CPI formülünün iki satırında `0.2+2`; `T(P2)` ara değeri 0,66 ms diye kesilmiş | `0.2*2` ve 0,667 ms; anahtarın sonuçları doğru | Bölüm 62.4 |
 | K16 (III) | `lecture11` s.12 | Dallanma hedefi `PC + immediate` diye verilmiş; PC bu sırada 4 artırılmış olduğundan hedef 4 bayt kayıyor | Hedef, dallanma buyruğunun kendi adresine göre hesaplanmalı | Bölüm 65.3 |
 | K17 (III) | `lecture06` s.9 ve 11 | Filtre hedefleri 1 dB dalgalanma ve 60 dB bastırma; depodaki katsayılarla filtre 1,73 dB ve yaklaşık 55 dB veriyor | Hedefler gerekliyse filtre derecesi artırılmalı | Bölüm 55.4 |
-| K18 (IV) | `ders9` UART IP'si (Vivado'nun AXI4 şablonu) | İki `integer` sinyalin başlangıç değeri yok; simülasyon GHDL'de sıfırıncı anda sınır hatasıyla duruyor | Bildirimlere `:= 0` eklenince hocanın UVVM testbench'i hatasız tamamlanıyor | Bölüm 83.6 |
-| K19 (IV) | Vivado'nun AXI4-Lite şablonu (`ders6` IP'si bunu kullanıyor) | İlk okumanın yanıtı alınmadan ikinci adres verilirse iki adresi de kabul edip tek yanıt döndürüyor | Bekleyen yanıt alınana kadar `axi_arready` 1 yapılmamalı; tek satırlık düzeltme sınandı | Bölüm 82.8 |
-| K20 (IV) | `ders14` ve `ders15` C kodları | Kesme işleyicisinin değiştirdiği `Done` bayrağı `volatile` değil; `-O2` derlemesinde döngü sonsuza giriyor | `volatile int Done = 0;` (`ders15`'te `Error` da) | Bölüm 88.4, 89.2 |
-| K21 (IV) | `ders15/lscript.ld` | `.mba_bram_section`, dosyada tanımlı olmayan `axi_bram_ctrl_0_Mem0` bölgesine yollanıyor; bağlayıcı yalnızca uyarı verip tamponu 0 adresine koyuyor | Bölge adı `MEMORY` bloğundakiyle aynı olmalı | Bölüm 86.4 |
-| K22 (IV) | `ders17` AXI4-Stream IP'si | Alıcı duraklayınca veri kayboluyor ve yineleniyor (%30 duraklamada 1.000 veriden 480'i kayıp, 153'ü iki kez) | El sıkışmaya bağlı bir yazmaç dilimi ya da küçük bir FIFO eklenmeli; düzeltilmiş hâli yazıldı ve sınandı | Bölüm 91.3, 91.10 |
-| K23 (IV) | `ders18` testbench'i | Tamamlanmamış: varlık adı uyuşmuyor, dört sabit bildirilmemiş, DUT'un AXI4-Lite portları bağlanmamış | Kitap için tamamlandı ve çalıştırıldı | Bölüm 91.9 |
-| K24 (V) | OpenLane README (Haziran 2022) | Nihai GDS için `results/magic/spm.gds` yolu veriliyor | `results/signoff/spm.gds`; dizin Kasım 2021'de değişmiş, README Eylül 2022'ye kadar güncellenmemiş | Bölüm 98.4 |
-| K25 (V) | OpenLane kaynak kodu (Temmuz 2022) | Değişken adı `SYNTH_CLOCK_UNCERTAINITY` (fazladan `I`) | 7 Eylül 2022'de `63b5966c` commit'iyle (PR #1333) `SYNTH_CLOCK_UNCERTAINTY` oldu; eski ad da kabul ediliyor | Bölüm 100.6 |
-| K26 (V) | Hocanın picorv32 `config.tcl` dosyası, satır 23–24 | `SYNTH_CLOCK_UNCERTAINTY` art arda iki kez atanıyor | İki satırın da etkisi yok: seçilen `picorv32.sdc` bu değişkeni okumuyor | Bölüm 100.6 |
-| K27 (V) | Hocanın `picorv32.sdc` dosyası | Yalnızca `set_units` ve `create_clock` içeriyor | Varsayılan SDC'nin yerine geçtiği için giriş/çıkış yolları kısıtsız kalıyor; belirsizlik, geçiş ve derate tanımlanmıyor. Hoca Ders 7'de giriş ve çıkış gecikmelerinin normalde tanımlanması gerektiğini söylüyor | Bölüm 103.3 |
-| K28 (V) | Hocanın I2C yapılandırması (`mbaykenar/openlane-designs`) | `config.tcl` `CLOCK_PERIOD` için 100 ns, `i2c_master_top.sdc` ise 10 ns yazıyor | STA, SDC'deki 10 ns'yi, sentez ise `CLOCK_PERIOD` değerini hedef alır; iki değer aynı olmalı, biri değişirse öbürü de güncellenmeli | Bölüm 103.3 |
-| K29 (V) | OpenCores I2C çekirdeği (SVN rev 76) | `i2c_master_byte_ctrl.v` satır 230'daki `case (c_state)` tanımlı altı durumu içeriyor, ancak 5 bitlik `c_state`'in kalan 26 değeri için `default` dalı yok | Verilator `CASEINCOMPLETE` veriyor; satırdaki `full_case` yönergesi eksikliğin bilinçli olabileceğini düşündürüyor; yönerge simülasyondaki mantıksal davranışı değiştirmediğinden simülasyonla sentez ayrışabilir, gözden geçirilmeli | Bölüm 101.6 |
-| K30 (V) | OpenCores I2C çekirdeği (SVN rev 76) | `i2c_master_bit_ctrl.v` satır 257'de 14 bitlik `filter_cnt`'e 16 bitlik ifade atanıyor | Verilator `WIDTHTRUNC` veriyor; kırpılan bitler 0 olduğundan zararsız | Bölüm 101.6 |
-| K31 (V) | Hocanın picorv32 `config.tcl` dosyası | `GRT_ALLOW_CONGESTION 1` ile tıkanıklığa rağmen devam ediliyor | Tıkanıklığı çözmez, erteler; detaylı yönlendirmede DRC ihlali olarak geri gelebilir | Bölüm 105.5 |
-| K32 (V) | Ders 10 ve 13 (video) | "16'lı" ve "8'li" saat tamponlarındaki sayı fan-out gibi okunuyor; 8'linin 12 flip-flop sürmesi buna göre açıklanıyor | Sonek sürücü gücünü gösterir; dallanmayı kümeleme ayarları ve yerleşim belirler | Bölüm 106.3–106.4 |
-| K33 (V) | Ders 12 (video) | Anten etkisi, ucu boşta kalan telin anten gibi yayın yapıp sinyal bütünlüğünü bozması olarak anlatılıyor | Denetimin baktığı etki üretim sırasındadır: plazma işlemlerinde metalde biriken yük, bağlı olduğu transistörün kapı oksidine zarar verebilir | Bölüm 108.6 |
-| K34 (V) | Ders 12 (video) | Elektro-göç, sign-off denetimleri anlatılırken sayılıyor; OpenLane'in bunu yapmadığı belirtilmiyor | Elektro-göç genel olarak bir sign-off denetimidir; ancak OpenLane `2023.09.21` akışı bu analizi yapmıyor | Bölüm 108.7 |
-| K35 (V) | Ders 1, 2 ve 14 (video) | efabless, Open MPW ve chipIgnite güncel hizmetler olarak anlatılıyor | efabless Mart 2025'te kapandı; varlıklarını Eylül 2025'te ChipFoundry satın aldı. Google'ın desteklediği ücretsiz Open MPW programı SKY130'da sekiz, GF180MCU'da iki turu (bir deneme turu ve Kasım 2023'te duyurulan GFMPW-1) kapsadı ve sonra durduruldu; ücretli chipIgnite programı ChipFoundry'de sürüyor (Aralık 2026) | Bölüm 96, 110.6 |
-| K36 (V) | `mbaykenar/caravel-test` deposu | Yapılandırma `i2c_master_top_i` örneğini bekliyor; `user_project_wrapper.v` hâlâ şablonun `user_proj_example` modülünü örnekliyor (hoca Ders 16'da değiştirdiğini anlatıyor, dosyanın son hâli depoda yok) | Sarmalayıcıda `user_proj_example` yerine `i2c_master_top` modülü, `i2c_master_top_i` örnek adıyla örneklenmeli; kitap bunu yazıp akışı çalıştırdı | Bölüm 112.4, 112.8 |
+| K18 (III) | `lecture12` s.23 | Statik tahmin için "genel olarak branch not taken almak daha isabetli olur" deniyor; bu, yalnızca çıkış koşulu döngü başında sınanan kalıpta doğru | Koşullu dallanmaların genelinde hep "taken" demek daha isabetlidir (yaklaşık %60–70); "not taken"ın üstünlüğü hedef adresi beklememesidir | Bölüm 67.4 |
+| K19 (IV) | `ders9` UART IP'si (Vivado'nun AXI4 şablonu) | İki `integer` sinyalin başlangıç değeri yok; simülasyon GHDL'de sıfırıncı anda sınır hatasıyla duruyor | Bildirimlere `:= 0` eklenince hocanın UVVM testbench'i hatasız tamamlanıyor | Bölüm 83.6 |
+| K20 (IV) | Vivado'nun AXI4-Lite şablonu (`ders6` IP'si bunu kullanıyor) | İlk okumanın yanıtı alınmadan ikinci adres verilirse iki adresi de kabul edip tek yanıt döndürüyor | Bekleyen yanıt alınana kadar `axi_arready` 1 yapılmamalı; tek satırlık düzeltme sınandı | Bölüm 82.8 |
+| K21 (IV) | `ders14` ve `ders15` C kodları | Kesme işleyicisinin değiştirdiği `Done` bayrağı `volatile` değil; `-O2` derlemesinde döngü sonsuza giriyor | `volatile int Done = 0;` (`ders15`'te `Error` da) | Bölüm 88.4, 89.2 |
+| K22 (IV) | `ders15/lscript.ld` | `.mba_bram_section`, dosyada tanımlı olmayan `axi_bram_ctrl_0_Mem0` bölgesine yollanıyor; bağlayıcı yalnızca uyarı verip tamponu 0 adresine koyuyor | Bölge adı `MEMORY` bloğundakiyle aynı olmalı | Bölüm 86.4 |
+| K23 (IV) | `ders17` AXI4-Stream IP'si | Alıcı duraklayınca veri kayboluyor ve yineleniyor (%30 duraklamada 1.000 veriden 480'i kayıp, 153'ü iki kez) | El sıkışmaya bağlı bir yazmaç dilimi ya da küçük bir FIFO eklenmeli; düzeltilmiş hâli yazıldı ve sınandı | Bölüm 91.3, 91.10 |
+| K24 (IV) | `ders18` testbench'i | Tamamlanmamış: varlık adı uyuşmuyor, dört sabit bildirilmemiş, DUT'un AXI4-Lite portları bağlanmamış | Kitap için tamamlandı ve çalıştırıldı | Bölüm 91.9 |
+| K25 (V) | OpenLane README (Haziran 2022) | Nihai GDS için `results/magic/spm.gds` yolu veriliyor | `results/signoff/spm.gds`; dizin Kasım 2021'de değişmiş, README Eylül 2022'ye kadar güncellenmemiş | Bölüm 98.4 |
+| K26 (V) | OpenLane kaynak kodu (Temmuz 2022) | Değişken adı `SYNTH_CLOCK_UNCERTAINITY` (fazladan `I`) | 7 Eylül 2022'de `63b5966c` commit'iyle (PR #1333) `SYNTH_CLOCK_UNCERTAINTY` oldu; eski ad da kabul ediliyor | Bölüm 100.6 |
+| K27 (V) | Hocanın picorv32 `config.tcl` dosyası, satır 23–24 | `SYNTH_CLOCK_UNCERTAINTY` art arda iki kez atanıyor | İki satırın da etkisi yok: seçilen `picorv32.sdc` bu değişkeni okumuyor | Bölüm 100.6 |
+| K28 (V) | Hocanın `picorv32.sdc` dosyası | Yalnızca `set_units` ve `create_clock` içeriyor | Varsayılan SDC'nin yerine geçtiği için giriş/çıkış yolları kısıtsız kalıyor; belirsizlik, geçiş ve derate tanımlanmıyor. Hoca Ders 7'de giriş ve çıkış gecikmelerinin normalde tanımlanması gerektiğini söylüyor | Bölüm 103.3 |
+| K29 (V) | Hocanın I2C yapılandırması (`mbaykenar/openlane-designs`) | `config.tcl` `CLOCK_PERIOD` için 100 ns, `i2c_master_top.sdc` ise 10 ns yazıyor | STA, SDC'deki 10 ns'yi, sentez ise `CLOCK_PERIOD` değerini hedef alır; iki değer aynı olmalı, biri değişirse öbürü de güncellenmeli | Bölüm 103.3 |
+| K30 (V) | OpenCores I2C çekirdeği (SVN rev 76) | `i2c_master_byte_ctrl.v` satır 230'daki `case (c_state)` tanımlı altı durumu içeriyor, ancak 5 bitlik `c_state`'in kalan 26 değeri için `default` dalı yok | Verilator `CASEINCOMPLETE` veriyor; satırdaki `full_case` yönergesi eksikliğin bilinçli olabileceğini düşündürüyor; yönerge simülasyondaki mantıksal davranışı değiştirmediğinden simülasyonla sentez ayrışabilir, gözden geçirilmeli | Bölüm 101.6 |
+| K31 (V) | OpenCores I2C çekirdeği (SVN rev 76) | `i2c_master_bit_ctrl.v` satır 257'de 14 bitlik `filter_cnt`'e 16 bitlik ifade atanıyor | Verilator `WIDTHTRUNC` veriyor; kırpılan bitler 0 olduğundan zararsız | Bölüm 101.6 |
+| K32 (V) | Hocanın picorv32 `config.tcl` dosyası | `GRT_ALLOW_CONGESTION 1` ile tıkanıklığa rağmen devam ediliyor | Tıkanıklığı çözmez, erteler; detaylı yönlendirmede DRC ihlali olarak geri gelebilir | Bölüm 105.5 |
+| K33 (V) | Ders 10 ve 13 (video) | "16'lı" ve "8'li" saat tamponlarındaki sayı fan-out gibi okunuyor; 8'linin 12 flip-flop sürmesi buna göre açıklanıyor | Sonek sürücü gücünü gösterir; dallanmayı kümeleme ayarları ve yerleşim belirler | Bölüm 106.3–106.4 |
+| K34 (V) | Ders 12 (video) | Anten etkisi, ucu boşta kalan telin anten gibi yayın yapıp sinyal bütünlüğünü bozması olarak anlatılıyor | Denetimin baktığı etki üretim sırasındadır: plazma işlemlerinde metalde biriken yük, bağlı olduğu transistörün kapı oksidine zarar verebilir | Bölüm 108.6 |
+| K35 (V) | Ders 12 (video) | Elektro-göç, sign-off denetimleri anlatılırken sayılıyor; OpenLane'in bunu yapmadığı belirtilmiyor | Elektro-göç genel olarak bir sign-off denetimidir; ancak OpenLane `2023.09.21` akışı bu analizi yapmıyor | Bölüm 108.7 |
+| K36 (V) | Ders 1, 2 ve 14 (video) | efabless, Open MPW ve chipIgnite güncel hizmetler olarak anlatılıyor | efabless Mart 2025'te kapandı; varlıklarını Eylül 2025'te ChipFoundry satın aldı. Google'ın desteklediği ücretsiz Open MPW programı SKY130'da sekiz, GF180MCU'da iki turu (bir deneme turu ve Kasım 2023'te duyurulan GFMPW-1) kapsadı ve sonra durduruldu; ücretli chipIgnite programı ChipFoundry'de sürüyor (Aralık 2026) | Bölüm 96, 110.6 |
+| K37 (V) | `mbaykenar/caravel-test` deposu | Yapılandırma `i2c_master_top_i` örneğini bekliyor; `user_project_wrapper.v` hâlâ şablonun `user_proj_example` modülünü örnekliyor (hoca Ders 16'da değiştirdiğini anlatıyor, dosyanın son hâli depoda yok) | Sarmalayıcıda `user_proj_example` yerine `i2c_master_top` modülü, `i2c_master_top_i` örnek adıyla örneklenmeli; kitap bunu yazıp akışı çalıştırdı | Bölüm 112.4, 112.8 |
 
 ## C.2 Ayrıntılı anlatılan bulgular (dizin)
 
@@ -90,7 +93,7 @@ sütunda gösterilir.
 | III | 50.4 N-bitlik yazmaç — ve iki ayrı hata |
 | III | 59.5 Slaytlarda iki assembly hatası |
 | IV | 80.10 Videodaki hata: unutulan kısıt dosyası |
-| IV | 83.6 Testbench'i çalıştırma: beklenen başlangıç değeri sorunu |
+| IV | 83.6 Testbench'i çalıştırma: başlangıç değeri sorunu |
 | IV | 91.6 Bulunan bir tutarsızlık: işaretli mi, işaretsiz mi? |
 | IV | 92.3 Depodaki kodda bulunan sorunlar |
 | V | 98.4 Tuzak: OpenLane'in kendi README'si Haziran 2022'de yanlış yol gösteriyordu |

@@ -23,7 +23,7 @@ Bu kitap ders anlatımını yazıya dökmekle yetinmiyor. İddiası şurada:
 sayısal sonuçların bir bölümü yeniden hesaplandı ya da ölçüldü. Vivado ve kart gerektiren adımlar çalıştırılmadı; nelerin neden yapılamadığı kitabın sonunda, "Bu kitabın bilinen boşlukları" sayfasında yazıyor. Doğrulanamayan şeyler
 uydurulmadı; "videoya özgü, doğrulanamadı" diye işaretlendi. Teknik iddiaların hangi düzeyde doğrulandığı Yöntem ve Kaynaklar bölümünde tanımlanan işaretlerle gösteriliyor.
 
-**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 36 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
+**Bulunan hatalar gizlenmedi.** Kaynak materyalde — video anlatımında, slaytlarda, depo kodunda — ve başvurulan üçüncü taraf kaynaklarda bu sürüm itibarıyla toplam 37 hata ve tutarsızlık kayda geçti. Hepsi Ek C'de, kaynağı ve doğrusuyla birlikte
 listelendi.
 Bu bir eleştiri listesi değil; materyali kullanacak bir sonraki kişi için var.
 
@@ -42,8 +42,9 @@ Alıştırma yok; kaynak serilerdeki sınavlar ilgili bölümlerde çözümleriy
 
 ## Kaynak, izin ve emek
 
-Buradaki teknik içeriğin tamamı Mehmet Burak Aykenar'ın emeğine
+Buradaki teknik içeriğin temeli Mehmet Burak Aykenar'ın emeğine
 dayanıyor. Bu kitap onun anlattıklarını düzenleyen ve kaynaklarla karşılaştıran bağımsız bir derlemedir.
+Kitap ayrıca Oğuz Ergin'in ve Onur Mutlu'nun açık ders slaytlarıyla karşılaştırıldı; bu karşılaştırmadan gelen kısa eklemelerin kaynağı ilgili bölümde yazılıdır (bkz. "Nasıl doğrulandı").
 
 **Kitap, hocanın verdiği yayın izniyle yayımlanıyor ve düzeltmelerle güncellenmeye devam ediyor.**
 İzin, ders serilerinin sahibi Mehmet Burak Aykenar tarafından Eylül 2026'da, kitabın o tarihteki tamamı ve kaynak materyalde bulunan hata ve tutarsızlıkların listesi kendisine gösterildikten sonra açıkça verilmiştir.

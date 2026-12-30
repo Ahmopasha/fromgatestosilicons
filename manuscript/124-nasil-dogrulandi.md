@@ -69,7 +69,8 @@ değerleri Tcl betiklerinden bir programla okundu.
 - **Kaynaklarda yeni hatalar bulundu.** Bir kısmı yalnızca kod
   çalıştırılınca görünüyordu: bir çevrim erken okunan bellek, hiç artmayan bir
   LED sayacı, alıcı duraklayınca veri kaybeden bir IP. Ek C'deki kayıt sayısı
-  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 36'ya indi.
+  38'den 50'ye çıktı; aşağıdaki transkript karşılaştırmasından sonra 36'ya indi, iki
+  dersin slaytlarıyla karşılaştırmada bulunan bir kayıtla 37 oldu.
 - **Videodaki sayıların bir bölümü doğrulandı.** 673 linter uyarısı ve 157
   `wb_clk_i` satırı birebir elde edildi (Bölüm 101.7 ve 106.2).
 
@@ -117,6 +118,24 @@ altyazısıdır; terimler ve sayılar yer yer bozuktur (en çok Çip Tasarımı 
 2'de, VHDL Ders 6 ile 48'de ve Zynq Ders 3 ile 4'te) ve ekranda görünen sayılar metinde yer almaz. Geri
 kalan 87 dersin transkripti karşılaştırılmadı; o derslerden aktarılan sözlü
 anlatımda aynı türden aktarım yanlışları bulunabilir.
+
+## Başka derslerle karşılaştırma
+
+Kitap, aynı konuları anlatan iki dersin herkese açık slaytlarıyla da
+karşılaştırıldı: Oğuz Ergin'in *Bilgisayar Mimarisi* dersi ve Onur
+Mutlu'nun ETH Zürich'teki *Digital Design and Computer Architecture* dersi
+(Bahar 2026). Slaytlarda karşılığı bulunan bölümler okundu. Bunların çoğu
+Kısım I ve III'tedir; Kısım II ve IV'te karşılık azdır, Kısım V'te yoktur.
+İki dersin videolarından yararlanılmadı.
+
+Karşılaştırmadan on beş bölüme düzeltme ya da kısa ekleme çıktı (Bölüm 3, 10,
+11, 13, 16, 18, 27, 45, 52, 57, 59, 61, 67, 71 ve 76). En belirgini dallanma
+payıdır: Bölüm 61.6'daki tablo yürütülen buyrukların %34'ünün dallanma
+olduğunu söyler, öteki kaynaklar bunun yarısı kadarını verir. Fark orada
+yazıldı, Bölüm 67'deki hesaplar iki değerle de yapıldı. Karşılaştırma
+sırasında slaytlardan metin ya da şekil alınmadı; eklemelerin kaynağı ilgili
+bölümde belirtilir. İki hoca kitabı incelemedi; karşılaştırma onların onayı
+anlamına gelmez.
 
 ## İşaretler
 

@@ -67,6 +67,7 @@ konusu olan PS DMA'dır; kanallarının dördü PL'ye ayrılmıştır.
 ZedBoard'un kullanım kılavuzundan:
 
 **Bellek**
+
 - 512 MB DDR3 (PS; 128M × 32 yapılandırma)
 - 256 **Mb** QSPI Flash (PS)
 
@@ -75,6 +76,7 @@ ZedBoard'un kullanım kılavuzundan:
 > diyor. Boot imajının sığıp sığmayacağı 32 MB'a göre hesaplanmalıdır.
 
 **Arayüzler ve çevre birimleri**
+
 - 10/100/1G Ethernet, USB OTG 2.0, USB-UART köprüsü, SD kart (PS)
 - Beş Pmod başlığı: dördü PL tarafında, biri (JE1) PS tarafında MIO'ya
   (PS'ye ait çok işlevli giriş/çıkış pinleri) bağlı
@@ -83,12 +85,14 @@ ZedBoard'un kullanım kılavuzundan:
 - Ses: line-in, line-out, kulaklık, mikrofon (PL; ADAU1761 codec)
 
 **Kullanıcı arayüzü**
+
 - 8 dip/sürgü anahtar (PL)
 - 7 buton (2 PS, 5 PL)
 - 9 kullanıcı LED'i (1 PS, 8 PL) + DONE LED'i
 - 2 reset butonu (1 PS, 1 PL)
 
 **Saatler**
+
 - 33,333 MHz (PS)
 - 100 MHz (PL)
 

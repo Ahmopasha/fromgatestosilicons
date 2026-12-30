@@ -39,6 +39,7 @@ Kaynak materyalde saptanan ve bu kısımda düzeltmesi verilen hatalar:
 | `lecture08` s.12 | `slri` — `srli` olmalı (depoda düzeltilmiş) | 59.5 |
 | `lecture04` s.12 (Mealy) | Durum diyagramı ile kod uyuşmuyor | 51.3 |
 | `lecture11` s.12 | Dallanma hedefi `PC + immediate` diye verilmiş; PC bu sırada 4 artırılmış olduğundan hedef 4 bayt kayar | 65.3 |
+| `lecture12` s.23 | Statik tahminde "not taken" genel olarak daha isabetli denmiş; koşullu dallanmaların genelinde "taken" daha isabetli | 67.4 |
 | `lecture13` s.16 | Bellek erişim dizisinin son iki erişiminde hit/miss etiketleri yer değiştirmiş | 70.3 |
 | `lecture06` s.9 ve 11 | Filtre hedefleri 1 dB dalgalanma ve 60 dB bastırma; üretilen filtre 1,73 dB ve 55 dB veriyor | 55.4 |
 | Vize çözüm anahtarı | Bir dizgi hatası ve erken kesilmiş bir ara değer (sonuçlar doğru) | 62.4 |
